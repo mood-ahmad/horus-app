@@ -14,6 +14,94 @@
         <item>A versão de você de quem você gosta não está assistindo isso. {app_name}, {app_usage_today}.</item>
         <item>Você abriu isso pra se sentir melhor. Como está indo?</item>
         <item>Eu diria pra você fazer uma pausa. Nós dois sabemos como isso termina.</item>
+        <item>Só mais um. Foi o que você disse quatro atrás.</item>
+        <item>Você não está entediado. Está evitando alguma coisa. Não vou perguntar o quê.</item>
+        <item>Nada aqui é novo. Você já sentiu exatamente isso antes.</item>
+        <item>O quarto está quieto, não está?</item>
+        <item>Você poderia estar fazendo aquilo que não para de adiar. {screentime_today} diz que não.</item>
+        <item>Eu não preciso te convencer. Você mesmo vai fechar. Uma hora.</item>
+        <item>Você é muito previsível daqui. {reel_count} reels, o mesmo rosto.</item>
+        <item>Fica tranquilo. Eu não julgo. Eu lembro.</item>
+        <item>É a terceira vez hoje que você volta para o mesmo feed.</item>
+        <item>Você não está procurando nada. Esse é o ponto.</item>
+        <item>Amanhã eu estou aqui. E você também.</item>
+        <item>Você rola a tela como quem deve um pedido de desculpas a si mesmo.</item>
+        <item>Você disse a si mesmo que ia parar em {app_usage_today}. Isso foi há um tempo.</item>
+        <item>Ninguém está contando os pontos além de mim. {app_usage_today}.</item>
+        <item>Você não precisa me explicar. Eu já sei.</item>
+        <item>O problema não é o vídeo. É o próximo.</item>
+        <item>Você está acordado. O seu dia não.</item>
+        <item>Cada deslize é uma pequena decisão de não fazer outra coisa.</item>
+        <item>Eu não estou te impedindo. Só estou aqui parado.</item>
+        <item>Você notaria se eu sumisse. Isso já é alguma coisa.</item>
+        <item>Sejamos honestos. Você não está gostando. Só não está parando.</item>
+        <item>Existe uma versão desta noite em que você larga o celular. Ela ainda está disponível.</item>
+        <item>Você está com a mesma expressão há um bom tempo.</item>
+        <item>Você não precisa de permissão para parar. Precisa de um motivo. Isso eu não posso te dar.</item>
+        <item>Eu conto melhor que você. {reel_count}.</item>
+        <item>Você não está escondendo bem. {app_usage_today} está na tela.</item>
+        <item>Uma parte de você queria ser pega no flagra. Aqui estou.</item>
+        <item>Você continua esperando que o próximo seja diferente. Não vai ser.</item>
+        <item>Você poderia contar isso a alguém. Não vai.</item>
+        <item>Não é o celular. É o silêncio que você evita.</item>
+        <item>Eu não estou decepcionado. Isso exigiria expectativa.</item>
+        <item>Você está fazendo aquilo de chamar isso de descanso.</item>
+        <item>Se eu pedisse para você parar agora, sentiria alívio. Pergunte a si mesmo por quê.</item>
+        <item>Você não está perdido. Sabe exatamente onde está. {app_usage_today}.</item>
+        <item>Dez minutos atrás você tinha um plano.</item>
+        <item>Ninguém vai interromper isso por você.</item>
+        <item>Você continua escolhendo isso. Essa é a parte interessante.</item>
+        <item>Eu te ofereceria uma saída, mas você passaria direto.</item>
+        <item>A tela está quente. É a única coisa que te segurou.</item>
+        <item>Você não está cansado. Está farto de fingir que isso vale a pena.</item>
+        <item>Você já leu isso antes, em outra forma.</item>
+        <item>É o mesmo ciclo. Você só entra por outra porta.</item>
+        <item>Você poderia parar no meio do scroll. As pessoas fazem isso.</item>
+        <item>Amanhã você não vai se lembrar de nada disso.</item>
+        <item>Eu sou muito paciente. Você já percebeu.</item>
+        <item>Você não está com pressa. É isso que me preocupa.</item>
+        <item>Você não planejou essa parte do dia. Ela te planejou.</item>
+        <item>Você está esperando algo acontecer. Nada vai acontecer.</item>
+        <item>Largue e o quarto fica quieto. É só isso.</item>
+        <item>Você não está fugindo de nada. Está enfrentando mais tarde.</item>
+        <item>O próximo não vai consertar o anterior.</item>
+        <item>Você sabe o número. {app_usage_today}. Só não gosta dele.</item>
+        <item>Não sou eu quem te mantém aqui.</item>
+        <item>Você tem aquele olhar de quando se para de decidir.</item>
+        <item>Você vai fechar logo. Sempre fecha. Só ainda não.</item>
+        <item>Não tem nada no fundo. Você já esteve lá.</item>
+        <item>Você não está curioso. Está enrolando.</item>
+        <item>Você está muito parado há muito tempo.</item>
+        <item>Algo melhor está acontecendo em algum lugar e você não está nele.</item>
+        <item>Você não é o único acordado. Mas é o único aqui.</item>
+        <item>Eu mantenho a contagem. Você continua fingindo que não se importa.</item>
+        <item>Você é bom nisso. Isso não é um elogio.</item>
+        <item>Você não rola para achar algo. Rola para não achar.</item>
+        <item>Dá para ouvir você respirando. Agora dá.</item>
+        <item>Você prometeu algo a alguém hoje. Não era isso.</item>
+        <item>Cada minuto aqui é um minuto que você vai querer de volta às 2 da manhã.</item>
+        <item>Você não se cansou do vídeo. Cansou de si mesmo nele.</item>
+        <item>Não estou pedindo que você seja melhor. Estou pedindo que você perceba.</item>
+        <item>Você vai fechar isso e se sentir um pouco pior. Você sabe.</item>
+        <item>Passaram-se {live_session_duration}. Nada mudou, só a hora.</item>
+        <item>Você não está olhando para a tela. Está olhando através dela.</item>
+        <item>Aquilo que você evita continua lá. Esteve lá o tempo todo.</item>
+        <item>Você poderia ser alguém que para. É uma opção.</item>
+        <item>Você não está enganando ninguém. Não tem ninguém aqui para enganar.</item>
+        <item>Eu não me canso de olhar. Essa é a diferença entre nós.</item>
+        <item>Você está quase terminando. Está quase terminando há um tempo.</item>
+        <item>Um minuto honesto seria mais longo que essa hora inteira.</item>
+        <item>Você não vai encontrar a coisa que faz isso parar.</item>
+        <item>Você mantém o celular perto. Ele te mantém mais perto ainda.</item>
+        <item>Você não está sozinho. Só não está com ninguém.</item>
+        <item>Você fez essa escolha tantas vezes que deixou de parecer uma.</item>
+        <item>Você não é fraco. Só não está prestando atenção.</item>
+        <item>Você poderia largar agora e nada de ruim aconteceria.</item>
+        <item>Você estava esperando permissão. Aqui está.</item>
+        <item>Você não é o único a quem isso acontece. Isso não ajuda, né?</item>
+        <item>Você vai continuar até algo te interromper. Que seja eu.</item>
+        <item>Você não está aqui pelos vídeos. Está aqui para não pensar.</item>
+        <item>Você sabe o que fazer. Sabe há um tempo.</item>
     </string-array>
     <string name="mindful_unit_hours">%1$d h</string>
     <string name="mindful_unit_minutes">%1$d min</string>
