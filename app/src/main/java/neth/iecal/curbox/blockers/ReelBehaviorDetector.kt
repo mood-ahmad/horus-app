@@ -111,7 +111,8 @@ class ReelBehaviorDetector(context: Context) {
                 fullScreen = fullScreen,
                 pagerVisible = pager != null,
                 words = words,
-                index = event.fromIndex
+                index = event.fromIndex,
+                scrollDeltaY = scrollDeltaYOrZero(event)
             )
         )
 
@@ -151,7 +152,8 @@ class ReelBehaviorDetector(context: Context) {
             index = index,
             wordDistance = distance,
             pageSerial = pageSerial,
-            confirmed = active
+            confirmed = active,
+            scrollDeltaY = scrollDeltaY
         )
     }
 
@@ -169,7 +171,8 @@ class ReelBehaviorDetector(context: Context) {
                 fullScreen = true,
                 pagerVisible = true,
                 words = tokenize(comparator),
-                index = event.fromIndex
+                index = event.fromIndex,
+                scrollDeltaY = scrollDeltaYOrZero(event)
             )
         )
     }
@@ -189,6 +192,14 @@ class ReelBehaviorDetector(context: Context) {
         if (dx == 0 && dy == 0) return true
         return dy >= dx
     }
+
+    /**
+     * The scroll the event reports, with its sign kept. Whether an app fills this in at all is the one
+     * thing that could give direction on a pager that reports no page index, so it is carried into the
+     * diagnostics to be read off a real device.
+     */
+    private fun scrollDeltaYOrZero(event: AccessibilityEvent): Int =
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) 0 else event.scrollDeltaY
 
     /** First visible scrollable node that fills the screen, with the class chain down to it. */
     private fun findPager(

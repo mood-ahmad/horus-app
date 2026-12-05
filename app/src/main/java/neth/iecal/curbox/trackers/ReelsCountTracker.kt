@@ -138,6 +138,7 @@ class ReelsCountTracker {
                         pageSerial = detection?.pageSerial ?: 0,
                         fullScreen = detection?.fullScreen ?: false,
                         pagerFound = false,
+                        scrollDeltaY = detection?.scrollDeltaY ?: 0,
                         reason = "not on a reel pager"
                     )
                 )
@@ -169,6 +170,7 @@ class ReelsCountTracker {
             pageSerial = detection.pageSerial,
             fullScreen = detection.fullScreen,
             pagerFound = detection.pagerFound,
+            scrollDeltaY = detection.scrollDeltaY,
             reason = reason
         )
 

@@ -180,4 +180,56 @@ class ReelBehaviorEngineTest {
         assertFalse(e.isActive)
         assertEquals(0.0, ReelBehaviorEngine.distance(setOf("a"), setOf("a")), 0.0)
     }
+
+    @Test
+    fun swipingBackWithAnIndexDoesNotCount() {
+        val e = ReelBehaviorEngine()
+        e.observe(obs(0, "", scroll = false, index = 0))
+        e.observe(obs(1000, "", scroll = false, index = 1))
+        e.observe(obs(2000, "", scroll = false, index = 2))
+        val back = e.observe(obs(3000, "", scroll = false, index = 1))
+        assertFalse(back.pageAdvanced)
+        assertEquals("index-back", back.signal)
+        assertEquals(2, back.pageSerial)
+    }
+
+    @Test
+    fun forwardOverGroundAlreadyCoveredDoesNotCountAgain() {
+        val e = ReelBehaviorEngine()
+        e.observe(obs(0, "", scroll = false, index = 0))
+        e.observe(obs(1000, "", scroll = false, index = 1))
+        e.observe(obs(2000, "", scroll = false, index = 2))
+        assertFalse(e.observe(obs(3000, "", scroll = false, index = 1)).pageAdvanced)
+        val forward = e.observe(obs(4000, "", scroll = false, index = 2))
+        assertFalse(forward.pageAdvanced)
+        assertEquals("index-repeat", forward.signal)
+        assertTrue(e.observe(obs(5000, "", scroll = false, index = 3)).pageAdvanced)
+    }
+
+    @Test
+    fun withoutAnIndexGoingBackAndForwardOverTheSamePagesDoesNotCountAgain() {
+        val e = ReelBehaviorEngine()
+        e.observe(obs(0, "a b c d", scroll = false))
+        assertTrue(e.observe(obs(1000, "e f g h")).pageAdvanced)
+        assertTrue(e.observe(obs(2000, "i j k l")).pageAdvanced)
+        val back = e.observe(obs(3000, "e f g h"))
+        assertFalse(back.pageAdvanced)
+        assertEquals("scroll+text-repeat", back.signal)
+        assertFalse(e.observe(obs(4000, "i j k l")).pageAdvanced)
+        assertTrue(e.observe(obs(5000, "m n o p")).pageAdvanced)
+    }
+
+    @Test
+    fun aNewPageAfterASwipeBackStillCounts() {
+        val e = ReelBehaviorEngine()
+        e.observe(obs(0, "", scroll = false, index = 5))
+        e.observe(obs(1000, "", scroll = false, index = 6))
+        e.observe(obs(2000, "", scroll = false, index = 5))
+        val next = e.observe(obs(3000, "", scroll = false, index = 6))
+        assertFalse(next.pageAdvanced)
+        // The next genuinely new page is still one page.
+        val fresh = e.observe(obs(4000, "", scroll = false, index = 7))
+        assertTrue(fresh.pageAdvanced)
+        assertEquals(2, fresh.pageSerial)
+    }
 }

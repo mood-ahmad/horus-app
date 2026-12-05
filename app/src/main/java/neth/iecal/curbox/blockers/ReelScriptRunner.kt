@@ -41,7 +41,12 @@ data class ReelDetection(
     /** Monotonic page number inside the current session. */
     val pageSerial: Int = 0,
     /** True once the engine trusts this pager. The blocker only acts on a confirmed one. */
-    val confirmed: Boolean = false
+    val confirmed: Boolean = false,
+    /**
+     * Signed vertical scroll this event reported, 0 when the app did not say. Carried only so the
+     * diagnostics can show whether a pager with no page index gives us direction at all.
+     */
+    val scrollDeltaY: Int = 0
 )
 
 // not the cleanest way but okay ig

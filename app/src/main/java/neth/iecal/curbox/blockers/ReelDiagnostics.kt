@@ -53,6 +53,8 @@ object ReelDiagnostics {
         val pageSerial: Int,
         val fullScreen: Boolean,
         val pagerFound: Boolean,
+        /** Signed vertical scroll the event reported, 0 when the app did not say. */
+        val scrollDeltaY: Int,
         val reason: String
     )
 
@@ -122,6 +124,7 @@ object ReelDiagnostics {
             append(" serial=").append(decision.pageSerial)
             append(" full=").append(decision.fullScreen)
             append(" pager=").append(decision.pagerFound)
+            append(" dy=").append(decision.scrollDeltaY)
             append("  ").append(decision.reason)
         }
     }
