@@ -355,6 +355,20 @@ class ReelCounterFragment : Fragment() {
                 append(" y=").append(status["positionY"] ?: "?").append('\n')
                 append("  overlay attached: ").append(status["overlayAttached"] ?: "?").append('\n')
                 append("  last decision: ").append(status["lastDecision"] ?: "none").append('\n')
+                append("  log file: ")
+                append(if (status["logFileExists"] == "true") "present" else "MISSING")
+                append(", ").append(status["logBytes"] ?: "?").append(" bytes, ")
+                append(status["logLinesThisRun"] ?: "?").append(" lines written this run\n")
+                val appendError = status["lastAppendError"] ?: "none"
+                if (appendError != "none") {
+                    append("  last append error: ").append(appendError).append('\n')
+                }
+                val clearedAt = status["clearedAtMs"]?.toLongOrNull() ?: 0L
+                if (clearedAt > 0L) {
+                    append("  log cleared at: ")
+                    append(SimpleDateFormat("HH:mm:ss", Locale.US).format(Date(clearedAt)))
+                    append('\n')
+                }
                 val updated = status["updatedAtMs"]?.toLongOrNull() ?: 0L
                 if (updated > 0L) {
                     val minutes = (now - updated) / 60_000L

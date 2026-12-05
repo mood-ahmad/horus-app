@@ -40,6 +40,16 @@ object ReelDiagnostics {
     @Volatile
     private var lastAtMs = 0L
 
+    /** What the last append actually did, so an empty log can never be mistaken for a cleared one. */
+    @Volatile
+    private var lastAppendError: String? = null
+
+    @Volatile
+    private var linesAppendedThisRun = 0
+
+    @Volatile
+    private var clearedAtMs = 0L
+
     /** One decision about one event. */
     data class Decision(
         val counted: Boolean,
@@ -76,15 +86,49 @@ object ReelDiagnostics {
         appendLine(File(context.filesDir, LOG_FILE), formatLine(nowMs, packageName, eventType, decision))
     }
 
-    fun writeStatus(status: Map<String, String>) {
-        val context = appContext ?: return
-        val text = status.entries.joinToString("\n") { entry ->
+    fun writeStatus(status: Map<String, String>, context: Context? = appContext) {
+        val ctx = context ?: return
+        val all = LinkedHashMap<String, String>()
+        all.putAll(status)
+        all.putAll(logHealth(ctx, all))
+        val text = all.entries.joinToString("\n") { entry ->
             entry.key + "=" + entry.value.replace('\n', ' ')
         } + "\n"
         try {
-            File(context.filesDir, STATUS_FILE).writeText(text)
+            File(ctx.filesDir, STATUS_FILE).writeText(text)
         } catch (_: Throwable) {
         }
+    }
+
+    /**
+     * What the log file is right now, written into every status snapshot. A log that was cleared and a
+     * log that never recorded used to look identical from the settings screen; with these five values
+     * they cannot: the file is gone or empty, but this run appended lines, and the time of the clear is
+     * recorded.
+     */
+    private fun logHealth(context: Context, current: Map<String, String>): Map<String, String> {
+        val file = File(context.filesDir, LOG_FILE)
+        val exists = file.exists()
+        val result = linkedMapOf(
+            "logFileExists" to exists.toString(),
+            "logBytes" to (if (exists) file.length() else 0L).toString()
+        )
+        // The counters live in the process that writes the log. A reader in another process must not
+        // reset them to its own zeroes, so they are only replaced when this process has something to
+        // say about them.
+        if (linesAppendedThisRun > 0 || lastAppendError != null) {
+            result["logLinesThisRun"] = linesAppendedThisRun.toString()
+            result["lastAppendError"] = lastAppendError ?: "none"
+        } else {
+            result["logLinesThisRun"] = current["logLinesThisRun"] ?: "0"
+            result["lastAppendError"] = current["lastAppendError"] ?: "none"
+        }
+        result["clearedAtMs"] = if (clearedAtMs > 0L) {
+            clearedAtMs.toString()
+        } else {
+            current["clearedAtMs"] ?: "0"
+        }
+        return result
     }
 
     fun readStatus(context: Context): Map<String, String> =
@@ -100,6 +144,11 @@ object ReelDiagnostics {
         }
         lastKey = null
         lastAtMs = 0L
+        clearedAtMs = System.currentTimeMillis()
+        // Rewrite the status straight away, with the time of the clear in it. Otherwise the file keeps
+        // the byte count from before the delete and a cleared log still looks like a log that was there.
+        val current = readStatus(context)
+        if (current.isNotEmpty()) writeStatus(current, context)
     }
 
     fun formatLine(
@@ -150,7 +199,10 @@ object ReelDiagnostics {
             if (file.length() > MAX_LOG_BYTES) {
                 file.writeText(trim(file.readLines()).joinToString("\n") + "\n")
             }
-        } catch (_: Throwable) {
+            linesAppendedThisRun++
+            lastAppendError = null
+        } catch (t: Throwable) {
+            lastAppendError = t.javaClass.simpleName + " " + (t.message ?: "")
         }
     }
 

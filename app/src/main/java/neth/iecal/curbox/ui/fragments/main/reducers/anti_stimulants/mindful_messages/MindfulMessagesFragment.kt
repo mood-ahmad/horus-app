@@ -308,6 +308,19 @@ class MindfulMessagesFragment : Fragment() {
                 append("  drawn: ").append(drawLine(status)).append('\n')
                 append("  ignored packages: ")
                 append(status["ignoredPackages"].orEmpty().ifEmpty { "none" }).append('\n')
+                append("  home packages: ")
+                append(status["homePackages"].orEmpty().ifEmpty { "none" }).append('\n')
+                append("  log file: ")
+                append(if (status["logFileExists"] == "true") "present" else "MISSING")
+                append(", ").append(status["logBytes"] ?: "?").append(" bytes, ")
+                append(status["logLinesThisRun"] ?: "?").append(" lines written this run\n")
+                val appendError = status["lastAppendError"] ?: "none"
+                if (appendError != "none") {
+                    append("  last append error: ").append(appendError).append('\n')
+                }
+                if ((status["clearedAtMs"]?.toLongOrNull() ?: 0L) > 0L) {
+                    append("  log cleared at: ").append(timeOf(status["clearedAtMs"])).append('\n')
+                }
                 append("  last window event: ").append(status["lastEventPkg"] ?: "none")
                 append(' ').append(status["lastEventType"].orEmpty())
                 append(" at ").append(timeOf(status["lastEventAtMs"])).append('\n')
