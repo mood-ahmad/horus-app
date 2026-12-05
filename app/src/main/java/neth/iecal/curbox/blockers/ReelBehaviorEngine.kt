@@ -2,12 +2,16 @@ package neth.iecal.curbox.blockers
 
 /**
  * Decides, from a stream of observations, whether a package is currently showing a short-video
- * pager. It looks at behaviour only: a full-screen window, a full-size pager, and sustained vertical
- * paging where the page content is replaced each time. It has no knowledge of any app's layout or
- * language, and no Android dependencies, so it is unit tested directly.
+ * pager. It looks at behaviour only: a full-screen window, a full-size pager, and vertical paging
+ * where the page content is replaced. It has no knowledge of any app's layout or language, and no
+ * Android dependencies, so it is unit tested directly.
  *
  * One engine instance exists per package. The blocker, the counter and the usage tracker all read
  * the same output, so they cannot disagree about what counts as a reel.
+ *
+ * [Output.pageAdvanced] is the counter's signal and is deliberately independent of the three-page
+ * confirmation gate: one swipe is one page, from the first one, while the gate keeps the blocker
+ * from acting on a single ambiguous screen.
  */
 class ReelBehaviorEngine(
     /** Pages needed before the engine trusts itself. A learned signature lowers it to one. */
@@ -20,7 +24,14 @@ class ReelBehaviorEngine(
      * has to be generous.
      */
     private val pendingWindowMs: Long = 4000L,
-    private val idleResetMs: Long = 10 * 60_000L
+    private val idleResetMs: Long = 10 * 60_000L,
+    /**
+     * Failed observations in a row before the engine starts over. One is usually a transient during
+     * the swipe animation, and resetting on it threw away the streak and silenced the counter.
+     */
+    private val missesToReset: Int = 3,
+    /** ...or this long away from the pager, whichever comes first. */
+    private val awayResetMs: Long = 2_000L
 ) {
 
     data class Observation(
@@ -42,10 +53,20 @@ class ReelBehaviorEngine(
         val justConfirmed: Boolean = false,
         /**
          * Pages the engine paged through while it was still unconfirmed. Only the output that
-         * confirms carries it, so a caller counting reels can credit them instead of silently
-         * losing the first pages of every session.
+         * confirms carries it. Kept for diagnostics: the counter no longer credits these, it counts
+         * every page as it happens.
          */
         val pagesBeforeConfirm: Int = 0,
+        /** True when this observation moved the pager to a new page. One swipe, one page. */
+        val pageAdvanced: Boolean = false,
+        /** Which signal decided it: "index", "scroll+text" or "none". */
+        val signal: String = "none",
+        /** Word distance between the last page and this one, 0 for identical, 1 for disjoint. */
+        val distance: Double = 0.0,
+        /** Page index this observation reported, -1 when the app did not say. */
+        val index: Int = -1,
+        /** Monotonic page number inside the current session. */
+        val pageSerial: Int = 0,
         /** Carried through for the in-app diagnostics report. */
         val fullScreen: Boolean = false,
         val pagerFound: Boolean = false,
@@ -62,6 +83,8 @@ class ReelBehaviorEngine(
     private var lastPageAt = 0L
     private var streak = 0
     private var pageSerial = 0
+    private var misses = 0
+    private var lastPagerAtMs = 0L
 
     /**
      * Bumped every time the engine starts over, and part of the comparator token. Without it the
@@ -81,44 +104,57 @@ class ReelBehaviorEngine(
         lastPageAt = 0L
         streak = 0
         pageSerial = 0
+        misses = 0
+        lastPagerAtMs = 0L
         isActive = false
     }
 
     fun observe(o: Observation): Output {
         if (!o.fullScreen || !o.pagerVisible) {
-            reset()
+            misses++
+            val awayLong = lastPagerAtMs != 0L && o.nowMs - lastPagerAtMs > awayResetMs
+            if (misses >= missesToReset || awayLong) reset()
             return Output(
                 active = false,
                 comparator = null,
                 fullScreen = o.fullScreen,
                 pagerFound = o.pagerVisible,
-                wordCount = o.words.size
+                wordCount = o.words.size,
+                index = o.index
             )
         }
+        misses = 0
+        lastPagerAtMs = o.nowMs
         if (isActive && o.nowMs - lastPageAt > idleResetMs) reset()
 
         if (o.isScrollEvent && o.isVertical) pendingScrollAt = o.nowMs
 
         var justConfirmed = false
         var pagesBeforeConfirm = 0
+        var pageAdvanced = false
+        var signal = "none"
+        var distance = 0.0
         val previous = lastWords
         if (previous == null) {
             lastWords = o.words
             lastIndex = o.index
         } else {
+            distance = distance(previous, o.words)
             val recentScroll = pendingScrollAt != 0L && o.nowMs - pendingScrollAt <= pendingWindowMs
             // The pager can report the new page without any scroll event reaching us, so a moved
             // index is a page change on its own.
             val indexMoved = o.index >= 0 && lastIndex >= 0 && o.index != lastIndex
-            if (
-                (recentScroll || indexMoved) &&
-                (lastPageAt == 0L || o.nowMs - lastPageAt >= minPageGapMs) &&
-                pageChanged(previous, o)
-            ) {
+            val bothEmpty = previous.isEmpty() && o.words.isEmpty()
+            val wordsChanged = !bothEmpty && distance >= PAGE_DISTANCE
+            val gapOk = lastPageAt == 0L || o.nowMs - lastPageAt >= minPageGapMs
+
+            if (gapOk && (indexMoved || (recentScroll && wordsChanged))) {
                 // A long watch before the next swipe is the normal way people use a reel pager, so a
                 // long gap no longer breaks the streak; leaving the pager or idling does.
                 streak++
                 pageSerial++
+                pageAdvanced = true
+                signal = if (indexMoved) "index" else "scroll+text"
                 lastPageAt = o.nowMs
                 lastWords = o.words
                 lastIndex = o.index
@@ -136,6 +172,11 @@ class ReelBehaviorEngine(
             comparator = if (isActive) "page:$sessionSerial:$pageSerial" else null,
             justConfirmed = justConfirmed,
             pagesBeforeConfirm = pagesBeforeConfirm,
+            pageAdvanced = pageAdvanced,
+            signal = signal,
+            distance = distance,
+            index = o.index,
+            pageSerial = pageSerial,
             fullScreen = o.fullScreen,
             pagerFound = o.pagerVisible,
             wordCount = o.words.size,
@@ -143,13 +184,10 @@ class ReelBehaviorEngine(
         )
     }
 
-    private fun pageChanged(previous: Set<String>, o: Observation): Boolean {
-        if (o.index >= 0 && lastIndex >= 0 && o.index != lastIndex) return true
-        if (previous.isEmpty() && o.words.isEmpty()) return false
-        return distance(previous, o.words) >= 0.5
-    }
-
     companion object {
+        /** Word sets this far apart are different pages. */
+        const val PAGE_DISTANCE = 0.5
+
         /** Jaccard distance: 0 for identical word sets, 1 for disjoint ones. */
         fun distance(a: Set<String>, b: Set<String>): Double {
             if (a.isEmpty() && b.isEmpty()) return 0.0

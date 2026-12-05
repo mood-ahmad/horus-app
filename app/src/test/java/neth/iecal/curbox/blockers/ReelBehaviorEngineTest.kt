@@ -64,7 +64,8 @@ class ReelBehaviorEngineTest {
         e.observe(obs(0, "a b c d", scroll = false))
         e.observe(obs(1000, "e f g h")); e.observe(obs(2000, "i j k l"))
         val first = e.observe(obs(3000, "m n o p")).comparator
-        e.observe(obs(4000, "m n o p", fullScreen = false))
+        // Three misses in a row is a new session; one is a transient during the swipe animation.
+        repeat(3) { i -> e.observe(obs(4000L + i, "m n o p", fullScreen = false)) }
         e.observe(obs(5000, "q r s t", scroll = false))
         e.observe(obs(6000, "u v w x")); e.observe(obs(7000, "y z aa bb"))
         val second = e.observe(obs(8000, "cc dd ee ff")).comparator
@@ -97,13 +98,61 @@ class ReelBehaviorEngineTest {
     }
 
     @Test
-    fun leavingFullScreenResets() {
+    fun oneMissIsATransientButThreeInARowReset() {
         val e = ReelBehaviorEngine()
         e.observe(obs(0, "a b c d", scroll = false))
         e.observe(obs(1000, "e f g h")); e.observe(obs(2000, "i j k l")); e.observe(obs(3000, "m n o p"))
         assertTrue(e.isActive)
-        assertFalse(e.observe(obs(4000, "m n o p", fullScreen = false)).active)
+        // A single failed observation is the swipe animation, not the end of the session.
+        e.observe(obs(3100, "m n o p", fullScreen = false))
+        assertTrue(e.isActive)
+        e.observe(obs(3200, "m n o p", fullScreen = false))
+        e.observe(obs(3300, "m n o p", fullScreen = false))
         assertFalse(e.isActive)
+    }
+
+    @Test
+    fun awayForTwoSecondsResets() {
+        val e = ReelBehaviorEngine()
+        e.observe(obs(0, "a b c d", scroll = false))
+        e.observe(obs(1000, "e f g h")); e.observe(obs(2000, "i j k l")); e.observe(obs(3000, "m n o p"))
+        assertTrue(e.isActive)
+        e.observe(obs(6000, "m n o p", pager = false))
+        assertFalse(e.isActive)
+    }
+
+    @Test
+    fun firstPageAdvancesBeforeTheEngineConfirms() {
+        val e = ReelBehaviorEngine()
+        e.observe(obs(0, "a b c d", scroll = false))
+        val first = e.observe(obs(1000, "e f g h"))
+        // Not trusted yet, so the blocker gets no token...
+        assertFalse(first.active)
+        assertNull(first.comparator)
+        // ...but the counter still gets its page: one swipe, one page.
+        assertTrue(first.pageAdvanced)
+        assertEquals(1, first.pageSerial)
+    }
+
+    @Test
+    fun signalNamesTheIndexWhenTheIndexMoves() {
+        val e = ReelBehaviorEngine()
+        e.observe(obs(0, "", scroll = false, index = 0))
+        val moved = e.observe(obs(1000, "", scroll = false, index = 1))
+        assertTrue(moved.pageAdvanced)
+        assertEquals("index", moved.signal)
+        val scrolled = e.observe(obs(3000, "e f g h"))
+        assertTrue(scrolled.pageAdvanced)
+        assertEquals("scroll+text", scrolled.signal)
+    }
+
+    @Test
+    fun identicalWordsWithoutAnIndexDoNotAdvance() {
+        val e = ReelBehaviorEngine()
+        e.observe(obs(0, "a b c d", scroll = false))
+        repeat(6) { i ->
+            assertFalse(e.observe(obs(1000L * (i + 1), "a b c d")).pageAdvanced)
+        }
     }
 
     @Test

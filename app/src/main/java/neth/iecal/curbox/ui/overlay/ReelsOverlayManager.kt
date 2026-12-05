@@ -4,6 +4,8 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
 import android.graphics.PixelFormat
+import android.os.Handler
+import android.os.Looper
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
@@ -13,30 +15,43 @@ import android.view.WindowManager.LayoutParams
 import neth.iecal.curbox.data.models.ReelCounterOverlayConfig
 import neth.iecal.curbox.databinding.OverlayUsageStatBinding
 
+/**
+ * The short-form video counter.
+ *
+ * The view is attached once and kept attached; what the person sees is a flash: [showFor] brings it
+ * up, hides it again after [FLASH_MS], and nothing else decides visibility. The previous version tied
+ * visibility to whether a reel was currently detected, which left it on screen for a whole session
+ * and left it permanently invisible whenever the overlay manager got stuck.
+ */
 class ReelsOverlayManager(private val context: Context) {
 
     private var overlayView: View? = null
     var binding: OverlayUsageStatBinding? = null
     var isOverlayVisible = false
+        private set
     private var windowManager: WindowManager? = null
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var hideRunnable: Runnable? = null
 
     var reelsScrolledThisSession = 0
 
     @SuppressLint("InlinedApi")
-    fun startDisplaying(config: ReelCounterOverlayConfig = ReelCounterOverlayConfig(), isVisible: Boolean = true) {
+    fun startDisplaying(
+        config: ReelCounterOverlayConfig = ReelCounterOverlayConfig(),
+        isVisible: Boolean = false
+    ) {
         if (overlayView != null || isOverlayVisible) return
 
-        binding = OverlayUsageStatBinding.inflate(LayoutInflater.from(context))
-        isOverlayVisible = true
-        overlayView = binding?.root
+        val inflated = OverlayUsageStatBinding.inflate(LayoutInflater.from(context))
+        val root = inflated.root
 
         val r = (config.bgColor shr 16) and 0xFF
         val g = (config.bgColor shr 8) and 0xFF
         val b = config.bgColor and 0xFF
         val alpha = (config.bgOpacity * 255 / 100)
 
-        binding?.root?.setBackgroundColor(Color.argb(alpha, r, g, b))
-        binding?.reelCounter?.apply {
+        root.setBackgroundColor(Color.argb(alpha, r, g, b))
+        inflated.reelCounter.apply {
             visibility = View.VISIBLE
             text = reelsScrolledThisSession.toString()
             textSize = config.textSize
@@ -47,8 +62,7 @@ class ReelsOverlayManager(private val context: Context) {
             ))
             this.alpha = config.textOpacity / 100f
         }
-        binding?.timeElapsedTxt?.visibility = View.GONE
-        setCounterVisible(isVisible)
+        inflated.timeElapsedTxt.visibility = View.GONE
 
         val dm = context.resources.displayMetrics
         val screenWidth = dm.widthPixels
@@ -70,36 +84,82 @@ class ReelsOverlayManager(private val context: Context) {
             layoutInDisplayCutoutMode = LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         }
 
-        windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-        windowManager?.addView(overlayView, layoutParams)
+        val manager = context.getSystemService(Context.WINDOW_SERVICE) as? WindowManager
+        if (manager == null) return
+        windowManager = manager
 
-        overlayView?.viewTreeObserver?.addOnGlobalLayoutListener(object :
+        // State is only ever set after the window is really there. Setting it first was what left a
+        // failed add blocking every later attempt for the rest of the service run.
+        try {
+            manager.addView(root, layoutParams)
+        } catch (_: Throwable) {
+            overlayView = null
+            binding = null
+            isOverlayVisible = false
+            windowManager = null
+            return
+        }
+        overlayView = root
+        binding = inflated
+        isOverlayVisible = true
+        setCounterVisible(isVisible)
+
+        root.viewTreeObserver?.addOnGlobalLayoutListener(object :
             ViewTreeObserver.OnGlobalLayoutListener {
             override fun onGlobalLayout() {
-                overlayView?.viewTreeObserver?.removeOnGlobalLayoutListener(this)
-                val vw = overlayView?.width ?: 0
-                val vh = overlayView?.height ?: 0
+                root.viewTreeObserver?.removeOnGlobalLayoutListener(this)
+                val vw = root.width
+                val vh = root.height
                 layoutParams.x = ((screenWidth * config.positionX) - vw / 2f)
                     .toInt().coerceIn(0, (screenWidth - vw).coerceAtLeast(0))
                 layoutParams.y = ((screenHeight * config.positionY) - vh / 2f)
                     .toInt().coerceIn(0, (screenHeight - vh).coerceAtLeast(0))
                 try {
-                    windowManager?.updateViewLayout(overlayView, layoutParams)
+                    windowManager?.updateViewLayout(root, layoutParams)
                 } catch (_: Exception) {}
             }
         })
+    }
+
+    /** Bring the counter up and hide it again after [durationMs]. One swipe, one flash. */
+    fun showFor(durationMs: Long = FLASH_MS) {
+        if (!isOverlayVisible) return
+        cancelHide()
+        setCounterVisible(true)
+        val runnable = Runnable { setCounterVisible(false) }
+        hideRunnable = runnable
+        mainHandler.postDelayed(runnable, durationMs)
+    }
+
+    fun hideNow() {
+        cancelHide()
+        setCounterVisible(false)
     }
 
     fun setCounterVisible(isVisible: Boolean) {
         binding?.root?.alpha = if (isVisible) 1f else 0f
     }
 
+    private fun cancelHide() {
+        hideRunnable?.let { mainHandler.removeCallbacks(it) }
+        hideRunnable = null
+    }
+
     fun removeOverlay() {
-        if (overlayView != null && windowManager != null) {
-            windowManager?.removeView(overlayView)
+        cancelHide()
+        val view = overlayView
+        try {
+            if (view != null && windowManager != null) windowManager?.removeView(view)
+        } catch (_: Throwable) {
+        } finally {
             overlayView = null
             binding = null
             isOverlayVisible = false
         }
+    }
+
+    companion object {
+        /** How long the counter stays on screen after a swipe. */
+        const val FLASH_MS = 3_000L
     }
 }

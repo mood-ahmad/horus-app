@@ -1,92 +1,160 @@
 package neth.iecal.curbox.blockers
 
+import android.content.Context
+import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 /**
- * The last few hundred detection decisions, kept in memory only.
+ * Why the counter did or did not move.
  *
- * A counter that does not move is impossible to diagnose from the outside: the decision is made from
- * window geometry, pager text and paging behaviour, none of which is visible to the person using the
- * app. This keeps the decision for each event, with the reason, so the in-app report can show exactly
- * why a page was counted or skipped. Nothing here is written to disk and nothing leaves the device.
+ * The accessibility service runs in its own process (`:app_blocker_service` in the manifest), so an
+ * in-memory buffer would always read as empty from the settings screen. Every decision therefore goes
+ * to a rolling log file, and the counter's current state to a status file, both in the app's files
+ * directory, which both processes share.
+ *
+ * Each line names the signal that decided it - a script token, an index move, geometry with a word
+ * change, or nothing - plus the values behind the decision, so a device can be diagnosed without
+ * guessing. Nothing leaves the device unless the person copies it out.
  */
 object ReelDiagnostics {
 
-    data class Entry(
-        val atMs: Long,
-        val packageName: String,
-        val eventType: String,
-        val fullScreen: Boolean,
-        val pagerFound: Boolean,
-        val wordCount: Int,
-        val streak: Int,
-        val token: String?,
+    const val LOG_FILE = "reel_diagnostics.log"
+    const val STATUS_FILE = "reel_diagnostics_status.txt"
+
+    /** Newest lines kept in the log file. */
+    const val MAX_LOG_LINES = 400
+
+    private const val MAX_LOG_BYTES = 96 * 1024L
+
+    /** The same skip repeated inside this window is one line, not a flood. */
+    const val THROTTLE_MS = 2_000L
+
+    @Volatile
+    private var appContext: Context? = null
+
+    @Volatile
+    private var lastKey: String? = null
+
+    @Volatile
+    private var lastAtMs = 0L
+
+    /** One decision about one event. */
+    data class Decision(
         val counted: Boolean,
         val amount: Int,
+        /** script-index, script-scroll+text, behaviour-index, behaviour-scroll+text, or none. */
+        val signal: String,
+        val index: Int,
+        val words: Int,
+        val distance: Double,
+        val streak: Int,
+        val pageSerial: Int,
+        val fullScreen: Boolean,
+        val pagerFound: Boolean,
         val reason: String
     )
 
-    const val CAPACITY = 200
+    fun init(context: Context) {
+        if (appContext == null) appContext = context.applicationContext
+    }
 
-    private val entries = ArrayDeque<Entry>(CAPACITY)
-
-    @Synchronized
     fun record(
         packageName: String,
         eventType: String,
-        fullScreen: Boolean,
-        pagerFound: Boolean,
-        wordCount: Int,
-        streak: Int,
-        token: String?,
-        counted: Boolean,
-        amount: Int,
-        reason: String
+        decision: Decision,
+        nowMs: Long = System.currentTimeMillis()
     ) {
-        if (entries.size >= CAPACITY) entries.removeFirst()
-        entries.addLast(
-            Entry(
-                atMs = System.currentTimeMillis(),
-                packageName = packageName,
-                eventType = eventType,
-                fullScreen = fullScreen,
-                pagerFound = pagerFound,
-                wordCount = wordCount,
-                streak = streak,
-                token = token,
-                counted = counted,
-                amount = amount,
-                reason = reason
-            )
-        )
+        val context = appContext ?: return
+        val key = packageName + "|" + decision.counted + "|" + decision.reason
+        if (!decision.counted && key == lastKey && nowMs - lastAtMs < THROTTLE_MS) return
+        lastKey = key
+        lastAtMs = nowMs
+        appendLine(File(context.filesDir, LOG_FILE), formatLine(nowMs, packageName, eventType, decision))
     }
 
-    @Synchronized
-    fun snapshot(): List<Entry> = entries.toList()
-
-    @Synchronized
-    fun clear() = entries.clear()
-
-    /** Oldest first, one decision per line. */
-    fun format(entries: List<Entry>): String {
-        if (entries.isEmpty()) return "No decisions recorded yet."
-        val time = SimpleDateFormat("HH:mm:ss", Locale.US)
-        return entries.joinToString("\n") { entry ->
-            val decision = if (entry.counted) "counted +${entry.amount}" else "skipped"
-            buildString {
-                append(time.format(Date(entry.atMs))).append("  ")
-                append(entry.packageName).append("  ")
-                append(entry.eventType).append("  ")
-                append("full=").append(entry.fullScreen).append("  ")
-                append("pager=").append(entry.pagerFound).append("  ")
-                append("words=").append(entry.wordCount).append("  ")
-                append("streak=").append(entry.streak).append("  ")
-                append("token=").append(entry.token ?: "-").append("  ")
-                append(decision).append("  ")
-                append('(').append(entry.reason).append(')')
-            }
+    fun writeStatus(status: Map<String, String>) {
+        val context = appContext ?: return
+        val text = status.entries.joinToString("\n") { entry ->
+            entry.key + "=" + entry.value.replace('\n', ' ')
+        } + "\n"
+        try {
+            File(context.filesDir, STATUS_FILE).writeText(text)
+        } catch (_: Throwable) {
         }
     }
+
+    fun readStatus(context: Context): Map<String, String> =
+        parseStatus(readText(File(context.filesDir, STATUS_FILE)))
+
+    fun readLog(context: Context): String =
+        readText(File(context.filesDir, LOG_FILE))
+
+    fun clear(context: Context) {
+        try {
+            File(context.filesDir, LOG_FILE).delete()
+        } catch (_: Throwable) {
+        }
+        lastKey = null
+        lastAtMs = 0L
+    }
+
+    fun formatLine(
+        atMs: Long,
+        packageName: String,
+        eventType: String,
+        decision: Decision
+    ): String {
+        val time = SimpleDateFormat("HH:mm:ss", Locale.US).format(Date(atMs))
+        val head = if (decision.counted) "counted +" + decision.amount else "skip"
+        val distance = String.format(Locale.US, "%.2f", decision.distance)
+        return buildString {
+            append(time).append("  ")
+            append(packageName).append("  ")
+            append(eventType).append("  ")
+            append(head)
+            append("  signal=").append(decision.signal)
+            append(" index=").append(decision.index)
+            append(" words=").append(decision.words)
+            append(" distance=").append(distance)
+            append(" streak=").append(decision.streak)
+            append(" serial=").append(decision.pageSerial)
+            append(" full=").append(decision.fullScreen)
+            append(" pager=").append(decision.pagerFound)
+            append("  ").append(decision.reason)
+        }
+    }
+
+    /** Parses the `key=value` status file. Lines without a key are ignored. */
+    fun parseStatus(text: String): Map<String, String> {
+        val result = LinkedHashMap<String, String>()
+        for (line in text.lineSequence()) {
+            val at = line.indexOf('=')
+            if (at <= 0) continue
+            result[line.substring(0, at).trim()] = line.substring(at + 1).trim()
+        }
+        return result
+    }
+
+    /** Keeps only the newest [MAX_LOG_LINES] lines. */
+    fun trim(lines: List<String>): List<String> =
+        if (lines.size <= MAX_LOG_LINES) lines else lines.takeLast(MAX_LOG_LINES)
+
+    private fun appendLine(file: File, line: String) {
+        try {
+            file.appendText(line + "\n")
+            if (file.length() > MAX_LOG_BYTES) {
+                file.writeText(trim(file.readLines()).joinToString("\n") + "\n")
+            }
+        } catch (_: Throwable) {
+        }
+    }
+
+    private fun readText(file: File): String =
+        try {
+            if (file.exists()) file.readText() else ""
+        } catch (_: Throwable) {
+            ""
+        }
 }

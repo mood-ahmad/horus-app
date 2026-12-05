@@ -60,6 +60,7 @@ class ReelBehaviorDetector(context: Context) {
     private val lastCheckAt = HashMap<String, Long>()
     private val lastOutput = HashMap<String, ReelBehaviorEngine.Output>()
     private val seenEventTypes = HashMap<String, MutableSet<Int>>()
+    private val lastIndexSeen = HashMap<String, Int>()
     private val metrics = context.resources.displayMetrics
 
     fun detect(event: AccessibilityEvent, root: AccessibilityNodeInfo, pkg: String): ReelDetection? {
@@ -69,13 +70,16 @@ class ReelBehaviorDetector(context: Context) {
         val isScroll = event.eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED
         seenEventTypes.getOrPut(pkg) { HashSet() }.add(event.eventType)
 
-        // Throttle: content changes between pages only need an occasional re-check.
+        // Throttle: content changes between pages only need an occasional re-check. A moved page
+        // index is never throttled, because that is the one signal that is certainly a new page.
         val last = lastCheckAt[pkg] ?: 0L
         val cached = lastOutput[pkg]
-        if (!isScroll && cached != null && now - last < RECHECK_MS) {
+        val indexMoved = event.fromIndex >= 0 && lastIndexSeen[pkg] != null && event.fromIndex != lastIndexSeen[pkg]
+        if (!isScroll && !indexMoved && cached != null && now - last < RECHECK_MS) {
             return cached.toDetection()
         }
         lastCheckAt[pkg] = now
+        if (event.fromIndex >= 0) lastIndexSeen[pkg] = event.fromIndex
 
         val width = metrics.widthPixels
         val height = metrics.heightPixels
@@ -128,19 +132,55 @@ class ReelBehaviorDetector(context: Context) {
         return output.toDetection()
     }
 
-    private fun ReelBehaviorEngine.Output.toDetection(): ReelDetection? =
-        if (active && comparator != null) {
-            ReelDetection(
-                comparator = comparator,
-                pagesBeforeConfirm = pagesBeforeConfirm,
-                fullScreen = fullScreen,
-                pagerFound = pagerFound,
-                wordCount = wordCount,
-                streak = streak
+    /**
+     * One detection for one event. Reported whenever a pager is on screen, confirmed or not: the
+     * counter needs the first page of a session, while [comparator] stays null until the engine
+     * trusts the pager so the blocker cannot act early.
+     */
+    private fun ReelBehaviorEngine.Output.toDetection(): ReelDetection? {
+        if (!fullScreen || !pagerFound) return null
+        return ReelDetection(
+            comparator = comparator,
+            pagesBeforeConfirm = pagesBeforeConfirm,
+            fullScreen = fullScreen,
+            pagerFound = pagerFound,
+            wordCount = wordCount,
+            streak = streak,
+            pageAdvanced = pageAdvanced,
+            signal = signal,
+            index = index,
+            wordDistance = distance,
+            pageSerial = pageSerial,
+            confirmed = active
+        )
+    }
+
+    /**
+     * The same engine, fed by a shipped script instead of by geometry. The script has already found
+     * the reel surface, so the page decision is the index or the words, never the geometry.
+     */
+    fun observeScripted(event: AccessibilityEvent, pkg: String, comparator: String): ReelBehaviorEngine.Output {
+        val engine = engines.getOrPut(pkg) { ReelBehaviorEngine() }
+        return engine.observe(
+            ReelBehaviorEngine.Observation(
+                nowMs = System.currentTimeMillis(),
+                isScrollEvent = event.eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED,
+                isVertical = isVerticalOrUnknown(event),
+                fullScreen = true,
+                pagerVisible = true,
+                words = tokenize(comparator),
+                index = event.fromIndex
             )
-        } else {
-            null
+        )
+    }
+
+    private fun tokenize(text: String): Set<String> {
+        val words = HashSet<String>()
+        text.lowercase().split(NON_WORD).forEach { word ->
+            if (word.length >= 2 && words.size < MAX_WORDS) words.add(word)
         }
+        return words
+    }
 
     private fun isVerticalOrUnknown(event: AccessibilityEvent): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return true
@@ -182,7 +222,7 @@ class ReelBehaviorDetector(context: Context) {
             if (visited++ > MAX_TEXT_NODES || depth > MAX_DEPTH || words.size >= MAX_WORDS) return
             if (node.isVisibleToUser) {
                 listOfNotNull(node.text?.toString(), node.contentDescription?.toString()).forEach { s ->
-                    s.lowercase().split(NON_WORD).filter { it.length >= 2 }.forEach { words.add(it) }
+                    words.addAll(tokenize(s))
                 }
             }
             for (i in 0 until node.childCount) {
@@ -194,7 +234,7 @@ class ReelBehaviorDetector(context: Context) {
     }
 
     private companion object {
-        const val RECHECK_MS = 1500L
+        const val RECHECK_MS = 700L
         const val MAX_NODES = 600
         const val MAX_TEXT_NODES = 150
         const val MAX_WORDS = 200

@@ -298,15 +298,22 @@ class ReelCounterFragment : Fragment() {
     }
 
     /**
-     * Why the counter did or did not move. Shows, per supported app, whether the package resolves and
-     * what its label is, then the last [ReelDiagnostics.CAPACITY] detection decisions with the reason
-     * each was counted or skipped. Nothing leaves the device unless the person copies it out.
+     * Why the counter did or did not move. Per supported app, whether the package resolves and what
+     * its label is; then the counter's own state; then the last [ReelDiagnostics.MAX_LOG_LINES]
+     * decisions, each naming the signal that decided it and the values behind it.
+     *
+     * The log is a file, not memory: the accessibility service runs in its own process, so an
+     * in-memory buffer read from this screen would always be empty.
      */
     private fun showReelDiagnostics() {
         val context = requireContext()
+        val status = ReelDiagnostics.readStatus(context)
+        val log = ReelDiagnostics.readLog(context)
+        val now = System.currentTimeMillis()
+
         val report = buildString {
-            append("Reel diagnostics  ")
-            append(SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(Date()))
+            append("Reel counter diagnostics ")
+            append(SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date(now)))
             append("\n\n")
 
             append("Supported apps (")
@@ -317,31 +324,56 @@ class ReelCounterFragment : Fragment() {
                 append("  ").append(pkg).append("  ")
                 val info = resolution.applicationInfo
                 if (info == null) {
-                    append("not resolved  ")
+                    append("not resolved ")
                     append(resolution.error ?: "unknown error")
                 } else {
                     append("resolved")
                     val label = try {
                         info.loadLabel(context.packageManager).toString()
                     } catch (t: Throwable) {
-                        append("  label threw ").append(t.javaClass.simpleName)
+                        append(" label threw ").append(t.javaClass.simpleName)
                         null
                     }
-                    if (label != null) append("  \"").append(label).append('"')
-                    append("  profile=").append(resolution.profileLabel ?: "this one")
+                    if (label != null) append(" \"").append(label).append('"')
+                    append(" profile=").append(resolution.profileLabel ?: "this one")
                 }
                 append('\n')
             }
+            append('\n')
 
-            append("\nDetection decisions (last ")
-            append(ReelDiagnostics.CAPACITY)
-            append(")\n")
-            append(ReelDiagnostics.format(ReelDiagnostics.snapshot()))
+            append("Counter state, from the accessibility service\n")
+            if (status.isEmpty()) {
+                append("  NO STATUS FILE. The service has not run since this build was installed, so the\n")
+                append("  counter cannot draw. Toggle the accessibility service off and on, then retry.\n")
+            } else {
+                append("  today's count: ").append(status["todayCount"] ?: "?").append('\n')
+                append("  switch: ").append(if (status["switchOn"] == "true") "ON" else "OFF").append('\n')
+                append("  checkpoints: ").append(status["checkpointsEnabled"] ?: "?")
+                append(" every ").append(status["checkpointInterval"] ?: "?").append('\n')
+                append("  flash: ").append(status["flashMs"] ?: "?").append(" ms\n")
+                append("  position: x=").append(status["positionX"] ?: "?")
+                append(" y=").append(status["positionY"] ?: "?").append('\n')
+                append("  overlay attached: ").append(status["overlayAttached"] ?: "?").append('\n')
+                append("  last decision: ").append(status["lastDecision"] ?: "none").append('\n')
+                val updated = status["updatedAtMs"]?.toLongOrNull() ?: 0L
+                if (updated > 0L) {
+                    val minutes = (now - updated) / 60_000L
+                    append("  snapshot age: ")
+                    append(if (minutes <= 0L) "just now" else minutes.toString() + " min old")
+                    append('\n')
+                }
+            }
+            append('\n')
+
+            append("Decisions (oldest first, up to ")
+            append(ReelDiagnostics.MAX_LOG_LINES)
+            append(" lines)\n")
+            append(log.ifBlank { "  nothing recorded yet - the service has not seen a reel event\n" })
         }
-        showCopyableReport(report)
+        showCopyableReport(report) { ReelDiagnostics.clear(context) }
     }
 
-    private fun showCopyableReport(report: String) {
+    private fun showCopyableReport(report: String, clearAction: () -> Unit) {
         val context = requireContext()
         val textView = TextView(context).apply {
             text = report
@@ -358,7 +390,7 @@ class ReelCounterFragment : Fragment() {
                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                 clipboard.setPrimaryClip(ClipData.newPlainText("Horus reel diagnostics", report))
             }
-            .setNeutralButton(R.string.reel_diagnostics_clear) { _, _ -> ReelDiagnostics.clear() }
+            .setNeutralButton(R.string.reel_diagnostics_clear) { _, _ -> clearAction() }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
     }

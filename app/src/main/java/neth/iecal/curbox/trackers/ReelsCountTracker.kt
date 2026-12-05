@@ -11,7 +11,6 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.provider.Settings
-import android.util.LruCache
 import android.view.accessibility.AccessibilityEvent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -30,12 +29,21 @@ import neth.iecal.curbox.services.BaseBlockingService
 import neth.iecal.curbox.ui.overlay.ReelsOverlayManager
 import neth.iecal.curbox.utils.TimeTools
 
-
-
+/**
+ * Counts one swipe as one reel and flashes the counter for three seconds.
+ *
+ * The page decision is not made here: [ReelDetection.pageAdvanced] comes from the shared behaviour
+ * engine, which every supported app feeds, so a script token and a Facebook geometry page arrive the
+ * same way. This class only decides whether that page counts (cooldown), keeps today's total, and
+ * shows the counter.
+ */
 class ReelsCountTracker {
 
     companion object {
         const val INTENT_ACTION_REFRESH_REEL_COUNTER = "neth.iecal.curbox.refresh.reel_counter"
+
+        /** Floor between two counted pages, so one swipe settling twice cannot count twice. */
+        private const val COUNT_COOLDOWN_MS = 300L
     }
 
     private lateinit var service: BaseBlockingService
@@ -52,11 +60,13 @@ class ReelsCountTracker {
     private var lastDateStr = TimeTools.getCurrentDate()
     private var reelCountedCallback: (String) -> Unit = {}
 
-
-    private val lastDynamicText = mutableMapOf<String, String>()
-    private val seenReelsCache = mutableMapOf<String, LruCache<String, Boolean>>()
-
+    private val lastCountAtMs = mutableMapOf<String, Long>()
     private var ignored = listOf<String>()
+
+    // Diagnostics only.
+    private var lastDecisionText = "none"
+    private var lastCountAtMsAny = 0L
+
     fun setup(
         service: BaseBlockingService,
         overlayManager: ReelsOverlayManager,
@@ -66,6 +76,7 @@ class ReelsCountTracker {
         this.overlayManager = overlayManager
         crashLogger = CrashLogger(service)
         reelCountedCallback = onReelCounted
+        ReelDiagnostics.init(service)
 
         ignored = listOf("com.android.systemui",
             service.packageName,
@@ -79,8 +90,9 @@ class ReelsCountTracker {
                 overlayConfig = settings.reelCounterOverlayConfig
                 postOverlayUpdate {
                     overlayManager.binding?.reelCounter?.text = todayCount.toString()
-                    overlayManager.setCounterVisible(shouldShowCounter())
+                    if (!shouldShowCounter()) overlayManager.hideNow()
                 }
+                publishStatus()
             }
         }
 
@@ -91,6 +103,7 @@ class ReelsCountTracker {
             } catch (_: Exception) {
                 todayCount = 0
             }
+            publishStatus()
         }
     }
 
@@ -100,133 +113,89 @@ class ReelsCountTracker {
             val pkg = ev.packageName?.toString() ?: return
             if (ignored.contains(pkg)) return
 
-            val dynamicComparator = reelDetection?.comparator
             val data = reelData[pkg]
-
-            if (data != null) {
-                if (dynamicComparator == null) {
-                    lastDynamicText.remove(pkg)
-                    hideReelCounter()
-                    record(pkg, ev, reelDetection, false, 0, "no reel detected")
-                    return
+            if (data == null) {
+                if (overlayManager.isOverlayVisible) {
+                    postOverlayUpdate { overlayManager.removeOverlay() }
                 }
-                if ((ev.eventType and data.eventType) == 0) {
-                    record(pkg, ev, reelDetection, false, 0, "event type not in this app's mask")
-                    return
-                }
-                if (Settings.canDrawOverlays(service) && !overlayManager.isOverlayVisible) {
-                    postOverlayUpdate {
-                        if (!overlayManager.isOverlayVisible) {
-                            overlayManager.reelsScrolledThisSession = todayCount
-                            overlayManager.startDisplaying(overlayConfig, shouldShowCounter())
-                        }
-                    }
-                }
-
-                val decision = checkForReelProgression(
-                    pkg,
-                    dynamicComparator,
-                    data.deduplicateComparators,
-                    data.initialComparator,
-                    reelDetection.pagesBeforeConfirm
-                )
-                record(pkg, ev, reelDetection, decision.counted, decision.amount, decision.reason)
-            } else if (overlayManager.isOverlayVisible) {
-                postOverlayUpdate { overlayManager.removeOverlay() }
                 return
             }
 
+            val detection = reelDetection
+            if (detection == null || !detection.pagerFound) {
+                hideReelCounter()
+                record(
+                    pkg,
+                    ev,
+                    ReelDiagnostics.Decision(
+                        counted = false,
+                        amount = 0,
+                        signal = "none",
+                        index = detection?.index ?: -1,
+                        words = detection?.wordCount ?: 0,
+                        distance = detection?.wordDistance ?: 0.0,
+                        streak = detection?.streak ?: 0,
+                        pageSerial = detection?.pageSerial ?: 0,
+                        fullScreen = detection?.fullScreen ?: false,
+                        pagerFound = false,
+                        reason = "not on a reel pager"
+                    )
+                )
+                return
+            }
 
+            ensureOverlay()
+            val decision = countIfPageAdvanced(pkg, detection)
+            record(pkg, ev, decision)
         } catch (error: Exception) {
             crashLogger.logNonFatalError(error)
         }
     }
 
-    /** What the counter decided about one event, kept so the diagnostics report can explain it. */
-    private data class Decision(val counted: Boolean, val amount: Int, val reason: String)
+    /**
+     * One page, one count. No retro-crediting: the engine reports every page as it happens, so the
+     * counter never has to make up for the pages it waited through.
+     */
+    private fun countIfPageAdvanced(pkg: String, detection: ReelDetection): ReelDiagnostics.Decision {
+        val signal = (if (detection.fromScript) "script-" else "behaviour-") + detection.signal
+        fun decision(counted: Boolean, amount: Int, reason: String) = ReelDiagnostics.Decision(
+            counted = counted,
+            amount = amount,
+            signal = signal,
+            index = detection.index,
+            words = detection.wordCount,
+            distance = detection.wordDistance,
+            streak = detection.streak,
+            pageSerial = detection.pageSerial,
+            fullScreen = detection.fullScreen,
+            pagerFound = detection.pagerFound,
+            reason = reason
+        )
 
-    private fun checkForReelProgression(
-        pkg: String,
-        currentText: String,
-        deduplicateComparators: Boolean,
-        initialComparator: String?,
-        pagesBeforeConfirm: Int
-    ): Decision {
-        if (currentText.trim().isBlank()) {
-            if (!initialComparator.isNullOrBlank() && lastDynamicText[pkg].isNullOrEmpty()) {
-                lastDynamicText[pkg] = initialComparator
-            }
-            return Decision(false, 0, "empty token while the page loads")
+        if (!detection.pageAdvanced) return decision(false, 0, "no page advance")
+
+        val now = System.currentTimeMillis()
+        val last = lastCountAtMs[pkg] ?: 0L
+        if (now - last < COUNT_COOLDOWN_MS) {
+            return decision(false, 0, "cooldown " + (now - last) + "ms")
         }
-
-        val previousText = lastDynamicText[pkg] ?: ""
-        if (currentText == previousText) return Decision(false, 0, "same token as the last event")
-
-        val isSubstantialChange = isSubstantialTextChange(currentText, previousText)
-
-        // The engine only starts reporting a token once it has confirmed, and its confirming token
-        // carries the pages it paged through while it was still deciding. Those are real reels the
-        // user watched, so they are counted on that first token instead of lost.
-        val amount = when {
-            pagesBeforeConfirm > 0 && previousText.isEmpty() -> pagesBeforeConfirm
-            previousText.isNotEmpty() && isSubstantialChange -> 1
-            else -> 0
-        }
-
-        var counted = 0
-        var reason = when {
-            amount > 0 && pagesBeforeConfirm > 0 && previousText.isEmpty() ->
-                "first token of the session, credited the pages the engine waited through"
-            amount > 0 -> "page changed"
-            previousText.isEmpty() -> "first token of the session"
-            else -> "content not different enough"
-        }
-
-        if (amount > 0) {
-            if (!deduplicateComparators) {
-                onReelCounted(pkg, amount)
-                counted = amount
-            } else {
-                val appCache = seenReelsCache.getOrPut(pkg) { LruCache(50) }
-                if (appCache.get(currentText) == null) {
-                    onReelCounted(pkg, amount)
-                    appCache.put(currentText, true)
-                    counted = amount
-                } else {
-                    reason = "dedupe cache hit for this token"
-                }
-            }
-        }
-
-        if (isSubstantialChange || currentText.length > previousText.length) {
-            lastDynamicText[pkg] = currentText
-        }
-        return Decision(counted > 0, counted, reason)
+        lastCountAtMs[pkg] = now
+        onReelCounted(pkg, 1)
+        return decision(true, 1, "page advanced")
     }
 
-    private fun record(
-        pkg: String,
-        event: AccessibilityEvent,
-        detection: ReelDetection?,
-        counted: Boolean,
-        amount: Int,
-        reason: String
-    ) {
+    private fun record(pkg: String, event: AccessibilityEvent, decision: ReelDiagnostics.Decision) {
+        lastDecisionText = decision.signal + " " + decision.reason
+        if (decision.counted) lastCountAtMsAny = System.currentTimeMillis()
         try {
             ReelDiagnostics.record(
                 packageName = pkg,
                 eventType = AccessibilityEvent.eventTypeToString(event.eventType),
-                fullScreen = detection?.fullScreen ?: false,
-                pagerFound = detection?.pagerFound ?: false,
-                wordCount = detection?.wordCount ?: 0,
-                streak = detection?.streak ?: 0,
-                token = detection?.comparator,
-                counted = counted,
-                amount = amount,
-                reason = reason
+                decision = decision
             )
         } catch (_: Exception) {
         }
+        publishStatus()
     }
 
     fun getTodayCount(): Int = todayCount
@@ -243,13 +212,12 @@ class ReelsCountTracker {
         overlayManager.reelsScrolledThisSession = todayCount
 
         postOverlayUpdate {
-            val shouldShow = shouldShowCounter()
-            if (shouldShow) {
-                overlayManager.binding?.reelCounter?.apply {
-                    text = todayCount.toString()
-                }
+            overlayManager.binding?.reelCounter?.text = todayCount.toString()
+            if (shouldShowCounter()) {
+                overlayManager.showFor()
+            } else {
+                overlayManager.hideNow()
             }
-            overlayManager.setCounterVisible(shouldShow)
         }
 
         scope.launch {
@@ -293,8 +261,20 @@ class ReelsCountTracker {
         try { service.unregisterReceiver(refreshReceiver) } catch (_: Exception) {}
     }
 
+    /** Attach the counter if it is not attached yet. It starts hidden; the flash brings it up. */
+    private fun ensureOverlay() {
+        if (overlayManager.isOverlayVisible) return
+        if (!Settings.canDrawOverlays(service)) return
+        postOverlayUpdate {
+            if (!overlayManager.isOverlayVisible) {
+                overlayManager.reelsScrolledThisSession = todayCount
+                overlayManager.startDisplaying(overlayConfig, false)
+            }
+        }
+    }
+
     private fun hideReelCounter() {
-        postOverlayUpdate { overlayManager.setCounterVisible(false) }
+        postOverlayUpdate { overlayManager.hideNow() }
     }
 
     private fun shouldShowCounter(): Boolean =
@@ -310,52 +290,22 @@ class ReelsCountTracker {
         }
     }
 
-    private fun isSubstantialTextChange(currentText: String, previousText: String): Boolean {
-        if (currentText.isEmpty() || previousText.isEmpty()) return true
-
-        fun countWords(text: String, wordCounts: HashMap<String, Int>) {
-            val len = text.length
-            var start = -1
-            for (i in 0 until len) {
-                if (text[i].isWhitespace()) {
-                    if (start != -1) {
-                        val word = text.substring(start, i)
-                        wordCounts[word] = wordCounts.getOrDefault(word, 0) + 1
-                        start = -1
-                    }
-                } else {
-                    if (start == -1) start = i
-                }
-            }
-            if (start != -1) {
-                val word = text.substring(start, len)
-                wordCounts[word] = wordCounts.getOrDefault(word, 0) + 1
-            }
-        }
-
-        val currentWords = HashMap<String, Int>()
-        val previousWords = HashMap<String, Int>()
-        
-        countWords(currentText, currentWords)
-        countWords(previousText, previousWords)
-
-        if (currentWords.isEmpty() || previousWords.isEmpty()) return true
-
-        var intersectionSize = 0
-        var totalSmaller = 0
-        
-        val smallerMap = if (currentWords.size < previousWords.size) currentWords else previousWords
-        val largerMap = if (currentWords.size < previousWords.size) previousWords else currentWords
-
-        for ((word, count) in smallerMap) {
-            totalSmaller += count
-            val largerCount = largerMap[word] ?: 0
-            intersectionSize += minOf(count, largerCount)
-        }
-
-        if (totalSmaller == 0) return true
-
-        val overlapRatio = intersectionSize.toFloat() / totalSmaller
-        return overlapRatio < 0.90f
+    private fun publishStatus() {
+        ReelDiagnostics.writeStatus(
+            linkedMapOf(
+                "updatedAtMs" to System.currentTimeMillis().toString(),
+                "todayCount" to todayCount.toString(),
+                "switchOn" to isOnDisplayCounter.toString(),
+                "checkpointsEnabled" to overlayConfig.checkpointsEnabled.toString(),
+                "checkpointInterval" to overlayConfig.checkpointInterval.toString(),
+                "positionX" to overlayConfig.positionX.toString(),
+                "positionY" to overlayConfig.positionY.toString(),
+                "flashMs" to ReelsOverlayManager.FLASH_MS.toString(),
+                "overlayAttached" to overlayManager.isOverlayVisible.toString(),
+                "ignoredPackages" to ignored.joinToString(","),
+                "lastDecision" to lastDecisionText,
+                "lastCountAtMs" to lastCountAtMsAny.toString()
+            )
+        )
     }
 }
