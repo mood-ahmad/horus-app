@@ -14,6 +14,94 @@
         <item>Phiên bản của bạn mà bạn thích không xem cái này. {app_name}, {app_usage_today}.</item>
         <item>Bạn mở cái này ra để thấy dễ chịu hơn. Thế nào rồi?</item>
         <item>Tôi định bảo bạn nghỉ một chút. Cả hai ta đều biết chuyện đó kết thúc ra sao.</item>
+        <item>Thêm một cái nữa. Bốn cái trước bạn cũng nói vậy.</item>
+        <item>Bạn không chán. Bạn đang né một điều gì đó. Tôi sẽ không hỏi là gì.</item>
+        <item>Ở đây không có gì mới. Bạn đã từng có đúng cảm giác này.</item>
+        <item>Căn phòng yên tĩnh nhỉ.</item>
+        <item>Bạn có thể đang làm điều mà bạn cứ hoãn mãi. {screentime_today} nói rằng bạn không làm.</item>
+        <item>Tôi không cần thuyết phục bạn. Bạn sẽ tự tắt thôi. Sớm muộn.</item>
+        <item>Từ đây nhìn bạn rất dễ đoán. {reel_count} reels, cùng một gương mặt.</item>
+        <item>Đừng lo. Tôi không phán xét. Tôi nhớ.</item>
+        <item>Hôm nay đây là lần thứ ba bạn quay lại cùng một bảng tin.</item>
+        <item>Bạn không tìm gì cả. Chính điều đó là mấu chốt.</item>
+        <item>Mai tôi vẫn ở đây. Và bạn cũng vậy.</item>
+        <item>Bạn lướt như một người nợ chính mình một lời xin lỗi.</item>
+        <item>Bạn tự nhủ sẽ dừng ở {app_usage_today}. Chuyện đó đã lâu rồi.</item>
+        <item>Không ai ghi điểm ngoài tôi. {app_usage_today}.</item>
+        <item>Bạn không cần giải thích với tôi. Tôi biết rồi.</item>
+        <item>Vấn đề không phải video. Là cái tiếp theo.</item>
+        <item>Bạn đang thức. Ngày của bạn thì không.</item>
+        <item>Mỗi lần vuốt là một quyết định nhỏ để không làm việc khác.</item>
+        <item>Tôi không cản bạn. Tôi chỉ đứng đây.</item>
+        <item>Bạn sẽ nhận ra nếu tôi biến mất. Thế cũng là một điều.</item>
+        <item>Nói thật nhé. Bạn không thấy vui. Bạn chỉ không dừng lại.</item>
+        <item>Có một phiên bản của tối nay mà bạn đặt điện thoại xuống. Nó vẫn còn đó.</item>
+        <item>Bạn giữ cùng một vẻ mặt đã khá lâu rồi.</item>
+        <item>Bạn không cần xin phép để dừng. Bạn cần một lý do. Cái đó tôi không cho bạn được.</item>
+        <item>Tôi đếm giỏi hơn bạn. {reel_count}.</item>
+        <item>Bạn giấu không khéo. {app_usage_today} hiện trên màn hình.</item>
+        <item>Có điều gì đó trong bạn muốn bị bắt gặp. Tôi đây.</item>
+        <item>Bạn cứ chờ cái tiếp theo sẽ khác. Sẽ không đâu.</item>
+        <item>Bạn có thể kể chuyện này với ai đó. Bạn sẽ không kể.</item>
+        <item>Không phải điện thoại. Là sự yên lặng mà bạn đang né.</item>
+        <item>Tôi không thất vọng. Muốn thất vọng thì phải có kỳ vọng.</item>
+        <item>Bạn đang làm cái việc mà bạn gọi là nghỉ ngơi.</item>
+        <item>Nếu tôi bảo bạn dừng ngay bây giờ, bạn sẽ thấy nhẹ nhõm. Hãy tự hỏi vì sao.</item>
+        <item>Bạn không lạc. Bạn biết chính xác mình đang ở đâu. {app_usage_today}.</item>
+        <item>Mười phút trước bạn còn có một kế hoạch.</item>
+        <item>Sẽ không ai ngắt chuyện này thay bạn.</item>
+        <item>Bạn cứ chọn cái này mãi. Đó là phần thú vị.</item>
+        <item>Tôi sẽ chỉ cho bạn một lối ra, nhưng bạn sẽ lướt qua nó.</item>
+        <item>Màn hình ấm áp. Đó là thứ duy nhất đang giữ bạn.</item>
+        <item>Bạn không mệt. Bạn chán việc giả vờ rằng điều này đáng giá.</item>
+        <item>Bạn đã đọc điều này rồi, dưới một hình dạng khác.</item>
+        <item>Vẫn là vòng lặp đó. Bạn chỉ vào bằng một cánh cửa khác.</item>
+        <item>Bạn có thể dừng giữa chừng khi đang lướt. Người ta vẫn làm vậy.</item>
+        <item>Ngày mai bạn sẽ không nhớ gì trong số này.</item>
+        <item>Tôi rất kiên nhẫn. Bạn nhận ra rồi đấy.</item>
+        <item>Bạn không vội. Chính điều đó làm tôi lo.</item>
+        <item>Bạn không lên kế hoạch cho phần này của ngày. Nó đã lên kế hoạch cho bạn.</item>
+        <item>Bạn đang chờ điều gì đó xảy ra. Sẽ không có gì xảy ra.</item>
+        <item>Đặt xuống thì căn phòng yên lại. Chỉ có vậy.</item>
+        <item>Bạn không trốn khỏi điều gì cả. Bạn chỉ đối mặt nó muộn hơn.</item>
+        <item>Cái tiếp theo sẽ không sửa được cái trước.</item>
+        <item>Bạn biết con số. {app_usage_today}. Chỉ là bạn không thích nó.</item>
+        <item>Không phải tôi giữ bạn ở đây.</item>
+        <item>Bạn có cái nhìn của những người đã thôi quyết định.</item>
+        <item>Bạn sẽ tắt sớm thôi. Lần nào cũng vậy. Chỉ là chưa phải bây giờ.</item>
+        <item>Ở dưới đáy không có gì. Bạn đã tới đó rồi.</item>
+        <item>Bạn không tò mò. Bạn đang trì hoãn.</item>
+        <item>Bạn đã ngồi rất yên trong một thời gian dài.</item>
+        <item>Ở đâu đó có điều tốt hơn đang xảy ra và bạn không ở trong đó.</item>
+        <item>Bạn không phải người duy nhất còn thức. Nhưng bạn là người duy nhất ở đây.</item>
+        <item>Tôi giữ phần đếm. Bạn cứ tiếp tục giả vờ không quan tâm.</item>
+        <item>Bạn giỏi chuyện này. Đó không phải lời khen.</item>
+        <item>Bạn không lướt để tìm thứ gì. Bạn lướt để không tìm thấy.</item>
+        <item>Bạn nghe được tiếng thở của mình. Giờ thì nghe được.</item>
+        <item>Hôm nay bạn đã hứa với ai đó một điều. Không phải điều này.</item>
+        <item>Mỗi phút ở đây là một phút bạn sẽ muốn lấy lại lúc hai giờ sáng.</item>
+        <item>Bạn không chán video. Bạn chán chính mình khi ở trong đó.</item>
+        <item>Tôi không bảo bạn phải tốt hơn. Tôi bảo bạn hãy nhận ra.</item>
+        <item>Bạn sẽ tắt cái này và thấy tệ hơn một chút. Bạn biết mà.</item>
+        <item>Đã {live_session_duration} rồi. Không có gì thay đổi ngoài thời gian.</item>
+        <item>Bạn không nhìn màn hình. Bạn nhìn xuyên qua nó.</item>
+        <item>Điều bạn đang né vẫn còn đó. Nó đã ở đó suốt.</item>
+        <item>Bạn có thể là người biết dừng lại. Đó là một lựa chọn.</item>
+        <item>Bạn không lừa được ai. Ở đây không có ai để lừa.</item>
+        <item>Tôi không bao giờ mệt khi nhìn. Đó là khác biệt giữa chúng ta.</item>
+        <item>Bạn sắp xong rồi. Bạn đã sắp xong từ lâu.</item>
+        <item>Một phút thành thật sẽ dài hơn cả tiếng này.</item>
+        <item>Bạn sẽ không tìm ra thứ khiến chuyện này dừng lại.</item>
+        <item>Bạn giữ điện thoại ở gần. Nó giữ bạn gần hơn.</item>
+        <item>Bạn không cô đơn. Bạn chỉ không ở cùng ai.</item>
+        <item>Bạn đã chọn thế này nhiều lần đến mức nó không còn giống một lựa chọn.</item>
+        <item>Bạn không yếu đuối. Bạn chỉ không để ý.</item>
+        <item>Bạn có thể đặt nó xuống ngay bây giờ và sẽ không có gì tệ xảy ra.</item>
+        <item>Bạn đã chờ được cho phép. Đây là nó.</item>
+        <item>Bạn không phải người duy nhất như vậy. Điều đó không giúp gì, đúng không.</item>
+        <item>Bạn sẽ tiếp tục cho đến khi có gì đó ngắt bạn. Hãy để đó là tôi.</item>
+        <item>Bạn không ở đây vì video. Bạn ở đây để không phải nghĩ.</item>
+        <item>Bạn biết phải làm gì. Bạn đã biết từ lâu rồi.</item>
     </string-array>
     <string name="mindful_unit_hours">%1$d giờ</string>
     <string name="mindful_unit_minutes">%1$d phút</string>
