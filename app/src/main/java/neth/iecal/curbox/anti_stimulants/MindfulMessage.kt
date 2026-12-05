@@ -130,8 +130,19 @@ class MindfulMessage {
         } else {
             mainScope.launch { overlayManager.removeOverlay() }
             scheduleJob = mainScope.launch {
+                var firstInVisit = true
                 while (true) {
-                    delay(MindfulMessageSchedule.nextGapMs(dayCounter.count()))
+                    // Opening a supported app always brings the first message after exactly five
+                    // minutes, whatever the person is doing in it. Only the later gaps are drawn
+                    // from the narrowing band.
+                    delay(
+                        if (firstInVisit) {
+                            MindfulMessageSchedule.OPEN_DELAY_MS
+                        } else {
+                            MindfulMessageSchedule.nextGapMs(dayCounter.count())
+                        }
+                    )
+                    firstInVisit = false
                     if (!Settings.canDrawOverlays(service)) continue
                     dayCounter.increment()
                     overlayManager.startDisplaying(pkg, config, appGroups)

@@ -4,15 +4,18 @@ import kotlin.math.pow
 import kotlin.random.Random
 
 /**
- * Timing of the mindful message. Nothing here is a fixed interval: every gap is drawn fresh from a
- * band that narrows as the day goes on.
+ * Timing of the mindful message.
  *
- * Gap number n (0 for the first appearance of the day) is drawn uniformly from
+ * The first message after opening a supported app is exactly [OPEN_DELAY_MS] later, with no jitter,
+ * whatever the person is doing in the app. Every later gap in that visit is drawn fresh from a band
+ * that narrows as the day goes on: gap number n is drawn uniformly from
  *   [max(FLOOR_LOW, 5 min * 0.72^n), max(FLOOR_HIGH, 10 min * 0.72^n)]
- * so the first gap is 5 to 10 minutes and the band converges to 45 to 90 seconds after about six
- * appearances. The overlay then stays up for a random 8 to 14 seconds.
+ * so the band converges to 45 to 90 seconds after about six appearances. The overlay then stays up
+ * for a random 8 to 14 seconds.
  */
 object MindfulMessageSchedule {
+    /** First message of a visit, measured from the app coming to the foreground. */
+    const val OPEN_DELAY_MS = 5 * 60_000L
     const val FIRST_LOW_MS = 5 * 60_000L
     const val FIRST_HIGH_MS = 10 * 60_000L
     const val FLOOR_LOW_MS = 45_000L

@@ -9,6 +9,8 @@ class MindfulMessageScheduleTest {
     @Test
     fun firstGapIsFiveToTenMinutes() {
         assertEquals(300_000L to 600_000L, MindfulMessageSchedule.gapBand(0))
+        // The first message of a visit is the fixed five minutes, not a band.
+        assertEquals(300_000L, MindfulMessageSchedule.OPEN_DELAY_MS)
         repeat(50) {
             val g = MindfulMessageSchedule.nextGapMs(0, Random(it))
             assertTrue(g in 300_000L..600_000L)
