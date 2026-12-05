@@ -12,9 +12,14 @@ package neth.iecal.curbox.blockers
 class ReelBehaviorEngine(
     /** Pages needed before the engine trusts itself. A learned signature lowers it to one. */
     private val pagesToConfirm: Int = 3,
+    /** Floor between two counted pages, so one fast swipe cannot count twice. */
     private val minPageGapMs: Long = 350L,
-    private val pendingWindowMs: Long = 1500L,
-    private val maxStreakGapMs: Long = 60_000L,
+    /**
+     * How long after a scroll event a page change is still credited to that swipe. Reel pagers report
+     * the scroll before the new page has drawn its text, and content can settle for a while, so this
+     * has to be generous.
+     */
+    private val pendingWindowMs: Long = 4000L,
     private val idleResetMs: Long = 10 * 60_000L
 ) {
 
@@ -31,7 +36,17 @@ class ReelBehaviorEngine(
         val index: Int
     )
 
-    data class Output(val active: Boolean, val comparator: String?, val justConfirmed: Boolean = false)
+    data class Output(
+        val active: Boolean,
+        val comparator: String?,
+        val justConfirmed: Boolean = false,
+        /**
+         * Pages the engine paged through while it was still unconfirmed. Only the output that
+         * confirms carries it, so a caller counting reels can credit them instead of silently
+         * losing the first pages of every session.
+         */
+        val pagesBeforeConfirm: Int = 0
+    )
 
     /** Set by the caller when an on-device learned signature matches the current pager. */
     var learnedMatch: Boolean = false
@@ -42,10 +57,19 @@ class ReelBehaviorEngine(
     private var lastPageAt = 0L
     private var streak = 0
     private var pageSerial = 0
+
+    /**
+     * Bumped every time the engine starts over, and part of the comparator token. Without it the
+     * token restarts at page one in every session, and a caller deduplicating on the token drops the
+     * later session's first pages as repeats.
+     */
+    private var sessionSerial = 1
+
     var isActive = false
         private set
 
     fun reset() {
+        sessionSerial++
         lastWords = null
         lastIndex = -1
         pendingScrollAt = 0L
@@ -65,14 +89,24 @@ class ReelBehaviorEngine(
         if (o.isScrollEvent && o.isVertical) pendingScrollAt = o.nowMs
 
         var justConfirmed = false
+        var pagesBeforeConfirm = 0
         val previous = lastWords
         if (previous == null) {
             lastWords = o.words
             lastIndex = o.index
         } else {
-            val pending = pendingScrollAt != 0L && o.nowMs - pendingScrollAt <= pendingWindowMs
-            if (pending && (lastPageAt == 0L || o.nowMs - lastPageAt >= minPageGapMs) && pageChanged(previous, o)) {
-                streak = if (lastPageAt != 0L && o.nowMs - lastPageAt > maxStreakGapMs) 1 else streak + 1
+            val recentScroll = pendingScrollAt != 0L && o.nowMs - pendingScrollAt <= pendingWindowMs
+            // The pager can report the new page without any scroll event reaching us, so a moved
+            // index is a page change on its own.
+            val indexMoved = o.index >= 0 && lastIndex >= 0 && o.index != lastIndex
+            if (
+                (recentScroll || indexMoved) &&
+                (lastPageAt == 0L || o.nowMs - lastPageAt >= minPageGapMs) &&
+                pageChanged(previous, o)
+            ) {
+                // A long watch before the next swipe is the normal way people use a reel pager, so a
+                // long gap no longer breaks the streak; leaving the pager or idling does.
+                streak++
                 pageSerial++
                 lastPageAt = o.nowMs
                 lastWords = o.words
@@ -82,16 +116,21 @@ class ReelBehaviorEngine(
                 if (!isActive && streak >= needed) {
                     isActive = true
                     justConfirmed = true
+                    pagesBeforeConfirm = pageSerial
                 }
             }
         }
-        return Output(isActive, if (isActive) "page:$pageSerial" else null, justConfirmed)
+        return Output(
+            active = isActive,
+            comparator = if (isActive) "page:$sessionSerial:$pageSerial" else null,
+            justConfirmed = justConfirmed,
+            pagesBeforeConfirm = pagesBeforeConfirm
+        )
     }
 
     private fun pageChanged(previous: Set<String>, o: Observation): Boolean {
-        if (previous.isEmpty() && o.words.isEmpty()) {
-            return o.index >= 0 && o.index != lastIndex
-        }
+        if (o.index >= 0 && lastIndex >= 0 && o.index != lastIndex) return true
+        if (previous.isEmpty() && o.words.isEmpty()) return false
         return distance(previous, o.words) >= 0.5
     }
 

@@ -19,6 +19,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import neth.iecal.curbox.CrashLogger
+import neth.iecal.curbox.blockers.ReelDetection
 import neth.iecal.curbox.data.db.AppDatabase
 import neth.iecal.curbox.data.db.ReelStatsDao
 import neth.iecal.curbox.data.db.ReelStatsEntity
@@ -92,11 +93,12 @@ class ReelsCountTracker {
         }
     }
 
-    fun onEvent(event: AccessibilityEvent?, dynamicComparator: String?) {
+    fun onEvent(event: AccessibilityEvent?, reelDetection: ReelDetection?) {
         try {
             val pkg = event?.packageName?.toString() ?: return
             if (ignored.contains(pkg)) return
 
+            val dynamicComparator = reelDetection?.comparator
             val data = reelData[pkg]
 
             if (data != null) {
@@ -119,7 +121,8 @@ class ReelsCountTracker {
                     pkg,
                     dynamicComparator,
                     data.deduplicateComparators,
-                    data.initialComparator
+                    data.initialComparator,
+                    reelDetection.pagesBeforeConfirm
                 )
             } else if (overlayManager.isOverlayVisible) {
                 postOverlayUpdate { overlayManager.removeOverlay() }
@@ -136,7 +139,8 @@ class ReelsCountTracker {
         pkg: String,
         currentText: String,
         deduplicateComparators: Boolean,
-        initialComparator: String?
+        initialComparator: String?,
+        pagesBeforeConfirm: Int
     ) {
         if (currentText.trim().isBlank()) {
             if (!initialComparator.isNullOrBlank() && lastDynamicText[pkg].isNullOrEmpty()) {
@@ -149,18 +153,27 @@ class ReelsCountTracker {
         if (currentText != previousText) {
             val isSubstantialChange = isSubstantialTextChange(currentText, previousText)
 
-            if (previousText.isNotEmpty() && isSubstantialChange) {
+            // The engine only starts reporting a token once it has confirmed, and its confirming
+            // token carries the pages it paged through while it was still deciding. Those are real
+            // reels the user watched, so they are counted on that first token instead of lost.
+            val amount = when {
+                pagesBeforeConfirm > 0 && previousText.isEmpty() -> pagesBeforeConfirm
+                previousText.isNotEmpty() && isSubstantialChange -> 1
+                else -> 0
+            }
+
+            if (amount > 0) {
                 if (!deduplicateComparators) {
-                    onReelCounted(pkg)
+                    onReelCounted(pkg, amount)
                 } else {
                     val appCache = seenReelsCache.getOrPut(pkg) { LruCache(50) }
                     if (appCache.get(currentText) == null) {
-                        onReelCounted(pkg)
+                        onReelCounted(pkg, amount)
                         appCache.put(currentText, true)
                     }
                 }
             }
-            
+
             if (isSubstantialChange || currentText.length > previousText.length) {
                 lastDynamicText[pkg] = currentText
             }
@@ -169,14 +182,15 @@ class ReelsCountTracker {
 
     fun getTodayCount(): Int = todayCount
 
-    private fun onReelCounted(packageName: String) {
+    private fun onReelCounted(packageName: String, amount: Int = 1) {
+        if (amount <= 0) return
         val date = TimeTools.getCurrentDate()
         if (date != lastDateStr) {
             todayCount = 0
             lastDateStr = date
         }
-        todayCount++
-        reelCountedCallback(packageName)
+        todayCount += amount
+        repeat(amount) { reelCountedCallback(packageName) }
         overlayManager.reelsScrolledThisSession = todayCount
 
         postOverlayUpdate {

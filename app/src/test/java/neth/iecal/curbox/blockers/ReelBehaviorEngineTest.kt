@@ -35,8 +35,41 @@ class ReelBehaviorEngineTest {
         val third = e.observe(obs(3000, "nine ten eleven twelve"))
         assertTrue(third.active)
         assertTrue(third.justConfirmed)
-        assertEquals("page:3", third.comparator)
-        assertEquals("page:4", e.observe(obs(4000, "red green blue pink")).comparator)
+        assertEquals("page:1:3", third.comparator)
+        assertEquals(3, third.pagesBeforeConfirm)
+        assertEquals("page:1:4", e.observe(obs(4000, "red green blue pink")).comparator)
+    }
+
+    @Test
+    fun watchingOneLongReelThenSwipingStillCounts() {
+        val e = ReelBehaviorEngine()
+        e.observe(obs(0, "a b c d", scroll = false))
+        assertFalse(e.observe(obs(120_000, "e f g h")).active)
+        assertFalse(e.observe(obs(240_000, "i j k l")).active)
+        assertTrue(e.observe(obs(360_000, "m n o p")).active)
+    }
+
+    @Test
+    fun indexMoveWithoutAScrollCountsAsAPage() {
+        val e = ReelBehaviorEngine()
+        e.observe(obs(0, "", scroll = false, index = 0))
+        assertFalse(e.observe(obs(1000, "", scroll = false, index = 1)).active)
+        assertFalse(e.observe(obs(2000, "", scroll = false, index = 2)).active)
+        assertTrue(e.observe(obs(3000, "", scroll = false, index = 3)).active)
+    }
+
+    @Test
+    fun tokenIsUniqueAcrossSessionsSoDedupeCannotSwallowTheNextOne() {
+        val e = ReelBehaviorEngine()
+        e.observe(obs(0, "a b c d", scroll = false))
+        e.observe(obs(1000, "e f g h")); e.observe(obs(2000, "i j k l"))
+        val first = e.observe(obs(3000, "m n o p")).comparator
+        e.observe(obs(4000, "m n o p", fullScreen = false))
+        e.observe(obs(5000, "q r s t", scroll = false))
+        e.observe(obs(6000, "u v w x")); e.observe(obs(7000, "y z aa bb"))
+        val second = e.observe(obs(8000, "cc dd ee ff")).comparator
+        assertTrue(first != null && second != null)
+        assertTrue(first != second)
     }
 
     @Test

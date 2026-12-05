@@ -15,7 +15,12 @@ import neth.iecal.curbox.services.BaseBlockingService
 
 data class ReelDetection(
     val comparator: String,
-    val isInstagramReelOpenedFromDmInbox: Boolean = false
+    val isInstagramReelOpenedFromDmInbox: Boolean = false,
+    /**
+     * Pages the behaviour engine paged through before it confirmed. The counter credits them on the
+     * confirming page so the first reels of a session are not lost.
+     */
+    val pagesBeforeConfirm: Int = 0
 )
 
 // not the cleanest way but okay ig

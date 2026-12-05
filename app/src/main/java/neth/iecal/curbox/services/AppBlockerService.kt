@@ -1093,7 +1093,7 @@ class AppBlockerService : BaseBlockingService() {
                     reelsCountTracker
                         .onEvent(
                             event,
-                            reelComparator
+                            reelDetection
                         )
 
                     reelBlocker

@@ -129,7 +129,11 @@ class ReelBehaviorDetector(context: Context) {
     }
 
     private fun ReelBehaviorEngine.Output.toDetection(): ReelDetection? =
-        if (active && comparator != null) ReelDetection(comparator) else null
+        if (active && comparator != null) {
+            ReelDetection(comparator, pagesBeforeConfirm = pagesBeforeConfirm)
+        } else {
+            null
+        }
 
     private fun isVerticalOrUnknown(event: AccessibilityEvent): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return true
