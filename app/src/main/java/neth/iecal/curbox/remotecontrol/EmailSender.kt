@@ -22,6 +22,13 @@ import javax.mail.internet.MimeMessage
  */
 object EmailSender {
 
+    /**
+     * Why a send did or did not happen, so a caller can tell the person the truth instead of blaming
+     * the network. [NOT_CONFIGURED] means this build has no mail account compiled in; nothing was
+     * attempted and no socket was opened.
+     */
+    enum class SendResult { SENT, NOT_CONFIGURED, FAILED }
+
     private const val TAG = "EmailSender"
 
     private const val SMTP_HOST =
@@ -108,7 +115,7 @@ object EmailSender {
             subject = subject,
             body = body,
             diagnosticType = "LINKS"
-        )
+        ) == SendResult.SENT
     }
 
     /**
@@ -196,7 +203,7 @@ object EmailSender {
             subject = subject,
             body = body,
             diagnosticType = "READY"
-        )
+        ) == SendResult.SENT
     }
 
     /**
@@ -206,7 +213,7 @@ object EmailSender {
     suspend fun sendProtectionRemovalRequest(
         deviceId: String,
         requestId: String
-    ): Boolean = withContext(Dispatchers.IO) {
+    ): SendResult = withContext(Dispatchers.IO) {
         val device =
             DeviceIdentity.getName()
         val short =
@@ -263,7 +270,7 @@ object EmailSender {
             subject = subject,
             body = body,
             diagnosticType = "ALERT"
-        )
+        ) == SendResult.SENT
     }
 
     // -------------------------------------------------------------------------
@@ -272,7 +279,7 @@ object EmailSender {
         subject: String,
         body: String,
         diagnosticType: String
-    ): Boolean = withContext(Dispatchers.IO) {
+    ): SendResult = withContext(Dispatchers.IO) {
 
         val startedAt =
             SystemClock.elapsedRealtime()
@@ -332,7 +339,7 @@ object EmailSender {
                 details = "missing=$missing"
             )
 
-            return@withContext false
+            return@withContext SendResult.NOT_CONFIGURED
         }
 
         var transport: Transport? = null
@@ -503,7 +510,7 @@ object EmailSender {
                     "durationMs=$durationMs"
             )
 
-            true
+            SendResult.SENT
 
         } catch (t: Throwable) {
 
@@ -579,7 +586,7 @@ object EmailSender {
                 )
             }
 
-            false
+            SendResult.FAILED
 
         } finally {
 

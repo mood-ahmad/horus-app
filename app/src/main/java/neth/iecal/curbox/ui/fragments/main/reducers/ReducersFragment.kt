@@ -138,15 +138,25 @@ class ReducersFragment : Fragment() {
             val deviceId = neth.iecal.curbox.remotecontrol.ProtectionRemoval.deviceId(appContext)
             val requestId = neth.iecal.curbox.remotecontrol.ProtectionRemoval.newRequest(appContext)
             viewLifecycleOwner.lifecycleScope.launch {
-                val sent = try {
+                val result = try {
                     neth.iecal.curbox.remotecontrol.EmailSender
                         .sendProtectionRemovalRequest(deviceId, requestId)
                 } catch (_: Throwable) {
-                    false
+                    neth.iecal.curbox.remotecontrol.EmailSender.SendResult.FAILED
+                }
+                // A build with no mail account compiled in cannot send at all, and saying "check the
+                // connection" would send the person to the wrong place.
+                val message = when (result) {
+                    neth.iecal.curbox.remotecontrol.EmailSender.SendResult.SENT ->
+                        R.string.removal_request_sent
+                    neth.iecal.curbox.remotecontrol.EmailSender.SendResult.NOT_CONFIGURED ->
+                        R.string.removal_request_not_configured
+                    neth.iecal.curbox.remotecontrol.EmailSender.SendResult.FAILED ->
+                        R.string.removal_request_failed
                 }
                 android.widget.Toast.makeText(
                     appContext,
-                    if (sent) R.string.removal_request_sent else R.string.removal_request_failed,
+                    message,
                     android.widget.Toast.LENGTH_LONG
                 ).show()
             }

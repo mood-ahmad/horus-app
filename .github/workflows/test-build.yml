@@ -10,7 +10,15 @@ name: Test Build (prerelease asset only)
 #   - reads no email, SMTP, IMAP, relay or command-mail secret. The build runs
 #     with those BuildConfig values empty, exactly like ci.yml does;
 #   - the only secret it uses is BINARIES_TOKEN, to fetch the pinned runtime
-#     and the real signing keystore.
+#     and the real signing keystore;
+#   - never carries mail, command-mail or relay credentials, here or in any
+#     workflow that publishes an asset. Those values are compiled into the APK
+#     as BuildConfig strings, and a published asset can be downloaded by anyone,
+#     so a mail-live build would put Mohamad's real Gmail app password on the
+#     open internet. The protection-removal request needs SMTP to send and the
+#     command mailbox to receive the approval, so it cannot work in a test
+#     build by design: it is tested on the real release only. Do not "fix" that
+#     button by adding secrets to this workflow.
 #
 # Signing with the real keystore is what makes the APK install as an update
 # over the published 1.2.190 and keep saved settings, so the certificate is
