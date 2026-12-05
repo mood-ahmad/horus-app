@@ -36,6 +36,24 @@ class MindfulMessage {
 
         /** ...and at least this often while window events keep arriving, so it is never stale. */
         private const val STATUS_HEARTBEAT_MS = 15_000L
+
+        /**
+         * Packages that can post window events while he sits in an app without him having opened
+         * anything: the Samsung side gesture pad, the Google search box, the assistant.
+         */
+        private val NOISE_PACKAGES = listOf(
+            "android",
+            "com.android.permissioncontroller",
+            "com.google.android.permissioncontroller",
+            "com.samsung.android.sidegesturepad",
+            "com.samsung.android.app.sbrowseredge",
+            "com.samsung.android.service.peoplestripe",
+            "com.google.android.googlequicksearchbox",
+            "com.google.android.apps.googleassistant",
+            "com.google.android.googlequicksearchbox.nga",
+            "com.google.android.apps.search.assistant",
+            "com.google.android.apps.search.assistant.surfaces.voice"
+        )
     }
     private lateinit var service: BaseBlockingService
     private lateinit var overlayManager: MindfulMessageOverlayManager
@@ -47,6 +65,7 @@ class MindfulMessage {
     private lateinit var dayCounter: MindfulMessageDayCounter
     private val mainScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var ignoredpackages = listOf<String>()
+    private var homePkgs = listOf<String>()
 
     // Everything below is only ever read back through MindfulDiagnostics.
     private var setupAtMs = 0L
@@ -97,6 +116,7 @@ class MindfulMessage {
             }
 
             ignoredpackages = computeIgnoredPackages()
+            homePkgs = computeHomePackages()
             ignoredComputedAtMs = System.currentTimeMillis()
 
             scope.launch {
@@ -135,18 +155,39 @@ class MindfulMessage {
     /**
      * The keyboard can be switched while the service runs, and the package that must be ignored is
      * whichever keyboard is current now, not the one that was current at service start.
+     *
+     * The rest sit on top of whatever app he is in: the gesture pad along the screen edge, the search
+     * box behind the home gesture, the assistant. They post window events while he stays in the app
+     * and none of them means he opened another one.
      */
     private fun computeIgnoredPackages(): List<String> = listOf(
         getCurrentKeyboardPackageName(service) ?: "com.google.android.inputmethod.latin",
         service.packageName,
         "com.android.systemui",
         "com.google.android.apps.wellbeing"
-    )
+    ) + NOISE_PACKAGES
+
+    /**
+     * Whatever launcher this phone has, resolved rather than hardcoded so One UI Home, Pixel and a
+     * third party launcher are all covered. A launcher is never a target, so it can never start a
+     * wait, and its content changes are background noise like any other package's. A real press of
+     * home is different: that is a genuine foreground change and does end the visit.
+     */
+    private fun computeHomePackages(): List<String> = try {
+        val intent = android.content.Intent(android.content.Intent.ACTION_MAIN)
+            .addCategory(android.content.Intent.CATEGORY_HOME)
+        service.packageManager.queryIntentActivities(intent, 0)
+            .mapNotNull { it.activityInfo?.packageName }
+            .distinct()
+    } catch (_: Throwable) {
+        emptyList()
+    }
 
     private fun refreshIgnoredPackages() {
         val now = System.currentTimeMillis()
         if (now - ignoredComputedAtMs < IGNORE_LIST_REFRESH_MS) return
         ignoredComputedAtMs = now
+        homePkgs = computeHomePackages()
         val fresh = computeIgnoredPackages()
         if (fresh == ignoredpackages) return
         ignoredpackages = fresh
@@ -163,10 +204,14 @@ class MindfulMessage {
 
         val pkg = event.packageName?.toString() ?: return
         val eventType = eventTypeName(event.eventType)
+        // Only a window state change means a different window came to the front. A content change is
+        // a redraw inside a window that is already there, and a package that is not the app in front
+        // can post one at any time: the launcher, the gesture pad, the search box, a keyboard.
+        val isStateChange = (event.eventType and AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) != 0
 
         // A window change is the moment the ignore list can have moved: a different keyboard, the
         // system UI coming up, another profile. Rebuild it before the decision, not once at startup.
-        if ((event.eventType and AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) != 0) {
+        if (isStateChange) {
             refreshIgnoredPackages()
         }
 
@@ -177,7 +222,11 @@ class MindfulMessage {
         publishStatusIfStale(STATUS_HEARTBEAT_MS)
 
         if (ignoredpackages.contains(pkg)) {
-            MindfulDiagnostics.record(pkg, eventType, "ignored package (keyboard, system UI or Horus)")
+            MindfulDiagnostics.record(
+                pkg,
+                eventType,
+                "ignored package (keyboard, system UI, gesture pad, search box or Horus)"
+            )
             return
         }
         if (currentPkg == pkg) return
@@ -190,11 +239,30 @@ class MindfulMessage {
 
         if (!shouldShowOverlay) {
             if (currentPkg != null) {
+                // Only a genuine foreground change ends a visit. A content change from a package that
+                // is not the app in front is noise, and letting it end the visit is what restarted
+                // the five minutes over and over, so the phrase never got to appear at all.
+                if (!isStateChange) {
+                    MindfulDiagnostics.record(
+                        pkg,
+                        eventType,
+                        "background noise: content change from a package that is not in front; wait kept"
+                    )
+                    return
+                }
                 val left = currentPkg
                 scheduleJob?.cancel()
                 clearWaiting()
                 currentPkg = null
-                MindfulDiagnostics.record(pkg, eventType, "wait cancelled: left $left for a package that is not a target")
+                MindfulDiagnostics.record(
+                    pkg,
+                    eventType,
+                    if (homePkgs.contains(pkg)) {
+                        "wait cancelled: left $left for the home screen"
+                    } else {
+                        "wait cancelled: left $left for $pkg, which is not a target"
+                    }
+                )
                 mainScope.launch { overlayManager.removeOverlay() }
             } else {
                 MindfulDiagnostics.record(
@@ -306,7 +374,8 @@ class MindfulMessage {
                 "lastDrawnAtMs" to lastDrawnAtMs.toString(),
                 "drawCount" to drawCount.toString(),
                 "canDrawOverlays" to canDraw.toString(),
-                "ignoredPackages" to ignoredpackages.joinToString(",")
+                "ignoredPackages" to ignoredpackages.joinToString(","),
+                "homePackages" to homePkgs.joinToString(",")
             )
         )
     }
