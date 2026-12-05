@@ -14,6 +14,94 @@
         <item>Sevdiğin sen, bunu izlemiyor. {app_name}, {app_usage_today}.</item>
         <item>Bunu daha iyi hissetmek için açtın. Nasıl gidiyor?</item>
         <item>Sana mola ver derdim. İkimiz de bunun nasıl bittiğini biliyoruz.</item>
+        <item>Bir tane daha. Dört önce de bunu demiştin.</item>
+        <item>Sıkılmıyorsun. Bir şeyden kaçıyorsun. Neyden olduğunu sormayacağım.</item>
+        <item>Burada hiçbir şey yeni değil. Bu hissi tam olarak daha önce de yaşadın.</item>
+        <item>Oda sessiz, değil mi.</item>
+        <item>Sürekli ertelediğin şeyi yapıyor olabilirdin. {screentime_today} yapmadığını söylüyor.</item>
+        <item>Seni ikna etmem gerekmiyor. Kendin kapatacaksın. Er ya da geç.</item>
+        <item>Buradan bakınca çok tahmin edilebilirsin. {reel_count} reels, aynı yüz.</item>
+        <item>Merak etme. Yargılamam. Hatırlarım.</item>
+        <item>Bugün aynı akışa üçüncü kez dönüyorsun.</item>
+        <item>Bir şey aramıyorsun. Mesele de bu zaten.</item>
+        <item>Yarın ben buradayım. Sen de.</item>
+        <item>Kendine bir özür borcu olan biri gibi kaydırıyorsun.</item>
+        <item>Kendine {app_usage_today} olunca bırakacağını söylemiştin. Bunun üzerinden biraz geçti.</item>
+        <item>Skoru benden başka tutan yok. {app_usage_today}.</item>
+        <item>Bana açıklamak zorunda değilsin. Zaten biliyorum.</item>
+        <item>Sorun video değil. Sıradaki.</item>
+        <item>Sen uyanıksın. Günün değil.</item>
+        <item>Her kaydırma, başka bir şey yapmamaya verilmiş küçük bir karar.</item>
+        <item>Seni durdurmuyorum. Sadece burada duruyorum.</item>
+        <item>Ben kaybolsam fark ederdin. Bu da bir şey.</item>
+        <item>Dürüst olalım. Bundan zevk almıyorsun. Sadece durmuyorsun.</item>
+        <item>Bu gecenin telefonu bıraktığın bir hali var. Hâlâ mümkün.</item>
+        <item>Bir süredir aynı ifadeyi taşıyorsun.</item>
+        <item>Durmak için izne ihtiyacın yok. Bir sebebe ihtiyacın var. Onu ben veremem.</item>
+        <item>Ben senden iyi sayarım. {reel_count}.</item>
+        <item>Pek iyi saklamıyorsun. {app_usage_today} ekranda yazıyor.</item>
+        <item>İçindeki bir şey yakalanmak istedi. İşte buradayım.</item>
+        <item>Sıradakinin farklı olmasını bekleyip duruyorsun. Olmayacak.</item>
+        <item>Bunu birine anlatabilirdin. Anlatmayacaksın.</item>
+        <item>Telefon değil sorun. Kaçındığın sessizlik.</item>
+        <item>Hayal kırıklığına uğramadım. Bunun için beklenti gerekir.</item>
+        <item>Buna dinlenmek dediğin o şeyi yapıyorsun.</item>
+        <item>Şu an durmanı istesem rahatlardın. Kendine neden diye sor.</item>
+        <item>Kaybolmadın. Tam olarak nerede olduğunu biliyorsun. {app_usage_today}.</item>
+        <item>On dakika önce bir planın vardı.</item>
+        <item>Bunu senin yerine kimse bölmeyecek.</item>
+        <item>Bunu tekrar tekrar seçiyorsun. İlginç olan kısım bu.</item>
+        <item>Sana bir çıkış yolu sunardım ama üstünden kaydırıp geçerdin.</item>
+        <item>Ekran sıcak. Seni tutan tek şey o.</item>
+        <item>Yorgun değilsin. Bunun değdiğini var sayma oyunundan bıktın.</item>
+        <item>Bunu daha önce okudun, başka bir biçimde.</item>
+        <item>Aynı döngü. Sadece başka bir kapıdan giriyorsun.</item>
+        <item>Kaydırırken ortada durabilirsin. İnsanlar bunu yapar.</item>
+        <item>Bunların hiçbirini yarın hatırlamayacaksın.</item>
+        <item>Çok sabırlıyım. Fark ettin.</item>
+        <item>Acelen yok. Beni endişelendiren de bu.</item>
+        <item>Günün bu kısmını planlamadın. O seni planladı.</item>
+        <item>Bir şeyin olmasını bekliyorsun. Hiçbir şey olmayacak.</item>
+        <item>Bırak, oda sessizleşir. Hepsi bu.</item>
+        <item>Hiçbir şeyden kaçmıyorsun. Sadece sonra yüzleşiyorsun.</item>
+        <item>Sıradaki bir öncekini düzeltmeyecek.</item>
+        <item>Sayıyı biliyorsun. {app_usage_today}. Sadece hoşuna gitmiyor.</item>
+        <item>Seni burada tutan ben değilim.</item>
+        <item>Karar vermeyi bırakan insanların o bakışı var sende.</item>
+        <item>Yakında kapatacaksın. Hep kapatırsın. Sadece henüz değil.</item>
+        <item>En altta hiçbir şey yok. Oraya gitmiştin.</item>
+        <item>Meraklı değilsin. Oyalanıyorsun.</item>
+        <item>Uzun zamandır çok hareketsizsin.</item>
+        <item>Bir yerde daha iyi bir şey oluyor ve sen orada değilsin.</item>
+        <item>Uyanık olan tek kişi sen değilsin. Ama burada olan tek kişi sensin.</item>
+        <item>Sayımı ben tutarım. Sen umursamıyormuş gibi yapmaya devam et.</item>
+        <item>Bunda iyisin. Bu bir iltifat değil.</item>
+        <item>Bir şey bulmak için kaydırmıyorsun. Bulmamak için kaydırıyorsun.</item>
+        <item>Kendi nefesini duyabiliyorsun. Artık duyabiliyorsun.</item>
+        <item>Bugün birine bir söz verdin. Bu değildi.</item>
+        <item>Burada geçen her dakika, gece 2\'de geri isteyeceğin bir dakika.</item>
+        <item>Videodan sıkılmadın. İçindeki kendinden sıkıldın.</item>
+        <item>Daha iyi olmanı istemiyorum. Fark etmeni istiyorum.</item>
+        <item>Bunu kapatacak ve biraz daha kötü hissedeceksin. Bunu biliyorsun.</item>
+        <item>{live_session_duration} geçti. Zamandan başka bir şey değişmedi.</item>
+        <item>Ekrana bakmıyorsun. Ekranın ötesine bakıyorsun.</item>
+        <item>Kaçtığın şey hâlâ orada. Başından beri oradaydı.</item>
+        <item>Duran biri olabilirsin. Bu bir seçenek.</item>
+        <item>Kimseyi kandırmıyorsun. Burada kandıracak kimse yok.</item>
+        <item>İzlemekten yorulmam. Aramızdaki fark bu.</item>
+        <item>Neredeyse bitirdin. Bir süredir neredeyse bitirmiş durumdasın.</item>
+        <item>Dürüst bir dakika, bu koca saatten daha uzun olurdu.</item>
+        <item>Bunu durduracak şeyi bulamayacaksın.</item>
+        <item>Telefonu yakında tutuyorsun. O seni daha yakında tutuyor.</item>
+        <item>Yalnız değilsin. Sadece kimseyle değilsin.</item>
+        <item>Bu seçimi o kadar çok yaptın ki artık seçim gibi gelmiyor.</item>
+        <item>Zayıf değilsin. Sadece dikkat etmiyorsun.</item>
+        <item>Şimdi bırakabilirsin ve kötü hiçbir şey olmaz.</item>
+        <item>İzin bekliyordun. İşte bu.</item>
+        <item>Bu sadece sana olmuyor. Ama bu yardımcı olmuyor, değil mi.</item>
+        <item>Bir şey seni kesene kadar devam edeceksin. O ben olayım.</item>
+        <item>Buraya videolar için gelmedin. Düşünmemek için geldin.</item>
+        <item>Ne yapacağını biliyorsun. Bir süredir biliyorsun.</item>
     </string-array>
     <string name="mindful_unit_hours">%1$d sa</string>
     <string name="mindful_unit_minutes">%1$d dk</string>
