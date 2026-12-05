@@ -1,7 +1,7 @@
 name: Test Build (prerelease asset only)
 
 # Builds a signed test APK for Mohamad's phone and publishes it ONLY as an
-# asset on its own prerelease tag, test-build-<run number>.
+# asset on its own prerelease tag, test-build-<build number>.
 #
 # Hard limits, by design:
 #   - never writes to mood-ahmad/mhmdahmd, so /dl/horus.apk, dl/version.json
@@ -21,6 +21,10 @@ on:
     inputs:
       confirm_test_build:
         description: 'Type test to confirm a test-only prerelease build'
+        required: true
+        default: ''
+      build_number:
+        description: 'Build number for versionName/versionCode, e.g. 198. Must be above 190.'
         required: true
         default: ''
 
@@ -52,13 +56,22 @@ jobs:
         shell: bash
         env:
           CONFIRM: ${{ inputs.confirm_test_build }}
+          BUILD_NUMBER: ${{ inputs.build_number }}
         run: |
           set -euo pipefail
           if [ "$CONFIRM" != "test" ]; then
             echo "FAIL: type 'test' in confirm_test_build to run this workflow."
             exit 1
           fi
-          echo "PASS: test build confirmed"
+          if ! printf '%s' "$BUILD_NUMBER" | grep -Eq '^[0-9]+$'; then
+            echo "FAIL: build_number must be a whole number, got '$BUILD_NUMBER'."
+            exit 1
+          fi
+          if [ "$BUILD_NUMBER" -le 190 ]; then
+            echo "FAIL: build_number $BUILD_NUMBER is not above the published 190."
+            exit 1
+          fi
+          echo "PASS: test build confirmed for 1.2.$BUILD_NUMBER"
 
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -223,9 +236,18 @@ jobs:
           # Deliberately no email, SMTP, IMAP, relay or command-mail values.
           # They default to empty in build.gradle.kts, so the build is identical
           # in shape to the ci.yml build.
+          BUILD_NUMBER: ${{ inputs.build_number }}
           BUILD_TIMESTAMP: ${{ github.run_id }}
         run: |
           set -euo pipefail
+
+          # GITHUB_RUN_NUMBER counts runs of THIS workflow, so on a fresh workflow
+          # it starts at 1 and would give versionName 1.2.1 / versionCode 100001,
+          # below the installed app. build.gradle.kts reads the build number from
+          # GITHUB_RUN_NUMBER, so the operator's build_number is exported over it.
+          export GITHUB_RUN_NUMBER="$BUILD_NUMBER"
+          echo "Building 1.2.$BUILD_NUMBER (versionCode $((100000 + BUILD_NUMBER)))"
+
           ./gradlew assembleFdroidDebug --stacktrace
 
       - name: Locate unsigned APK
@@ -283,10 +305,11 @@ jobs:
           APKSIGNER: ${{ steps.android_tools.outputs.apksigner }}
           ZIPALIGN: ${{ steps.android_tools.outputs.zipalign }}
           APK_PATH: ${{ steps.unsigned_apk.outputs.apk_path }}
+          BUILD_NUMBER: ${{ inputs.build_number }}
         run: |
           set -euo pipefail
 
-          VERSION="1.2.${GITHUB_RUN_NUMBER}"
+          VERSION="1.2.${BUILD_NUMBER}"
           OUT="horus-test-${VERSION}.apk"
 
           "$ZIPALIGN" -p -f 4 "$APK_PATH" curbox-aligned-debug.apk
@@ -355,10 +378,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           APK: ${{ steps.sign.outputs.signed_apk }}
+          BUILD_NUMBER: ${{ inputs.build_number }}
         run: |
           set -euo pipefail
 
-          TAG="test-build-${GITHUB_RUN_NUMBER}"
+          TAG="test-build-${BUILD_NUMBER}"
 
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "FAIL: release $TAG already exists; refusing to modify it."
@@ -402,10 +426,11 @@ jobs:
         shell: bash
         env:
           APK: ${{ steps.sign.outputs.signed_apk }}
+          BUILD_NUMBER: ${{ inputs.build_number }}
         run: |
           set -euo pipefail
 
-          TAG="test-build-${GITHUB_RUN_NUMBER}"
+          TAG="test-build-${BUILD_NUMBER}"
           {
             echo "### Test build published as a prerelease"
             echo
