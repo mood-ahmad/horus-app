@@ -1760,6 +1760,9 @@
     <string name="select_apps_import_from_group">── Import from Group ──</string>
     <string name="select_apps_custom_hint">com.real.android.app</string>
     <string name="select_apps_unavailable">Unavailable</string>
+    <string name="mindful_diagnostics_title">Mindful diagnostics</string>
+    <string name="mindful_diagnostics_copy">Copy</string>
+    <string name="mindful_diagnostics_clear">Clear log</string>
     <string name="reel_diagnostics_title">Reel diagnostics</string>
     <string name="reel_diagnostics_copy">Copy</string>
     <string name="reel_diagnostics_clear">Clear log</string>

@@ -27,6 +27,15 @@ class MindfulMessage {
          */
         const val ADD_NEW_INTENT = "neth.iecal.curbox.ACTION_NEW_INTENT"
         private const val TARGET_EVENTS_MASK = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED or AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
+
+        /** The ignore list is rebuilt at most this often while window changes arrive. */
+        private const val IGNORE_LIST_REFRESH_MS = 1_000L
+
+        /** The status file is rewritten at most this often, so a busy screen cannot thrash the disk. */
+        private const val STATUS_PUBLISH_MS = 500L
+
+        /** ...and at least this often while window events keep arriving, so it is never stale. */
+        private const val STATUS_HEARTBEAT_MS = 15_000L
     }
     private lateinit var service: BaseBlockingService
     private lateinit var overlayManager: MindfulMessageOverlayManager
@@ -38,6 +47,19 @@ class MindfulMessage {
     private lateinit var dayCounter: MindfulMessageDayCounter
     private val mainScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var ignoredpackages = listOf<String>()
+
+    // Everything below is only ever read back through MindfulDiagnostics.
+    private var setupAtMs = 0L
+    private var setupError: String? = null
+    private var ignoredComputedAtMs = 0L
+    private var lastPublishMs = 0L
+    private var lastEventPkg: String? = null
+    private var lastEventType: String? = null
+    private var lastEventAtMs = 0L
+    private var waitingPkg: String? = null
+    private var waitingUntilMs = 0L
+    private var lastDrawnAtMs = 0L
+    private var drawCount = 0
 
     private val activeIntents = mutableMapOf<String, Pair<String, Long>>()
     private val intentReceiver = object : android.content.BroadcastReceiver() {
@@ -55,29 +77,44 @@ class MindfulMessage {
     @SuppressLint("UnspecifiedRegisterReceiverFlag")
     fun setup(service: BaseBlockingService) {
         this.service = service
-        this.overlayManager = MindfulMessageOverlayManager(service)
-        this.dayCounter = MindfulMessageDayCounter(service)
+        MindfulDiagnostics.init(service)
+        setupAtMs = System.currentTimeMillis()
+        setupError = null
+        MindfulDiagnostics.record(service.packageName, "setup", "service setup started")
 
+        try {
+            this.overlayManager = MindfulMessageOverlayManager(service)
+            this.dayCounter = MindfulMessageDayCounter(service)
 
-        val filter = IntentFilter().apply {
-            addAction(ADD_NEW_INTENT)
-        }
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            service.registerReceiver(intentReceiver, filter, RECEIVER_EXPORTED)
-        } else {
-            service.registerReceiver(intentReceiver, filter)
-        }
-
-        ignoredpackages = listOf(getCurrentKeyboardPackageName(service) ?: "com.google.android.inputmethod.latin",
-            service.packageName,
-            "com.android.systemui",
-            "com.google.android.apps.wellbeing")
-        scope.launch {
-            service.dataStoreManager.settings.collectLatest { settings ->
-                config = settings.mindfulMessageConfig
-                appGroups = settings.blockedAppGroups
+            val filter = IntentFilter().apply {
+                addAction(ADD_NEW_INTENT)
             }
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                service.registerReceiver(intentReceiver, filter, RECEIVER_EXPORTED)
+            } else {
+                service.registerReceiver(intentReceiver, filter)
+            }
+
+            ignoredpackages = computeIgnoredPackages()
+            ignoredComputedAtMs = System.currentTimeMillis()
+
+            scope.launch {
+                service.dataStoreManager.settings.collectLatest { settings ->
+                    config = settings.mindfulMessageConfig
+                    appGroups = settings.blockedAppGroups
+                    publishStatus()
+                }
+            }
+            MindfulDiagnostics.record(service.packageName, "setup", "service setup finished")
+            publishStatus(force = true)
+        } catch (t: Throwable) {
+            // Left uninitialised, this is the silent-death path: the service keeps running, the
+            // counter keeps drawing, and the phrase can never appear. Say so where it can be read.
+            setupError = t.javaClass.simpleName + " " + (t.message ?: "")
+            MindfulDiagnostics.record(service.packageName, "setup", "SETUP FAILED: $setupError")
+            publishStatus(force = true)
+            throw t
         }
     }
 
@@ -95,27 +132,80 @@ class MindfulMessage {
         return fresh
     }
 
+    /**
+     * The keyboard can be switched while the service runs, and the package that must be ignored is
+     * whichever keyboard is current now, not the one that was current at service start.
+     */
+    private fun computeIgnoredPackages(): List<String> = listOf(
+        getCurrentKeyboardPackageName(service) ?: "com.google.android.inputmethod.latin",
+        service.packageName,
+        "com.android.systemui",
+        "com.google.android.apps.wellbeing"
+    )
+
+    private fun refreshIgnoredPackages() {
+        val now = System.currentTimeMillis()
+        if (now - ignoredComputedAtMs < IGNORE_LIST_REFRESH_MS) return
+        ignoredComputedAtMs = now
+        val fresh = computeIgnoredPackages()
+        if (fresh == ignoredpackages) return
+        ignoredpackages = fresh
+        MindfulDiagnostics.record(
+            service.packageName,
+            "ignore-list",
+            "rebuilt: " + fresh.joinToString(",")
+        )
+        publishStatus(force = true)
+    }
+
     fun onEvent(event: AccessibilityEvent?) {
         if (event == null || (event.eventType and TARGET_EVENTS_MASK) == 0) return
 
         val pkg = event.packageName?.toString() ?: return
+        val eventType = eventTypeName(event.eventType)
 
-        if(ignoredpackages.contains(event.packageName.toString()) || currentPkg == event.packageName.toString()) return
+        // A window change is the moment the ignore list can have moved: a different keyboard, the
+        // system UI coming up, another profile. Rebuild it before the decision, not once at startup.
+        if ((event.eventType and AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) != 0) {
+            refreshIgnoredPackages()
+        }
+
+        lastEventPkg = pkg
+        lastEventType = eventType
+        lastEventAtMs = System.currentTimeMillis()
+        // Keep the snapshot's "last window event" fresh without writing on every content change.
+        publishStatusIfStale(STATUS_HEARTBEAT_MS)
+
+        if (ignoredpackages.contains(pkg)) {
+            MindfulDiagnostics.record(pkg, eventType, "ignored package (keyboard, system UI or Horus)")
+            return
+        }
+        if (currentPkg == pkg) return
 
         activeIntents.entries.removeIf { System.currentTimeMillis() > it.value.second }
 
         val activeIntent = activeIntents[pkg]
-        val shouldShowOverlay = activeIntent != null || (config.isActive && config.effectiveSelectedApps(::installedSupported).contains(pkg))
+        val targets = config.effectiveSelectedApps(::installedSupported)
+        val shouldShowOverlay = activeIntent != null || (config.isActive && targets.contains(pkg))
 
         if (!shouldShowOverlay) {
             if (currentPkg != null) {
+                val left = currentPkg
                 scheduleJob?.cancel()
+                clearWaiting()
                 currentPkg = null
+                MindfulDiagnostics.record(pkg, eventType, "wait cancelled: left $left for a package that is not a target")
                 mainScope.launch { overlayManager.removeOverlay() }
+            } else {
+                MindfulDiagnostics.record(
+                    pkg,
+                    eventType,
+                    if (!config.isActive) "skipped: Mindful Messages is off" else "skipped: not a target app"
+                )
             }
+            publishStatus()
             return
         }
-        if (pkg == currentPkg) return
 
         // Entering a targeted app. Leaving one cancels its pending appearance, so only time spent
         // inside a targeted app counts toward the next gap.
@@ -123,6 +213,7 @@ class MindfulMessage {
         currentPkg = pkg
         if (activeIntent != null) {
             val displayConfig = config.copy(messages = neth.iecal.curbox.utils.LocalizedContext.forApp(service).getString(neth.iecal.curbox.R.string.mindful_intent_overlay, activeIntent.first))
+            MindfulDiagnostics.record(pkg, eventType, "intent overlay: $currentPkg")
             mainScope.launch {
                 overlayManager.removeOverlay()
                 if (Settings.canDrawOverlays(service)) overlayManager.startDisplaying(pkg, displayConfig, appGroups)
@@ -135,22 +226,89 @@ class MindfulMessage {
                     // Opening a supported app always brings the first message after exactly five
                     // minutes, whatever the person is doing in it. Only the later gaps are drawn
                     // from the narrowing band.
-                    delay(
-                        if (firstInVisit) {
-                            MindfulMessageSchedule.OPEN_DELAY_MS
-                        } else {
-                            MindfulMessageSchedule.nextGapMs(dayCounter.count())
-                        }
-                    )
+                    val waitMs = if (firstInVisit) {
+                        MindfulMessageSchedule.OPEN_DELAY_MS
+                    } else {
+                        MindfulMessageSchedule.nextGapMs(dayCounter.count())
+                    }
                     firstInVisit = false
-                    if (!Settings.canDrawOverlays(service)) continue
+                    waitingPkg = pkg
+                    waitingUntilMs = System.currentTimeMillis() + waitMs
+                    MindfulDiagnostics.record(pkg, "timer", "waiting " + (waitMs / 1000L) + "s for the next message")
+                    publishStatus(force = true)
+                    delay(waitMs)
+                    clearWaiting()
+                    if (!Settings.canDrawOverlays(service)) {
+                        MindfulDiagnostics.record(pkg, "draw", "not drawn: Display over other apps is off")
+                        publishStatus(force = true)
+                        continue
+                    }
                     dayCounter.increment()
                     overlayManager.startDisplaying(pkg, config, appGroups)
-                    delay(MindfulMessageSchedule.displayMs())
+                    drawCount += 1
+                    lastDrawnAtMs = System.currentTimeMillis()
+                    val shownMs = MindfulMessageSchedule.displayMs()
+                    MindfulDiagnostics.record(pkg, "draw", "drawn for " + (shownMs / 1000L) + "s")
+                    publishStatus(force = true)
+                    delay(shownMs)
                     overlayManager.removeOverlay()
                 }
             }
         }
+        publishStatus()
+    }
+
+    private fun clearWaiting() {
+        waitingPkg = null
+        waitingUntilMs = 0L
+    }
+
+    private fun eventTypeName(eventType: Int): String = when {
+        (eventType and AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) != 0 -> "WINDOW_STATE_CHANGED"
+        (eventType and AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) != 0 -> "WINDOW_CONTENT_CHANGED"
+        else -> "type=" + eventType
+    }
+
+    private fun publishStatusIfStale(intervalMs: Long) {
+        if (System.currentTimeMillis() - lastPublishMs < intervalMs) return
+        publishStatus(force = true)
+    }
+
+    /**
+     * Everything the diagnostics screen shows about the service side. Rewritten whenever the state
+     * that matters changes, throttled so a busy app cannot turn it into a write loop.
+     */
+    private fun publishStatus(force: Boolean = false) {
+        val now = System.currentTimeMillis()
+        if (!force && now - lastPublishMs < STATUS_PUBLISH_MS) return
+        lastPublishMs = now
+        val targets = config.effectiveSelectedApps(::installedSupported)
+        val canDraw = try {
+            Settings.canDrawOverlays(service)
+        } catch (_: Throwable) {
+            false
+        }
+        MindfulDiagnostics.writeStatus(
+            linkedMapOf(
+                "updatedAtMs" to now.toString(),
+                "setupAtMs" to setupAtMs.toString(),
+                "setupError" to (setupError ?: "none"),
+                "overlayReady" to ::overlayManager.isInitialized.toString(),
+                "dayCounterReady" to ::dayCounter.isInitialized.toString(),
+                "isActive" to config.isActive.toString(),
+                "targets" to targets.joinToString(","),
+                "currentPkg" to (currentPkg ?: "none"),
+                "waitingPkg" to (waitingPkg ?: "none"),
+                "waitingUntilMs" to waitingUntilMs.toString(),
+                "lastEventPkg" to (lastEventPkg ?: "none"),
+                "lastEventType" to (lastEventType ?: "none"),
+                "lastEventAtMs" to lastEventAtMs.toString(),
+                "lastDrawnAtMs" to lastDrawnAtMs.toString(),
+                "drawCount" to drawCount.toString(),
+                "canDrawOverlays" to canDraw.toString(),
+                "ignoredPackages" to ignoredpackages.joinToString(",")
+            )
+        )
     }
 
     fun onDestroy() {
@@ -158,6 +316,11 @@ class MindfulMessage {
             service.unregisterReceiver(intentReceiver)
         } catch(e: Exception) {}
         scheduleJob?.cancel()
-        overlayManager.removeOverlay()
+        clearWaiting()
+        currentPkg = null
+        try {
+            overlayManager.removeOverlay()
+        } catch (_: Throwable) {
+        }
     }
 }

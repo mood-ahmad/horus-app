@@ -356,6 +356,14 @@
                         android:text="@string/btn_set_position"
                         app:cornerRadius="12dp" />
 
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnMindfulDiagnostics"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/mindful_diagnostics_title" />
+
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
