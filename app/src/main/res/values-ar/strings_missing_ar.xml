@@ -201,7 +201,6 @@
     <string name="app_usage_tracking">تتبع استخدام التطبيقات</string>
     <string name="website_usage_tracking">تتبع استخدام المواقع</string>
     <string name="usage_tracking_disabled_warning">تحذير: خيارات الحظر المبنية على الاستخدام لن تعمل لنوع التتبع ما دام متوقفًا.</string>
-    <string name="target_facebook">فيسبوك</string>
     <string name="scrcpy_status_stopped">متوقف</string>
     <string name="scrcpy_status_starting">جارٍ البدء...</string>
     <string name="scrcpy_status_running">يعمل</string>

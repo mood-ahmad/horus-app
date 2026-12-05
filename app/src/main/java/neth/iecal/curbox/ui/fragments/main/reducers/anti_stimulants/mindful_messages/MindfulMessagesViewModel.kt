@@ -70,7 +70,7 @@ class MindfulMessagesViewModel(application: Application) : AndroidViewModel(appl
 
     fun updateSelectedApps(selectedApps: List<String>) {
         val current = _configState.value
-        if (current.selectedApps != selectedApps) updateConfig(current.copy(selectedApps = selectedApps))
+        if (current.selectedApps != selectedApps || !current.selectedAppsChosen) updateConfig(current.copy(selectedApps = selectedApps, selectedAppsChosen = true))
     }
 
     private fun updateConfig(config: MindfulMessageConfig) {

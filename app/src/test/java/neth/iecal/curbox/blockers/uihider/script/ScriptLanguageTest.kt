@@ -134,7 +134,7 @@ class ScriptLanguageTest {
     }
 
     @Test fun shippedReelDetectorScriptsAllParse() {
-        for ((packageName, data) in neth.iecal.curbox.hardcoded.ReelAppConfig.reelData) {
+        for ((packageName, data) in neth.iecal.curbox.hardcoded.SupportedReelApps.reelData) {
             try {
                 Parser.parse(data.scriptSource)
             } catch (e: ScriptError) {

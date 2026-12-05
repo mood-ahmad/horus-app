@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import neth.iecal.curbox.R
 import neth.iecal.curbox.databinding.ReelBlockerFragmentBinding
-import neth.iecal.curbox.hardcoded.ReelAppConfig
+import neth.iecal.curbox.hardcoded.SupportedReelApps
 import neth.iecal.curbox.ui.activity.SelectAppsActivity
 import neth.iecal.curbox.utils.SettingsChangeDelayUtils
 import neth.iecal.curbox.utils.TemporaryDisableDialog
@@ -105,7 +105,7 @@ class ReelBlockerFragment : Fragment() {
             val config = viewModel.reelBlockerConfig.value
             val intent = Intent(requireContext(), SelectAppsActivity::class.java).apply {
                 putStringArrayListExtra("PRE_SELECTED_APPS", ArrayList(config.excludedPackages))
-                putStringArrayListExtra("APP_LIST", ArrayList(ReelAppConfig.reelData.keys.sorted()))
+                putStringArrayListExtra("APP_LIST", ArrayList(SupportedReelApps.pickerPackages))
                 putExtra("ALLOW_CUSTOM_APPS", false)
             }
             selectExcludedAppsLauncher.launch(intent)

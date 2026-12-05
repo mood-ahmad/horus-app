@@ -18,7 +18,7 @@ import kotlinx.coroutines.sync.withLock
 import neth.iecal.curbox.CrashLogger
 import neth.iecal.curbox.data.db.AppDatabase
 import neth.iecal.curbox.data.db.ReelUsageStatsDao
-import neth.iecal.curbox.hardcoded.ReelAppConfig.Companion.reelData
+import neth.iecal.curbox.hardcoded.SupportedReelApps.reelData
 import neth.iecal.curbox.services.BaseBlockingService
 import neth.iecal.curbox.utils.TimeTools
 

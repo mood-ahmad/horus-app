@@ -9,8 +9,8 @@ import neth.iecal.curbox.blockers.uihider.script.Interpreter
 import neth.iecal.curbox.blockers.uihider.script.Parser
 import neth.iecal.curbox.blockers.uihider.script.ScriptError
 import neth.iecal.curbox.blockers.uihider.script.Stmt
-import neth.iecal.curbox.hardcoded.ReelAppConfig.Companion.INSTAGRAM_DM_REEL_MARKER
-import neth.iecal.curbox.hardcoded.ReelAppConfig.Companion.reelData
+import neth.iecal.curbox.hardcoded.SupportedReelApps.INSTAGRAM_DM_REEL_MARKER
+import neth.iecal.curbox.hardcoded.SupportedReelApps.reelData
 import neth.iecal.curbox.services.BaseBlockingService
 
 data class ReelDetection(

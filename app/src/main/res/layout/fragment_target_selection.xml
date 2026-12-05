@@ -97,7 +97,7 @@
                     style="@style/Widget.Material3.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/target_facebook" />
+                    android:text="@string/facebook" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_reddit"

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mindful message presets. Rotated on each appearance when the user has not written their own message. Only tokens that the variable formatter resolves may be used. -->
+    <string-array name="mindful_message_presets">
+        <item>Bu gerçekten önemli mi? {live_session_duration} oldu buradasın. Önemli olmayacak.</item>
+        <item>Kimse bunu beklemiyor. Baktım. Bugün {app_usage_today}.</item>
+        <item>Dün de beş dakika demiştin. {app_usage_yesterday}.</item>
+        <item>Günün kimseye anlatmadığın kısmı bu. Şimdiye kadar {screentime_today}.</item>
+        <item>İstediğin an bırakabilirsin. Sadece hiç istemiyorsun.</item>
+        <item>Kızgın değilim. Sayıyorum. {reel_count}.</item>
+        <item>İlginç. {app_usage_today} olduğunda bunun yeterli olduğunu biliyordun.</item>
+        <item>Ellerin sen karar vermeden hareket etti. Beni ilgilendiren kısım bu.</item>
+        <item>Hâlâ burada mısın? Beklerim. Yapacak başka işim yok. {live_session_duration}.</item>
+        <item>Sevdiğin sen, bunu izlemiyor. {app_name}, {app_usage_today}.</item>
+        <item>Bunu daha iyi hissetmek için açtın. Nasıl gidiyor?</item>
+        <item>Sana mola ver derdim. İkimiz de bunun nasıl bittiğini biliyoruz.</item>
+    </string-array>
+    <string name="mindful_unit_hours">%1$d sa</string>
+    <string name="mindful_unit_minutes">%1$d dk</string>
+    <string name="mindful_session_min_sec">%1$d dk %2$d sn</string>
+    <string name="mindful_session_sec">%1$d sn</string>
+    <string name="mindful_usage_zero">0 dk</string>
+    <string name="mindful_messages_presets_hint">Boş bırakırsan yerleşik mesajlar sırayla gösterilir</string>
+</resources>

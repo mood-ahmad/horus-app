@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mindful message presets. Rotated on each appearance when the user has not written their own message. Only tokens that the variable formatter resolves may be used. -->
+    <string-array name="mindful_message_presets">
+        <item>这真的重要吗？你已经在这里待了{live_session_duration}。它不会变得重要。</item>
+        <item>没有人在等这个。我看过了。今天已经{app_usage_today}。</item>
+        <item>你昨天也说过五分钟。{app_usage_yesterday}。</item>
+        <item>这是你一天中不会告诉任何人的那一部分。到现在已经{screentime_today}。</item>
+        <item>你随时都可以停下来。你只是从来不想。</item>
+        <item>我没有生气。我在数。{reel_count}。</item>
+        <item>有意思。在{app_usage_today}的时候，你就知道够了。</item>
+        <item>你的手在你做决定之前就动了。我觉得有意思的就是这一点。</item>
+        <item>还在吗？我等着。我没有别的事可做。{live_session_duration}。</item>
+        <item>你喜欢的那个自己，并不会看这个。{app_name}，{app_usage_today}。</item>
+        <item>你打开这个，是为了让自己好受一点。现在怎么样了？</item>
+        <item>我本想让你休息一下。我们都知道那会怎么收场。</item>
+    </string-array>
+    <string name="mindful_unit_hours">%1$d小时</string>
+    <string name="mindful_unit_minutes">%1$d分钟</string>
+    <string name="mindful_session_min_sec">%1$d分%2$d秒</string>
+    <string name="mindful_session_sec">%1$d秒</string>
+    <string name="mindful_usage_zero">0分钟</string>
+    <string name="mindful_messages_presets_hint">留空则轮流显示内置消息</string>
+</resources>

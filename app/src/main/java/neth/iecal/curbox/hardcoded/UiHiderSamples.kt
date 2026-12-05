@@ -17,22 +17,22 @@ val DEFAULT_UIHIDER_SCRIPTS: List<UiHiderScript> = listOf(
 
     UiHiderScript(
         id = "ig_feed",
-        packageName = "com.instagram.android",
+        packageName = "${SupportedReelApps.INSTAGRAM_PACKAGE}",
         label = "Instagram: hide home feed except following tab",
         isEnabled = false,
         source = """
-            if app != "com.instagram.android" {
+            if app != "${SupportedReelApps.INSTAGRAM_PACKAGE}" {
                 return
             }
 
-            top = find(id="com.instagram.android:id/reels_tray_container")
-            nav = find(id="com.instagram.android:id/feed_tab")
+            top = find(id="${SupportedReelApps.INSTAGRAM_PACKAGE}:id/reels_tray_container")
+            nav = find(id="${SupportedReelApps.INSTAGRAM_PACKAGE}:id/feed_tab")
             if nav == null or not nav.visible {
                 return
             }
 
             # Instagram may select either the Home container or only its icon.
-            homeIcon = nav.find(id="com.instagram.android:id/tab_icon", selected=true)
+            homeIcon = nav.find(id="${SupportedReelApps.INSTAGRAM_PACKAGE}:id/tab_icon", selected=true)
             homeSelected = nav.selected or (homeIcon != null and homeIcon.visible)
             if not homeSelected {
                 return
@@ -54,13 +54,13 @@ val DEFAULT_UIHIDER_SCRIPTS: List<UiHiderScript> = listOf(
 
     UiHiderScript(
         id = "ig_explore",
-        packageName = "com.instagram.android",
+        packageName = "${SupportedReelApps.INSTAGRAM_PACKAGE}",
         label = "Instagram: hide explore feed",
         isEnabled = false,
         source = """
             # The the first grid item
-            view = find(id="com.instagram.android:id/grid_card_layout_container")
-            nav = find(id="com.instagram.android:id/feed_tab")
+            view = find(id="${SupportedReelApps.INSTAGRAM_PACKAGE}:id/grid_card_layout_container")
+            nav = find(id="${SupportedReelApps.INSTAGRAM_PACKAGE}:id/feed_tab")
 
             if view != null and view.visible and nav != null and nav.visible {
                 # Ensure anchors are within the visible screen bounds
@@ -76,11 +76,11 @@ val DEFAULT_UIHIDER_SCRIPTS: List<UiHiderScript> = listOf(
 
     UiHiderScript(
         id = "yt_video_thingies",
-        packageName = "com.google.android.youtube",
+        packageName = "${SupportedReelApps.YOUTUBE_PACKAGE}",
         label = "YouTube: hide everything except the video",
         isEnabled = false,
         source = """
-            watch = find(id="com.google.android.youtube:id/watch_list")
+            watch = find(id="${SupportedReelApps.YOUTUBE_PACKAGE}:id/watch_list")
             if watch != null {
                 hide(watch)
             }
@@ -89,15 +89,15 @@ val DEFAULT_UIHIDER_SCRIPTS: List<UiHiderScript> = listOf(
 
     UiHiderScript(
         id = "yt_video_everything_except_results",
-        packageName = "com.google.android.youtube",
+        packageName = "${SupportedReelApps.YOUTUBE_PACKAGE}",
         label = "YouTube: hide feed, allow search results",
         isEnabled = false,
         source = """
             filterBar = appString("accessibility_feed_filter_bar_content_description")
-            query = find(id="com.google.android.youtube:id/search_query")
-            logo = find(id="com.google.android.youtube:id/youtube_logo")
+            query = find(id="${SupportedReelApps.YOUTUBE_PACKAGE}:id/search_query")
+            logo = find(id="${SupportedReelApps.YOUTUBE_PACKAGE}:id/youtube_logo")
             if(logo!=null){
-                results = find(id="com.google.android.youtube:id/results")
+                results = find(id="${SupportedReelApps.YOUTUBE_PACKAGE}:id/results")
                 if results != null {
                     hide(results)
                 }
@@ -126,7 +126,7 @@ val DEFAULT_UIHIDER_SCRIPTS: List<UiHiderScript> = listOf(
 
     UiHiderScript(
         id = "snapchat_stories",
-        packageName = "com.snapchat.android",
+        packageName = "${SupportedReelApps.SNAPCHAT_PACKAGE}",
         label = "Snapchat: Hide stories",
         isEnabled = false,
         source = """

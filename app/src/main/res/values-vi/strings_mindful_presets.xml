@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mindful message presets. Rotated on each appearance when the user has not written their own message. Only tokens that the variable formatter resolves may be used. -->
+    <string-array name="mindful_message_presets">
+        <item>Chuyện này có thật sự quan trọng không? Bạn đã ở đây {live_session_duration}. Nó sẽ không trở nên quan trọng đâu.</item>
+        <item>Không ai đang chờ điều này. Tôi đã kiểm tra. Hôm nay {app_usage_today}.</item>
+        <item>Hôm qua bạn cũng nói năm phút. {app_usage_yesterday}.</item>
+        <item>Đây là phần trong ngày bạn không kể với ai. Đến giờ là {screentime_today}.</item>
+        <item>Bạn có thể dừng bất cứ lúc nào. Chỉ là bạn không bao giờ muốn.</item>
+        <item>Tôi không giận. Tôi đang đếm. {reel_count}.</item>
+        <item>Lạ thật. Bạn đã biết thế là đủ ở mức {app_usage_today}.</item>
+        <item>Tay bạn đã động trước khi bạn quyết định. Đó là phần tôi thấy thú vị.</item>
+        <item>Vẫn ở đây à? Tôi sẽ đợi. Tôi chẳng có việc gì khác. {live_session_duration}.</item>
+        <item>Phiên bản của bạn mà bạn thích không xem cái này. {app_name}, {app_usage_today}.</item>
+        <item>Bạn mở cái này ra để thấy dễ chịu hơn. Thế nào rồi?</item>
+        <item>Tôi định bảo bạn nghỉ một chút. Cả hai ta đều biết chuyện đó kết thúc ra sao.</item>
+    </string-array>
+    <string name="mindful_unit_hours">%1$d giờ</string>
+    <string name="mindful_unit_minutes">%1$d phút</string>
+    <string name="mindful_session_min_sec">%1$d phút %2$d giây</string>
+    <string name="mindful_session_sec">%1$d giây</string>
+    <string name="mindful_usage_zero">0 phút</string>
+    <string name="mindful_messages_presets_hint">Để trống để luân phiên các thông điệp có sẵn</string>
+</resources>

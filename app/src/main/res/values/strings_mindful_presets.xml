@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mindful message presets. Rotated on each appearance when the user has not written their own message. Only tokens that the variable formatter resolves may be used. -->
+    <string-array name="mindful_message_presets">
+        <item>Is this really important? You\'ve been here {live_session_duration}. It won\'t become important.</item>
+        <item>Nobody is waiting for this. I checked. {app_usage_today} today.</item>
+        <item>You said five minutes yesterday too. {app_usage_yesterday}.</item>
+        <item>This is the part of your day you don\'t tell anyone about. {screentime_today} so far.</item>
+        <item>You can stop whenever you want. You just never want to.</item>
+        <item>I\'m not angry. I\'m counting. {reel_count}.</item>
+        <item>Interesting. You knew it was enough at {app_usage_today}.</item>
+        <item>Your hands moved before you decided. That\'s the part I find interesting.</item>
+        <item>Still here? I\'ll wait. I have nothing else to do. {live_session_duration}.</item>
+        <item>The version of you that you like isn\'t watching this. {app_name}, {app_usage_today}.</item>
+        <item>You opened this to feel better. How is that going?</item>
+        <item>I would tell you to take a break. We both know how that ends.</item>
+    </string-array>
+    <string name="mindful_unit_hours">%1$d hr</string>
+    <string name="mindful_unit_minutes">%1$d mins</string>
+    <string name="mindful_session_min_sec">%1$dm %2$ds</string>
+    <string name="mindful_session_sec">%1$ds</string>
+    <string name="mindful_usage_zero">0 mins</string>
+    <string name="mindful_messages_presets_hint">Leave empty to rotate the built-in messages</string>
+</resources>

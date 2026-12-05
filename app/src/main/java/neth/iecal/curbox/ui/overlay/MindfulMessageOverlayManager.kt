@@ -13,7 +13,11 @@ import android.widget.TextView
 import kotlinx.coroutines.*
 import neth.iecal.curbox.CrashLogger
 import neth.iecal.curbox.R
+import neth.iecal.curbox.anti_stimulants.MindfulMessageUnits
 import neth.iecal.curbox.anti_stimulants.MindfulMessageVariableValues
+import neth.iecal.curbox.hardcoded.SupportedReelApps
+import neth.iecal.curbox.utils.LocalizedContext
+import kotlin.random.Random
 import neth.iecal.curbox.anti_stimulants.MindfulMessageVariables
 import neth.iecal.curbox.data.db.AppDatabase
 import neth.iecal.curbox.data.models.AppGroup
@@ -22,6 +26,11 @@ import neth.iecal.curbox.utils.TimeTools
 import neth.iecal.curbox.utils.UsageStatsHelper
 
 class MindfulMessageOverlayManager(private val context: Context) {
+
+    private companion object {
+        /** Shared so a new manager does not repeat the previous message. */
+        @Volatile var lastPresetIndex = -1
+    }
 
     private var overlayView: View? = null
     var isOverlayVisible = false
@@ -34,6 +43,24 @@ class MindfulMessageOverlayManager(private val context: Context) {
     private var sessionStartTime = 0L
     private var textView: TextView? = null
 
+    /** Message template for the current appearance. Picked once when the overlay is shown. */
+    private var currentTemplate: String = ""
+
+    /** Context whose resources follow the in-app language, for presets and units. */
+    private val localizedContext: Context get() = LocalizedContext.forApp(context)
+
+    private fun pickTemplate(config: MindfulMessageConfig): String {
+        if (!config.usesPresets()) return config.messages
+        val presets = localizedContext.resources.getStringArray(R.array.mindful_message_presets)
+        if (presets.isEmpty()) return config.messages
+        var index = Random.nextInt(presets.size)
+        if (presets.size > 1 && index == lastPresetIndex) {
+            index = (index + 1 + Random.nextInt(presets.size - 1)) % presets.size
+        }
+        lastPresetIndex = index
+        return presets[index]
+    }
+
     private val usageHelper = UsageStatsHelper(context)
     private val database = AppDatabase.getInstance(context.applicationContext)
 
@@ -44,6 +71,7 @@ class MindfulMessageOverlayManager(private val context: Context) {
         appGroups: List<AppGroup>
     ) {
         if (!isOverlayVisible || overlayView == null) {
+            currentTemplate = pickTemplate(config)
             setupView(config)
             startTicker(pkgName, config, appGroups)
         }
@@ -126,18 +154,18 @@ class MindfulMessageOverlayManager(private val context: Context) {
                 while (isActive) {
                     val formatted = withContext(Dispatchers.IO) {
                         val todayStats =
-                            if (MindfulMessageVariables.needsTodayUsage(config.messages)) {
+                            if (MindfulMessageVariables.needsTodayUsage(currentTemplate)) {
                                 usageHelper.getForegroundStatsByRelativeDay(0)
                             } else {
                                 emptyList()
                             }
                         val yesterdayStats =
-                            if (MindfulMessageVariables.needsYesterdayUsage(config.messages)) {
+                            if (MindfulMessageVariables.needsYesterdayUsage(currentTemplate)) {
                                 usageHelper.getForegroundStatsByRelativeDay(1)
                             } else {
                                 emptyList()
                             }
-                        val reelCount = if (MindfulMessageVariables.needsReelCount(config.messages)) {
+                        val reelCount = if (MindfulMessageVariables.needsReelCount(currentTemplate)) {
                             database.reelStatsDao().getCount(TimeTools.getCurrentDate()) ?: 0
                         } else {
                             0
@@ -149,7 +177,7 @@ class MindfulMessageOverlayManager(private val context: Context) {
                         val appStat = todayStats.find { it.packageName == pkgName }
 
                         MindfulMessageVariables.format(
-                            template = config.messages,
+                            template = currentTemplate,
                             values = MindfulMessageVariableValues(
                                 appName = appName,
                                 appUsageTodayMs = appStat?.totalTime ?: 0L,
@@ -162,8 +190,11 @@ class MindfulMessageOverlayManager(private val context: Context) {
                                 todayUsageByPackage = todayByPackage,
                                 yesterdayUsageByPackage = yesterdayByPackage
                             ),
-                            mindfulApps = config.selectedApps,
-                            appGroups = appGroups
+                            mindfulApps = config.effectiveSelectedApps {
+                                SupportedReelApps.installedPackages(context.packageManager)
+                            },
+                            appGroups = appGroups,
+                            units = MindfulMessageUnits.from(localizedContext)
                         )
                     }
 

@@ -76,6 +76,20 @@ class MindfulMessage {
         }
     }
 
+    private var installedCache: List<String>? = null
+    private var installedCachedAt = 0L
+
+    /** Supported apps present on the device. Cached briefly so window events stay cheap. */
+    private fun installedSupported(): List<String> {
+        val now = System.currentTimeMillis()
+        val cached = installedCache
+        if (cached != null && now - installedCachedAt < 60_000L) return cached
+        val fresh = neth.iecal.curbox.hardcoded.SupportedReelApps.installedPackages(service.packageManager)
+        installedCache = fresh
+        installedCachedAt = now
+        return fresh
+    }
+
     fun onEvent(event: AccessibilityEvent?) {
         if (event == null || (event.eventType and TARGET_EVENTS_MASK) == 0) return
 
@@ -86,7 +100,7 @@ class MindfulMessage {
         activeIntents.entries.removeIf { System.currentTimeMillis() > it.value.second }
 
         val activeIntent = activeIntents[pkg]
-        val shouldShowOverlay = activeIntent != null || (config.isActive && config.selectedApps.contains(pkg))
+        val shouldShowOverlay = activeIntent != null || (config.isActive && config.effectiveSelectedApps(::installedSupported).contains(pkg))
 
         if (shouldShowOverlay) {
             val displayConfig = if (activeIntent != null) {

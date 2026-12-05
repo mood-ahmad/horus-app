@@ -29,7 +29,7 @@ import neth.iecal.curbox.services.NodePickerService
  * shows the picker overlay. The user taps an element to select the deepest node under their finger,
  * then walks the tree with the panel buttons (up to a parent, deeper into the first child). "Info"
  * prints the full node details plus a selector path in the same format
- * [neth.iecal.curbox.hardcoded.ReelAppConfig] uses, so it can be pasted into a UIHider script.
+ * [neth.iecal.curbox.hardcoded.SupportedReelApps] uses, so it can be pasted into a UIHider script.
  *
  * The current selection is tracked as a list of child indices from the root rather than a held
  * [AccessibilityNodeInfo]. Navigation edits that path and re-resolves the node against a fresh
@@ -237,7 +237,7 @@ class NodePicker : BaseBlocker(), NodePickerOverlay.Listener {
     /**
      * Class index path from the root down to [node], e.g. `path:FrameLayout[0]>RecyclerView[1]`.
      * Matches [NodeFinder.walkPath] semantics: the root itself is excluded, and each index counts
-     * only siblings of the same class. Returned in the format used by ReelAppConfig.
+     * only siblings of the same class. Returned in the format used by SupportedReelApps.
      */
     private fun buildPath(node: AccessibilityNodeInfo): String {
         val segments = ArrayList<String>()

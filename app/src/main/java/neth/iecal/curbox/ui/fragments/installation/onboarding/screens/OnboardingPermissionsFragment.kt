@@ -21,6 +21,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import com.google.android.material.color.MaterialColors
+import neth.iecal.curbox.hardcoded.SupportedReelApps
 import neth.iecal.curbox.R
 import neth.iecal.curbox.data.models.AppBlockerWarningScreenConfig
 import neth.iecal.curbox.data.models.AppGroup
@@ -247,22 +248,8 @@ class OnboardingPermissionsFragment : Fragment() {
                 .dailyLimitMinutes
                 .value ?: 30L
 
-        val packageMap =
-            mapOf(
-                "Instagram" to
-                    "com.instagram.android",
-                "TikTok" to
-                    "com.zhiliaoapp.musically",
-                "YouTube" to
-                    "com.google.android.youtube",
-                "Facebook" to
-                    "com.facebook.katana",
-                "Reddit" to
-                    "com.reddit.frontpage"
-            )
-
         val pkg =
-            packageMap[
+            SupportedReelApps.onboardingPackages[
                 targetApp
             ]
 

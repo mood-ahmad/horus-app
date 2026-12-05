@@ -36,24 +36,24 @@ data class PendingSettingsChange(
  * [SettingsChangeDelayConfig] so a pending change never snapshots the pending list itself.
  */
 data class SettingsChangeDelayPrefs(
-    val isEnabled: Boolean = false,
+    val isEnabled: Boolean = true,
     val delayMinutes: Int = SettingsChangeDelayConfig.DEFAULT_DELAY_MINUTES,
-    val requireTamperProtectionOff: Boolean = false
+    val requireTamperProtectionOff: Boolean = true
 )
 
 data class SettingsChangeDelayConfig(
-    val isEnabled: Boolean = false,
+    val isEnabled: Boolean = true,
     val delayMinutes: Int = DEFAULT_DELAY_MINUTES,
     val pendingChanges: List<PendingSettingsChange> = emptyList(),
     /**
      * When on, a weakening change stays parked for as long as tamper protection is on,
      * regardless of [delayMinutes]. It only releases once the user turns tamper protection off.
      */
-    val requireTamperProtectionOff: Boolean = false
+    val requireTamperProtectionOff: Boolean = true
 ) {
     companion object {
-        /** No wait by default; the gate only defers changes once the user picks a duration. */
-        const val DEFAULT_DELAY_MINUTES = 0
+        /** Ten minute wait for weaker changes on a fresh install. */
+        const val DEFAULT_DELAY_MINUTES = 10
         /** Two days. Keeps the user from locking themselves out with an absurd delay. */
         const val MAX_DELAY_MINUTES = 2880
     }

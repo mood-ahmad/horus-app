@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mindful message presets. Rotated on each appearance when the user has not written their own message. Only tokens that the variable formatter resolves may be used. -->
+    <string-array name="mindful_message_presets">
+        <item>ده مهم فعلاً؟ إنت هنا من {live_session_duration}. مش هيبقى مهم.</item>
+        <item>محدش مستني ده. أنا شفت. {app_usage_today} النهاردة.</item>
+        <item>إنت قلت خمس دقايق امبارح كمان. {app_usage_yesterday}.</item>
+        <item>ده الجزء من يومك اللي مش بتقول لحد عنه. {screentime_today} لحد دلوقتي.</item>
+        <item>تقدر تبطّل في أي وقت. إنت بس مش عايز.</item>
+        <item>أنا مش زعلان. أنا بعد. {reel_count}.</item>
+        <item>غريب. إنت عرفت إنه كفاية عند {app_usage_today}.</item>
+        <item>إيديك اتحركت قبل ما تقرر. ده الجزء اللي بيلفتني.</item>
+        <item>لسه هنا؟ أنا هستنى. مش عندي حاجة تانية. {live_session_duration}.</item>
+        <item>النسخة اللي إنت بتحبها منك مش بتتفرج على ده. {app_name}، {app_usage_today}.</item>
+        <item>إنت فتحت ده عشان تحس أحسن. إيه الأخبار؟</item>
+        <item>كنت هقولك خد بريك. إحنا الاتنين عارفين بينتهي إزاي.</item>
+    </string-array>
+    <string name="mindful_unit_hours">%1$d س</string>
+    <string name="mindful_unit_minutes">%1$d د</string>
+    <string name="mindful_session_min_sec">%1$dد %2$dث</string>
+    <string name="mindful_session_sec">%1$dث</string>
+    <string name="mindful_usage_zero">0 د</string>
+    <string name="mindful_messages_presets_hint">سيبه فاضي عشان الرسائل الجاهزة تتبدّل</string>
+</resources>

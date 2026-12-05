@@ -1,7 +1,7 @@
 package neth.iecal.curbox.data.models
 
 data class ReelCounterOverlayConfig(
-    val textSize: Float = 96f,
+    val textSize: Float = 56f,
     val textColor: Int = 0xFFFFFF,
     val textOpacity: Int = 80,
     val bgColor: Int = 0x000000,
@@ -9,7 +9,7 @@ data class ReelCounterOverlayConfig(
     val checkpointsEnabled: Boolean = false,
     val checkpointInterval: Int = 10,
     val positionX: Float = 0.5f,
-    val positionY: Float = 0.3f
+    val positionY: Float = 0.1f
 ) {
     fun shouldShowAtCount(reelCount: Int): Boolean {
         if (!checkpointsEnabled) return true

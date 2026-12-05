@@ -281,6 +281,7 @@
     <string name="tiktok">TikTok</string>
     <string name="youtube">YouTube</string>
     <string name="reddit">Reddit</string>
+    <string name="facebook" translatable="false">Facebook</string>
     <string name="other_select_later">Other (Select later)</string>
     <string name="daily_limit">Daily Limit</string>
     <string name="limit_15_min">15 min</string>
@@ -1774,7 +1775,6 @@
     <string name="unit_minutes">Minutes</string>
     <string name="unit_hours">Hours</string>
     <string name="unit_days">Days</string>
-    <string name="target_facebook" translatable="false">Facebook</string>
 
     <string name="scrcpy">Horus Eye</string>
 <string name="scrcpy_status_stopped">Stopped</string>

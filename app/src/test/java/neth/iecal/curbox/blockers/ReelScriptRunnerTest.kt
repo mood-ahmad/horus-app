@@ -1,6 +1,6 @@
 package neth.iecal.curbox.blockers
 
-import neth.iecal.curbox.hardcoded.ReelAppConfig.Companion.INSTAGRAM_DM_REEL_MARKER
+import neth.iecal.curbox.hardcoded.SupportedReelApps.INSTAGRAM_DM_REEL_MARKER
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

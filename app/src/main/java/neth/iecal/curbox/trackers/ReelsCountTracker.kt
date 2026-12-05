@@ -23,7 +23,7 @@ import neth.iecal.curbox.data.db.AppDatabase
 import neth.iecal.curbox.data.db.ReelStatsDao
 import neth.iecal.curbox.data.db.ReelStatsEntity
 import neth.iecal.curbox.data.models.ReelCounterOverlayConfig
-import neth.iecal.curbox.hardcoded.ReelAppConfig.Companion.reelData
+import neth.iecal.curbox.hardcoded.SupportedReelApps.reelData
 import neth.iecal.curbox.services.BaseBlockingService
 import neth.iecal.curbox.ui.overlay.ReelsOverlayManager
 import neth.iecal.curbox.utils.TimeTools

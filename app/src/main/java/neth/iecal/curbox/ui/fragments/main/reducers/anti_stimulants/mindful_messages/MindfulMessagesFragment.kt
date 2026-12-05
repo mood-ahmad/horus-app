@@ -97,6 +97,7 @@ class MindfulMessagesFragment : Fragment() {
             selectAppsLauncher.launch(intent)
         }
 
+        binding.etMessages.hint = getString(R.string.mindful_messages_presets_hint)
         binding.etMessages.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
@@ -157,14 +158,20 @@ class MindfulMessagesFragment : Fragment() {
                         binding.switchIsActive.isChecked = config.isActive
                     }
 
-                    if (selectedApps.toList() != config.selectedApps) {
-                        selectedApps = ArrayList(config.selectedApps)
+                    val effectiveApps = config.effectiveSelectedApps {
+                        neth.iecal.curbox.hardcoded.SupportedReelApps
+                            .installedPackages(requireContext().packageManager)
+                    }
+                    if (selectedApps.toList() != effectiveApps) {
+                        selectedApps = ArrayList(effectiveApps)
                         updateAppsButtonText()
                     }
 
-                    if (binding.etMessages.text.toString() != config.messages) {
+                    // Blank means the rotating presets are in use, so show the empty box and its hint.
+                    val shownMessage = if (config.usesPresets()) "" else config.messages
+                    if (binding.etMessages.text.toString() != shownMessage) {
                         val cursor = binding.etMessages.selectionStart
-                        binding.etMessages.setText(config.messages)
+                        binding.etMessages.setText(shownMessage)
                         if (cursor >= 0 && cursor <= (binding.etMessages.text?.length ?: 0)) {
                             binding.etMessages.setSelection(cursor)
                         }
@@ -209,7 +216,11 @@ class MindfulMessagesFragment : Fragment() {
                 val g = (config.bgColor shr 8) and 0xFF
                 val b = config.bgColor and 0xFF
                 widget.findViewById<TextView>(R.id.mindful_txt).apply {
-                    text = config.messages.lines().firstOrNull()?.ifBlank { "Mindful message" } ?: "Mindful message"
+                    text = (if (config.usesPresets()) {
+                        resources.getStringArray(R.array.mindful_message_presets).firstOrNull()
+                    } else {
+                        config.messages.lines().firstOrNull()
+                    })?.ifBlank { null } ?: getString(R.string.mindful_messages)
                     textSize = config.textSize
                     setTextColor(Color.argb(
                         config.textOpacity * 255 / 100,

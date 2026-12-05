@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mindful message presets. Rotated on each appearance when the user has not written their own message. Only tokens that the variable formatter resolves may be used. -->
+    <string-array name="mindful_message_presets">
+        <item>本当に大事なこと？ もう{live_session_duration}、ここにいる。大事にはならない。</item>
+        <item>誰も待っていない。確かめた。今日は{app_usage_today}。</item>
+        <item>昨日も五分だけと言った。{app_usage_yesterday}。</item>
+        <item>これは、誰にも話さない一日の一部。ここまで{screentime_today}。</item>
+        <item>いつでもやめられる。ただ、やめたくないだけ。</item>
+        <item>怒ってはいない。数えている。{reel_count}。</item>
+        <item>不思議だね。{app_usage_today}の時点で、十分だとわかっていた。</item>
+        <item>決める前に、手が動いていた。そこが面白いと思う。</item>
+        <item>まだここにいるの？ 待つよ。ほかにすることはないから。{live_session_duration}。</item>
+        <item>あなたが好きなあなたは、これを見ていない。{app_name}、{app_usage_today}。</item>
+        <item>気分を良くするために開いたはず。どう、うまくいってる？</item>
+        <item>休憩しなよ、と言うところだった。どうなるか、二人ともわかっている。</item>
+    </string-array>
+    <string name="mindful_unit_hours">%1$d時間</string>
+    <string name="mindful_unit_minutes">%1$d分</string>
+    <string name="mindful_session_min_sec">%1$d分%2$d秒</string>
+    <string name="mindful_session_sec">%1$d秒</string>
+    <string name="mindful_usage_zero">0分</string>
+    <string name="mindful_messages_presets_hint">空欄のままにすると内蔵メッセージが順番に表示されます</string>
+</resources>
