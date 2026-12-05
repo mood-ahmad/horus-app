@@ -38,6 +38,16 @@ object MindfulDiagnostics {
     @Volatile
     private var lastAtMs: Long = 0L
 
+    /** What the last append actually did, so an empty log can never be mistaken for a cleared one. */
+    @Volatile
+    private var lastAppendError: String? = null
+
+    @Volatile
+    private var linesAppendedThisRun = 0
+
+    @Volatile
+    private var clearedAtMs = 0L
+
     fun init(context: Context) {
         if (appContext == null) appContext = context.applicationContext
     }

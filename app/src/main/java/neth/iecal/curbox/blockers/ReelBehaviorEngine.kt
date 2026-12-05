@@ -44,7 +44,9 @@ class ReelBehaviorEngine(
         /** Words from the visible pager content. Empty when the page has no readable text. */
         val words: Set<String>,
         /** Page index reported by the scroll event, or -1 when unknown. */
-        val index: Int
+        val index: Int,
+        /** Signed vertical scroll the event reported, 0 when the app did not say. Diagnostics only. */
+        val scrollDeltaY: Int = 0
     )
 
     data class Output(
