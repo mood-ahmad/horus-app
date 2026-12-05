@@ -1,0 +1,416 @@
+name: Test Build (prerelease asset only)
+
+# Builds a signed test APK for Mohamad's phone and publishes it ONLY as an
+# asset on its own prerelease tag, test-build-<run number>.
+#
+# Hard limits, by design:
+#   - never writes to mood-ahmad/mhmdahmd, so /dl/horus.apk, dl/version.json
+#     and the landing page cannot change;
+#   - never creates or edits a normal (non-prerelease) release;
+#   - reads no email, SMTP, IMAP, relay or command-mail secret. The build runs
+#     with those BuildConfig values empty, exactly like ci.yml does;
+#   - the only secret it uses is BINARIES_TOKEN, to fetch the pinned runtime
+#     and the real signing keystore.
+#
+# Signing with the real keystore is what makes the APK install as an update
+# over the published 1.2.190 and keep saved settings, so the certificate is
+# checked against a pinned fingerprint before anything is published.
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_test_build:
+        description: 'Type test to confirm a test-only prerelease build'
+        required: true
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: test-build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BINARIES_REPOSITORY: 'mood-ahmad/curbox-scrcpy-binaries'
+  SCRCPY_RELEASE_TAG: 'binaries-v046'
+  CLOUDFLARED_RELEASE_TAG: 'cloudflared-android-2026.10.5'
+  CLOUDFLARED_EXPECTED_SHA256: 'b2980050c656458c4e3b1c35eda53d1c00d9b02edbb32ff55e37df318b5e657c'
+  # Signer of the published 1.2.190 APK and of the existing debug builds.
+  EXPECTED_CERT_SHA256: '16:20:F9:32:7E:67:A6:F3:6D:7F:4D:47:2D:D8:E6:DE:65:5E:FF:0E:CD:7B:24:92:76:F1:30:D8:08:20:5C:10'
+  # versionCode of the installed 1.2.190. The test APK must be higher.
+  INSTALLED_VERSION_CODE: '100190'
+  EXPECTED_PACKAGE: 'dev.mhmdahmd.horus'
+
+jobs:
+  test-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Require explicit confirmation
+        shell: bash
+        env:
+          CONFIRM: ${{ inputs.confirm_test_build }}
+        run: |
+          set -euo pipefail
+          if [ "$CONFIRM" != "test" ]; then
+            echo "FAIL: type 'test' in confirm_test_build to run this workflow."
+            exit 1
+          fi
+          echo "PASS: test build confirmed"
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4.2.1
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle with cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+
+      - name: Make Gradle executable
+        shell: bash
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          test -x gradlew
+
+      - name: Cache downloaded runtime dependencies
+        uses: actions/cache@v4
+        with:
+          path: /tmp/curbox-cache
+          key: curbox-runtime-v046-cloudflared-android-2026.10.5-v1
+
+      - name: Download pinned Horus Eye runtime and signing key
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.BINARIES_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          SCRCPY_CACHE="/tmp/curbox-cache/scrcpy-v046"
+          SCRCPY_ZIP="$SCRCPY_CACHE/cloudphone-binaries-v046.zip"
+          KEYSTORE="$SCRCPY_CACHE/curbox-release.jks"
+
+          mkdir -p "$SCRCPY_CACHE"
+
+          if [ ! -s "$SCRCPY_ZIP" ]; then
+            gh release download "$SCRCPY_RELEASE_TAG" \
+              --repo "$BINARIES_REPOSITORY" \
+              --pattern "cloudphone-binaries-v046.zip" \
+              --dir "$SCRCPY_CACHE"
+          fi
+
+          if [ ! -s "$KEYSTORE" ]; then
+            gh release download "$SCRCPY_RELEASE_TAG" \
+              --repo "$BINARIES_REPOSITORY" \
+              --pattern "curbox-release.jks" \
+              --dir "$SCRCPY_CACHE"
+          fi
+
+          test -s "$SCRCPY_ZIP"
+          test -s "$KEYSTORE"
+
+          echo "PASS: runtime archive and signing key present"
+
+      - name: Download verified Android cloudflared release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.BINARIES_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          CLOUDFLARED_CACHE="/tmp/curbox-cache/cloudflared-android-2026.10.5"
+
+          CLOUDFLARED_BIN="$CLOUDFLARED_CACHE/cloudflared"
+          CLOUDFLARED_SUMS="$CLOUDFLARED_CACHE/SHA256SUMS"
+          CLOUDFLARED_INFO="$CLOUDFLARED_CACHE/build-info.txt"
+
+          mkdir -p "$CLOUDFLARED_CACHE"
+
+          if [ ! -s "$CLOUDFLARED_BIN" ] || \
+             [ ! -s "$CLOUDFLARED_SUMS" ] || \
+             [ ! -s "$CLOUDFLARED_INFO" ]; then
+            rm -f "$CLOUDFLARED_BIN" "$CLOUDFLARED_SUMS" "$CLOUDFLARED_INFO"
+            gh release download "$CLOUDFLARED_RELEASE_TAG" \
+              --repo "$BINARIES_REPOSITORY" \
+              --pattern "cloudflared" \
+              --pattern "SHA256SUMS" \
+              --pattern "build-info.txt" \
+              --dir "$CLOUDFLARED_CACHE"
+          fi
+
+          test -s "$CLOUDFLARED_BIN"
+          test -s "$CLOUDFLARED_SUMS"
+          test -s "$CLOUDFLARED_INFO"
+
+          cd "$CLOUDFLARED_CACHE"
+          sha256sum -c SHA256SUMS
+
+          ACTUAL_SHA256="$(sha256sum cloudflared | awk '{print $1}')"
+          test "$ACTUAL_SHA256" = "$CLOUDFLARED_EXPECTED_SHA256"
+
+          echo "PASS: cloudflared SHA-256 verified"
+
+      - name: Stage runtime assets and signing keystore
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          SCRCPY_CACHE="/tmp/curbox-cache/scrcpy-v046"
+          CLOUDFLARED_CACHE="/tmp/curbox-cache/cloudflared-android-2026.10.5"
+
+          EXTRACT_ROOT="/tmp/extracted"
+          SOURCE_ROOT="$EXTRACT_ROOT/cloudphone-v0.4.6"
+          ANDROID_SOURCE="$SOURCE_ROOT/android"
+          WEB_ASSETS_SOURCE="$SOURCE_ROOT/assets"
+
+          TARGET_ROOT="app/src/main/assets/cloudphone"
+          TARGET_CERTS="$TARGET_ROOT/certs"
+          TARGET_ASSETS="$TARGET_ROOT/assets"
+
+          rm -rf "$EXTRACT_ROOT"
+          mkdir -p "$EXTRACT_ROOT"
+
+          unzip -q -o \
+            "$SCRCPY_CACHE/cloudphone-binaries-v046.zip" \
+            -d "$EXTRACT_ROOT"
+
+          test -d "$SOURCE_ROOT"
+          test -d "$ANDROID_SOURCE"
+          test -d "$WEB_ASSETS_SOURCE"
+
+          test -s "$ANDROID_SOURCE/cloudphone-agent"
+          test -s "$ANDROID_SOURCE/webrtc-signaling"
+          test -s "$ANDROID_SOURCE/libsys_core.so"
+          test -d "$ANDROID_SOURCE/certs"
+
+          rm -rf "$TARGET_ROOT"
+          mkdir -p "$TARGET_CERTS" "$TARGET_ASSETS"
+
+          cp "$ANDROID_SOURCE/cloudphone-agent" "$TARGET_ROOT/cloudphone-agent"
+          cp "$ANDROID_SOURCE/webrtc-signaling" "$TARGET_ROOT/webrtc-signaling"
+          cp "$ANDROID_SOURCE/libsys_core.so" "$TARGET_ROOT/libsys_core.so"
+          cp -a "$ANDROID_SOURCE/certs/." "$TARGET_CERTS/"
+          cp -a "$WEB_ASSETS_SOURCE/." "$TARGET_ASSETS/"
+
+          # Android-only payload: drop desktop/server and root-only deploy files.
+          rm -f "$TARGET_ASSETS/agent/cloudphone-agent-amd64"
+          rm -f "$TARGET_ASSETS/agent/cloudphone-agent-arm64"
+          rm -f "$TARGET_ASSETS/agent/cloudphone-agent-armeabi-v7a"
+          rm -f "$TARGET_ASSETS/agent/agent-deploy.pkg"
+          rm -f "$TARGET_ASSETS/agent/magisk-config-tools.pkg"
+          rm -f "$TARGET_ASSETS/agent/cloudphone-agent-magisk.pkg"
+          rm -f "$TARGET_ASSETS/agent/libsys_core.so"
+          rm -f "$TARGET_ASSETS/agent/pve-vpc"
+
+          cp "$CLOUDFLARED_CACHE/cloudflared" "$TARGET_ROOT/cloudflared"
+          chmod 755 "$TARGET_ROOT/cloudflared"
+
+          cp "$SCRCPY_CACHE/curbox-release.jks" app/curbox-release.jks
+
+          echo "PASS: runtime staged and real keystore in place"
+
+      - name: Build Fdroid Debug APK
+        shell: bash
+        env:
+          # Deliberately no email, SMTP, IMAP, relay or command-mail values.
+          # They default to empty in build.gradle.kts, so the build is identical
+          # in shape to the ci.yml build.
+          BUILD_TIMESTAMP: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          ./gradlew assembleFdroidDebug --stacktrace
+
+      - name: Locate unsigned APK
+        id: unsigned_apk
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mapfile -t APKS < <(
+            find app/build/outputs/apk/fdroid/debug -type f -name "*.apk" | sort
+          )
+
+          if [ "${#APKS[@]}" -ne 1 ]; then
+            echo "FAIL: expected exactly one APK."
+            printf '%s\n' "${APKS[@]}"
+            exit 1
+          fi
+
+          test -s "${APKS[0]}"
+          unzip -t "${APKS[0]}" >/dev/null
+
+          echo "apk_path=${APKS[0]}" >> "$GITHUB_OUTPUT"
+          echo "PASS: APK built"
+
+      - name: Locate Android signing tools
+        id: android_tools
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          BUILD_TOOLS_DIR="$(
+            find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d |
+            sort -V | tail -n 1
+          )"
+          test -n "$BUILD_TOOLS_DIR"
+
+          APKSIGNER="$BUILD_TOOLS_DIR/apksigner"
+          ZIPALIGN="$BUILD_TOOLS_DIR/zipalign"
+          AAPT2="$BUILD_TOOLS_DIR/aapt2"
+
+          test -x "$APKSIGNER"
+          test -x "$ZIPALIGN"
+          test -x "$AAPT2"
+
+          {
+            echo "apksigner=$APKSIGNER"
+            echo "zipalign=$ZIPALIGN"
+            echo "aapt2=$AAPT2"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Align and sign with the real keystore
+        id: sign
+        shell: bash
+        env:
+          APKSIGNER: ${{ steps.android_tools.outputs.apksigner }}
+          ZIPALIGN: ${{ steps.android_tools.outputs.zipalign }}
+          APK_PATH: ${{ steps.unsigned_apk.outputs.apk_path }}
+        run: |
+          set -euo pipefail
+
+          VERSION="1.2.${GITHUB_RUN_NUMBER}"
+          OUT="horus-test-${VERSION}.apk"
+
+          "$ZIPALIGN" -p -f 4 "$APK_PATH" curbox-aligned-debug.apk
+          "$ZIPALIGN" -c -v 4 curbox-aligned-debug.apk
+
+          "$APKSIGNER" sign \
+            --ks app/curbox-release.jks \
+            --ks-key-alias curbox \
+            --ks-pass pass:curbox123 \
+            --key-pass pass:curbox123 \
+            --out "$OUT" \
+            curbox-aligned-debug.apk
+
+          test -s "$OUT"
+          rm -f curbox-aligned-debug.apk
+
+          echo "signed_apk=$OUT" >> "$GITHUB_OUTPUT"
+          echo "PASS: signed as $OUT"
+
+      - name: Verify signature, certificate and install-over-1.2.190
+        shell: bash
+        env:
+          APKSIGNER: ${{ steps.android_tools.outputs.apksigner }}
+          AAPT2: ${{ steps.android_tools.outputs.aapt2 }}
+          APK: ${{ steps.sign.outputs.signed_apk }}
+        run: |
+          set -euo pipefail
+
+          unzip -t "$APK" >/dev/null
+
+          "$APKSIGNER" verify --verbose --print-certs "$APK" > /tmp/verify.txt
+          cat /tmp/verify.txt
+
+          ACTUAL_CERT="$(
+            keytool -printcert -jarfile "$APK" |
+            sed -n 's/^[[:space:]]*SHA256:[[:space:]]*//p' |
+            head -n 1 |
+            tr 'a-f' 'A-F'
+          )"
+          test -n "$ACTUAL_CERT"
+
+          if [ "$ACTUAL_CERT" != "$EXPECTED_CERT_SHA256" ]; then
+            echo "FAIL: signer is not the published-app certificate."
+            echo "  expected: $EXPECTED_CERT_SHA256"
+            echo "  actual:   $ACTUAL_CERT"
+            exit 1
+          fi
+          echo "PASS: signer matches the installed app"
+
+          "$AAPT2" dump badging "$APK" > /tmp/badging.txt
+          PACKAGE="$(sed -n "s/^package: name='\([^']*\)'.*/\1/p" /tmp/badging.txt)"
+          VERSION_CODE="$(sed -n "s/^package:.*versionCode='\([0-9]*\)'.*/\1/p" /tmp/badging.txt)"
+          VERSION_NAME="$(sed -n "s/^package:.*versionName='\([^']*\)'.*/\1/p" /tmp/badging.txt)"
+
+          test "$PACKAGE" = "$EXPECTED_PACKAGE"
+          if [ "$VERSION_CODE" -le "$INSTALLED_VERSION_CODE" ]; then
+            echo "FAIL: versionCode $VERSION_CODE is not above $INSTALLED_VERSION_CODE."
+            exit 1
+          fi
+
+          echo "PASS: package=$PACKAGE versionName=$VERSION_NAME versionCode=$VERSION_CODE"
+          sha256sum "$APK" | tee /tmp/sha.txt
+
+      - name: Publish as a prerelease asset on its own tag
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APK: ${{ steps.sign.outputs.signed_apk }}
+        run: |
+          set -euo pipefail
+
+          TAG="test-build-${GITHUB_RUN_NUMBER}"
+
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "FAIL: release $TAG already exists; refusing to modify it."
+            exit 1
+          fi
+
+          cat > /tmp/notes.md <<'NOTES'
+          Test build for Mohamad's phone.
+
+          Not a release. Not the download site. The published app at
+          /dl/horus.apk, dl/version.json and the landing page are untouched.
+
+          This APK is signed with the same key as the published app and carries a
+          higher versionCode, so it installs as an update and keeps saved
+          messages, app selections and positions.
+
+          Built without the email, relay and command-mail secrets, so those
+          remote features are inactive in this build. Install over the existing
+          app; do not uninstall first.
+          NOTES
+
+          # --prerelease keeps it out of the normal release list and means it is
+          # never marked latest.
+          gh release create "$TAG" "$APK" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --prerelease \
+            --title "Test build $(sed -n 's/.*horus-test-\(.*\)\.apk/\1/p' <<< "$APK") (not a release)" \
+            --notes-file /tmp/notes.md
+
+          echo "PASS: prerelease $TAG created"
+
+      - name: Keep a private artifact copy
+        uses: actions/upload-artifact@v4
+        with:
+          name: horus-test-apk
+          path: ${{ steps.sign.outputs.signed_apk }}
+          retention-days: 7
+
+      - name: Summary
+        shell: bash
+        env:
+          APK: ${{ steps.sign.outputs.signed_apk }}
+        run: |
+          set -euo pipefail
+
+          TAG="test-build-${GITHUB_RUN_NUMBER}"
+          {
+            echo "### Test build published as a prerelease"
+            echo
+            echo "- tag: \`$TAG\` (prerelease, not marked latest)"
+            echo "- asset: \`$APK\`"
+            echo "- sha256: \`$(sha256sum "$APK" | awk '{print $1}')\`"
+            echo "- download site: not touched by this workflow"
+          } >> "$GITHUB_STEP_SUMMARY"
