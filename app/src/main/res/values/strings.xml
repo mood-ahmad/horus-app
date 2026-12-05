@@ -1759,6 +1759,8 @@
     <string name="select_apps_add_custom_menu">Add a custom android package</string>
     <string name="select_apps_import_from_group">── Import from Group ──</string>
     <string name="select_apps_custom_hint">com.real.android.app</string>
+    <string name="select_apps_unavailable">Unavailable</string>
+    <string name="app_in_other_profile">(other profile)</string>
     <string name="select_apps_add_custom_title">Add a custom package</string>
 
     <!-- Service notifications -->

@@ -160,7 +160,7 @@ class MindfulMessagesFragment : Fragment() {
 
                     val effectiveApps = config.effectiveSelectedApps {
                         neth.iecal.curbox.hardcoded.SupportedReelApps
-                            .installedPackages(requireContext().packageManager)
+                            .installedPackages(requireContext())
                     }
                     if (selectedApps.toList() != effectiveApps) {
                         selectedApps = ArrayList(effectiveApps)

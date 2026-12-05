@@ -193,7 +193,7 @@ class MindfulMessageOverlayManager(private val context: Context) {
                                 yesterdayUsageByPackage = yesterdayByPackage
                             ),
                             mindfulApps = config.effectiveSelectedApps {
-                                SupportedReelApps.installedPackages(context.packageManager)
+                                SupportedReelApps.installedPackages(context)
                             },
                             appGroups = appGroups,
                             units = MindfulMessageUnits.from(localizedContext)

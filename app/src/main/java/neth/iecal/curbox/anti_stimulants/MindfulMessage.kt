@@ -89,7 +89,7 @@ class MindfulMessage {
         val now = System.currentTimeMillis()
         val cached = installedCache
         if (cached != null && now - installedCachedAt < 60_000L) return cached
-        val fresh = neth.iecal.curbox.hardcoded.SupportedReelApps.installedPackages(service.packageManager)
+        val fresh = neth.iecal.curbox.hardcoded.SupportedReelApps.installedPackages(service)
         installedCache = fresh
         installedCachedAt = now
         return fresh

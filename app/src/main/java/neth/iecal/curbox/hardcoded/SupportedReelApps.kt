@@ -1,7 +1,11 @@
 package neth.iecal.curbox.hardcoded
 
-import android.content.pm.PackageManager
+import android.content.Context
+import android.content.pm.ApplicationInfo
+import android.content.pm.LauncherApps
+import android.os.Process
 import android.view.accessibility.AccessibilityEvent
+import neth.iecal.curbox.R
 import neth.iecal.curbox.data.models.ReelAppData
 
 /**
@@ -271,28 +275,74 @@ object SupportedReelApps {
     /** Packages shown in the Allowed apps picker. */
     val pickerPackages: List<String> get() = reelData.keys.sorted()
 
-    /** Supported social apps that are actually installed, found by package presence. */
-    fun installedPackages(packageManager: PackageManager): List<String> {
-        val result = computeInstalled(packageManager)
+    /**
+     * Supported social apps installed in any profile on this device.
+     *
+     * The plain package lookup only sees the profile Horus runs in, so an app that lives in a work
+     * profile, Samsung Dual Messenger or a Secure Folder was invisible to the picker and to the
+     * auto-target defaults. LauncherApps can see every profile, so both now read this instead and
+     * cannot disagree about what is installed.
+     */
+    fun installedPackages(context: Context): List<String> {
+        val result = apps.map { it.packageName }
+            .filter { resolve(context, it).applicationInfo != null }
         lastInstalledSnapshot = result
         return result
+    }
+
+    /** Where a supported package was found, or why it was not found. */
+    data class AppResolution(
+        val packageName: String,
+        val applicationInfo: ApplicationInfo?,
+        /** Set when the package was found outside the profile Horus runs in. */
+        val profileLabel: String? = null,
+        /** Exception class name when the package could not be resolved at all. */
+        val error: String? = null
+    ) {
+        val resolved: Boolean get() = applicationInfo != null
+    }
+
+    /**
+     * Resolves a supported package in this profile first, then in every other profile through
+     * LauncherApps. Never throws: an unresolved package comes back with [AppResolution.error] set, so
+     * a caller can show it instead of dropping it silently.
+     */
+    fun resolve(context: Context, packageName: String): AppResolution {
+        val packageManager = context.packageManager
+        try {
+            return AppResolution(packageName, packageManager.getApplicationInfo(packageName, 0))
+        } catch (t: Exception) {
+            val localError = t.javaClass.simpleName
+            val launcherApps =
+                context.getSystemService(Context.LAUNCHER_APPS_SERVICE) as? LauncherApps
+                    ?: return AppResolution(packageName, null, error = localError)
+            return try {
+                val mine = Process.myUserHandle()
+                val otherProfileLabel = context.getString(R.string.app_in_other_profile)
+                for (profile in launcherApps.profiles) {
+                    val info = try {
+                        launcherApps.getApplicationInfo(packageName, 0, profile)
+                    } catch (_: Exception) {
+                        null
+                    }
+                    if (info != null) {
+                        return AppResolution(
+                            packageName,
+                            info,
+                            profileLabel = if (profile == mine) null else otherProfileLabel
+                        )
+                    }
+                }
+                AppResolution(packageName, null, error = localError)
+            } catch (t: Exception) {
+                AppResolution(packageName, null, error = localError)
+            }
+        }
     }
 
     /** Most recent result of [installedPackages]. Lets pure code such as the change-delay comparator see it. */
     @Volatile
     var lastInstalledSnapshot: List<String> = emptyList()
-
-    private fun computeInstalled(packageManager: PackageManager): List<String> =
-        apps.map { it.packageName }.filter { pkg ->
-            try {
-                packageManager.getApplicationInfo(pkg, 0)
-                true
-            } catch (_: PackageManager.NameNotFoundException) {
-                false
-            } catch (_: Exception) {
-                false
-            }
-        }
 
     fun cleanYouTubeComparator(value: String): String {
         val compact = value.replace("\n", "")

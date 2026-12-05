@@ -30,6 +30,7 @@ import kotlinx.coroutines.withContext
 import neth.iecal.curbox.R
 import neth.iecal.curbox.databinding.ActivitySelectAppsBinding
 import neth.iecal.curbox.databinding.DialogAddKeywordBinding
+import neth.iecal.curbox.hardcoded.SupportedReelApps
 import neth.iecal.curbox.utils.DataStoreManager
 
 class SelectAppsActivity : AppCompatActivity() {
@@ -197,20 +198,33 @@ class SelectAppsActivity : AppCompatActivity() {
         if (intent.hasExtra("APP_LIST")) {
             val appList = intent.getStringArrayListExtra("APP_LIST")
             appList?.forEach { packageName ->
-                try {
-                    val appInfo = packageManager.getApplicationInfo(packageName, 0)
-                    appItemList.add(
-                        AppItem(
-                            packageName,
-                            appInfo,
-                            appInfo.loadLabel(packageManager).toString()
-                        )
-                    )
-                } catch (e: Exception) {
-                    if (selectedAppList.contains(packageName)) {
-                        appItemList.add(AppItem(packageName))
+                val resolution = SupportedReelApps.resolve(this, packageName)
+                val appInfo = resolution.applicationInfo
+                // Resolve and label in separate tries: a failing label must not drop the row.
+                val label = if (appInfo != null) {
+                    try {
+                        appInfo.loadLabel(packageManager).toString()
+                    } catch (e: Exception) {
+                        packageName
+                    }
+                } else {
+                    packageName
+                }
+                val displayName = buildString {
+                    append(label)
+                    resolution.profileLabel?.let { append(' ').append(it) }
+                    if (!resolution.resolved) {
+                        append(' ').append(getString(R.string.select_apps_unavailable))
                     }
                 }
+                appItemList.add(
+                    AppItem(
+                        packageName,
+                        appInfo,
+                        displayName,
+                        unavailable = !resolution.resolved
+                    )
+                )
             }
         } else {
             val launcherApps = getSystemService(LAUNCHER_APPS_SERVICE) as LauncherApps
@@ -321,14 +335,26 @@ class SelectAppsActivity : AppCompatActivity() {
             if (appItem.appInfo != null) {
                 lifecycleScope.launch(Dispatchers.IO) {
                     val packageManager = holder.itemView.context.packageManager
-                    val icon = appItem.appInfo.loadIcon(packageManager)
+                    // An icon from another profile can fail to load; keep the row instead of crashing.
+                    val icon = try {
+                        appItem.appInfo.loadIcon(packageManager)
+                    } catch (e: Exception) {
+                        null
+                    }
                     withContext(Dispatchers.Main) {
-                        holder.appIcon.setImageDrawable(icon)
+                        if (icon != null) {
+                            holder.appIcon.setImageDrawable(icon)
+                        } else {
+                            holder.appIcon.setImageResource(android.R.drawable.sym_def_app_icon)
+                        }
                     }
                 }
             } else {
                 holder.appIcon.setImageResource(android.R.drawable.sym_def_app_icon)
             }
+            val rowAlpha = if (appItem.unavailable) 0.45f else 1f
+            holder.appIcon.alpha = rowAlpha
+            holder.appName.alpha = rowAlpha
 
             holder.checkbox.setOnCheckedChangeListener(null)
             holder.checkbox.isChecked = selectedAppList.contains(appItem.packageName)
@@ -360,7 +386,9 @@ class SelectAppsActivity : AppCompatActivity() {
     data class AppItem(
         val packageName: String,
         val appInfo: ApplicationInfo? = null,
-        val displayName: String = packageName
+        val displayName: String = packageName,
+        /** True when the package could not be resolved anywhere, so the row is shown as unavailable. */
+        val unavailable: Boolean = false
     )
 
     private fun makeAddCustomPackageDialog() {
