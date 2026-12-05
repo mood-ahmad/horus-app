@@ -24,10 +24,10 @@ class MindfulMessagePresetsTest {
     }
 
     @Test
-    fun sourceLocalesHaveAllHundredAndOthersAtLeastTheFirstTwelve() {
+    fun everyLocaleHasAllHundredPresets() {
         assertEquals(100, items("").size)
         assertEquals(100, items("-ar").size)
-        locales.drop(2).forEach { assertTrue(it, items(it).size >= 12) }
+        locales.forEach { assertEquals(it, 100, items(it).size) }
     }
 
     @Test
