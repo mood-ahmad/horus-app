@@ -110,4 +110,5 @@
     <string name="mindful_usage_zero">0 mins</string>
     <string name="mindful_messages_presets_hint">Leave empty to rotate the built-in messages</string>
     <string name="facebook">Facebook</string>
+    <string name="mindful_intent_overlay">Your Intent:\n%1$s\n\nTime used today: {app_usage_today}</string>
 </resources>

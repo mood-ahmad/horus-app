@@ -122,7 +122,7 @@ class MindfulMessage {
         scheduleJob?.cancel()
         currentPkg = pkg
         if (activeIntent != null) {
-            val displayConfig = config.copy(messages = "Your Intent:\n${activeIntent.first}\n\nTime used today: {app_usage_today}")
+            val displayConfig = config.copy(messages = neth.iecal.curbox.utils.LocalizedContext.forApp(service).getString(neth.iecal.curbox.R.string.mindful_intent_overlay, activeIntent.first))
             mainScope.launch {
                 overlayManager.removeOverlay()
                 if (Settings.canDrawOverlays(service)) overlayManager.startDisplaying(pkg, displayConfig, appGroups)

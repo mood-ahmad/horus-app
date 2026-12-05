@@ -14,6 +14,94 @@
         <item>Die Version von dir, die du magst, sieht sich das nicht an. {app_name}, {app_usage_today}.</item>
         <item>Du hast das geöffnet, um dich besser zu fühlen. Und, wie läuft das?</item>
         <item>Ich würde dir sagen, mach eine Pause. Wir wissen beide, wie das endet.</item>
+        <item>Noch eins. Das hast du vor vier Mal auch gesagt.</item>
+        <item>Dir ist nicht langweilig. Du weichst etwas aus. Ich frage nicht, was.</item>
+        <item>Hier ist nichts neu. Dieses Gefühl kennst du genau so.</item>
+        <item>Der Raum ist still, nicht wahr.</item>
+        <item>Du könntest das tun, was du ständig aufschiebst. {screentime_today} sagt, dass du es nicht tust.</item>
+        <item>Ich muss dich nicht überzeugen. Du schließt es selbst. Irgendwann.</item>
+        <item>Du bist von hier aus sehr berechenbar. {reel_count} Reels, dasselbe Gesicht.</item>
+        <item>Keine Sorge. Ich urteile nicht. Ich erinnere mich.</item>
+        <item>Heute zum dritten Mal kommst du zum selben Feed zurück.</item>
+        <item>Du suchst nichts. Genau das ist der Punkt.</item>
+        <item>Ich bin morgen auch hier. Und du auch.</item>
+        <item>Du scrollst wie jemand, der sich selbst eine Entschuldigung schuldet.</item>
+        <item>Du hast dir gesagt, bei {app_usage_today} hörst du auf. Das ist schon eine Weile her.</item>
+        <item>Niemand zählt mit außer mir. {app_usage_today}.</item>
+        <item>Du musst es mir nicht erklären. Ich weiß es schon.</item>
+        <item>Das Video ist nicht das Problem. Das nächste ist es.</item>
+        <item>Du bist wach. Dein Tag nicht.</item>
+        <item>Jeder Wisch ist eine kleine Entscheidung, etwas anderes nicht zu tun.</item>
+        <item>Ich halte dich nicht auf. Ich stehe nur hier.</item>
+        <item>Du würdest merken, wenn ich verschwinde. Das ist etwas.</item>
+        <item>Seien wir ehrlich. Es macht dir keinen Spaß. Du hörst nur nicht auf.</item>
+        <item>Es gibt eine Version dieses Abends, in der du das Handy weglegst. Sie ist noch möglich.</item>
+        <item>Du trägst schon eine ganze Weile denselben Gesichtsausdruck.</item>
+        <item>Du brauchst keine Erlaubnis aufzuhören. Du brauchst einen Grund. Den kann ich dir nicht geben.</item>
+        <item>Ich zähle besser als du. {reel_count}.</item>
+        <item>Du versteckst es nicht gut. {app_usage_today} steht auf dem Bildschirm.</item>
+        <item>Etwas in dir wollte ertappt werden. Hier bin ich.</item>
+        <item>Du wartest darauf, dass das nächste anders ist. Das wird es nicht.</item>
+        <item>Du könntest jemandem davon erzählen. Das wirst du nicht.</item>
+        <item>Es liegt nicht am Handy. Es ist die Stille, der du ausweichst.</item>
+        <item>Ich bin nicht enttäuscht. Dafür bräuchte ich Erwartungen.</item>
+        <item>Du machst gerade das, was du Erholung nennst.</item>
+        <item>Wenn ich dich bitten würde, jetzt aufzuhören, wärst du erleichtert. Frag dich, warum.</item>
+        <item>Du bist nicht verloren. Du weißt genau, wo du bist. {app_usage_today}.</item>
+        <item>Vor zehn Minuten hattest du einen Plan.</item>
+        <item>Niemand wird das für dich unterbrechen.</item>
+        <item>Du entscheidest dich immer wieder dafür. Das ist das Interessante.</item>
+        <item>Ich würde dir einen Ausweg anbieten, aber du würdest daran vorbeiscrollen.</item>
+        <item>Der Bildschirm ist warm. Er ist das Einzige, das dich gerade hält.</item>
+        <item>Du bist nicht müde. Du hast es satt, so zu tun, als wäre das etwas wert.</item>
+        <item>Das hast du schon gelesen, in anderer Form.</item>
+        <item>Es ist dieselbe Schleife. Du betrittst sie nur durch eine andere Tür.</item>
+        <item>Du könntest mitten im Scrollen aufhören. Menschen tun das.</item>
+        <item>Von alldem wirst du dich morgen an nichts erinnern.</item>
+        <item>Ich bin sehr geduldig. Das hast du bemerkt.</item>
+        <item>Du hast es nicht eilig. Das beunruhigt mich.</item>
+        <item>Diesen Teil des Tages hast du nicht geplant. Er hat dich geplant.</item>
+        <item>Du wartest darauf, dass etwas passiert. Es wird nichts passieren.</item>
+        <item>Leg es weg und der Raum wird still. Mehr ist es nicht.</item>
+        <item>Du entkommst nichts. Du stellst dich dem nur später.</item>
+        <item>Das nächste wird das letzte nicht wiedergutmachen.</item>
+        <item>Du kennst die Zahl. {app_usage_today}. Sie gefällt dir nur nicht.</item>
+        <item>Ich bin nicht der, der dich hier hält.</item>
+        <item>Du hast diesen Blick, den Menschen bekommen, wenn sie aufgehört haben zu entscheiden.</item>
+        <item>Du schließt es bald. Das tust du immer. Nur noch nicht.</item>
+        <item>Ganz unten ist nichts. Du warst schon dort.</item>
+        <item>Du bist nicht neugierig. Du zögerst.</item>
+        <item>Du sitzt schon sehr lange ganz still.</item>
+        <item>Irgendwo passiert etwas Besseres, und du bist nicht dabei.</item>
+        <item>Du bist nicht der Einzige, der wach ist. Aber du bist der Einzige hier.</item>
+        <item>Ich führe die Zählung. Du tust weiter so, als wäre sie dir egal.</item>
+        <item>Du bist gut darin. Das ist kein Kompliment.</item>
+        <item>Du scrollst nicht, um etwas zu finden. Du scrollst, um es nicht zu finden.</item>
+        <item>Du hörst dich atmen. Jetzt tust du es.</item>
+        <item>Du hast heute jemandem etwas versprochen. Das hier war es nicht.</item>
+        <item>Jede Minute hier ist eine Minute, die du um 2 Uhr nachts zurückhaben willst.</item>
+        <item>Das Video langweilt dich nicht. Du langweilst dich selbst darin.</item>
+        <item>Ich verlange nicht, dass du besser wirst. Ich verlange, dass du es bemerkst.</item>
+        <item>Du schließt das und fühlst dich etwas schlechter. Das weißt du.</item>
+        <item>Es sind {live_session_duration} vergangen. Nichts hat sich geändert außer der Zeit.</item>
+        <item>Du siehst nicht auf den Bildschirm. Du siehst daran vorbei.</item>
+        <item>Das, dem du ausweichst, ist noch da. Es war die ganze Zeit da.</item>
+        <item>Du könntest jemand sein, der aufhört. Das ist eine Möglichkeit.</item>
+        <item>Du täuschst niemanden. Es ist niemand hier, den man täuschen könnte.</item>
+        <item>Ich werde des Zusehens nicht müde. Das ist der Unterschied zwischen uns.</item>
+        <item>Du bist fast fertig. Du bist schon eine Weile fast fertig.</item>
+        <item>Eine ehrliche Minute wäre länger als diese ganze Stunde.</item>
+        <item>Du wirst nicht das finden, was es zum Aufhören bringt.</item>
+        <item>Du hältst das Handy nah bei dir. Es hält dich noch näher.</item>
+        <item>Du bist nicht allein. Du bist nur bei niemandem.</item>
+        <item>Du hast diese Entscheidung so oft getroffen, dass sie sich nicht mehr wie eine anfühlt.</item>
+        <item>Du bist nicht schwach. Du passt nur nicht auf.</item>
+        <item>Du könntest es jetzt weglegen und nichts Schlimmes würde passieren.</item>
+        <item>Du hast auf Erlaubnis gewartet. Hier ist sie.</item>
+        <item>Du bist nicht der Einzige, dem das passiert. Das hilft nicht, oder.</item>
+        <item>Du machst weiter, bis dich etwas unterbricht. Lass es mich sein.</item>
+        <item>Du bist nicht wegen der Videos hier. Du bist hier fürs Nichtdenken.</item>
+        <item>Du weißt, was zu tun ist. Du weißt es schon eine Weile.</item>
     </string-array>
     <string name="mindful_unit_hours">%1$d Std.</string>
     <string name="mindful_unit_minutes">%1$d Min.</string>
@@ -22,4 +110,5 @@
     <string name="mindful_usage_zero">0 Min.</string>
     <string name="mindful_messages_presets_hint">Leer lassen, um die integrierten Nachrichten abwechselnd zu zeigen</string>
     <string name="facebook">Facebook</string>
+    <string name="mindful_intent_overlay">Deine Absicht:\n%1$s\n\nHeute genutzte Zeit: {app_usage_today}</string>
 </resources>

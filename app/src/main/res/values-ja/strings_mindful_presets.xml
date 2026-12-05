@@ -22,4 +22,5 @@
     <string name="mindful_usage_zero">0分</string>
     <string name="mindful_messages_presets_hint">空欄のままにすると内蔵メッセージが順番に表示されます</string>
     <string name="facebook">Facebook</string>
+    <string name="mindful_intent_overlay">あなたの目的:\n%1$s\n\n今日の使用時間: {app_usage_today}</string>
 </resources>
