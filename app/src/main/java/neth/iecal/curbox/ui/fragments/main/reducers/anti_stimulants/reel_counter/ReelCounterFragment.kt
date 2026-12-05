@@ -1,22 +1,32 @@
 package neth.iecal.curbox.ui.fragments.main.reducers.anti_stimulants.reel_counter
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.graphics.Color
+import android.graphics.Typeface
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import neth.iecal.curbox.blockers.ReelDiagnostics
+import neth.iecal.curbox.hardcoded.SupportedReelApps
 import neth.iecal.curbox.utils.ViewUtils
 import neth.iecal.curbox.R
 import neth.iecal.curbox.databinding.FragmentReelCounterBinding
 import neth.iecal.curbox.ui.overlay.OverlayDragHelper
 import neth.iecal.curbox.ui.views.ColorPickerDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 
 class ReelCounterFragment : Fragment() {
@@ -137,6 +147,7 @@ class ReelCounterFragment : Fragment() {
         }
 
         binding.btnSetPosition.setOnClickListener { showPositionDragOverlay() }
+        binding.btnReelDiagnostics.setOnClickListener { showReelDiagnostics() }
     }
 
     private fun observeViewModel() {
@@ -284,6 +295,72 @@ class ReelCounterFragment : Fragment() {
             container.alpha = 0f
             container.visibility = View.GONE
         }
+    }
+
+    /**
+     * Why the counter did or did not move. Shows, per supported app, whether the package resolves and
+     * what its label is, then the last [ReelDiagnostics.CAPACITY] detection decisions with the reason
+     * each was counted or skipped. Nothing leaves the device unless the person copies it out.
+     */
+    private fun showReelDiagnostics() {
+        val context = requireContext()
+        val report = buildString {
+            append("Reel diagnostics  ")
+            append(SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(Date()))
+            append("\n\n")
+
+            append("Supported apps (")
+            append(SupportedReelApps.reelData.size)
+            append(")\n")
+            for (pkg in SupportedReelApps.reelData.keys.sorted()) {
+                val resolution = SupportedReelApps.resolve(context, pkg)
+                append("  ").append(pkg).append("  ")
+                val info = resolution.applicationInfo
+                if (info == null) {
+                    append("not resolved  ")
+                    append(resolution.error ?: "unknown error")
+                } else {
+                    append("resolved")
+                    val label = try {
+                        info.loadLabel(context.packageManager).toString()
+                    } catch (t: Throwable) {
+                        append("  label threw ").append(t.javaClass.simpleName)
+                        null
+                    }
+                    if (label != null) append("  \"").append(label).append('"')
+                    append("  profile=").append(resolution.profileLabel ?: "this one")
+                }
+                append('\n')
+            }
+
+            append("\nDetection decisions (last ")
+            append(ReelDiagnostics.CAPACITY)
+            append(")\n")
+            append(ReelDiagnostics.format(ReelDiagnostics.snapshot()))
+        }
+        showCopyableReport(report)
+    }
+
+    private fun showCopyableReport(report: String) {
+        val context = requireContext()
+        val textView = TextView(context).apply {
+            text = report
+            typeface = Typeface.MONOSPACE
+            textSize = 10f
+            setTextIsSelectable(true)
+            setPadding(32, 24, 32, 24)
+        }
+        val scroll = ScrollView(context).apply { addView(textView) }
+        MaterialAlertDialogBuilder(context)
+            .setTitle(R.string.reel_diagnostics_title)
+            .setView(scroll)
+            .setPositiveButton(R.string.reel_diagnostics_copy) { _, _ ->
+                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                clipboard.setPrimaryClip(ClipData.newPlainText("Horus reel diagnostics", report))
+            }
+            .setNeutralButton(R.string.reel_diagnostics_clear) { _, _ -> ReelDiagnostics.clear() }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun toOpaqueColor(color: Int): Int = Color.rgb(

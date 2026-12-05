@@ -45,7 +45,12 @@ class ReelBehaviorEngine(
          * confirms carries it, so a caller counting reels can credit them instead of silently
          * losing the first pages of every session.
          */
-        val pagesBeforeConfirm: Int = 0
+        val pagesBeforeConfirm: Int = 0,
+        /** Carried through for the in-app diagnostics report. */
+        val fullScreen: Boolean = false,
+        val pagerFound: Boolean = false,
+        val wordCount: Int = 0,
+        val streak: Int = 0
     )
 
     /** Set by the caller when an on-device learned signature matches the current pager. */
@@ -82,7 +87,13 @@ class ReelBehaviorEngine(
     fun observe(o: Observation): Output {
         if (!o.fullScreen || !o.pagerVisible) {
             reset()
-            return Output(false, null)
+            return Output(
+                active = false,
+                comparator = null,
+                fullScreen = o.fullScreen,
+                pagerFound = o.pagerVisible,
+                wordCount = o.words.size
+            )
         }
         if (isActive && o.nowMs - lastPageAt > idleResetMs) reset()
 
@@ -124,7 +135,11 @@ class ReelBehaviorEngine(
             active = isActive,
             comparator = if (isActive) "page:$sessionSerial:$pageSerial" else null,
             justConfirmed = justConfirmed,
-            pagesBeforeConfirm = pagesBeforeConfirm
+            pagesBeforeConfirm = pagesBeforeConfirm,
+            fullScreen = o.fullScreen,
+            pagerFound = o.pagerVisible,
+            wordCount = o.words.size,
+            streak = streak
         )
     }
 

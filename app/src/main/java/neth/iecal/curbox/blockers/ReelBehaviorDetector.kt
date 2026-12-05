@@ -130,7 +130,14 @@ class ReelBehaviorDetector(context: Context) {
 
     private fun ReelBehaviorEngine.Output.toDetection(): ReelDetection? =
         if (active && comparator != null) {
-            ReelDetection(comparator, pagesBeforeConfirm = pagesBeforeConfirm)
+            ReelDetection(
+                comparator = comparator,
+                pagesBeforeConfirm = pagesBeforeConfirm,
+                fullScreen = fullScreen,
+                pagerFound = pagerFound,
+                wordCount = wordCount,
+                streak = streak
+            )
         } else {
             null
         }

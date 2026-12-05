@@ -1760,6 +1760,9 @@
     <string name="select_apps_import_from_group">── Import from Group ──</string>
     <string name="select_apps_custom_hint">com.real.android.app</string>
     <string name="select_apps_unavailable">Unavailable</string>
+    <string name="reel_diagnostics_title">Reel diagnostics</string>
+    <string name="reel_diagnostics_copy">Copy</string>
+    <string name="reel_diagnostics_clear">Clear log</string>
     <string name="app_in_other_profile">(other profile)</string>
     <string name="select_apps_add_custom_title">Add a custom package</string>
 

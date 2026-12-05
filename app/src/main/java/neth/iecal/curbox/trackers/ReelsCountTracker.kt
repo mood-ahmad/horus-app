@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import neth.iecal.curbox.CrashLogger
 import neth.iecal.curbox.blockers.ReelDetection
+import neth.iecal.curbox.blockers.ReelDiagnostics
 import neth.iecal.curbox.data.db.AppDatabase
 import neth.iecal.curbox.data.db.ReelStatsDao
 import neth.iecal.curbox.data.db.ReelStatsEntity
@@ -95,7 +96,8 @@ class ReelsCountTracker {
 
     fun onEvent(event: AccessibilityEvent?, reelDetection: ReelDetection?) {
         try {
-            val pkg = event?.packageName?.toString() ?: return
+            val ev = event ?: return
+            val pkg = ev.packageName?.toString() ?: return
             if (ignored.contains(pkg)) return
 
             val dynamicComparator = reelDetection?.comparator
@@ -105,9 +107,13 @@ class ReelsCountTracker {
                 if (dynamicComparator == null) {
                     lastDynamicText.remove(pkg)
                     hideReelCounter()
+                    record(pkg, ev, reelDetection, false, 0, "no reel detected")
                     return
                 }
-                if ((event.eventType and data.eventType) == 0) return
+                if ((ev.eventType and data.eventType) == 0) {
+                    record(pkg, ev, reelDetection, false, 0, "event type not in this app's mask")
+                    return
+                }
                 if (Settings.canDrawOverlays(service) && !overlayManager.isOverlayVisible) {
                     postOverlayUpdate {
                         if (!overlayManager.isOverlayVisible) {
@@ -117,13 +123,14 @@ class ReelsCountTracker {
                     }
                 }
 
-                checkForReelProgression(
+                val decision = checkForReelProgression(
                     pkg,
                     dynamicComparator,
                     data.deduplicateComparators,
                     data.initialComparator,
                     reelDetection.pagesBeforeConfirm
                 )
+                record(pkg, ev, reelDetection, decision.counted, decision.amount, decision.reason)
             } else if (overlayManager.isOverlayVisible) {
                 postOverlayUpdate { overlayManager.removeOverlay() }
                 return
@@ -135,48 +142,90 @@ class ReelsCountTracker {
         }
     }
 
+    /** What the counter decided about one event, kept so the diagnostics report can explain it. */
+    private data class Decision(val counted: Boolean, val amount: Int, val reason: String)
+
     private fun checkForReelProgression(
         pkg: String,
         currentText: String,
         deduplicateComparators: Boolean,
         initialComparator: String?,
         pagesBeforeConfirm: Int
-    ) {
+    ): Decision {
         if (currentText.trim().isBlank()) {
             if (!initialComparator.isNullOrBlank() && lastDynamicText[pkg].isNullOrEmpty()) {
                 lastDynamicText[pkg] = initialComparator
             }
-            return
+            return Decision(false, 0, "empty token while the page loads")
         }
 
         val previousText = lastDynamicText[pkg] ?: ""
-        if (currentText != previousText) {
-            val isSubstantialChange = isSubstantialTextChange(currentText, previousText)
+        if (currentText == previousText) return Decision(false, 0, "same token as the last event")
 
-            // The engine only starts reporting a token once it has confirmed, and its confirming
-            // token carries the pages it paged through while it was still deciding. Those are real
-            // reels the user watched, so they are counted on that first token instead of lost.
-            val amount = when {
-                pagesBeforeConfirm > 0 && previousText.isEmpty() -> pagesBeforeConfirm
-                previousText.isNotEmpty() && isSubstantialChange -> 1
-                else -> 0
-            }
+        val isSubstantialChange = isSubstantialTextChange(currentText, previousText)
 
-            if (amount > 0) {
-                if (!deduplicateComparators) {
+        // The engine only starts reporting a token once it has confirmed, and its confirming token
+        // carries the pages it paged through while it was still deciding. Those are real reels the
+        // user watched, so they are counted on that first token instead of lost.
+        val amount = when {
+            pagesBeforeConfirm > 0 && previousText.isEmpty() -> pagesBeforeConfirm
+            previousText.isNotEmpty() && isSubstantialChange -> 1
+            else -> 0
+        }
+
+        var counted = 0
+        var reason = when {
+            amount > 0 && pagesBeforeConfirm > 0 && previousText.isEmpty() ->
+                "first token of the session, credited the pages the engine waited through"
+            amount > 0 -> "page changed"
+            previousText.isEmpty() -> "first token of the session"
+            else -> "content not different enough"
+        }
+
+        if (amount > 0) {
+            if (!deduplicateComparators) {
+                onReelCounted(pkg, amount)
+                counted = amount
+            } else {
+                val appCache = seenReelsCache.getOrPut(pkg) { LruCache(50) }
+                if (appCache.get(currentText) == null) {
                     onReelCounted(pkg, amount)
+                    appCache.put(currentText, true)
+                    counted = amount
                 } else {
-                    val appCache = seenReelsCache.getOrPut(pkg) { LruCache(50) }
-                    if (appCache.get(currentText) == null) {
-                        onReelCounted(pkg, amount)
-                        appCache.put(currentText, true)
-                    }
+                    reason = "dedupe cache hit for this token"
                 }
             }
+        }
 
-            if (isSubstantialChange || currentText.length > previousText.length) {
-                lastDynamicText[pkg] = currentText
-            }
+        if (isSubstantialChange || currentText.length > previousText.length) {
+            lastDynamicText[pkg] = currentText
+        }
+        return Decision(counted > 0, counted, reason)
+    }
+
+    private fun record(
+        pkg: String,
+        event: AccessibilityEvent,
+        detection: ReelDetection?,
+        counted: Boolean,
+        amount: Int,
+        reason: String
+    ) {
+        try {
+            ReelDiagnostics.record(
+                packageName = pkg,
+                eventType = AccessibilityEvent.eventTypeToString(event.eventType),
+                fullScreen = detection?.fullScreen ?: false,
+                pagerFound = detection?.pagerFound ?: false,
+                wordCount = detection?.wordCount ?: 0,
+                streak = detection?.streak ?: 0,
+                token = detection?.comparator,
+                counted = counted,
+                amount = amount,
+                reason = reason
+            )
+        } catch (_: Exception) {
         }
     }
 

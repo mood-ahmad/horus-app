@@ -20,7 +20,14 @@ data class ReelDetection(
      * Pages the behaviour engine paged through before it confirmed. The counter credits them on the
      * confirming page so the first reels of a session are not lost.
      */
-    val pagesBeforeConfirm: Int = 0
+    val pagesBeforeConfirm: Int = 0,
+    /** True when a shipped resource id rule matched, so the behaviour engine never ran. */
+    val fromScript: Boolean = false,
+    /** Diagnostics carried through for the in-app report. */
+    val fullScreen: Boolean = false,
+    val pagerFound: Boolean = false,
+    val wordCount: Int = 0,
+    val streak: Int = 0
 )
 
 // not the cleanest way but okay ig
@@ -36,7 +43,8 @@ internal fun reelDetectionFromScriptResult(
     }
     return ReelDetection(
         comparator = comparisonResultCleanser(comparator),
-        isInstagramReelOpenedFromDmInbox = openedFromDmInbox
+        isInstagramReelOpenedFromDmInbox = openedFromDmInbox,
+        fromScript = true
     )
 }
 
