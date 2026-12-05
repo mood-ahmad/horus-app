@@ -14,6 +14,94 @@
         <item>La versione di te che ti piace non sta guardando questo. {app_name}, {app_usage_today}.</item>
         <item>Hai aperto questo per sentirti meglio. Come sta andando?</item>
         <item>Ti direi di fare una pausa. Sappiamo entrambi come va a finire.</item>
+        <item>Ancora una. È quello che hai detto quattro fa.</item>
+        <item>Non sei annoiato. Stai evitando qualcosa. Non chiederò cosa.</item>
+        <item>Qui niente è nuovo. Hai già provato esattamente questa sensazione.</item>
+        <item>La stanza è silenziosa, vero?</item>
+        <item>Potresti fare quella cosa che continui a rimandare. {screentime_today} dice che non lo fai.</item>
+        <item>Non devo convincerti. Lo chiuderai da solo. Prima o poi.</item>
+        <item>Da qui sei molto prevedibile. {reel_count} reel, la stessa faccia.</item>
+        <item>Tranquillo. Non giudico. Ricordo.</item>
+        <item>È la terza volta oggi che torni allo stesso feed.</item>
+        <item>Non stai cercando niente. È proprio questo il punto.</item>
+        <item>Domani sarò qui. E ci sarai anche tu.</item>
+        <item>Scorri come qualcuno che deve delle scuse a se stesso.</item>
+        <item>Ti eri detto che ti saresti fermato a {app_usage_today}. È passato un po\'.</item>
+        <item>Nessuno tiene il punteggio tranne me. {app_usage_today}.</item>
+        <item>Non devi spiegarmelo. Lo so già.</item>
+        <item>Il problema non è il video. È il prossimo.</item>
+        <item>Tu sei sveglio. La tua giornata no.</item>
+        <item>Ogni scorrimento è una piccola decisione di non fare altro.</item>
+        <item>Non ti sto fermando. Sono solo qui.</item>
+        <item>Te ne accorgeresti se sparissi. È già qualcosa.</item>
+        <item>Siamo onesti. Non ti stai divertendo. Semplicemente non ti fermi.</item>
+        <item>C\'è una versione di questa sera in cui posi il telefono. È ancora disponibile.</item>
+        <item>Hai la stessa espressione da un bel po\'.</item>
+        <item>Non ti serve il permesso per fermarti. Ti serve un motivo. Quello non posso dartelo.</item>
+        <item>Io conto meglio di te. {reel_count}.</item>
+        <item>Non lo nascondi bene. {app_usage_today} è sullo schermo.</item>
+        <item>Qualcosa in te voleva essere scoperto. Eccomi.</item>
+        <item>Continui ad aspettare che il prossimo sia diverso. Non lo sarà.</item>
+        <item>Potresti dirlo a qualcuno. Non lo farai.</item>
+        <item>Non è il telefono. È il silenzio che eviti.</item>
+        <item>Non sono deluso. Servirebbero delle aspettative.</item>
+        <item>Stai facendo quella cosa in cui lo chiami riposo.</item>
+        <item>Se ti chiedessi di fermarti adesso, ti sentiresti sollevato. Chiediti perché.</item>
+        <item>Non sei perso. Sai esattamente dove sei. {app_usage_today}.</item>
+        <item>Dieci minuti fa avevi un piano.</item>
+        <item>Nessuno interromperà questo al posto tuo.</item>
+        <item>Continui a scegliere questo. Questa è la parte interessante.</item>
+        <item>Ti offrirei una via d\'uscita, ma la scorreresti oltre.</item>
+        <item>Lo schermo è caldo. È l\'unica cosa che ti ha tenuto.</item>
+        <item>Non sei stanco. Sei stufo di fingere che ne valga la pena.</item>
+        <item>L\'hai già letto, in un\'altra forma.</item>
+        <item>È lo stesso ciclo. Entri solo da un\'altra porta.</item>
+        <item>Potresti fermarti a metà scorrimento. Le persone lo fanno.</item>
+        <item>Domani non ricorderai niente di tutto questo.</item>
+        <item>Sono molto paziente. Te ne sei accorto.</item>
+        <item>Non hai fretta. È questo che mi preoccupa.</item>
+        <item>Non hai pianificato questa parte della giornata. Ha pianificato te.</item>
+        <item>Aspetti che succeda qualcosa. Non succederà niente.</item>
+        <item>Mettilo giù e la stanza diventa silenziosa. È tutto qui.</item>
+        <item>Non stai scappando da niente. Lo stai affrontando più tardi.</item>
+        <item>Il prossimo non aggiusterà il precedente.</item>
+        <item>Conosci il numero. {app_usage_today}. Solo che non ti piace.</item>
+        <item>Non sono io a tenerti qui.</item>
+        <item>Hai quello sguardo che hanno le persone quando smettono di decidere.</item>
+        <item>Lo chiuderai presto. Lo fai sempre. Solo non ancora.</item>
+        <item>In fondo non c\'è niente. Ci sei già stato.</item>
+        <item>Non sei curioso. Stai temporeggiando.</item>
+        <item>Sei molto fermo da molto tempo.</item>
+        <item>Da qualche parte sta succedendo qualcosa di meglio e tu non ci sei.</item>
+        <item>Non sei l\'unico sveglio. Ma sei l\'unico qui.</item>
+        <item>Io tengo il conto. Tu continua a far finta che non ti importi.</item>
+        <item>Sei bravo in questo. Non è un complimento.</item>
+        <item>Non scorri per trovare qualcosa. Scorri per non trovarla.</item>
+        <item>Riesci a sentirti respirare. Ora sì.</item>
+        <item>Oggi hai promesso qualcosa a qualcuno. Non era questo.</item>
+        <item>Ogni minuto qui è un minuto che vorrai indietro alle 2 di notte.</item>
+        <item>Non ti annoia il video. Ti annoi tu, dentro al video.</item>
+        <item>Non ti chiedo di essere migliore. Ti chiedo di accorgertene.</item>
+        <item>Chiuderai questo e starai un po\' peggio. Lo sai.</item>
+        <item>Sono passati {live_session_duration}. Non è cambiato niente tranne l\'ora.</item>
+        <item>Non stai guardando lo schermo. Stai guardando oltre.</item>
+        <item>Quello che eviti è ancora lì. C\'è sempre stato.</item>
+        <item>Potresti essere uno che si ferma. È un\'opzione.</item>
+        <item>Non inganni nessuno. Qui non c\'è nessuno da ingannare.</item>
+        <item>Io non mi stanco di guardare. È questa la differenza tra noi.</item>
+        <item>Hai quasi finito. Hai quasi finito da un po\'.</item>
+        <item>Un minuto onesto sarebbe più lungo di tutta quest\'ora.</item>
+        <item>Non troverai la cosa che fa smettere tutto.</item>
+        <item>Tieni il telefono vicino. Lui tiene te più vicino.</item>
+        <item>Non sei solo. Semplicemente non sei con nessuno.</item>
+        <item>Hai fatto questa scelta così tante volte che non sembra più una scelta.</item>
+        <item>Non sei debole. È solo che non fai attenzione.</item>
+        <item>Potresti posarlo adesso e non succederebbe niente di male.</item>
+        <item>Hai aspettato il permesso. Eccolo.</item>
+        <item>Non sei l\'unico a cui succede. Non aiuta, vero?</item>
+        <item>Andrai avanti finché qualcosa non ti interromperà. Che sia io.</item>
+        <item>Non sei qui per i video. Sei qui per non pensare.</item>
+        <item>Sai cosa fare. Lo sai da un po\'.</item>
     </string-array>
     <string name="mindful_unit_hours">%1$d h</string>
     <string name="mindful_unit_minutes">%1$d min</string>
