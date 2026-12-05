@@ -24,8 +24,15 @@ class MindfulMessagePresetsTest {
     }
 
     @Test
-    fun everyLocaleHasTwelvePresets() {
-        locales.forEach { assertEquals(it, 12, items(it).size) }
+    fun sourceLocalesHaveAllHundredAndOthersAtLeastTheFirstTwelve() {
+        assertEquals(100, items("").size)
+        assertEquals(100, items("-ar").size)
+        locales.drop(2).forEach { assertTrue(it, items(it).size >= 12) }
+    }
+
+    @Test
+    fun englishPresetsHaveNoExclamationMarks() {
+        items("").forEach { assertTrue(it, !it.contains("!")) }
     }
 
     @Test
@@ -44,6 +51,7 @@ class MindfulMessagePresetsTest {
         val english = items("").map { Regex("\\{[^{}]+\\}").findAll(it).map { m -> m.value }.sorted().toList() }
         locales.drop(1).forEach { locale ->
             items(locale).forEachIndexed { i, item ->
+                if (i >= english.size) return@forEachIndexed
                 val tokens = Regex("\\{[^{}]+\\}").findAll(item).map { it.value }.sorted().toList()
                 assertEquals("$locale #${i + 1}", english[i], tokens)
             }

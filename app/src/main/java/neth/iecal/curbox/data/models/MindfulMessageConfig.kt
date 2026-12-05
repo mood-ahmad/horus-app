@@ -12,7 +12,7 @@ package neth.iecal.curbox.data.models
  * Every field needs a default and none may be renamed: this is stored as Gson JSON.
  */
 data class MindfulMessageConfig(
-    val isActive: Boolean = false,
+    val isActive: Boolean = true,
     val selectedApps: List<String> = emptyList(),
     val selectedAppsChosen: Boolean = false,
     val messages: String = "",

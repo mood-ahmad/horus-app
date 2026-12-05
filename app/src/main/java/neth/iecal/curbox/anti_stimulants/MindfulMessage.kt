@@ -11,6 +11,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import neth.iecal.curbox.data.models.AppGroup
 import neth.iecal.curbox.data.models.MindfulMessageConfig
@@ -33,6 +34,9 @@ class MindfulMessage {
     private var config = MindfulMessageConfig()
     private var appGroups = emptyList<AppGroup>()
     private var currentPkg: String? = null
+    private var scheduleJob: kotlinx.coroutines.Job? = null
+    private lateinit var dayCounter: MindfulMessageDayCounter
+    private val mainScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var ignoredpackages = listOf<String>()
 
     private val activeIntents = mutableMapOf<String, Pair<String, Long>>()
@@ -52,6 +56,7 @@ class MindfulMessage {
     fun setup(service: BaseBlockingService) {
         this.service = service
         this.overlayManager = MindfulMessageOverlayManager(service)
+        this.dayCounter = MindfulMessageDayCounter(service)
 
 
         val filter = IntentFilter().apply {
@@ -102,23 +107,38 @@ class MindfulMessage {
         val activeIntent = activeIntents[pkg]
         val shouldShowOverlay = activeIntent != null || (config.isActive && config.effectiveSelectedApps(::installedSupported).contains(pkg))
 
-        if (shouldShowOverlay) {
-            val displayConfig = if (activeIntent != null) {
-                config.copy(messages = "Your Intent:\n${activeIntent.first}\n\nTime used today: {app_usage_today}")
-            } else {
-                config
+        if (!shouldShowOverlay) {
+            if (currentPkg != null) {
+                scheduleJob?.cancel()
+                currentPkg = null
+                mainScope.launch { overlayManager.removeOverlay() }
             }
+            return
+        }
+        if (pkg == currentPkg) return
 
-            if (pkg != currentPkg) {
+        // Entering a targeted app. Leaving one cancels its pending appearance, so only time spent
+        // inside a targeted app counts toward the next gap.
+        scheduleJob?.cancel()
+        currentPkg = pkg
+        if (activeIntent != null) {
+            val displayConfig = config.copy(messages = "Your Intent:\n${activeIntent.first}\n\nTime used today: {app_usage_today}")
+            mainScope.launch {
                 overlayManager.removeOverlay()
-                currentPkg = pkg
+                if (Settings.canDrawOverlays(service)) overlayManager.startDisplaying(pkg, displayConfig, appGroups)
             }
-            if (Settings.canDrawOverlays(service) && !overlayManager.isOverlayVisible) {
-                overlayManager.startDisplaying(pkg, displayConfig, appGroups)
+        } else {
+            mainScope.launch { overlayManager.removeOverlay() }
+            scheduleJob = mainScope.launch {
+                while (true) {
+                    delay(MindfulMessageSchedule.nextGapMs(dayCounter.count()))
+                    if (!Settings.canDrawOverlays(service)) continue
+                    dayCounter.increment()
+                    overlayManager.startDisplaying(pkg, config, appGroups)
+                    delay(MindfulMessageSchedule.displayMs())
+                    overlayManager.removeOverlay()
+                }
             }
-        } else if (overlayManager.isOverlayVisible) {
-            currentPkg = null
-            overlayManager.removeOverlay()
         }
     }
 
@@ -126,6 +146,7 @@ class MindfulMessage {
         try {
             service.unregisterReceiver(intentReceiver)
         } catch(e: Exception) {}
+        scheduleJob?.cancel()
         overlayManager.removeOverlay()
     }
 }

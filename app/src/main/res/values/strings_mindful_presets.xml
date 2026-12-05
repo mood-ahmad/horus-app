@@ -14,6 +14,94 @@
         <item>The version of you that you like isn\'t watching this. {app_name}, {app_usage_today}.</item>
         <item>You opened this to feel better. How is that going?</item>
         <item>I would tell you to take a break. We both know how that ends.</item>
+        <item>One more. That\'s what you said four ago.</item>
+        <item>You\'re not bored. You\'re avoiding something. I won\'t ask what.</item>
+        <item>Nothing here is new. You\'ve had this exact feeling before.</item>
+        <item>The room is quiet, isn\'t it.</item>
+        <item>You could be doing the thing you keep postponing. {screentime_today} says you\'re not.</item>
+        <item>I don\'t need to convince you. You\'ll close it yourself. Eventually.</item>
+        <item>You are very predictable from here. {reel_count} reels, same face.</item>
+        <item>Don\'t worry. I don\'t judge. I remember.</item>
+        <item>This is the third time today you\'ve come back to the same feed.</item>
+        <item>You\'re not looking for anything. That\'s the whole point.</item>
+        <item>I\'ll be here tomorrow. And you will be too.</item>
+        <item>You\'re scrolling like someone who owes himself an apology.</item>
+        <item>You told yourself you\'d stop at {app_usage_today}. That was a while ago.</item>
+        <item>Nobody is keeping score except me. {app_usage_today}.</item>
+        <item>You don\'t have to explain it to me. I already know.</item>
+        <item>The video isn\'t the problem. The next one is.</item>
+        <item>You\'re awake. Your day isn\'t.</item>
+        <item>Every swipe is a small decision not to do something else.</item>
+        <item>I\'m not stopping you. I\'m just standing here.</item>
+        <item>You\'d notice if I disappeared. That\'s something.</item>
+        <item>Let\'s be honest. You\'re not enjoying this. You\'re just not stopping.</item>
+        <item>There\'s a version of tonight where you put the phone down. It\'s still available.</item>
+        <item>You\'ve been holding the same expression for a while now.</item>
+        <item>You don\'t need permission to stop. You need a reason. I can\'t give you that.</item>
+        <item>I count better than you do. {reel_count}.</item>
+        <item>You\'re not hiding it well. {app_usage_today} is on the screen.</item>
+        <item>Something in you wanted to be caught. Here I am.</item>
+        <item>You keep waiting for the next one to be different. It won\'t be.</item>
+        <item>You could tell someone about this. You won\'t.</item>
+        <item>It isn\'t the phone. It\'s the quiet you\'re avoiding.</item>
+        <item>I\'m not disappointed. That would require expectations.</item>
+        <item>You\'re doing the thing where you call this rest.</item>
+        <item>If I asked you to stop right now, you\'d feel relieved. Ask yourself why.</item>
+        <item>You\'re not lost. You know exactly where you are. {app_usage_today}.</item>
+        <item>Ten minutes ago you had a plan.</item>
+        <item>Nobody is going to interrupt this for you.</item>
+        <item>You keep choosing this. That\'s the interesting part.</item>
+        <item>I\'d offer you a way out, but you\'d scroll past it.</item>
+        <item>The screen is warm. It\'s the only thing that\'s been holding you.</item>
+        <item>You\'re not tired. You\'re done pretending this is worth it.</item>
+        <item>You\'ve read this before, in a different shape.</item>
+        <item>It\'s the same loop. You just keep entering it from a different door.</item>
+        <item>You could stop mid-scroll. People do that.</item>
+        <item>You\'re going to remember none of this tomorrow.</item>
+        <item>I\'m very patient. You\'ve noticed.</item>
+        <item>You\'re not in a hurry. That\'s what worries me.</item>
+        <item>You didn\'t plan this part of the day. It planned you.</item>
+        <item>You\'re waiting for something to happen. Nothing is going to happen.</item>
+        <item>Put it down and the room gets quiet. That\'s all it is.</item>
+        <item>You\'re not escaping anything. You\'re facing it later.</item>
+        <item>The next one isn\'t going to fix the last one.</item>
+        <item>You know the number. {app_usage_today}. You just don\'t like it.</item>
+        <item>I\'m not the one keeping you here.</item>
+        <item>You\'ve got that look people get when they\'ve stopped deciding.</item>
+        <item>You\'ll close it soon. You always do. Just not yet.</item>
+        <item>There\'s nothing at the bottom. You\'ve been there.</item>
+        <item>You\'re not curious. You\'re stalling.</item>
+        <item>You\'ve been very still for a long time.</item>
+        <item>Something better is happening somewhere and you\'re not in it.</item>
+        <item>You\'re not the only one awake. But you\'re the only one here.</item>
+        <item>I\'ll keep the count. You keep pretending you don\'t care about it.</item>
+        <item>You\'re good at this. That isn\'t a compliment.</item>
+        <item>You\'re not scrolling to find something. You\'re scrolling to not find it.</item>
+        <item>You can hear yourself breathing. Now you can.</item>
+        <item>You promised someone something today. It wasn\'t this.</item>
+        <item>Every minute here is a minute you\'ll want back at 2am.</item>
+        <item>You\'re not bored of it. You\'re bored of yourself in it.</item>
+        <item>I\'m not asking you to be better. I\'m asking you to notice.</item>
+        <item>You\'ll close this and feel slightly worse. You know that.</item>
+        <item>It\'s been {live_session_duration}. Nothing changed except the time.</item>
+        <item>You\'re not looking at the screen. You\'re looking past it.</item>
+        <item>The thing you\'re avoiding is still there. It\'s been there the whole time.</item>
+        <item>You could be someone who stops. That\'s an option.</item>
+        <item>You\'re not fooling anyone. There\'s nobody here to fool.</item>
+        <item>I don\'t get tired of watching. That\'s the difference between us.</item>
+        <item>You\'re almost done. You\'ve been almost done for a while.</item>
+        <item>One honest minute would be longer than this whole hour.</item>
+        <item>You\'re not going to find the thing that makes it stop.</item>
+        <item>You keep the phone close. It keeps you closer.</item>
+        <item>You\'re not alone. You\'re just not with anyone.</item>
+        <item>You\'ve made this choice so many times it stopped feeling like one.</item>
+        <item>You\'re not weak. You\'re just not paying attention.</item>
+        <item>You could put it down right now and nothing bad would happen.</item>
+        <item>You\'ve been waiting for permission. This is it.</item>
+        <item>You\'re not the only one this happens to. That doesn\'t help, does it.</item>
+        <item>You\'ll keep going until something interrupts you. Let it be me.</item>
+        <item>You aren\'t here for the videos. You\'re here for the not-thinking.</item>
+        <item>You know what to do. You\'ve known for a while.</item>
     </string-array>
     <string name="mindful_unit_hours">%1$d hr</string>
     <string name="mindful_unit_minutes">%1$d mins</string>
