@@ -49,6 +49,9 @@ class MindfulMessageOverlayManager(private val context: Context) {
     /** Context whose resources follow the in-app language, for presets and units. */
     private val localizedContext: Context get() = LocalizedContext.forApp(context)
 
+    private val usageHelper = UsageStatsHelper(context)
+    private val database = AppDatabase.getInstance(context.applicationContext)
+
     private fun pickTemplate(config: MindfulMessageConfig, pkgName: String): String {
         if (!config.usesPresets()) return config.messages
         var presets = localizedContext.resources.getStringArray(R.array.mindful_message_presets).toList()
