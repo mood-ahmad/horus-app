@@ -29,7 +29,7 @@ class MindfulMessageOverlayManager(private val context: Context) {
 
     private companion object {
         /** Shared so a new manager does not repeat the previous message. */
-        @Volatile var lastPresetIndex = -1
+        @Volatile var lastPreset: String? = null
     }
 
     private var overlayView: View? = null
@@ -49,20 +49,19 @@ class MindfulMessageOverlayManager(private val context: Context) {
     /** Context whose resources follow the in-app language, for presets and units. */
     private val localizedContext: Context get() = LocalizedContext.forApp(context)
 
-    private fun pickTemplate(config: MindfulMessageConfig): String {
+    private fun pickTemplate(config: MindfulMessageConfig, pkgName: String): String {
         if (!config.usesPresets()) return config.messages
-        val presets = localizedContext.resources.getStringArray(R.array.mindful_message_presets)
-        if (presets.isEmpty()) return config.messages
-        var index = Random.nextInt(presets.size)
-        if (presets.size > 1 && index == lastPresetIndex) {
-            index = (index + 1 + Random.nextInt(presets.size - 1)) % presets.size
+        var presets = localizedContext.resources.getStringArray(R.array.mindful_message_presets).toList()
+        // {reel_count} is meaningless in an app with no reels, so leave those presets out there.
+        if (pkgName !in SupportedReelApps.reelData) {
+            presets = presets.filterNot { it.contains("{reel_count}") }
         }
-        lastPresetIndex = index
-        return presets[index]
+        if (presets.isEmpty()) return config.messages
+        val candidates = if (presets.size > 1) presets.filter { it != lastPreset } else presets
+        val chosen = candidates[Random.nextInt(candidates.size)]
+        lastPreset = chosen
+        return chosen
     }
-
-    private val usageHelper = UsageStatsHelper(context)
-    private val database = AppDatabase.getInstance(context.applicationContext)
 
     @SuppressLint("InflateParams")
     fun startDisplaying(
@@ -71,7 +70,7 @@ class MindfulMessageOverlayManager(private val context: Context) {
         appGroups: List<AppGroup>
     ) {
         if (!isOverlayVisible || overlayView == null) {
-            currentTemplate = pickTemplate(config)
+            currentTemplate = pickTemplate(config, pkgName)
             setupView(config)
             startTicker(pkgName, config, appGroups)
         }

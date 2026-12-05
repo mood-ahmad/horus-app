@@ -21,4 +21,5 @@
     <string name="mindful_session_sec">%1$d秒</string>
     <string name="mindful_usage_zero">0分</string>
     <string name="mindful_messages_presets_hint">空欄のままにすると内蔵メッセージが順番に表示されます</string>
+    <string name="facebook">Facebook</string>
 </resources>

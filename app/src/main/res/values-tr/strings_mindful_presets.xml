@@ -21,4 +21,5 @@
     <string name="mindful_session_sec">%1$d sn</string>
     <string name="mindful_usage_zero">0 dk</string>
     <string name="mindful_messages_presets_hint">Boş bırakırsan yerleşik mesajlar sırayla gösterilir</string>
+    <string name="facebook">Facebook</string>
 </resources>

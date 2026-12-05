@@ -46,6 +46,7 @@ class ReelScriptRunner {
     fun setup(service: BaseBlockingService) {
         this.service = service
         crashLogger = CrashLogger(service)
+        behaviour = ReelBehaviorDetector(service)
         val metrics = service.resources.displayMetrics
         screen = mapOf(
             "width" to metrics.widthPixels.toDouble(),
@@ -63,12 +64,38 @@ class ReelScriptRunner {
         }
     }
 
-    /** Returns reel screen details, including an empty comparator while its content loads. */
+    private lateinit var behaviour: ReelBehaviorDetector
+
+    /**
+     * Single detection path for the blocker, the counter and the usage tracker. A matching resource id
+     * rule is the fast path. When it does not match, the behaviour detector decides.
+     * Returns reel screen details, including an empty comparator while its content loads.
+     */
     fun detect(event: AccessibilityEvent): ReelDetection? {
         val packageName = event.packageName?.toString() ?: return null
         val data = reelData[packageName] ?: return null
-        val program = programs[packageName] ?: return null
         val root = service.rootInActiveWindow ?: return null
+        return try {
+            val program = programs[packageName]
+            val scripted = if (program != null) runScript(event, packageName, data, program, root) else null
+            scripted ?: behaviour.detect(event, root, packageName)
+        } catch (error: Exception) {
+            Log.w(TAG, "Behaviour detector failed for $packageName: ${error.message}")
+            crashLogger.logNonFatalError(error)
+            null
+        } finally {
+            @Suppress("DEPRECATION")
+            root.recycle()
+        }
+    }
+
+    private fun runScript(
+        event: AccessibilityEvent,
+        packageName: String,
+        data: neth.iecal.curbox.data.models.ReelAppData,
+        program: List<Stmt>,
+        root: android.view.accessibility.AccessibilityNodeInfo
+    ): ReelDetection? {
         val budget = Budget()
         val runtime = UiHiderRuntime(
             service = service,
@@ -100,8 +127,6 @@ class ReelScriptRunner {
             null
         } finally {
             runtime.finish()
-            @Suppress("DEPRECATION")
-            root.recycle()
         }
     }
 

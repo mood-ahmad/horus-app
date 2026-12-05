@@ -54,9 +54,10 @@ class SupportedReelAppsTest {
     }
 
     @Test
-    fun facebookDoesNotDependOnOnlyTheExactEnglishLabel() {
+    fun facebookScriptIsOnlyAFastPath() {
+        // Recognition comes from the behaviour engine. The script holds one known label and nothing else.
         val script = SupportedReelApps.reelData.getValue("com.facebook.katana").scriptSource
-        assertTrue(script.contains("selected=true"))
-        assertTrue(script.contains("screen.height"))
+        assertFalse(script.contains("selected=true"))
+        assertTrue(SupportedReelApps.reelData.containsKey("com.facebook.lite"))
     }
 }

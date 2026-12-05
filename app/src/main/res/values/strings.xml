@@ -281,7 +281,6 @@
     <string name="tiktok">TikTok</string>
     <string name="youtube">YouTube</string>
     <string name="reddit">Reddit</string>
-    <string name="facebook" translatable="false">Facebook</string>
     <string name="other_select_later">Other (Select later)</string>
     <string name="daily_limit">Daily Limit</string>
     <string name="limit_15_min">15 min</string>

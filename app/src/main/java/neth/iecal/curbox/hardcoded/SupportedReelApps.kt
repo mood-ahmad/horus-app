@@ -20,8 +20,14 @@ data class SupportedReelApp(
     val displayName: String,
     val reel: ReelAppData? = null,
     val onboardingKey: String? = null,
-    val detection: String = ""
-)
+    val detection: String = "",
+    /** Localised app name resource. When null, [displayName] is the fallback. */
+    val labelRes: Int? = null
+) {
+    /** The app name in the current app locale. */
+    fun label(context: android.content.Context): String =
+        labelRes?.let { context.getString(it) } ?: displayName
+}
 
 /**
  * Single source of truth for every app Horus knows how to recognise. Reel blocking, reel counting,
@@ -124,56 +130,38 @@ object SupportedReelApps {
     )
 
     /**
-     * Facebook has no resource id we have been able to confirm for its Reels viewer, so this detector
-     * combines several weaker signals. Everything here must be checked against a real accessibility
-     * tree dump from a phone before it is trusted.
-     *
-     *  1. Legacy signal: the exact description "Reels tab details" (English only, kept because it was
-     *     the previous behaviour and is known to work on English builds).
-     *  2. Candidate set: the bottom bar Reels tab is the SELECTED node whose description or text
-     *     contains one of the candidate labels. The tab is present on the plain feed too, so it only
-     *     counts while it is selected.
-     *  3. Geometry: a scrollable node must fill most of the screen. This stops the check from firing
-     *     on a half height list. It cannot tell the Reels pager from the feed on its own, which is why
-     *     it never runs without signal 2.
+     * Facebook has no resource id we have confirmed, and its screens differ by version and country.
+     * So the registry only keeps the one known label as a fast path that is allowed to raise
+     * confidence. Recognition itself comes from the behaviour detector (ReelBehaviorEngine), which
+     * does not depend on any label, id or language. This script is never the only signal.
      */
     private fun facebookScript() = """
         ${isOnScreenFunction()}
 
         legacy = find(desc="Reels tab details")
-        if isOnScreen(legacy) {
-            holder = legacy.parent()
-            if holder == null { return "" }
-            return holder.subtreeText(16, 4000)
-        }
-
-        labels = ["Reels", "ريلز", "ريلس", "リール", "릴스", "Рилс", "Reels"]
-        tab = null
-        for label in labels {
-            candidate = find(descContains=label, selected=true)
-            if not isOnScreen(candidate) { candidate = find(textContains=label, selected=true) }
-            if isOnScreen(candidate) { tab = candidate }
-        }
-        if tab == null { return null }
-
-        pager = null
-        for node in findAll(scrollable=true) {
-            if isOnScreen(node) and node.h >= screen.height * 0.75 and node.w >= screen.width * 0.9 {
-                pager = node
-            }
-        }
-        if pager == null { return null }
-        return pager.subtreeText(16, 4000)
+        if not isOnScreen(legacy) { return null }
+        holder = legacy.parent()
+        if holder == null { return "" }
+        return holder.subtreeText(16, 4000)
     """.trimIndent()
 
+    /**
+     * Event types the behaviour detector needs: scrolls to see paging, content changes to see the
+     * page content get replaced.
+     */
+    private val behaviourEvents = AccessibilityEvent.TYPE_VIEW_SCROLLED or
+        AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
+
     private fun facebookData() = ReelAppData(
-        scriptSource = facebookScript()
+        scriptSource = facebookScript(),
+        eventType = behaviourEvents
     )
 
     val apps: List<SupportedReelApp> = listOf(
         SupportedReelApp(
             INSTAGRAM_PACKAGE, "Instagram", instagramData(INSTAGRAM_PACKAGE), "Instagram",
-            "resource ids (clips_viewer_view_pager, clips_ufi_component)"
+            "resource ids (clips_viewer_view_pager, clips_ufi_component)",
+            labelRes = neth.iecal.curbox.R.string.instagram
         ),
         SupportedReelApp(
             "com.myinsta.android", "Instagram (MyInsta)", instagramData("com.myinsta.android"),
@@ -206,7 +194,8 @@ object SupportedReelApps {
 
         SupportedReelApp(
             "com.google.android.youtube", "YouTube", youtubeData("com.google.android.youtube"),
-            "YouTube", "resource ids (reel_recycler, reel_player_page_content)"
+            "YouTube", "resource ids (reel_recycler, reel_player_page_content)",
+            labelRes = neth.iecal.curbox.R.string.youtube
         ),
         SupportedReelApp(
             "app.revanced.android.youtube", "YouTube (ReVanced)",
@@ -224,11 +213,13 @@ object SupportedReelApps {
 
         SupportedReelApp(
             FACEBOOK_PACKAGE, "Facebook", facebookData(), "Facebook",
-            "multi-signal: legacy label, selected Reels tab from a candidate label set, full screen scrollable geometry"
+            "behaviour (full screen pager, sustained vertical paging, content replaced) plus one known label as a fast path",
+            labelRes = neth.iecal.curbox.R.string.facebook
         ),
         SupportedReelApp(
             FACEBOOK_LITE_PACKAGE, "Facebook Lite", facebookData(),
-            detection = "same multi-signal detector as Facebook, not confirmed for Lite"
+            labelRes = null,
+            detection = "same behaviour detector as Facebook"
         ),
 
         SupportedReelApp(
@@ -251,7 +242,8 @@ object SupportedReelApps {
 
         SupportedReelApp(
             "com.zhiliaoapp.musically", "TikTok", tiktokData("com.zhiliaoapp.musically"), "TikTok",
-            "resource ids plus full screen geometry"
+            "resource ids plus full screen geometry",
+            labelRes = neth.iecal.curbox.R.string.tiktok
         ),
         SupportedReelApp(
             "com.ss.android.ugc.trill", "TikTok (regional)", tiktokData("com.ss.android.ugc.trill"),
@@ -262,7 +254,10 @@ object SupportedReelApps {
             detection = "resource ids templated from the package, not confirmed on a device"
         ),
 
-        SupportedReelApp("com.reddit.frontpage", "Reddit", null, "Reddit")
+        SupportedReelApp(
+            "com.reddit.frontpage", "Reddit", null, "Reddit",
+            labelRes = neth.iecal.curbox.R.string.reddit
+        )
     )
 
     /** Apps that have a reel detector, keyed by package. The only map the reel pipeline reads. */
@@ -277,7 +272,17 @@ object SupportedReelApps {
     val pickerPackages: List<String> get() = reelData.keys.sorted()
 
     /** Supported social apps that are actually installed, found by package presence. */
-    fun installedPackages(packageManager: PackageManager): List<String> =
+    fun installedPackages(packageManager: PackageManager): List<String> {
+        val result = computeInstalled(packageManager)
+        lastInstalledSnapshot = result
+        return result
+    }
+
+    /** Most recent result of [installedPackages]. Lets pure code such as the change-delay comparator see it. */
+    @Volatile
+    var lastInstalledSnapshot: List<String> = emptyList()
+
+    private fun computeInstalled(packageManager: PackageManager): List<String> =
         apps.map { it.packageName }.filter { pkg ->
             try {
                 packageManager.getApplicationInfo(pkg, 0)

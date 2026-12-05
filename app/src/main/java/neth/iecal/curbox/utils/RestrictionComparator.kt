@@ -151,7 +151,11 @@ object RestrictionComparator {
 
     fun mindfulMessages(old: MindfulMessageConfig, new: MindfulMessageConfig): Boolean {
         if (!old.isActive) return true
-        return new.isActive && new.selectedApps.containsAll(old.selectedApps)
+        if (!new.isActive) return false
+        // An untouched selection means "every installed supported app", so compare effective targets.
+        val installed = { neth.iecal.curbox.hardcoded.SupportedReelApps.lastInstalledSnapshot }
+        return new.effectiveSelectedApps(installed)
+            .containsAll(old.effectiveSelectedApps(installed))
     }
 
     fun uiHider(old: UiHiderConfig, new: UiHiderConfig): Boolean {
