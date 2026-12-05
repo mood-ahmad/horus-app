@@ -1222,7 +1222,9 @@ jobs:
           echo "PASS: APK uploaded"
 
           # Horus-named copies (same bytes, same signature).
-          VER="1.2.${GITHUB_RUN_NUMBER}"
+          # Same rollover as app/build.gradle.kts: C cycles 1-100, B cycles 1-10, A cycles 1-5.
+          LINE=$(( 2 + (GITHUB_RUN_NUMBER - 1) / 100 ))
+          VER="$(( 1 + (LINE - 1) / 10 )).$(( (LINE - 1) % 10 + 1 )).$(( (GITHUB_RUN_NUMBER - 1) % 100 + 1 ))"
           SHORT="${GITHUB_SHA:0:8}"
           cp "$APK_NAME" "horus-latest-debug.apk"
           cp "$APK_NAME" "horus-${VER}-${SHORT}.apk"
@@ -1253,7 +1255,9 @@ jobs:
           printf '%s\n' "$MIRROR_KEY" > "$KEYFILE"
           chmod 600 "$KEYFILE"
           export GIT_SSH_COMMAND="ssh -i $KEYFILE -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
-          VER="1.2.${GITHUB_RUN_NUMBER}"
+          # Same rollover as app/build.gradle.kts: C cycles 1-100, B cycles 1-10, A cycles 1-5.
+          LINE=$(( 2 + (GITHUB_RUN_NUMBER - 1) / 100 ))
+          VER="$(( 1 + (LINE - 1) / 10 )).$(( (LINE - 1) % 10 + 1 )).$(( (GITHUB_RUN_NUMBER - 1) % 100 + 1 ))"
           SHA256="$(sha256sum curbox-latest-debug.apk | cut -d' ' -f1)"
           SIZE="$(stat -c %s curbox-latest-debug.apk)"
           for attempt in 1 2 3; do

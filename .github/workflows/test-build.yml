@@ -32,7 +32,7 @@ on:
         required: true
         default: ''
       build_number:
-        description: 'Build number for versionName/versionCode, e.g. 198. Must be above 190.'
+        description: 'Build number driving versionName and versionCode, e.g. 201. Must be above 190.'
         required: true
         default: ''
 
@@ -79,7 +79,9 @@ jobs:
             echo "FAIL: build_number $BUILD_NUMBER is not above the published 190."
             exit 1
           fi
-          echo "PASS: test build confirmed for 1.2.$BUILD_NUMBER"
+          LINE=$(( 2 + (BUILD_NUMBER - 1) / 100 ))
+          NAME="$(( 1 + (LINE - 1) / 10 )).$(( (LINE - 1) % 10 + 1 )).$(( (BUILD_NUMBER - 1) % 100 + 1 ))"
+          echo "PASS: test build confirmed for $NAME (build $BUILD_NUMBER)"
 
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -250,11 +252,13 @@ jobs:
           set -euo pipefail
 
           # GITHUB_RUN_NUMBER counts runs of THIS workflow, so on a fresh workflow
-          # it starts at 1 and would give versionName 1.2.1 / versionCode 100001,
-          # below the installed app. build.gradle.kts reads the build number from
-          # GITHUB_RUN_NUMBER, so the operator's build_number is exported over it.
+          # it starts at 1 and would give versionCode 100001, below the installed app.
+          # build.gradle.kts reads the build number from GITHUB_RUN_NUMBER, so the
+          # operator's build_number is exported over it.
           export GITHUB_RUN_NUMBER="$BUILD_NUMBER"
-          echo "Building 1.2.$BUILD_NUMBER (versionCode $((100000 + BUILD_NUMBER)))"
+          LINE=$(( 2 + (BUILD_NUMBER - 1) / 100 ))
+          NAME="$(( 1 + (LINE - 1) / 10 )).$(( (LINE - 1) % 10 + 1 )).$(( (BUILD_NUMBER - 1) % 100 + 1 ))"
+          echo "Building $NAME (build $BUILD_NUMBER, versionCode $((100000 + BUILD_NUMBER)))"
 
           ./gradlew assembleFdroidDebug --stacktrace
 
@@ -317,7 +321,11 @@ jobs:
         run: |
           set -euo pipefail
 
-          VERSION="1.2.${BUILD_NUMBER}"
+          # The same rollover app/build.gradle.kts uses, derived from the build number so the file
+          # name and the APK's own versionName cannot drift: C cycles 1-100, B cycles 1-10,
+          # A cycles 1-5. Build 201 is 1.4.1.
+          LINE=$(( 2 + (BUILD_NUMBER - 1) / 100 ))
+          VERSION="$(( 1 + (LINE - 1) / 10 )).$(( (LINE - 1) % 10 + 1 )).$(( (BUILD_NUMBER - 1) % 100 + 1 ))"
           OUT="horus-test-${VERSION}.apk"
 
           "$ZIPALIGN" -p -f 4 "$APK_PATH" curbox-aligned-debug.apk
@@ -343,6 +351,7 @@ jobs:
           APKSIGNER: ${{ steps.android_tools.outputs.apksigner }}
           AAPT2: ${{ steps.android_tools.outputs.aapt2 }}
           APK: ${{ steps.sign.outputs.signed_apk }}
+          BUILD_NUMBER: ${{ inputs.build_number }}
         run: |
           set -euo pipefail
 
@@ -373,6 +382,17 @@ jobs:
           VERSION_NAME="$(sed -n "s/^package:.*versionName='\([^']*\)'.*/\1/p" /tmp/badging.txt)"
 
           test "$PACKAGE" = "$EXPECTED_PACKAGE"
+
+          # The rollover name is derived, so assert it against the build number: a mismatch means
+          # the Gradle formula and this one have drifted apart.
+          LINE=$(( 2 + (BUILD_NUMBER - 1) / 100 ))
+          EXPECTED_NAME="$(( 1 + (LINE - 1) / 10 )).$(( (LINE - 1) % 10 + 1 )).$(( (BUILD_NUMBER - 1) % 100 + 1 ))"
+          if [ "$VERSION_NAME" != "$EXPECTED_NAME" ]; then
+            echo "FAIL: versionName $VERSION_NAME does not match the rollover name $EXPECTED_NAME for build $BUILD_NUMBER."
+            exit 1
+          fi
+          echo "PASS: versionName matches the rollover for build $BUILD_NUMBER"
+
           if [ "$VERSION_CODE" -le "$INSTALLED_VERSION_CODE" ]; then
             echo "FAIL: versionCode $VERSION_CODE is not above $INSTALLED_VERSION_CODE."
             exit 1

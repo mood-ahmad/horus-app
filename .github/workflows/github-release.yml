@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Tag/version name for the release (e.g. v1.2.0)'
+        description: 'Tag/version name for the release (e.g. v1.4.1)'
         required: true
 
 permissions:
@@ -32,24 +32,6 @@ jobs:
             echo "name=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
           fi
 
-      - name: Read changelog for this version
-        id: desc
-        run: |
-          VERSION_CODE="$(grep -m1 -E '^[[:space:]]*versionCode[[:space:]]*=' app/build.gradle.kts | tr -dc '0-9')"
-          CHANGELOG="fastlane/metadata/android/en-US/changelogs/${VERSION_CODE}.txt"
-
-          if [ ! -s "$CHANGELOG" ]; then
-            echo "::error::No changelog at $CHANGELOG. Write it before tagging the release."
-            exit 1
-          fi
-
-          {
-            echo "body<<RELEASE_EOF"
-            cat "$CHANGELOG"
-            echo ""
-            echo "RELEASE_EOF"
-          } >> $GITHUB_OUTPUT
-
       - name: Set up JDK 21
         uses: actions/setup-java@v4.2.1
         with:
@@ -72,6 +54,48 @@ jobs:
 
       - name: Build Fdroid Release APK
         run: ./gradlew assembleFdroidRelease
+
+      - name: Read changelog for this version
+        id: desc
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # The built APK is the only thing that knows the version being released: versionCode is
+          # 100000 + build number and versionName is the A.B.C rollover, both computed in
+          # app/build.gradle.kts. The old grep over that file always produced 100000 and could
+          # never find a changelog.
+          APK="$(find app/build/outputs/apk/fdroid/release -name '*.apk' | head -n 1)"
+          test -n "$APK"
+
+          BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          "$BUILD_TOOLS/aapt2" dump badging "$APK" > /tmp/badging.txt
+          VERSION_CODE="$(sed -n "s/^package:.*versionCode='\([0-9]*\)'.*/\1/p" /tmp/badging.txt)"
+          VERSION_NAME="$(sed -n "s/^package:.*versionName='\([^']*\)'.*/\1/p" /tmp/badging.txt)"
+          test -n "$VERSION_CODE"
+          test -n "$VERSION_NAME"
+
+          # Either convention is accepted: the version code (the old 2.txt style) or the version
+          # name (1.4.1.txt, which an author can write before the build runs).
+          CHANGELOG=""
+          for candidate in "${VERSION_NAME}.txt" "${VERSION_CODE}.txt"; do
+            if [ -s "fastlane/metadata/android/en-US/changelogs/$candidate" ]; then
+              CHANGELOG="fastlane/metadata/android/en-US/changelogs/$candidate"
+              break
+            fi
+          done
+
+          if [ -z "$CHANGELOG" ]; then
+            echo "::error::No changelog for versionName $VERSION_NAME (versionCode $VERSION_CODE). Write fastlane/metadata/android/en-US/changelogs/${VERSION_NAME}.txt before tagging."
+            exit 1
+          fi
+
+          {
+            echo "body<<RELEASE_EOF"
+            cat "$CHANGELOG"
+            echo ""
+            echo "RELEASE_EOF"
+          } >> $GITHUB_OUTPUT
 
       - name: Sign Fdroid Variant APKs
         uses: r0adkll/sign-android-release@v1

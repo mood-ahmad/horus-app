@@ -116,12 +116,21 @@ android {
         minSdk = 26
         targetSdk = 35
 
-        // Horus versioning: versionName is 1.2.<build> and versionCode is 100000 + <build>,
-        // where <build> is the CI run number (GITHUB_RUN_NUMBER), so every CI build is higher
-        // than the last. Local builds use build 0. Bump the 1.2 / 100000 base for a new release line.
+        // Horus versioning. One input, the build number (GITHUB_RUN_NUMBER, or 0 for a local build),
+        // drives both numbers so they cannot drift apart:
+        //   versionCode = 100000 + build, which only ever grows, so Android always treats a new build
+        //                 as an update and never as a downgrade;
+        //   versionName = A.B.C, where C cycles 1..100, B cycles 1..10 and A cycles 1..5, so the
+        //                 visible number stays short instead of climbing forever.
+        // The first release line was named 1.2.<build>, so B starts at 2 and every 100 builds
+        // advances it by one: build 200 is 1.3.100, build 201 is 1.4.1.
         val horusBuild = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 0
+        val versionLine = 2 + (horusBuild - 1) / 100
+        val versionA = 1 + (versionLine - 1) / 10
+        val versionB = (versionLine - 1) % 10 + 1
+        val versionC = (horusBuild - 1) % 100 + 1
         versionCode = 100000 + horusBuild
-        versionName = "1.2.$horusBuild"
+        versionName = "$versionA.$versionB.$versionC"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
