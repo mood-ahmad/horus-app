@@ -14,6 +14,94 @@
         <item>La versión de ti que te gusta no está mirando esto. {app_name}, {app_usage_today}.</item>
         <item>Abriste esto para sentirte mejor. ¿Cómo va eso?</item>
         <item>Te diría que descansaras. Los dos sabemos cómo acaba eso.</item>
+        <item>Una más. Eso fue lo que dijiste hace cuatro.</item>
+        <item>No estás aburrido. Estás evitando algo. No voy a preguntar qué.</item>
+        <item>Nada de esto es nuevo. Ya has sentido exactamente esto antes.</item>
+        <item>La habitación está en silencio, ¿verdad?</item>
+        <item>Podrías estar haciendo lo que no dejas de aplazar. {screentime_today} dice que no.</item>
+        <item>No necesito convencerte. Lo cerrarás tú solo. Tarde o temprano.</item>
+        <item>Eres muy predecible desde aquí. {reel_count} reels, la misma cara.</item>
+        <item>Tranquilo. No juzgo. Recuerdo.</item>
+        <item>Es la tercera vez hoy que vuelves al mismo feed.</item>
+        <item>No buscas nada. Ese es todo el punto.</item>
+        <item>Mañana estaré aquí. Y tú también.</item>
+        <item>Haces scroll como alguien que se debe una disculpa.</item>
+        <item>Te dijiste que parabas en {app_usage_today}. De eso hace un rato.</item>
+        <item>Nadie lleva la cuenta excepto yo. {app_usage_today}.</item>
+        <item>No tienes que explicármelo. Ya lo sé.</item>
+        <item>El problema no es el vídeo. Es el siguiente.</item>
+        <item>Tú estás despierto. Tu día no.</item>
+        <item>Cada deslizamiento es una pequeña decisión de no hacer otra cosa.</item>
+        <item>No te detengo. Solo estoy aquí de pie.</item>
+        <item>Notarías si desapareciera. Eso es algo.</item>
+        <item>Seamos sinceros. No lo estás disfrutando. Solo no paras.</item>
+        <item>Hay una versión de esta noche en la que dejas el teléfono. Sigue disponible.</item>
+        <item>Llevas un buen rato con la misma expresión.</item>
+        <item>No necesitas permiso para parar. Necesitas una razón. Eso no puedo dártelo.</item>
+        <item>Yo cuento mejor que tú. {reel_count}.</item>
+        <item>No lo disimulas bien. {app_usage_today} está en la pantalla.</item>
+        <item>Algo en ti quería que lo descubrieran. Aquí estoy.</item>
+        <item>Sigues esperando que el siguiente sea distinto. No lo será.</item>
+        <item>Podrías contárselo a alguien. No lo harás.</item>
+        <item>No es el teléfono. Es el silencio que evitas.</item>
+        <item>No estoy decepcionado. Para eso haría falta tener expectativas.</item>
+        <item>Estás haciendo eso de llamar descanso a esto.</item>
+        <item>Si te pidiera que pararas ahora mismo, sentirías alivio. Pregúntate por qué.</item>
+        <item>No estás perdido. Sabes exactamente dónde estás. {app_usage_today}.</item>
+        <item>Hace diez minutos tenías un plan.</item>
+        <item>Nadie va a interrumpir esto por ti.</item>
+        <item>Sigues eligiendo esto. Esa es la parte interesante.</item>
+        <item>Te ofrecería una salida, pero pasarías de largo con el dedo.</item>
+        <item>La pantalla está tibia. Es lo único que te ha sostenido.</item>
+        <item>No estás cansado. Estás harto de fingir que esto vale la pena.</item>
+        <item>Esto ya lo has leído, con otra forma.</item>
+        <item>Es el mismo bucle. Solo entras por otra puerta.</item>
+        <item>Podrías parar a mitad del scroll. La gente lo hace.</item>
+        <item>Mañana no recordarás nada de esto.</item>
+        <item>Soy muy paciente. Ya te has dado cuenta.</item>
+        <item>No tienes prisa. Eso es lo que me preocupa.</item>
+        <item>No planeaste esta parte del día. Ella te planeó a ti.</item>
+        <item>Estás esperando que pase algo. No va a pasar nada.</item>
+        <item>Déjalo y la habitación se queda en silencio. Eso es todo lo que es.</item>
+        <item>No estás escapando de nada. Lo estás enfrentando más tarde.</item>
+        <item>El siguiente no va a arreglar el anterior.</item>
+        <item>Sabes la cifra. {app_usage_today}. Solo que no te gusta.</item>
+        <item>Yo no soy quien te retiene aquí.</item>
+        <item>Tienes esa mirada que se pone cuando uno deja de decidir.</item>
+        <item>Lo cerrarás pronto. Siempre lo haces. Solo que todavía no.</item>
+        <item>No hay nada al fondo. Ya has estado allí.</item>
+        <item>No tienes curiosidad. Estás aplazando.</item>
+        <item>Llevas mucho tiempo muy quieto.</item>
+        <item>Algo mejor está pasando en otro sitio y tú no estás en ello.</item>
+        <item>No eres el único despierto. Pero eres el único aquí.</item>
+        <item>Yo llevo la cuenta. Tú sigue fingiendo que no te importa.</item>
+        <item>Eres bueno en esto. No es un cumplido.</item>
+        <item>No haces scroll para encontrar algo. Lo haces para no encontrarlo.</item>
+        <item>Puedes oírte respirar. Ahora sí.</item>
+        <item>Hoy le prometiste algo a alguien. No era esto.</item>
+        <item>Cada minuto aquí es un minuto que querrás recuperar a las 2 de la mañana.</item>
+        <item>No te aburre el vídeo. Te aburres tú dentro de él.</item>
+        <item>No te pido que seas mejor. Te pido que lo notes.</item>
+        <item>Cerrarás esto y te sentirás un poco peor. Lo sabes.</item>
+        <item>Han pasado {live_session_duration}. No cambió nada salvo la hora.</item>
+        <item>No miras la pantalla. Miras más allá de ella.</item>
+        <item>Lo que evitas sigue ahí. Ha estado ahí todo el tiempo.</item>
+        <item>Podrías ser alguien que para. Es una opción.</item>
+        <item>No engañas a nadie. Aquí no hay nadie a quien engañar.</item>
+        <item>Yo no me canso de mirar. Esa es la diferencia entre nosotros.</item>
+        <item>Casi has terminado. Llevas un rato casi terminando.</item>
+        <item>Un minuto sincero sería más largo que toda esta hora.</item>
+        <item>No vas a encontrar lo que hace que esto pare.</item>
+        <item>Mantienes el teléfono cerca. Él te mantiene más cerca a ti.</item>
+        <item>No estás solo. Simplemente no estás con nadie.</item>
+        <item>Has tomado esta decisión tantas veces que dejó de parecer una.</item>
+        <item>No eres débil. Solo no estás prestando atención.</item>
+        <item>Podrías dejarlo ahora mismo y no pasaría nada malo.</item>
+        <item>Has estado esperando permiso. Aquí lo tienes.</item>
+        <item>No eres el único al que le pasa. Eso no ayuda, ¿verdad?</item>
+        <item>Seguirás hasta que algo te interrumpa. Que sea yo.</item>
+        <item>No estás aquí por los vídeos. Estás aquí para no pensar.</item>
+        <item>Sabes lo que hay que hacer. Lo sabes desde hace un rato.</item>
     </string-array>
     <string name="mindful_unit_hours">%1$d h</string>
     <string name="mindful_unit_minutes">%1$d min</string>
