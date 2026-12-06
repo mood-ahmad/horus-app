@@ -39,6 +39,9 @@ class ReelCounterFragment : Fragment() {
     companion object {
         const val FRAGMENT_ID = "reel_counter"
 
+        /** SDK_INT_FULL of Android 16.1, the first release that carries Live updates promotion. */
+        private const val SDK_FULL_16_1 = 361000
+
         // One stale-service dialog per app run, not one per visit to the screen.
         private var staleWarned = false
     }
@@ -520,12 +523,19 @@ class ReelCounterFragment : Fragment() {
         val context = context ?: return
         val allowed = ReelLiveUpdate.canUse(context)
         val promotable = ReelLiveUpdate.hasPromotableCharacteristics(context, 1)
+        // Android 16 shipped twice under API 36, and only 16.1 carries the promotion surface, so on a
+        // 16.0 phone there is no page to send him to and saying "not allowed yet" would be a lie.
+        val full = DeviceFacts.sdkFull().toIntOrNull()
+        val baseOnly = full != null && full < SDK_FULL_16_1
         binding.tvLiveUpdatesState.text = when {
             allowed && promotable -> getString(R.string.reel_live_updates_state_allowed)
             allowed -> getString(R.string.reel_live_updates_state_shape)
+            baseOnly -> getString(R.string.reel_live_updates_state_base_only)
             else -> getString(R.string.reel_live_updates_state_blocked)
         }
         binding.btnAllowLiveUpdates.isEnabled = !allowed
+        binding.btnAllowLiveUpdates.visibility = if (baseOnly) View.GONE else View.VISIBLE
+        binding.tvLiveUpdatesHint.visibility = if (baseOnly) View.GONE else View.VISIBLE
     }
 
     override fun onResume() {

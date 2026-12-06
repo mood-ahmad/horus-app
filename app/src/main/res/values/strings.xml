@@ -1850,4 +1850,5 @@
     <string name="reel_live_updates_state_allowed">Allowed. Android can show the counter in the status bar.</string>
     <string name="reel_live_updates_state_blocked">Not allowed yet. Android is keeping the counter off the status bar.</string>
     <string name="reel_live_updates_state_shape">Allowed, but Android does not accept this notification for the status bar.</string>
+    <string name="reel_live_updates_state_base_only">This phone\'s Android 16.0 does not carry Live updates. Android 16.1 adds them.</string>
 </resources>
