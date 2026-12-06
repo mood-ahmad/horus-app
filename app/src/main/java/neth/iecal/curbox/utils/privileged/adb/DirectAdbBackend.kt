@@ -24,6 +24,9 @@ object DirectAdbBackend : PrivilegedBackend {
     private const val IDLE_POLL_MS =
         20L
 
+    private const val MAX_CAPTURED_CHARS =
+        4000
+
     override fun isAvailable(): Boolean {
         return AdbChannelManager.isConnected()
     }
@@ -83,6 +86,16 @@ object DirectAdbBackend : PrivilegedBackend {
         var stream:
             AdbTransportStream? = null
 
+        /*
+         * Hoisted so the failure path can report everything the shell
+         * printed before it went away, not just the exception text.
+         */
+        val pending =
+            StringBuilder()
+
+        val completedOutput =
+            ByteArrayOutputStream()
+
         try {
             val safeTimeout =
                 timeoutMs.coerceAtLeast(
@@ -137,7 +150,8 @@ object DirectAdbBackend : PrivilegedBackend {
              * be mistaken for the real marker output. Everything up to the
              * start marker (the echo of this one line) is discarded.
              */
-            stream.write(
+            writeTo(
+                stream,
                 (
                     "stty -echo -onlcr 2>/dev/null; set +m 2>/dev/null; " +
                         "printf '%s%s\\n' '" +
@@ -169,7 +183,7 @@ object DirectAdbBackend : PrivilegedBackend {
                 }
 
                 val startBytes =
-                    stream.read()
+                    readFrom(stream)
 
                 if (startBytes.isEmpty()) {
                     Thread.sleep(
@@ -205,7 +219,8 @@ object DirectAdbBackend : PrivilegedBackend {
                     append("'\n")
                 }
 
-            stream.write(
+            writeTo(
+                stream,
                 payload.toByteArray(
                     StandardCharsets.UTF_8
                 )
@@ -215,12 +230,6 @@ object DirectAdbBackend : PrivilegedBackend {
                 System.nanoTime() +
                     safeTimeout *
                     1_000_000L
-
-            val pending =
-                StringBuilder()
-
-            val completedOutput =
-                ByteArrayOutputStream()
 
             var deliveredLineCount =
                 0
@@ -242,7 +251,7 @@ object DirectAdbBackend : PrivilegedBackend {
                 }
 
                 val bytes =
-                    stream.read()
+                    readFrom(stream)
 
                 if (bytes.isEmpty()) {
                     Thread.sleep(
@@ -382,8 +391,15 @@ object DirectAdbBackend : PrivilegedBackend {
                 terminalDelivered =
                     terminalDelivered,
                 error =
-                    t.message
-                        ?: t.javaClass.simpleName
+                    buildFailureMessage(
+                        cause =
+                            t,
+                        captured =
+                            capturedOutput(
+                                completedOutput,
+                                pending
+                            )
+                    )
             )
         } finally {
             try {
@@ -392,6 +408,116 @@ object DirectAdbBackend : PrivilegedBackend {
                 // The terminal result has already been determined.
             }
         }
+    }
+
+    /**
+     * Raised when the interactive shell disappears before the done
+     * marker arrives, which is what a killed script looks like from
+     * this side of the stream.
+     */
+    private class ShellClosedException(
+        message: String
+    ) : Exception(
+        message
+    )
+
+    private fun describeCause(
+        cause: Throwable
+    ): String =
+        cause.message
+            ?: cause.javaClass.simpleName
+
+    private fun readFrom(
+        stream: AdbTransportStream
+    ): ByteArray {
+        return try {
+            stream.read()
+        } catch (
+            t: Throwable
+        ) {
+            if (t is InterruptedException) {
+                throw t
+            }
+
+            throw ShellClosedException(
+                describeCause(t)
+            )
+        }
+    }
+
+    private fun writeTo(
+        stream: AdbTransportStream,
+        data: ByteArray
+    ) {
+        try {
+            stream.write(data)
+        } catch (
+            t: Throwable
+        ) {
+            if (t is InterruptedException) {
+                throw t
+            }
+
+            throw ShellClosedException(
+                describeCause(t)
+            )
+        }
+    }
+
+    /**
+     * Everything the shell printed before the failure, oldest first,
+     * trimmed to the tail so a long build cannot flood the report.
+     */
+    private fun capturedOutput(
+        completed: ByteArrayOutputStream,
+        pending: StringBuilder
+    ): String {
+        val text =
+            (
+                completed.toString(
+                    StandardCharsets.UTF_8.name()
+                ) +
+                    pending.toString()
+                ).trimEnd()
+
+        if (text.length <= MAX_CAPTURED_CHARS) {
+            return text
+        }
+
+        return "...(earlier output trimmed)...\n" +
+            text.substring(
+                text.length - MAX_CAPTURED_CHARS
+            )
+    }
+
+    /**
+     * A failure always names what happened and carries the captured
+     * output, so "Stream closed" can never reach the screen alone.
+     */
+    private fun buildFailureMessage(
+        cause: Throwable,
+        captured: String
+    ): String {
+        val reason =
+            if (cause is ShellClosedException) {
+                "The script aborted: the privileged shell closed " +
+                    "before the command finished (" +
+                    describeCause(cause) +
+                    ")."
+            } else {
+                "Direct ADB command failed: " +
+                    describeCause(cause) +
+                    "."
+            }
+
+        if (captured.isEmpty()) {
+            return reason +
+                "\nNo output was captured before the failure."
+        }
+
+        return reason +
+            "\n\nOutput before the failure:\n" +
+            captured
     }
 
     private fun deliverSuccess(
