@@ -1,0 +1,79 @@
+name: Release CI
+
+on:
+  push:
+    branches: [ "kt-rewrite" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4.2.1
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools build-tools;29.0.3'
+
+      - name: Give permission to executable
+        run: chmod +x gradlew
+
+      - name: Clear build cache
+        uses: gradle/gradle-build-action@v3.1.0
+        with:
+          gradle-version: wrapper
+          arguments: clean
+
+      - name: Build Oss Release APK
+        run: ./gradlew assembleOssRelease
+
+      - name: Sign Oss Variant APKs
+        uses: r0adkll/sign-android-release@v1
+        id: sign_app_oss
+        with:
+          releaseDirectory: app/build/outputs/apk/oss/release
+          signingKeyBase64: ${{ secrets.SIGNING_KEY }}
+          alias: ${{ secrets.ALIAS }}
+          keyStorePassword: ${{ secrets.KEY_STORE_PASSWORD }}
+          keyPassword: ${{ secrets.KEY_PASSWORD }}
+
+      - name: Get APK Info
+        id: apk_info
+        run: |
+          APK_PATH=${{ steps.sign_app_oss.outputs.signedReleaseFile }}
+          APK_NAME=$(basename "$APK_PATH")
+          APK_SIZE=$(du -h "$APK_PATH" | cut -f1)
+          
+          # Extract commit variables safely for later steps
+          COMMIT_MESSAGE=$(git log -1 --pretty=format:%s)
+          COMMIT_AUTHOR=$(git log -1 --pretty=format:%an)
+          
+          echo "apk_path=$APK_PATH" >> $GITHUB_OUTPUT
+          echo "apk_name=$APK_NAME" >> $GITHUB_OUTPUT
+          echo "apk_size=$APK_SIZE" >> $GITHUB_OUTPUT
+          echo "commit_message=$COMMIT_MESSAGE" >> $GITHUB_OUTPUT
+          echo "commit_author=$COMMIT_AUTHOR" >> $GITHUB_OUTPUT
+
+      - name: VirusTotal Scan
+        uses: crazy-max/ghaction-virustotal@v4
+        id: vt
+        with:
+          vt_api_key: ${{ secrets.VT_API_KEY }}
+          files: ${{ steps.apk_info.outputs.apk_path }}
+
+      - name: Upload Signed Oss Release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: oss-release-apk
+          path: ${{ steps.sign_app_oss.outputs.signedReleaseFile }}

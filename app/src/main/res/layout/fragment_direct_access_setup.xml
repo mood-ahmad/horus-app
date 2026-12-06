@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToPadding="false"
+    android:fillViewport="true"
+    android:overScrollMode="never"
+    android:paddingStart="@dimen/direct_access_h_padding"
+    android:paddingTop="24dp"
+    android:paddingEnd="@dimen/direct_access_h_padding"
+    android:paddingBottom="100dp"
+    android:scrollbars="none">
+ 
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+ 
+        <TextView
+            style="@style/TextAppearance.Material3.HeadlineMedium"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="@string/dax_000"
+            android:textColor="?attr/colorOnSurface"
+            android:textStyle="bold" />
+ 
+        <TextView
+            style="@style/TextAppearance.Material3.BodyLarge"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:text="@string/dax_077"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+ 
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            style="?attr/materialCardViewOutlinedStyle"
+            app:cardCornerRadius="28dp"
+            app:strokeColor="?attr/colorOutlineVariant">
+ 
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="24dp">
+ 
+                <TextView
+                    style="@style/TextAppearance.Material3.TitleLarge"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/dax_084"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textStyle="bold" />
+ 
+                <TextView
+                    style="@style/TextAppearance.Material3.BodyMedium"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/dax_085"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+ 
+                <TextView
+                    android:id="@+id/wirelessDebuggingStatus"
+                    style="@style/TextAppearance.Material3.BodyMedium"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/dax_079"
+                    android:textColor="?attr/colorPrimary" />
+ 
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/openWirelessDebuggingButton"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:layout_marginTop="20dp"
+                    android:text="@string/dax_009"
+                    app:cornerRadius="16dp" />
+ 
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/pairingCodeLayout"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:hint="Pairing code"
+                    android:visibility="gone">
+ 
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/pairingCodeInput"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:digits="0123456789"
+                        android:inputType="number"
+                        android:maxLength="6"
+                        android:maxLines="1" />
+ 
+                </com.google.android.material.textfield.TextInputLayout>
+ 
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/pairButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/dax_008"
+                    app:cornerRadius="16dp" />
+ 
+            </LinearLayout>
+ 
+        </com.google.android.material.card.MaterialCardView>
+ 
+        <LinearLayout
+            android:id="@+id/guidanceContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone" />
+
+ 
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/progressIndicator"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:indeterminate="true"
+            android:visibility="gone" />
+ 
+        <TextView
+            android:id="@+id/statusText"
+            style="@style/TextAppearance.Material3.BodyMedium"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:text="@string/dax_076"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+ 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/continueButton"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="24dp"
+            android:enabled="false"
+            android:text="@string/dax_087"
+            app:cornerRadius="16dp" />
+ 
+    </LinearLayout>
+ 
+</androidx.core.widget.NestedScrollView>
