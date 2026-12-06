@@ -53,7 +53,10 @@ object DeviceFacts {
         }
         return try {
             val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            nm.canPostPromotedNotifications().toString()
+            // Reached reflectively: the stub this app builds against is SDK 35 and does not carry
+            // canPostPromotedNotifications(), which only exists on an Android 16 device.
+            (nm.javaClass.getMethod("canPostPromotedNotifications").invoke(nm) as? Boolean)
+                .toString()
         } catch (t: Throwable) {
             "unreadable (" + (t.javaClass.simpleName) + ")"
         }
