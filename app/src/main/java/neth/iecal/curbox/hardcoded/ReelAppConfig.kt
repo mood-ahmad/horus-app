@@ -132,10 +132,14 @@ class ReelAppConfig {
          */
         private fun feedScript(
             packageName: String,
+            idNamespace: String? = packageName,
             positiveIds: List<String> = emptyList(),
             negativeIds: List<String> = emptyList(),
-            positiveNeedsFullScreen: Boolean = false
-        ) = """
+            positiveNeedsFullScreen: Boolean = false,
+            negativeFirst: Boolean = false
+        ): String {
+            val idPrefix = if (idNamespace == null) "" else "$idNamespace:id/"
+            return """
             fn isOnScreen(node) {
                 if node == null or not node.visible { return false }
                 return node.right > 0 and node.left < screen.width and
@@ -147,14 +151,15 @@ class ReelAppConfig {
                 return node.w >= screen.width * 0.9 and node.h >= screen.height * 0.75
             }
 
+            # An empty prefix means the app exposes a bare tag, such as a Compose test tag.
             fn onScreenId(viewId) {
-                for node in findAll(id="$packageName:id/" + viewId) {
+                for node in findAll(id="$idPrefix" + viewId) {
                     if isOnScreen(node) { return node }
                 }
                 return null
             }
 
-            ${idCheckLines(positiveIds, negativeIds, positiveNeedsFullScreen)}
+            ${idCheckLines(positiveIds, negativeIds, positiveNeedsFullScreen, negativeFirst)}
 
             feed = find(class="androidx.viewpager2.widget.ViewPager2")
             if feed == null { feed = find(class="androidx.recyclerview.widget.RecyclerView") }
@@ -169,6 +174,7 @@ class ReelAppConfig {
 
             return feed.subtreeText(8, 4000)
         """.trimIndent()
+        }
 
         /**
          * Builds the id checks that run before the structural rule. A positive id marks a
@@ -179,7 +185,8 @@ class ReelAppConfig {
         private fun idCheckLines(
             positiveIds: List<String>,
             negativeIds: List<String>,
-            positiveNeedsFullScreen: Boolean
+            positiveNeedsFullScreen: Boolean,
+            negativeFirst: Boolean
         ): String {
             val positives = positiveIds.joinToString("\n") { id ->
                 if (positiveNeedsFullScreen) {
@@ -196,7 +203,8 @@ class ReelAppConfig {
             val negatives = negativeIds.joinToString("\n") { id ->
                 "if onScreenId(\"$id\") != null { return null }"
             }
-            return listOf(positives, negatives).filter { it.isNotEmpty() }.joinToString("\n\n")
+            val ordered = if (negativeFirst) listOf(negatives, positives) else listOf(positives, negatives)
+            return ordered.filter { it.isNotEmpty() }.joinToString("\n\n")
         }
 
         /**
@@ -355,8 +363,14 @@ class ReelAppConfig {
             ),
             // Short-form video apps added on Mohamad's request. Package ids come from their Play
             // Store listings; the detectors are structural and have not been seen firing on a device.
+            // Kwai publishes its feed pager in a separate resource namespace. Kwai's own home feed
+            // check also wants the selected bottom tab, but the pager is the part that matters here.
             "com.kwai.video" to ReelAppData(
-                scriptSource = feedScript("com.kwai.video"),
+                scriptSource = feedScript(
+                    "com.kwai.video",
+                    idNamespace = "com.kwai.video.basis",
+                    positiveIds = listOf("slide_play_view_pager")
+                ),
                 eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
                     AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
             ),
@@ -367,16 +381,28 @@ class ReelAppConfig {
             ),
             // Real ids from Facebook Lite's shipped code. video_view is deliberately not used: it
             // covers ordinary feed video too, which is why the first attempt over-blocked.
+            // Facebook Lite obfuscates its ids, so this is an inverse rule: a reel is the only place
+            // where video_view appears without the four inline playback controls. The control ids are
+            // checked first, which is what keeps an ordinary feed video from being counted.
             "com.facebook.lite" to ReelAppData(
                 scriptSource = feedScript(
                     "com.facebook.lite",
                     positiveIds = listOf(
+                        "video_view",
                         "reels_screen",
                         "reels_player",
                         "video_player_reels",
                         "watch_screen"
                     ),
-                    negativeIds = listOf("feed_list", "composer")
+                    negativeIds = listOf(
+                        "video_player_controls",
+                        "inline_progress_bar_layout",
+                        "video_play_icon",
+                        "inline_progress_bar",
+                        "feed_list",
+                        "composer"
+                    ),
+                    negativeFirst = true
                 ),
                 eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
                     AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
@@ -384,11 +410,14 @@ class ReelAppConfig {
             // X has no short-video id. tweet_auto_playable_content_parent is on every single video,
             // so it only counts together with the full screen gate, and there is no structural
             // fallback for X: a timeline video must never be read as a short-video feed.
+            // X is Compose now, and its only surviving signal is a bare tag under android:id/content,
+            // so the id is matched without a package prefix. The structural rule still runs for the
+            // View based builds, where a timeline row cannot pass the full screen checks anyway.
             "com.twitter.android" to ReelAppData(
                 scriptSource = feedScript(
                     "com.twitter.android",
-                    positiveIds = listOf("tweet_auto_playable_content_parent"),
-                    positiveNeedsFullScreen = true
+                    idNamespace = null,
+                    positiveIds = listOf("VideoTab")
                 ),
                 eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
                     AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
@@ -398,8 +427,17 @@ class ReelAppConfig {
                 eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
                     AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
             ),
+            // Reddit's watch feed is its own fragment, so watch_feed_fragment is the strongest of the
+            // three ids that shipped code carries for it.
             "com.reddit.frontpage" to ReelAppData(
-                scriptSource = feedScript("com.reddit.frontpage"),
+                scriptSource = feedScript(
+                    "com.reddit.frontpage",
+                    positiveIds = listOf(
+                        "watch_feed_fragment",
+                        "video_feed_container",
+                        "video_player_container"
+                    )
+                ),
                 eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
                     AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
             ),
