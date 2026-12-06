@@ -25,6 +25,36 @@ Send after the command finished (or failed). Do not run the same commandId twice
 - Send a heartbeat right after any engine state change.
 - Device id: stable per install (e.g. ANDROID_ID hash or stored random UUID).
 
+## Login guard
+POST /api/login counts failed attempts in one Durable Object (`Auth`), so a fresh connection, an
+extra header or a new address cannot reset the count.
+
+- 5 wrong passwords from one address inside 15 minutes locks that address for 15 minutes.
+- While locked, `/api/login` answers `429` with `{ error: "locked", retryAfterSec }`, and the correct
+  password is refused too, so the lock is not a hint that a guess was right.
+- A successful login clears that address's counter.
+- An unset PAGE_PASSWORD matches nothing.
+
+## Login record
+Every login attempt is written to the same object, newest last. Nothing else is recorded: no
+commands, no live opens, no location reads, no user agent, no device ids.
+The newest 2000 rows are kept; older rows are pruned as new ones arrive.
+
+Events: `login-ok`, `login-bad`, `login-locked`. A row is the time, the event and the source
+address, and nothing else; the object refuses any other event.
+
+GET /api/audit?limit=200  (session token) -> { entries: [ { t, ev, ip } ] }
+Newest first, capped at 500 per call.
+
+The login limit is per source address: five wrong passwords from one address inside fifteen minutes
+locks that address for fifteen minutes, and one row records the lock. There is no global lock on
+purpose - a stranger guessing wrong must not be able to lock the owner out of his own console. The
+cost, written down because it is the trade: an address that rotates can keep guessing, slowed only by
+the per-address lock and the 400ms delay on every wrong password.
+
+How to read it: the Devices page has an Activity button that lists it. Or, with a session token:
+curl -H "Authorization: Bearer <token>" https://<worker>/api/audit?limit=200
+
 ## Page API (session token from POST /api/login {password})
 GET /api/devices -> { now, devices:[{id,name,version,engine,online,lastSeen,localUrl,publicUrl,pending,lastResult,loc}] }  // loc = last reported {lat,lon,acc,at} or null; the page shows it on a map
 POST /api/devices/:id/command {type:"START"|"STOP"}
@@ -33,5 +63,9 @@ A device is "online" if its last heartbeat was under 90 s ago.
 
 ## Deploy (needs the owner's Cloudflare account, free plan)
 npm i -g wrangler; wrangler login (or CLOUDFLARE_API_TOKEN);
-wrangler secret put PAGE_PASSWORD; wrangler secret put DEVICE_KEY; wrangler secret put SESSION_SECRET; wrangler deploy
-Free tier: Durable Object SQLite is on the free plan; 30 s heartbeats are about 2,900 writes per device per day, within the daily free limits for a handful of phones.
+wrangler secret put PAGE_PASSWORD; wrangler secret put DEVICE_KEY; wrangler secret put SESSION_SECRET;
+wrangler deploy    # this also creates the Auth object (migration v2); no new secret is needed
+Free tier: Durable Object SQLite is on the free plan. The free plan allows 100,000 Durable Object
+requests a day, 100,000 rows written a day and 5 GB of storage. 30 s heartbeats are about 2,900
+writes per device per day; the login guard and the audit log add a handful of writes per action and
+the log is capped at 2000 rows, so one person's use stays far inside the free allowance.
