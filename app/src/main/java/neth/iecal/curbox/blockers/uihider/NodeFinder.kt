@@ -38,6 +38,7 @@ object NodeFinder {
             "textContains" -> Values.stringify(value).let { s -> Matcher { it.text?.toString()?.contains(s, true) == true } }
             "descContains" -> Values.stringify(value).let { s -> Matcher { it.contentDescription?.toString()?.contains(s, true) == true } }
             "clickable" -> Values.isTruthy(value).let { b -> Matcher { it.isClickable == b } }
+            "longClickable" -> Values.isTruthy(value).let { b -> Matcher { it.isLongClickable == b } }
             "scrollable" -> Values.isTruthy(value).let { b -> Matcher { it.isScrollable == b } }
             "selected" -> Values.isTruthy(value).let { b -> Matcher { it.isSelected == b } }
             "checked" -> Values.isTruthy(value).let { b -> Matcher { it.isChecked == b } }
@@ -196,6 +197,7 @@ object NodeFinder {
         "textcontains" -> "textContains"
         "desccontains" -> "descContains"
         "clickable" -> "clickable"
+        "longclickable" -> "longClickable"
         "scrollable" -> "scrollable"
         "selected" -> "selected"
         "checked" -> "checked"

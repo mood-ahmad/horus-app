@@ -120,15 +120,41 @@ class ReelAppConfig {
          * pager. A normal timeline, a chat list or a settings list shows several short rows instead,
          * so it fails the "first child fills the screen" check.
          *
-         * UNVERIFIED against the live app: it is written from the app's shape, not from a captured
-         * node tree. Treat it as a best guess until it is seen firing on a device.
+         * [positiveIds] and [negativeIds] are view ids taken from the apps' published code. An id
+         * that exists is more precise than any shape, so it is checked first. No id is required:
+         * several of these surfaces are drawn in Compose, where view ids mostly do not exist, so a
+         * screen with no matching id falls through to the structural check instead of being
+         * reported as an ordinary screen.
+         *
+         * UNVERIFIED against the live apps: the structural part is written from the app's shape and
+         * the ids come from published code, not from a captured node tree. Treat both as a best
+         * guess until they are seen firing on a device.
          */
-        private fun feedScript(packageName: String) = """
+        private fun feedScript(
+            packageName: String,
+            positiveIds: List<String> = emptyList(),
+            negativeIds: List<String> = emptyList(),
+            positiveNeedsFullScreen: Boolean = false
+        ) = """
             fn isOnScreen(node) {
                 if node == null or not node.visible { return false }
                 return node.right > 0 and node.left < screen.width and
                     node.bottom > 0 and node.top < screen.height
             }
+
+            fn fillsScreen(node) {
+                if node == null or not node.visible { return false }
+                return node.w >= screen.width * 0.9 and node.h >= screen.height * 0.75
+            }
+
+            fn onScreenId(viewId) {
+                for node in findAll(id="$packageName:id/" + viewId) {
+                    if isOnScreen(node) { return node }
+                }
+                return null
+            }
+
+            ${idCheckLines(positiveIds, negativeIds, positiveNeedsFullScreen)}
 
             feed = find(class="androidx.viewpager2.widget.ViewPager2")
             if feed == null { feed = find(class="androidx.recyclerview.widget.RecyclerView") }
@@ -143,6 +169,35 @@ class ReelAppConfig {
 
             return feed.subtreeText(8, 4000)
         """.trimIndent()
+
+        /**
+         * Builds the id checks that run before the structural rule. A positive id marks a
+         * short-video surface, so it wins. A negative id means this screen is definitely not one,
+         * so it stops the fallback too. With [positiveNeedsFullScreen] the positive id only counts
+         * when it fills the screen, which is how a video in a timeline differs from a reel.
+         */
+        private fun idCheckLines(
+            positiveIds: List<String>,
+            negativeIds: List<String>,
+            positiveNeedsFullScreen: Boolean
+        ): String {
+            val positives = positiveIds.joinToString("\n") { id ->
+                if (positiveNeedsFullScreen) {
+                    "candidate = onScreenId(\"$id\")\n" +
+                        "if candidate != null {\n" +
+                        "    if fillsScreen(candidate) { return candidate.subtreeText(16, 4000) }\n" +
+                        "    return null\n" +
+                        "}"
+                } else {
+                    "candidate = onScreenId(\"$id\")\n" +
+                        "if candidate != null { return candidate.subtreeText(16, 4000) }"
+                }
+            }
+            val negatives = negativeIds.joinToString("\n") { id ->
+                "if onScreenId(\"$id\") != null { return null }"
+            }
+            return listOf(positives, negatives).filter { it.isNotEmpty() }.joinToString("\n\n")
+        }
 
         /**
          * Facebook reels. The app's own label check runs first, because it is the most precise when
@@ -193,10 +248,11 @@ class ReelAppConfig {
             }
             if surface == null { return null }
 
-            # The reel's action rail is a long-pressable button; a feed preview has none.
+            # The reel's action rail answers a long press; a feed preview has none. Its node class
+            # differs between app versions, so any long-pressable node inside the feed counts.
             action = null
-            for node in feed.findAll(class="android.widget.Button") {
-                if node.longClickable and isOnScreen(node) { action = node }
+            for node in feed.findAll(longClickable=true) {
+                if isOnScreen(node) { action = node }
             }
             if action == null { return null }
 
@@ -309,13 +365,31 @@ class ReelAppConfig {
                 eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
                     AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
             ),
+            // Real ids from Facebook Lite's shipped code. video_view is deliberately not used: it
+            // covers ordinary feed video too, which is why the first attempt over-blocked.
             "com.facebook.lite" to ReelAppData(
-                scriptSource = feedScript("com.facebook.lite"),
+                scriptSource = feedScript(
+                    "com.facebook.lite",
+                    positiveIds = listOf(
+                        "reels_screen",
+                        "reels_player",
+                        "video_player_reels",
+                        "watch_screen"
+                    ),
+                    negativeIds = listOf("feed_list", "composer")
+                ),
                 eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
                     AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
             ),
+            // X has no short-video id. tweet_auto_playable_content_parent is on every single video,
+            // so it only counts together with the full screen gate, and there is no structural
+            // fallback for X: a timeline video must never be read as a short-video feed.
             "com.twitter.android" to ReelAppData(
-                scriptSource = feedScript("com.twitter.android"),
+                scriptSource = feedScript(
+                    "com.twitter.android",
+                    positiveIds = listOf("tweet_auto_playable_content_parent"),
+                    positiveNeedsFullScreen = true
+                ),
                 eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
                     AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
             ),
@@ -329,16 +403,31 @@ class ReelAppConfig {
                 eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
                     AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
             ),
+            // Pinterest has no public reels id, so this stays structural, with the Pin closeup
+            // action bar as a veto so a photo closeup is never counted as a reel.
             "com.pinterest" to ReelAppData(
-                scriptSource = feedScript("com.pinterest"),
+                scriptSource = feedScript(
+                    "com.pinterest",
+                    negativeIds = listOf("pin_closeup_action_button_module")
+                ),
                 eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
                     AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
             ),
+            // LinkedIn's vertical video viewer, from its shipped code. The negatives are the feed,
+            // the composer and the notifications tab, none of which is a short-video surface.
             "com.linkedin.android" to ReelAppData(
-                scriptSource = feedScript("com.linkedin.android"),
+                scriptSource = feedScript(
+                    "com.linkedin.android",
+                    positiveIds = listOf("media_viewer_social_actions_vertical_presenter"),
+                    negativeIds = listOf(
+                        "feed_item_update_card",
+                        "sdui_compose_view",
+                        "tab_notifications"
+                    )
+                ),
                 eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
                     AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
-            )
+            ),
         )
 
         private fun cleanYouTubeComparator(value: String): String {
