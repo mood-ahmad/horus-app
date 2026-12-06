@@ -34,6 +34,9 @@ class MindfulMessageOverlayManager(private val context: Context) {
     private var sessionStartTime = 0L
     private var textView: TextView? = null
 
+    /** The text shown right now. Mindful Messages swaps this as each new message comes due. */
+    private var currentTemplate: String? = null
+
     private val usageHelper = UsageStatsHelper(context)
     private val database = AppDatabase.getInstance(context.applicationContext)
 
@@ -43,10 +46,16 @@ class MindfulMessageOverlayManager(private val context: Context) {
         config: MindfulMessageConfig,
         appGroups: List<AppGroup>
     ) {
+        currentTemplate = config.messages
         if (!isOverlayVisible || overlayView == null) {
             setupView(config)
             startTicker(pkgName, config, appGroups)
         }
+    }
+
+    /** Replaces the text in place, so a new message does not rebuild the overlay or move it. */
+    fun setTemplate(template: String) {
+        currentTemplate = template
     }
 
     private fun setupView(config: MindfulMessageConfig) {
@@ -124,20 +133,21 @@ class MindfulMessageOverlayManager(private val context: Context) {
         updateJob = scope.launch {
             try {
                 while (isActive) {
+                    val template = currentTemplate ?: config.messages
                     val formatted = withContext(Dispatchers.IO) {
                         val todayStats =
-                            if (MindfulMessageVariables.needsTodayUsage(config.messages)) {
+                            if (MindfulMessageVariables.needsTodayUsage(template)) {
                                 usageHelper.getForegroundStatsByRelativeDay(0)
                             } else {
                                 emptyList()
                             }
                         val yesterdayStats =
-                            if (MindfulMessageVariables.needsYesterdayUsage(config.messages)) {
+                            if (MindfulMessageVariables.needsYesterdayUsage(template)) {
                                 usageHelper.getForegroundStatsByRelativeDay(1)
                             } else {
                                 emptyList()
                             }
-                        val reelCount = if (MindfulMessageVariables.needsReelCount(config.messages)) {
+                        val reelCount = if (MindfulMessageVariables.needsReelCount(template)) {
                             database.reelStatsDao().getCount(TimeTools.getCurrentDate()) ?: 0
                         } else {
                             0
@@ -149,7 +159,7 @@ class MindfulMessageOverlayManager(private val context: Context) {
                         val appStat = todayStats.find { it.packageName == pkgName }
 
                         MindfulMessageVariables.format(
-                            template = config.messages,
+                            template = template,
                             values = MindfulMessageVariableValues(
                                 appName = appName,
                                 appUsageTodayMs = appStat?.totalTime ?: 0L,
