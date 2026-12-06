@@ -3,6 +3,8 @@ package neth.iecal.curbox.services
 import neth.iecal.curbox.utils.privileged.adb.WirelessDebuggingNodeMatcher
 import android.annotation.SuppressLint
 import android.content.BroadcastReceiver
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
@@ -107,6 +109,24 @@ class AppBlockerService : BaseBlockingService() {
         Channel<WebsiteObservation?>(
             Channel.CONFLATED
         )
+
+    // A still reel sends no events after its pager stops, so the last scroll is replayed once settled.
+    private val mainHandler =
+        Handler(
+            Looper.getMainLooper()
+        )
+
+    private var pendingReelSettleEvent:
+        AccessibilityEvent? = null
+
+    private val reelSettleRecheck =
+        Runnable {
+            val event = pendingReelSettleEvent ?: return@Runnable
+            pendingReelSettleEvent = null
+            if (eventChannel.trySend(event).isFailure) {
+                event.recycle()
+            }
+        }
 
     private lateinit var crashLogger:
         CrashLogger
@@ -1016,6 +1036,17 @@ class AppBlockerService : BaseBlockingService() {
                     event
                 )
 
+            if (
+                reelsCountTracker
+                    .onPagerEvent(
+                        event
+                    )
+            ) {
+                scheduleReelSettleRecheck(
+                    event
+                )
+            }
+
             mindfulMessage
                 .onEvent(
                     event
@@ -1062,6 +1093,21 @@ class AppBlockerService : BaseBlockingService() {
     override fun onInterrupt() {
     }
 
+    private fun scheduleReelSettleRecheck(event: AccessibilityEvent) {
+        mainHandler.removeCallbacks(
+            reelSettleRecheck
+        )
+        pendingReelSettleEvent?.recycle()
+        pendingReelSettleEvent =
+            AccessibilityEvent.obtain(
+                event
+            )
+        mainHandler.postDelayed(
+            reelSettleRecheck,
+            ReelsCountTracker.PAGER_SETTLE_RECHECK_MS
+        )
+    }
+
     private fun startBackgroundWorker() {
         serviceScope.launch {
             for (
@@ -1093,7 +1139,9 @@ class AppBlockerService : BaseBlockingService() {
                     reelsCountTracker
                         .onEvent(
                             event,
-                            reelComparator
+                            reelComparator,
+                            reelDetection
+                                ?.position
                         )
 
                     reelBlocker
