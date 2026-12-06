@@ -31,6 +31,21 @@ object DeviceFacts {
 
     fun semVersion(): String? = systemProperty("ro.build.version.sem")
 
+    /**
+     * The minor SDK level. Android 16 ships as two SDKs that both report SDK_INT == 36, and the
+     * promotion surface only exists from 36.1, so this is the number that decides it. SDK_INT_FULL
+     * is not in the base-36 stub, so it is read by reflection with the system property as fallback.
+     */
+    fun sdkFull(): String {
+        val full = try {
+            Build.VERSION::class.java.getField("SDK_INT_FULL").get(null) as? Int
+        } catch (_: Throwable) {
+            null
+        }
+        if (full != null) return full.toString()
+        return systemProperty("ro.build.version.sdk_full") ?: "not readable"
+    }
+
     /** Whether the platform lets this app ask for a promoted ongoing notification, or why not. */
     fun canPostPromoted(context: Context): String {
         if (Build.VERSION.SDK_INT < 36) {
@@ -48,6 +63,7 @@ object DeviceFacts {
     fun lines(context: Context): List<String> {
         val out = ArrayList<String>()
         out.add("android: " + androidVersion() + " (API " + apiLevel() + ")")
+        out.add("android sdk full: " + sdkFull() + " (API 36 covers both 16.0 and 16.1)")
         out.add("device: " + manufacturer() + " " + model())
         val oneUi = oneUiVersion()
         val sem = semVersion()
