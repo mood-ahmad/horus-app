@@ -91,6 +91,12 @@ class ReelsCountTracker {
      * notification are never both on screen: one surface per device, chosen in [showCounterSurface].
      */
     private var liveUpdatePosted = false
+
+    // One counter per app, and every app open starts again from zero. The daily total is separate,
+    // and that is what the counter screen shows.
+    private var sessionPkg: String? = null
+    private val sessionCounts = mutableMapOf<String, Int>()
+    private val sessionSeen = mutableMapOf<String, MutableSet<String>>()
     fun setup(
         service: BaseBlockingService,
         overlayManager: ReelsOverlayManager,
@@ -112,7 +118,7 @@ class ReelsCountTracker {
                 isOnDisplayCounter = settings.isReelCounterOn
                 overlayConfig = settings.reelCounterOverlayConfig
                 postOverlayUpdate {
-                    overlayManager.binding?.reelCounter?.text = todayCount.toString()
+                    overlayManager.binding?.reelCounter?.text = getSessionCount().toString()
                     overlayManager.setCounterVisible(shouldShowCounter())
                 }
             }
@@ -156,9 +162,12 @@ class ReelsCountTracker {
                 if (dynamicComparator == null) {
                     lastDynamicText.remove(pkg)
                     if (pagedSessions.remove(pkg) != null) trace("left reel viewer")
+                    // Leaving the viewer ends the session, so the next open starts from zero again.
+                    sessionPkg = null
                     hideReelCounter()
                     return
                 }
+                if (sessionPkg != pkg) beginSession(pkg)
                 if ((event.eventType and data.eventType) == 0) return
                 showCounterSurface()
 
@@ -211,11 +220,11 @@ class ReelsCountTracker {
 
             if (previousText.isNotEmpty() && isSubstantialChange) {
                 if (!deduplicateComparators) {
-                    onReelCounted(pkg)
+                    onReelCounted(pkg, "text:" + currentText)
                 } else {
                     val appCache = seenReelsCache.getOrPut(pkg) { LruCache(50) }
                     if (appCache.get(currentText) == null) {
-                        onReelCounted(pkg)
+                        onReelCounted(pkg, "text:" + currentText)
                         appCache.put(currentText, true)
                     }
                 }
@@ -303,7 +312,7 @@ class ReelsCountTracker {
             return
         }
         trace("new reel at $index after ${previous?.index}: $author")
-        onReelCounted(pkg)
+        onReelCounted(pkg, "pos:$index")
     }
 
     /** A quick swipe can pass a reel before it settles, but the pager still showed it. */
@@ -312,7 +321,7 @@ class ReelsCountTracker {
         for (passedIndex in passed.take(MAX_SKIPPED_REELS)) {
             if (session.seenIndices.add(passedIndex)) {
                 trace("passed reel at $passedIndex between $from and $to")
-                onReelCounted(pkg)
+                onReelCounted(pkg, "pos:$passedIndex")
             }
         }
     }
@@ -339,7 +348,7 @@ class ReelsCountTracker {
      */
     private fun showCounterSurface() {
         if (!liveUpdatePosted && ReelLiveUpdate.canUse(service)) {
-            liveUpdatePosted = ReelLiveUpdate.post(service, todayCount)
+            liveUpdatePosted = ReelLiveUpdate.post(service, getSessionCount())
         }
         if (liveUpdatePosted) {
             if (overlayManager.isOverlayVisible) {
@@ -350,7 +359,7 @@ class ReelsCountTracker {
         if (Settings.canDrawOverlays(service) && !overlayManager.isOverlayVisible) {
             postOverlayUpdate {
                 if (!overlayManager.isOverlayVisible) {
-                    overlayManager.reelsScrolledThisSession = todayCount
+                    overlayManager.reelsScrolledThisSession = getSessionCount()
                     overlayManager.startDisplaying(overlayConfig, shouldShowCounter())
                 }
             }
@@ -359,19 +368,44 @@ class ReelsCountTracker {
 
     fun getTodayCount(): Int = todayCount
 
-    private fun onReelCounted(packageName: String) {
+    /** The count for the app that is open right now. Each open starts a new one at zero. */
+    fun getSessionCount(): Int = sessionCounts[sessionPkg] ?: 0
+
+    private fun beginSession(pkg: String) {
+        sessionPkg = pkg
+        sessionCounts[pkg] = 0
+        sessionSeen[pkg] = mutableSetOf()
+        trace("new session for $pkg")
+    }
+
+    /**
+     * Counts one reel. [reelKey] identifies the reel inside this app session, so going back to one
+     * already seen cannot count it twice: the pager position, or the reel's own text when the app
+     * exposes no position. A null key only comes from a caller that already knows it is new.
+     */
+    private fun onReelCounted(packageName: String, reelKey: String? = null) {
+        if (reelKey != null) {
+            val seen = sessionSeen.getOrPut(packageName) { mutableSetOf() }
+            if (!seen.add(reelKey)) {
+                trace("already counted in this session: $reelKey")
+                return
+            }
+        }
+
         val date = TimeTools.getCurrentDate()
         if (date != lastDateStr) {
             todayCount = 0
             lastDateStr = date
         }
         todayCount++
+        val sessionCount = (sessionCounts[packageName] ?: 0) + 1
+        sessionCounts[packageName] = sessionCount
         reelCountedCallback(packageName)
-        overlayManager.reelsScrolledThisSession = todayCount
+        overlayManager.reelsScrolledThisSession = sessionCount
 
         if (liveUpdatePosted) {
             // Same count source as the overlay, on the system's own surface.
-            if (ReelLiveUpdate.update(service, todayCount) == ReelLiveUpdate.State.ABSENT) {
+            if (ReelLiveUpdate.update(service, sessionCount) == ReelLiveUpdate.State.ABSENT) {
                 // The system dropped or the user dismissed it, so fall back to the overlay.
                 liveUpdatePosted = false
                 showCounterSurface()
@@ -383,7 +417,7 @@ class ReelsCountTracker {
             val shouldShow = shouldShowCounter()
             if (shouldShow) {
                 overlayManager.binding?.reelCounter?.apply {
-                    text = todayCount.toString()
+                    text = sessionCount.toString()
                 }
             }
             overlayManager.setCounterVisible(shouldShow)
@@ -439,7 +473,7 @@ class ReelsCountTracker {
     }
 
     private fun shouldShowCounter(): Boolean =
-        isOnDisplayCounter && overlayConfig.shouldShowAtCount(todayCount)
+        isOnDisplayCounter && overlayConfig.shouldShowAtCount(getSessionCount())
 
     private fun postOverlayUpdate(block: () -> Unit) {
         mainHandler.post {
