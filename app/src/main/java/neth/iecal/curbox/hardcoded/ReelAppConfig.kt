@@ -48,6 +48,36 @@ class ReelAppConfig {
             return comparator.subtreeText(32, 20000)
         """.trimIndent()
 
+
+        /**
+         * Structural detector for a short-video feed: one item filling the screen inside a vertical
+         * pager. A normal timeline, a chat list or a settings list shows several short rows instead,
+         * so it fails the "first child fills the screen" check.
+         *
+         * UNVERIFIED against the live app: it is written from the app's shape, not from a captured
+         * node tree. Treat it as a best guess until it is seen firing on a device.
+         */
+        private fun feedScript(packageName: String) = """
+            fn isOnScreen(node) {
+                if node == null or not node.visible { return false }
+                return node.right > 0 and node.left < screen.width and
+                    node.bottom > 0 and node.top < screen.height
+            }
+
+            feed = find(class="androidx.viewpager2.widget.ViewPager2")
+            if feed == null { feed = find(class="androidx.recyclerview.widget.RecyclerView") }
+            if not isOnScreen(feed) { return null }
+            if feed.w < screen.width * 0.95 or feed.h < screen.height * 0.85 { return null }
+
+            first = feed.child(0)
+            if first == null or first.h < screen.height * 0.8 { return null }
+
+            editor = find(class="android.widget.EditText")
+            if editor != null and isOnScreen(editor) { return null }
+
+            return feed.subtreeText(8, 4000)
+        """.trimIndent()
+
         val reelData: Map<String, ReelAppData> = mapOf(
             INSTAGRAM_PACKAGE to ReelAppData(
                 scriptSource = instagramScript(INSTAGRAM_PACKAGE)
@@ -145,6 +175,48 @@ class ReelAppConfig {
                     }
                     return comparator
                 """.trimIndent(),
+                eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
+                    AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
+            ),
+            // Short-form video apps added on Mohamad's request. Package ids come from their Play
+            // Store listings; the detectors are structural and have not been seen firing on a device.
+            "com.kwai.video" to ReelAppData(
+                scriptSource = feedScript("com.kwai.video"),
+                eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
+                    AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
+            ),
+            "video.like" to ReelAppData(
+                scriptSource = feedScript("video.like"),
+                eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
+                    AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
+            ),
+            "com.facebook.lite" to ReelAppData(
+                scriptSource = feedScript("com.facebook.lite"),
+                eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
+                    AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
+            ),
+            "com.twitter.android" to ReelAppData(
+                scriptSource = feedScript("com.twitter.android"),
+                eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
+                    AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
+            ),
+            "com.instagram.barcelona" to ReelAppData(
+                scriptSource = feedScript("com.instagram.barcelona"),
+                eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
+                    AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
+            ),
+            "com.reddit.frontpage" to ReelAppData(
+                scriptSource = feedScript("com.reddit.frontpage"),
+                eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
+                    AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
+            ),
+            "com.pinterest" to ReelAppData(
+                scriptSource = feedScript("com.pinterest"),
+                eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
+                    AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
+            ),
+            "com.linkedin.android" to ReelAppData(
+                scriptSource = feedScript("com.linkedin.android"),
                 eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
                     AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
             )
