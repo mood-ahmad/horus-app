@@ -6,6 +6,7 @@ import neth.iecal.curbox.hardcoded.mindful.MINDFUL_MESSAGES_ES
 import neth.iecal.curbox.hardcoded.mindful.MINDFUL_MESSAGES_IT
 import neth.iecal.curbox.hardcoded.mindful.MINDFUL_MESSAGES_JA
 import neth.iecal.curbox.hardcoded.mindful.MINDFUL_MESSAGES_PT
+import neth.iecal.curbox.hardcoded.mindful.MINDFUL_MESSAGES_RU
 import java.util.Locale
 
 /**
@@ -39,6 +40,7 @@ object MindfulMessageDefaults {
             "it" -> MINDFUL_MESSAGES_IT
             "ja" -> MINDFUL_MESSAGES_JA
             "pt" -> MINDFUL_MESSAGES_PT
+            "ru" -> MINDFUL_MESSAGES_RU
             else -> ENGLISH
         }
 
