@@ -88,7 +88,7 @@ class ReelBlockerViewModel(application: Application) : AndroidViewModel(applicat
     }
 
     fun getReelUsageConfig(): ReelUsageConfig {
-        return _reelBlockerConfig.value.config?.usage ?: ReelUsageConfig(uniformLimit = 0)
+        return _reelBlockerConfig.value.config?.usage ?: ReelUsageConfig()
     }
 
     fun saveReelUsageConfig(config: ReelUsageConfig) {
@@ -97,7 +97,7 @@ class ReelBlockerViewModel(application: Application) : AndroidViewModel(applicat
     }
 
     fun getReelCountConfig(): ReelCountConfig {
-        return _reelBlockerConfig.value.config?.reelCount ?: ReelCountConfig(uniformLimit = 0)
+        return _reelBlockerConfig.value.config?.reelCount ?: ReelCountConfig()
     }
 
     fun saveReelCountConfig(config: ReelCountConfig) {

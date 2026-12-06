@@ -17,8 +17,8 @@ data class ReelBlocker(
 
 data class ReelBlockerConfig(
     val schedule: ReelTimeConfig = ReelTimeConfig(),
-    val usage: ReelUsageConfig = ReelUsageConfig(uniformLimit = 0),
-    val reelCount: ReelCountConfig = ReelCountConfig(uniformLimit = 0)
+    val usage: ReelUsageConfig = ReelUsageConfig(),
+    val reelCount: ReelCountConfig = ReelCountConfig()
 )
 
 @Suppress("DEPRECATION")
@@ -31,11 +31,11 @@ fun ReelBlocker.upgradeLegacyConfig(gson: Gson = Gson()): ReelBlocker {
         )
         ReelBlockingType.USAGE -> ReelBlockerConfig(
             schedule = ReelTimeConfig.allDay(),
-            usage = gson.fromJsonOrNull<ReelUsageConfig>(settings) ?: ReelUsageConfig(uniformLimit = 0)
+            usage = gson.fromJsonOrNull<ReelUsageConfig>(settings) ?: ReelUsageConfig()
         )
         ReelBlockingType.REEL_COUNT -> ReelBlockerConfig(
             schedule = ReelTimeConfig.allDay(),
-            reelCount = gson.fromJsonOrNull<ReelCountConfig>(settings) ?: ReelCountConfig(uniformLimit = 0)
+            reelCount = gson.fromJsonOrNull<ReelCountConfig>(settings) ?: ReelCountConfig()
         )
     }
     return copy(config = legacyConfig, settings = "")
@@ -47,7 +47,8 @@ enum class ReelBlockingType{
 
 data class ReelTimeConfig(
     var isEveryday: Boolean = true,
-    var everydayIntervals: MutableList<TimeInterval> = mutableListOf(),
+    // All day by default: the schedule sheet opens on "All day" until the user picks Daily or Custom.
+    var everydayIntervals: MutableList<TimeInterval> = mutableListOf(TimeInterval(0, 0, 24, 0)),
     var dailyIntervals: MutableMap<Int, MutableList<TimeInterval>> = mutableMapOf()
 ) {
     companion object {
@@ -60,7 +61,8 @@ data class ReelTimeConfig(
 
 data class ReelUsageConfig(
     var isDailyUniform: Boolean = true,
-    var uniformLimit: Long = 0,
+    // 24 hours 00 minutes by default, applied to every day.
+    var uniformLimit: Long = 24 * 60,
     val dailyLimits: LongArray = LongArray(7) { 0 } // 0=Sunday
 ) {
     override fun equals(other: Any?): Boolean {
@@ -86,7 +88,8 @@ data class ReelUsageConfig(
 
 data class ReelCountConfig(
     var isDailyUniform: Boolean = true,
-    var uniformLimit: Int = 10,
+    // 3 reels by default, applied to every day.
+    var uniformLimit: Int = 3,
     val dailyLimits: IntArray = IntArray(7) { 0 } // 0=Sunday
 ) {
     override fun equals(other: Any?): Boolean {
