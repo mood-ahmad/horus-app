@@ -113,7 +113,8 @@ class ReelsCountTracker {
                 overlayConfig = settings.reelCounterOverlayConfig
                 postOverlayUpdate {
                     overlayManager.reposition(overlayConfig)
-                    overlayManager.binding?.reelCounter?.text = todayCount.toString()
+                    overlayManager.reelsScrolledThisSession = sessionCount
+                    overlayManager.binding?.reelCounter?.text = sessionCount.toString()
                     if (!shouldShowCounter()) overlayManager.hideNow()
                 }
                 publishStatus()
