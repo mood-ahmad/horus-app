@@ -39,16 +39,22 @@ extra header or a new address cannot reset the count.
 - A successful login clears that address's counter.
 - An unset PAGE_PASSWORD matches nothing.
 
-## Audit log
-Every login, every command and every location read is written to the same object, newest last.
+## Login record
+Every login attempt is written to the same object, newest last. Nothing else is recorded: no
+commands, no live opens, no location reads, no user agent, no device ids.
 The newest 2000 rows are kept; older rows are pruned as new ones arrive.
 
-Events: `login-ok`, `login-bad`, `login-locked`, `command` (with `detail`: START or STOP, and the
-device id), `live-open`, `location-read`, `device-auth-fail`.
+Events: `login-ok`, `login-bad`, `login-locked`. A row is the time, the event and the source
+address, and nothing else; the object refuses any other event.
 
-GET /api/audit?limit=200  (session token) -> { entries: [ { t, ev, ip, ua, device, detail } ] }
-Newest first. `location-read` is collapsed to one row a minute per address, so a console that polls
-cannot flood the log.
+GET /api/audit?limit=200  (session token) -> { entries: [ { t, ev, ip } ] }
+Newest first, capped at 500 per call.
+
+The login limit is per source address: five wrong passwords from one address inside fifteen minutes
+locks that address for fifteen minutes, and one row records the lock. There is no global lock on
+purpose - a stranger guessing wrong must not be able to lock the owner out of his own console. The
+cost, written down because it is the trade: an address that rotates can keep guessing, slowed only by
+the per-address lock and the 400ms delay on every wrong password.
 
 How to read it: the Devices page has an Activity button that lists it. Or, with a session token:
 curl -H "Authorization: Bearer <token>" https://<worker>/api/audit?limit=200

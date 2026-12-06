@@ -5,18 +5,23 @@ const CMD_TTL_MS = 10 * 60_000;
 const SESSION_MS = 30 * 24 * 3600_000;
 const enc = new TextEncoder();
 
-// Login guard and audit log. Both live in one Durable Object because that is the only place on
+// Login guard and login record. Both live in one Durable Object because that is the only place on
 // Workers with a strongly consistent counter: KV is eventually consistent and the Cache API is
-// per-colo and evictable, so either one lets a burst of attempts slip through, and a fresh
-// connection or an extra header cannot reset a number that a single object owns.
+// per-colo and evictable, so either one lets a burst of attempts slip through.
+//
+// The limit is per source address only. There is deliberately no global counter: a global lock lets
+// one stranger who keeps guessing wrong lock the owner out of his own console, which is a worse
+// failure than a slow guess. The cost of that choice, written down because it is the trade being
+// made: an attacker who rotates addresses can keep trying, and the per-address lock slows each
+// address but never stops the rotation. The 400ms delay on every wrong password is the floor.
 const LOGIN_WINDOW_MS = 15 * 60_000;
 const LOGIN_MAX_FAILS = 5;      // wrong passwords from one address inside one window
 const LOGIN_LOCK_MS = 15 * 60_000;
-const GLOBAL_MAX_FAILS = 50;    // across every address, so rotating addresses does not help
-const GLOBAL_LOCK_MS = 10 * 60_000;
 const LOGIN_DELAY_MS = 400;     // the delay the login already had, kept on every wrong password
 const AUDIT_KEEP = 2000;        // newest rows kept; older ones are pruned as new ones arrive
-const LOCATION_LOG_GAP_MS = 60_000; // the location endpoint can repeat; one row a minute is enough
+
+/** The only events the log records: what he signed in with, and when. Nothing else is kept. */
+const LOGIN_EVENTS = new Set(["login-ok", "login-bad", "login-locked"]);
 
 function authStub(env) {
   return env.AUTH.get(env.AUTH.idFromName("auth"));
@@ -85,7 +90,6 @@ export default {
       if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
       if (req.method !== "GET") return json({ error: "not found" }, 405);
       const k = new URL(req.url).searchParams.get("k") || "";
-      audit(env, ctx, "location-read", { ip: req.headers.get("cf-connecting-ip") || "unknown" });
       const h = env.HUB.get(env.HUB.idFromName("main"));
       const r = await h.fetch("https://hub/console-loc", { method: "POST", body: JSON.stringify({ k }) });
       return new Response(await r.text(), { status: r.status, headers: { "content-type": "application/json", ...cors } });
@@ -100,7 +104,6 @@ export default {
         body: JSON.stringify({
           password: typeof b.password === "string" ? b.password : "",
           ip: req.headers.get("cf-connecting-ip") || "unknown",
-          ua: (req.headers.get("user-agent") || "").slice(0, 200),
         }),
       });
       const out = await r.json().catch(() => ({}));
@@ -115,7 +118,6 @@ export default {
 
     if (p.startsWith("/api/device/")) {
       if (!safeEq(bearer(req), env.DEVICE_KEY || "")) {
-        audit(env, ctx, "device-auth-fail", { ip: req.headers.get("cf-connecting-ip") || "unknown" });
         return json({ error: "unauthorized" }, 401);
       }
       return forward(p.replace("/api/device", ""), { method: req.method, body: req.method === "POST" ? await req.text() : undefined });
@@ -132,18 +134,12 @@ export default {
 
     if (p === "/api/devices" && req.method === "GET") return forward("/list", { method: "GET" });
     if (p === "/api/live" && req.method === "GET") {
-      audit(env, ctx, "live-open", { ip: req.headers.get("cf-connecting-ip") || "unknown" });
       return forward("/live", { method: "GET" });
     }
     const m = p.match(/^\/api\/devices\/([^/]+)\/command$/);
     if (m && req.method === "POST") {
       const b = await req.json().catch(() => ({}));
       const id = decodeURIComponent(m[1]);
-      audit(env, ctx, "command", {
-        device: id,
-        detail: String(b.type || ""),
-        ip: req.headers.get("cf-connecting-ip") || "unknown",
-      });
       return forward("/command", { method: "POST", body: JSON.stringify({ id, type: b.type }) });
     }
     const d = p.match(/^\/api\/devices\/([^/]+)$/);
@@ -440,21 +436,19 @@ export class Auth {
     return json({ error: "not found" }, 404);
   }
 
-  async login({ password, ip, ua }, now) {
+  async login({ password, ip }, now) {
     const ipKey = "f:" + String(ip || "unknown").slice(0, 64);
     const perIp = (await this.s.get(ipKey)) || { n: 0, since: now, until: 0, logged: false };
-    const all = (await this.s.get("f:all")) || { n: 0, since: now, until: 0 };
 
     if (now - perIp.since > LOGIN_WINDOW_MS) { perIp.n = 0; perIp.since = now; }
-    if (now - all.since > LOGIN_WINDOW_MS) { all.n = 0; all.since = now; }
 
-    const lockedUntil = Math.max(perIp.until || 0, all.until || 0);
+    const lockedUntil = perIp.until || 0;
     if (lockedUntil > now) {
       // One row per address per lock, so an attacker cannot turn the log into a flood.
       if (!perIp.logged) {
         perIp.logged = true;
         await this.s.put(ipKey, perIp);
-        await this.append({ ev: "login-locked", ip, ua }, now);
+        await this.append({ ev: "login-locked", ip }, now);
       }
       return json({ locked: true, retryAfterSec: Math.ceil((lockedUntil - now) / 1000) });
     }
@@ -465,18 +459,14 @@ export class Auth {
 
     if (ok) {
       await this.s.delete(ipKey);
-      if (all.n) { all.n = 0; await this.s.put("f:all", all); }
-      await this.append({ ev: "login-ok", ip, ua }, now);
+      await this.append({ ev: "login-ok", ip }, now);
       return json({ ok: true });
     }
 
     perIp.n = (perIp.n || 0) + 1;
-    all.n = (all.n || 0) + 1;
     if (perIp.n >= LOGIN_MAX_FAILS) { perIp.until = now + LOGIN_LOCK_MS; perIp.logged = false; }
-    if (all.n >= GLOBAL_MAX_FAILS) { all.until = now + GLOBAL_LOCK_MS; }
     await this.s.put(ipKey, perIp);
-    await this.s.put("f:all", all);
-    await this.append({ ev: "login-bad", ip, ua }, now);
+    await this.append({ ev: "login-bad", ip }, now);
     const delay = Number(this.env.LOGIN_DELAY_MS);
     await new Promise((r) => setTimeout(r, Number.isFinite(delay) ? delay : LOGIN_DELAY_MS));
     return json({ ok: false });
@@ -484,25 +474,13 @@ export class Auth {
 
   async append(row, now) {
     const ev = String(row.ev || "").slice(0, 40);
+    // Only login outcomes are kept. Anything else that asks to be logged is refused here, so a
+    // future call site cannot quietly widen the record.
+    if (!LOGIN_EVENTS.has(ev)) return json({ ok: false, refused: "not a login event" }, 400);
     const ip = String(row.ip || "").slice(0, 64);
 
-    // Reading location can repeat every few seconds while the console is open; one row a minute.
-    if (ev === "location-read") {
-      const k = "t:loc:" + ip;
-      const last = (await this.s.get(k)) || 0;
-      if (now - last < LOCATION_LOG_GAP_MS) return json({ ok: true, skipped: true });
-      await this.s.put(k, now);
-    }
-
     const seq = ((await this.s.get("seq")) || 0) + 1;
-    const entry = {
-      t: now,
-      ev,
-      ip,
-      ua: String(row.ua || "").slice(0, 120),
-      device: String(row.device || "").slice(0, 80),
-      detail: String(row.detail || "").slice(0, 200),
-    };
+    const entry = { t: now, ev, ip };
     await this.s.put("a:" + String(seq).padStart(10, "0"), entry);
     await this.s.put("seq", seq);
     if (seq % 50 === 0) await this.prune(seq);

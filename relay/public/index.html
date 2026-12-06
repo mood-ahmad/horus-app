@@ -50,7 +50,7 @@ button.live{background:var(--blue);color:#fff;margin-top:10px;width:100%}
 <div id="pick" class="pick hide"><select id="sel" aria-label="Device"></select></div>
 <div id="mapbox" class="hide"></div><div id="maplinks" class="maplinks"></div>
 <div id="list"></div>
-<div id="activity" class="card hide"><div class="row"><div class="name">Activity</div><button id="auditclose" style="flex:none;padding:6px 12px">Close</button></div><div class="note">Sign-ins and the commands that matter, newest first. Last 2000 events.</div><div id="alist" class="audit"></div></div>
+<div id="activity" class="card hide"><div class="row"><div class="name">Activity</div><button id="auditclose" style="flex:none;padding:6px 12px">Close</button></div><div class="note">Sign-ins only, newest first. Last 2000 events.</div><div id="alist" class="audit"></div></div>
 </main>
 <div id="sheet" class="sheet hide"><div><div class="name" id="sname"></div><div class="sub">Open control with</div><div id="slinks"></div><button id="sx">Cancel</button></div></div>
 <script src="/vendor/leaflet.js"></script>
@@ -106,8 +106,8 @@ async function load(){try{const r=await api("/api/devices");devs=r.devices;$("me
 function start(){$("login").classList.add("hide");$("out").classList.remove("hide");$("audit").classList.remove("hide");load();clearInterval(timer);timer=setInterval(load,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&tok())load()})}
 $("go").onclick=async()=>{$("err").textContent="";const r=await fetch("/api/login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({password:$("pw").value})});const j=await r.json().catch(()=>({}));if(j.token){localStorage.setItem("horus_tok",j.token);$("pw").value="";start()}else if(r.status===429){const m=Math.max(1,Math.ceil((j.retryAfterSec||60)/60));$("err").textContent="Too many attempts. Try again in "+m+" minute"+(m===1?"":"s")+"."}else $("err").textContent="Wrong password"};
 
-const EV={ "login-ok":"Signed in", "login-bad":"Wrong password", "login-locked":"Locked out", "command":"Command", "live-open":"Opened live control", "location-read":"Read location", "device-auth-fail":"Phone key rejected" };
-async function loadAudit(){try{const r=await api("/api/audit?limit=200");const rows=r.entries||[];$("alist").innerHTML=rows.length?rows.map(e=>'<div><span class="ev">'+esc(e.ev==="command"?(e.detail==="START"?"Started remote control":e.detail==="STOP"?"Stopped remote control":"Command "+(e.detail||"")):(EV[e.ev]||e.ev))+'</span>'+(e.device?' · '+esc(e.device):'')+(e.ev==="command"?"":(e.detail?" · "+esc(e.detail):""))+(e.ip?' · '+esc(e.ip):'')+'<br><span class="when">'+esc(new Date(e.t).toLocaleString())+'</span></div>').join(""):'<div class="when">Nothing recorded yet.</div>'}catch(e){}}
+const EV={ "login-ok":"Signed in", "login-bad":"Wrong password", "login-locked":"Locked out" };
+async function loadAudit(){try{const r=await api("/api/audit?limit=200");const rows=r.entries||[];$("alist").innerHTML=rows.length?rows.map(e=>'<div><span class="ev">'+esc(EV[e.ev]||e.ev)+'</span>'+(e.ip?' · '+esc(e.ip):'')+'<br><span class="when">'+esc(new Date(e.t).toLocaleString())+'</span></div>').join(""):'<div class="when">Nothing recorded yet.</div>'}catch(e){}}
 $("audit").onclick=async()=>{const box=$("activity");if(!box.classList.contains("hide")){box.classList.add("hide");return}box.classList.remove("hide");await loadAudit();box.scrollIntoView({block:"start"})};
 $("auditclose").onclick=()=>$("activity").classList.add("hide");
 $("out").onclick=()=>{localStorage.removeItem("horus_tok");showLogin()};
