@@ -45,6 +45,13 @@ class ReelsCountTracker {
         /** Floor between two counted pages, so one swipe settling twice cannot count twice. */
         private const val COUNT_COOLDOWN_MS = 300L
 
+        /**
+         * How long the same detected page stays recognised as the same page. Two event types report
+         * one swipe about a second apart, which is well past the cooldown, so the guard is the page's
+         * own identity for a couple of seconds rather than a shorter timer.
+         */
+        private const val SAME_PAGE_WINDOW_MS = 2_500L
+
         /** How often the system's promotion state is re-read while it is showing the counter. */
         private const val PROMOTION_CHECK_MS = 2_000L
     }
@@ -67,6 +74,11 @@ class ReelsCountTracker {
     private var reelCountedCallback: (String) -> Unit = {}
 
     private val lastCountAtMs = mutableMapOf<String, Long>()
+
+    /** The last counted page per package: index, words and distance, so one page counts once. */
+    private val lastCountedPage = mutableMapOf<String, String>()
+    private val lastCountedPageAtMs = mutableMapOf<String, Long>()
+    private val lastCountedSerial = mutableMapOf<String, Int>()
     private var ignored = listOf<String>()
 
     // Which surface is showing the counter. Exactly one at a time: the system surface while it is
@@ -202,15 +214,43 @@ class ReelsCountTracker {
 
         if (!detection.pageAdvanced) return decision(false, 0, "no page advance")
 
+        val page = pageIdentity(detection)
+
+        // A page that did not move on screen was not watched: a content change or a script tick with
+        // no scroll distance is a phantom, not a swipe. The only exception is a page the app's own
+        // script reports as new, with a different identity, because there the page index is read
+        // rather than inferred from movement.
+        val moved = detection.scrollDeltaY != 0
+        val scriptSaysNewPage = detection.fromScript &&
+            detection.pageSerial != (lastCountedSerial[pkg] ?: -1) &&
+            page != lastCountedPage[pkg]
+        if (!moved && !scriptSaysNewPage) {
+            return decision(false, 0, "no movement (dy 0, serial " + detection.pageSerial + ")")
+        }
+
         val now = System.currentTimeMillis()
+        val samePage = page == lastCountedPage[pkg] &&
+            now - (lastCountedPageAtMs[pkg] ?: 0L) < SAME_PAGE_WINDOW_MS
+        if (samePage) {
+            return decision(false, 0, "same page already counted " + (now - (lastCountedPageAtMs[pkg] ?: now)) + "ms ago")
+        }
+
         val last = lastCountAtMs[pkg] ?: 0L
         if (now - last < COUNT_COOLDOWN_MS) {
             return decision(false, 0, "cooldown " + (now - last) + "ms")
         }
         lastCountAtMs[pkg] = now
+        lastCountedPage[pkg] = page
+        lastCountedPageAtMs[pkg] = now
+        lastCountedSerial[pkg] = detection.pageSerial
         onReelCounted(pkg, 1)
         return decision(true, 1, "page advanced")
     }
+
+    /** What makes one detected page the same page: its position, its length and its shape. */
+    private fun pageIdentity(detection: ReelDetection): String =
+        detection.index.toString() + "/" + detection.wordCount + "/" +
+            Math.round(detection.wordDistance * 100)
 
     private fun record(pkg: String, event: AccessibilityEvent, decision: ReelDiagnostics.Decision) {
         lastDecisionText = decision.signal + " " + decision.reason
