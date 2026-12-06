@@ -1,0 +1,5 @@
+Remote control now starts on a normal install. The app takes its engine out of the installed app file instead of a private folder that Android blocks on release builds, so the phone no longer ends up with an empty engine and two offline devices.
+
+The phone shows up on the console again: the release build carries the relay key it needs to report in.
+
+When a setup step fails, the app now shows what the script printed before it stopped, instead of a bare "stream closed".
