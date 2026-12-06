@@ -5,6 +5,34 @@ const CMD_TTL_MS = 10 * 60_000;
 const SESSION_MS = 30 * 24 * 3600_000;
 const enc = new TextEncoder();
 
+// Login guard and audit log. Both live in one Durable Object because that is the only place on
+// Workers with a strongly consistent counter: KV is eventually consistent and the Cache API is
+// per-colo and evictable, so either one lets a burst of attempts slip through, and a fresh
+// connection or an extra header cannot reset a number that a single object owns.
+const LOGIN_WINDOW_MS = 15 * 60_000;
+const LOGIN_MAX_FAILS = 5;      // wrong passwords from one address inside one window
+const LOGIN_LOCK_MS = 15 * 60_000;
+const GLOBAL_MAX_FAILS = 50;    // across every address, so rotating addresses does not help
+const GLOBAL_LOCK_MS = 10 * 60_000;
+const LOGIN_DELAY_MS = 400;     // the delay the login already had, kept on every wrong password
+const AUDIT_KEEP = 2000;        // newest rows kept; older ones are pruned as new ones arrive
+const LOCATION_LOG_GAP_MS = 60_000; // the location endpoint can repeat; one row a minute is enough
+
+function authStub(env) {
+  return env.AUTH.get(env.AUTH.idFromName("auth"));
+}
+
+// Fire and forget: the audit row must never slow down or fail the request it describes.
+function audit(env, ctx, ev, detail = {}) {
+  try {
+    ctx.waitUntil(
+      authStub(env)
+        .fetch("https://auth/log", { method: "POST", body: JSON.stringify({ ev, ...detail }) })
+        .catch(() => {})
+    );
+  } catch (_) {}
+}
+
 const json = (o, s = 200) =>
   new Response(JSON.stringify(o), {
     status: s,
@@ -33,7 +61,7 @@ async function sessionOk(req, env) {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const p = url.pathname;
     if (!p.startsWith("/api/")) return env.ASSETS.fetch(req);
@@ -57,16 +85,27 @@ export default {
       if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
       if (req.method !== "GET") return json({ error: "not found" }, 405);
       const k = new URL(req.url).searchParams.get("k") || "";
+      audit(env, ctx, "location-read", { ip: req.headers.get("cf-connecting-ip") || "unknown" });
       const h = env.HUB.get(env.HUB.idFromName("main"));
       const r = await h.fetch("https://hub/console-loc", { method: "POST", body: JSON.stringify({ k }) });
       return new Response(await r.text(), { status: r.status, headers: { "content-type": "application/json", ...cors } });
     }
 
+    // The password is checked and the attempt counted inside the Auth object, so the count cannot be
+    // skipped by a header, a new connection or a different address.
     if (p === "/api/login" && req.method === "POST") {
       const b = await req.json().catch(() => ({}));
-      // small delay slows guessing
-      await new Promise((r) => setTimeout(r, 400));
-      if (typeof b.password !== "string" || !safeEq(b.password, env.PAGE_PASSWORD)) return json({ error: "bad password" }, 401);
+      const r = await authStub(env).fetch("https://auth/login", {
+        method: "POST",
+        body: JSON.stringify({
+          password: typeof b.password === "string" ? b.password : "",
+          ip: req.headers.get("cf-connecting-ip") || "unknown",
+          ua: (req.headers.get("user-agent") || "").slice(0, 200),
+        }),
+      });
+      const out = await r.json().catch(() => ({}));
+      if (out.locked) return json({ error: "locked", retryAfterSec: out.retryAfterSec || 60 }, 429);
+      if (!out.ok) return json({ error: "bad password" }, 401);
       const exp = String(Date.now() + SESSION_MS);
       return json({ token: exp + "." + (await hmac(env.SESSION_SECRET, "s" + exp)) });
     }
@@ -75,17 +114,37 @@ export default {
     const forward = (path, init) => hub.fetch("https://hub" + path, init);
 
     if (p.startsWith("/api/device/")) {
-      if (!safeEq(bearer(req), env.DEVICE_KEY || "")) return json({ error: "unauthorized" }, 401);
+      if (!safeEq(bearer(req), env.DEVICE_KEY || "")) {
+        audit(env, ctx, "device-auth-fail", { ip: req.headers.get("cf-connecting-ip") || "unknown" });
+        return json({ error: "unauthorized" }, 401);
+      }
       return forward(p.replace("/api/device", ""), { method: req.method, body: req.method === "POST" ? await req.text() : undefined });
     }
 
     if (!(await sessionOk(req, env))) return json({ error: "unauthorized" }, 401);
+
+    // What he signed in and what he then did. Newest first, capped, session-protected.
+    if (p === "/api/audit" && req.method === "GET") {
+      const limit = Math.min(Math.max(Number(url.searchParams.get("limit")) || 100, 1), 500);
+      const r = await authStub(env).fetch("https://auth/audit?limit=" + limit, { method: "GET" });
+      return json(await r.json());
+    }
+
     if (p === "/api/devices" && req.method === "GET") return forward("/list", { method: "GET" });
-    if (p === "/api/live" && req.method === "GET") return forward("/live", { method: "GET" });
+    if (p === "/api/live" && req.method === "GET") {
+      audit(env, ctx, "live-open", { ip: req.headers.get("cf-connecting-ip") || "unknown" });
+      return forward("/live", { method: "GET" });
+    }
     const m = p.match(/^\/api\/devices\/([^/]+)\/command$/);
     if (m && req.method === "POST") {
       const b = await req.json().catch(() => ({}));
-      return forward("/command", { method: "POST", body: JSON.stringify({ id: decodeURIComponent(m[1]), type: b.type }) });
+      const id = decodeURIComponent(m[1]);
+      audit(env, ctx, "command", {
+        device: id,
+        detail: String(b.type || ""),
+        ip: req.headers.get("cf-connecting-ip") || "unknown",
+      });
+      return forward("/command", { method: "POST", body: JSON.stringify({ id, type: b.type }) });
     }
     const d = p.match(/^\/api\/devices\/([^/]+)$/);
     if (d && req.method === "DELETE") return forward("/forget", { method: "POST", body: JSON.stringify({ id: decodeURIComponent(d[1]) }) });
@@ -348,5 +407,117 @@ export class Hub {
       });
     }
     return json({ error: "not found" }, 404);
+  }
+}
+
+// Auth = the login guard and the audit log. One object, so one authoritative counter.
+//
+// The limit is two-sided on purpose: five wrong passwords from one address locks that address for
+// fifteen minutes, and fifty wrong passwords from anywhere locks the login for ten minutes. The
+// global lock means an attacker who rotates addresses cannot keep guessing, and it costs him a
+// window where the login answers "try again later". That trade is deliberate: a locked-out minute is
+// better than a password that can be guessed at full speed.
+export class Auth {
+  constructor(state, env) {
+    this.s = state.storage;
+    this.env = env;
+  }
+
+  async fetch(req) {
+    const url = new URL(req.url);
+    const p = url.pathname;
+    const now = Date.now();
+    const body = req.method === "POST" ? await req.json().catch(() => ({})) : {};
+
+    if (p === "/login") return this.login(body, now);
+    if (p === "/log") return this.append(body, now);
+    if (p === "/audit") {
+      const limit = Math.min(Math.max(Number(url.searchParams.get("limit")) || 100, 1), 500);
+      const entries = [];
+      for await (const [, v] of this.s.list({ prefix: "a:", limit, reverse: true })) entries.push(v);
+      return json({ entries });
+    }
+    return json({ error: "not found" }, 404);
+  }
+
+  async login({ password, ip, ua }, now) {
+    const ipKey = "f:" + String(ip || "unknown").slice(0, 64);
+    const perIp = (await this.s.get(ipKey)) || { n: 0, since: now, until: 0, logged: false };
+    const all = (await this.s.get("f:all")) || { n: 0, since: now, until: 0 };
+
+    if (now - perIp.since > LOGIN_WINDOW_MS) { perIp.n = 0; perIp.since = now; }
+    if (now - all.since > LOGIN_WINDOW_MS) { all.n = 0; all.since = now; }
+
+    const lockedUntil = Math.max(perIp.until || 0, all.until || 0);
+    if (lockedUntil > now) {
+      // One row per address per lock, so an attacker cannot turn the log into a flood.
+      if (!perIp.logged) {
+        perIp.logged = true;
+        await this.s.put(ipKey, perIp);
+        await this.append({ ev: "login-locked", ip, ua }, now);
+      }
+      return json({ locked: true, retryAfterSec: Math.ceil((lockedUntil - now) / 1000) });
+    }
+    perIp.logged = false;
+
+    const expected = this.env.PAGE_PASSWORD || "";
+    const ok = typeof password === "string" && password.length > 0 && safeEq(password, expected);
+
+    if (ok) {
+      await this.s.delete(ipKey);
+      if (all.n) { all.n = 0; await this.s.put("f:all", all); }
+      await this.append({ ev: "login-ok", ip, ua }, now);
+      return json({ ok: true });
+    }
+
+    perIp.n = (perIp.n || 0) + 1;
+    all.n = (all.n || 0) + 1;
+    if (perIp.n >= LOGIN_MAX_FAILS) { perIp.until = now + LOGIN_LOCK_MS; perIp.logged = false; }
+    if (all.n >= GLOBAL_MAX_FAILS) { all.until = now + GLOBAL_LOCK_MS; }
+    await this.s.put(ipKey, perIp);
+    await this.s.put("f:all", all);
+    await this.append({ ev: "login-bad", ip, ua }, now);
+    const delay = Number(this.env.LOGIN_DELAY_MS);
+    await new Promise((r) => setTimeout(r, Number.isFinite(delay) ? delay : LOGIN_DELAY_MS));
+    return json({ ok: false });
+  }
+
+  async append(row, now) {
+    const ev = String(row.ev || "").slice(0, 40);
+    const ip = String(row.ip || "").slice(0, 64);
+
+    // Reading location can repeat every few seconds while the console is open; one row a minute.
+    if (ev === "location-read") {
+      const k = "t:loc:" + ip;
+      const last = (await this.s.get(k)) || 0;
+      if (now - last < LOCATION_LOG_GAP_MS) return json({ ok: true, skipped: true });
+      await this.s.put(k, now);
+    }
+
+    const seq = ((await this.s.get("seq")) || 0) + 1;
+    const entry = {
+      t: now,
+      ev,
+      ip,
+      ua: String(row.ua || "").slice(0, 120),
+      device: String(row.device || "").slice(0, 80),
+      detail: String(row.detail || "").slice(0, 200),
+    };
+    await this.s.put("a:" + String(seq).padStart(10, "0"), entry);
+    await this.s.put("seq", seq);
+    if (seq % 50 === 0) await this.prune(seq);
+    return json({ ok: true, seq });
+  }
+
+  // Keep the newest AUDIT_KEEP rows. Keys sort by their zero-padded sequence, so pruning is
+  // arithmetic rather than a scan.
+  async prune(seq) {
+    const oldestKept = seq - AUDIT_KEEP;
+    if (oldestKept <= 50) return;
+    const keys = [];
+    for (let i = Math.max(1, oldestKept - 100); i < oldestKept; i++) {
+      keys.push("a:" + String(i).padStart(10, "0"));
+    }
+    if (keys.length) await this.s.delete(keys);
   }
 }

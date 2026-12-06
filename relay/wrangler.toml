@@ -11,9 +11,17 @@ run_worker_first = ["/api/*"]
 name = "HUB"
 class_name = "Hub"
 
+[[durable_objects.bindings]]
+name = "AUTH"
+class_name = "Auth"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Hub"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Auth"]
 
 # Secrets (set with: wrangler secret put NAME)
 #   PAGE_PASSWORD   password for the web page
