@@ -4,6 +4,7 @@ import android.content.Context
 import neth.iecal.curbox.hardcoded.mindful.MINDFUL_MESSAGES_DE
 import neth.iecal.curbox.hardcoded.mindful.MINDFUL_MESSAGES_ES
 import neth.iecal.curbox.hardcoded.mindful.MINDFUL_MESSAGES_IT
+import neth.iecal.curbox.hardcoded.mindful.MINDFUL_MESSAGES_JA
 import java.util.Locale
 
 /**
@@ -35,6 +36,7 @@ object MindfulMessageDefaults {
             "de" -> MINDFUL_MESSAGES_DE
             "es" -> MINDFUL_MESSAGES_ES
             "it" -> MINDFUL_MESSAGES_IT
+            "ja" -> MINDFUL_MESSAGES_JA
             else -> ENGLISH
         }
 
