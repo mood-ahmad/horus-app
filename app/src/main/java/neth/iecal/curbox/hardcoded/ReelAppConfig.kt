@@ -267,6 +267,51 @@ class ReelAppConfig {
             return feed.subtreeText(8, 4000)
         """.trimIndent()
 
+        /**
+         * Likee. These ids come from a uiautomator dump of a real video page (video.like, video
+         * paused), not from published code: detail_full_root_rl is the full screen root of the open
+         * video and detail_slide is the vertical pager between videos. Both are required, because
+         * Likee keeps its home tab strip and bottom bar in the same window, so a single id would
+         * over-block. long_video_bold_seek_bar corroborates a playing video but is not required,
+         * since it can be missing before the video draws.
+         *
+         * The structural rule stays as the fallback, but it will not fire for Likee: the dump holds
+         * no SurfaceView and no TextureView anywhere, and that rule requires one.
+         */
+        private fun likeeScript() = """
+            fn isOnScreen(node) {
+                if node == null or not node.visible { return false }
+                return node.right > 0 and node.left < screen.width and
+                    node.bottom > 0 and node.top < screen.height
+            }
+
+            fn onScreenId(viewId) {
+                for node in findAll(id="video.like:id/" + viewId) {
+                    if isOnScreen(node) { return node }
+                }
+                return null
+            }
+
+            root = onScreenId("detail_full_root_rl")
+            pager = onScreenId("detail_slide")
+            if root != null and pager != null {
+                return root.subtreeText(8, 4000)
+            }
+
+            # Home chrome means Likee is on its own feed, a tab or the drawer, never inside a video.
+            if onScreenId("main_page_home_tab_layout") != null { return null }
+            if onScreenId("home_bottom_navigate") != null { return null }
+
+            # Fallback for a build that draws the video page without these ids. Expected not to
+            # match on Likee today, since it exposes no video surface to anchor to.
+            feed = find(class="androidx.viewpager.widget.ViewPager")
+            if not isOnScreen(feed) { return null }
+            if feed.w < screen.width * 0.95 or feed.h < screen.height * 0.85 { return null }
+            first = feed.child(0)
+            if first == null or first.h < screen.height * 0.8 { return null }
+            return feed.subtreeText(8, 4000)
+        """.trimIndent()
+
         val reelData: Map<String, ReelAppData> = mapOf(
             INSTAGRAM_PACKAGE to instagramData(INSTAGRAM_PACKAGE),
             "com.myinsta.android" to instagramData("com.myinsta.android"),
@@ -361,8 +406,9 @@ class ReelAppConfig {
                 eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
                     AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
             ),
-            // Short-form video apps added on Mohamad's request. Package ids come from their Play
-            // Store listings; the detectors are structural and have not been seen firing on a device.
+            // Short-form video apps added on Mohamad's request. Kwai, Reddit and Likee use ids from
+            // shipped code or a phone capture; the rest are structural. None of these has been seen
+            // firing on a device yet.
             // Kwai publishes its feed pager in a separate resource namespace. Kwai's own home feed
             // check also wants the selected bottom tab, but the pager is the part that matters here.
             "com.kwai.video" to ReelAppData(
@@ -375,7 +421,7 @@ class ReelAppConfig {
                     AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
             ),
             "video.like" to ReelAppData(
-                scriptSource = feedScript("video.like"),
+                scriptSource = likeeScript(),
                 eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
                     AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
             ),
@@ -419,11 +465,6 @@ class ReelAppConfig {
                     idNamespace = null,
                     positiveIds = listOf("VideoTab")
                 ),
-                eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
-                    AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
-            ),
-            "com.instagram.barcelona" to ReelAppData(
-                scriptSource = feedScript("com.instagram.barcelona"),
                 eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
                     AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
             ),
