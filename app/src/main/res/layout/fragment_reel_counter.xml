@@ -175,6 +175,32 @@
                     android:layout_height="wrap_content"
                     android:text="@string/reel_checkpoints" />
 
+            <!-- Shown on Android 16 and up when the count cannot live in a Live Update, so he is
+                 told why instead of the notification path silently doing nothing. -->
+            <LinearLayout
+                android:id="@+id/liveUpdateNotice"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="20dp"
+                android:paddingVertical="16dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/reel_live_update_needs_permission"
+                    android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnOpenLiveUpdateSettings"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/reel_live_update_open_settings" />
+            </LinearLayout>
+
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

@@ -1,6 +1,7 @@
 package neth.iecal.curbox.ui.fragments.main.reducers.anti_stimulants.reel_counter
 
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -14,6 +15,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import neth.iecal.curbox.utils.ViewUtils
 import neth.iecal.curbox.R
+import neth.iecal.curbox.trackers.ReelLiveUpdate
 import neth.iecal.curbox.databinding.FragmentReelCounterBinding
 import neth.iecal.curbox.ui.overlay.OverlayDragHelper
 import neth.iecal.curbox.ui.views.ColorPickerDialog
@@ -72,6 +74,15 @@ class ReelCounterFragment : Fragment() {
                 value.toInt()
             )
             viewModel.updateOverlayConfig(viewModel.overlayConfig.value.copy(textSize = value))
+        }
+
+        // Android 16 draws the counter as a Live update. When the system has not allowed that for
+        // this app, say so and offer the system page, instead of posting nothing.
+        val liveUpdateAvailable = ReelLiveUpdate.canUse(requireContext())
+        binding.liveUpdateNotice.visibility =
+            if (Build.VERSION.SDK_INT >= 36 && !liveUpdateAvailable) View.VISIBLE else View.GONE
+        binding.btnOpenLiveUpdateSettings.setOnClickListener {
+            ReelLiveUpdate.openPromotionSettings(requireContext())
         }
 
         binding.switchReelCheckpoints.setOnCheckedChangeListener { _, isChecked ->
