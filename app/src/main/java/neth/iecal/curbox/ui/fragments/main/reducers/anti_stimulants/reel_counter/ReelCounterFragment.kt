@@ -36,6 +36,9 @@ class ReelCounterFragment : Fragment() {
 
     companion object {
         const val FRAGMENT_ID = "reel_counter"
+
+        // One stale-service dialog per app run, not one per visit to the screen.
+        private var staleWarned = false
     }
 
     private var _binding: FragmentReelCounterBinding? = null
@@ -315,11 +318,6 @@ class ReelCounterFragment : Fragment() {
             },
             onDismiss = { positionScrim = null }
         )
-    }
-
-    companion object {
-        // One dialog per app run, not one per visit to the screen.
-        private var staleWarned = false
     }
 
     private fun colorHex(color: Int): String =
