@@ -151,7 +151,28 @@ class WeeklyBarGraphView @JvmOverloads constructor(
     private val pillPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG)
 
+    /**
+     * What the axis and the average line are counting. This chart is shared: focus time and website
+     * time are hours, the reel counter's series is a count of reels. Printing "264h" for 264 reels
+     * was the label claiming a unit the series never had.
+     */
+    enum class Unit { HOURS, COUNT }
+
+    private var unit = Unit.HOURS
+
+    fun setUnit(value: Unit) {
+        if (unit != value) {
+            unit = value
+            invalidate()
+        }
+    }
+
     private fun niceMax(v: Float): Float {
+        if (unit == Unit.COUNT) {
+            val countSteps = floatArrayOf(5f, 10f, 25f, 50f, 100f, 150f, 200f, 250f, 300f, 400f, 500f, 750f, 1000f)
+            for (st in countSteps) if (v <= st) return st
+            return kotlin.math.ceil(v / 100f) * 100f
+        }
         val steps = floatArrayOf(0.25f, 0.5f, 1f, 2f, 3f, 4f, 6f, 8f, 12f, 16f, 24f, 48f, 96f, 168f)
         for (st in steps) if (v <= st) return st
         return kotlin.math.ceil(v / 24f) * 24f
@@ -162,6 +183,19 @@ class WeeklyBarGraphView @JvmOverloads constructor(
         if (h < 1f) return "${kotlin.math.round(h * 60f).toInt()}m"
         val rounded = kotlin.math.round(h * 10f) / 10f
         return if (rounded % 1f == 0f) "${rounded.toInt()}h" else "${rounded}h"
+    }
+
+    private fun fmtValue(v: Float): String = when (unit) {
+        Unit.HOURS -> fmtHours(v)
+        Unit.COUNT -> if (v <= 0f) "0" else kotlin.math.round(v).toInt().toString()
+    }
+
+    private fun fmtAverage(v: Float): String = when (unit) {
+        Unit.HOURS -> "Avg " + fmtAvg(v)
+        Unit.COUNT -> {
+            val rounded = kotlin.math.round(v * 10f) / 10f
+            "Avg " + if (rounded % 1f == 0f) rounded.toInt().toString() else rounded.toString()
+        }
     }
 
     private fun fmtAvg(h: Float): String {
@@ -222,7 +256,7 @@ class WeeklyBarGraphView @JvmOverloads constructor(
         for (lv in levels) {
             val y = chartBottom - chartHeight * (lv / axisMax)
             canvas.drawLine(left - 6f * d, y, right + 6f * d, y, gridPaint)
-            canvas.drawText(fmtHours(lv), width - paddingEnd - 6f * d, y - 4f * d, axisPaint)
+            canvas.drawText(fmtValue(lv), width - paddingEnd - 6f * d, y - 4f * d, axisPaint)
         }
 
         // soft track behind each bar
@@ -250,7 +284,7 @@ class WeeklyBarGraphView @JvmOverloads constructor(
             val y = chartBottom - chartHeight * (minOf(avg, axisMax) / axisMax)
             val p = android.graphics.Path().apply { moveTo(left - 6f * d, y); lineTo(right + 6f * d, y) }
             canvas.drawPath(p, avgPaint)
-            val text = "Avg " + fmtAvg(avg)
+            val text = fmtAverage(avg)
             val tw = chipTextPaint.measureText(text) + 12f * d
             val cx = width - paddingEnd - 4f * d - tw / 2f
             barRect.set(cx - tw / 2f, y - 10f * d, cx + tw / 2f, y + 10f * d)

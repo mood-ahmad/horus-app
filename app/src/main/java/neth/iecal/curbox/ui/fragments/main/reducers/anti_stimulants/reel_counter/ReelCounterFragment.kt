@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import neth.iecal.curbox.blockers.ReelDiagnostics
 import neth.iecal.curbox.hardcoded.SupportedReelApps
+import neth.iecal.curbox.ui.views.WeeklyBarGraphView
 import neth.iecal.curbox.utils.DeviceFacts
 import neth.iecal.curbox.utils.ViewUtils
 import neth.iecal.curbox.R
@@ -223,6 +224,9 @@ class ReelCounterFragment : Fragment() {
                 isUpdatingUi = false
             }
         }
+
+        // This chart is shared with the time screens; here the series is reels, not hours.
+        binding.weeklyBarGraph.setUnit(WeeklyBarGraphView.Unit.COUNT)
 
         viewModel.weeklyData.observe(viewLifecycleOwner) { data ->
             binding.weeklyBarGraph.setData(data, viewModel.selectedDayIndex.value ?: 6)
