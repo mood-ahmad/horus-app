@@ -22,6 +22,7 @@ import neth.iecal.curbox.hardcoded.SupportedReelApps
 import neth.iecal.curbox.ui.views.WeeklyBarGraphView
 import neth.iecal.curbox.utils.DeviceFacts
 import neth.iecal.curbox.utils.ViewUtils
+import neth.iecal.curbox.BuildConfig
 import neth.iecal.curbox.R
 import neth.iecal.curbox.databinding.FragmentReelCounterBinding
 import neth.iecal.curbox.ui.overlay.OverlayDragHelper
@@ -156,6 +157,7 @@ class ReelCounterFragment : Fragment() {
         }
 
         binding.btnSetPosition.setOnClickListener { showPositionDragOverlay() }
+        warnIfServiceIsStale()
         binding.btnReelDiagnostics.setOnClickListener { showReelDiagnostics() }
     }
 
@@ -254,6 +256,33 @@ class ReelCounterFragment : Fragment() {
         }
     }
 
+    /**
+     * A package update kills the app process and Android rebinds the accessibility service, so a new
+     * build normally starts by itself. When it does not, the service keeps running the previous build
+     * and every setting looks ignored, which is impossible to tell from the outside. The service
+     * stamps its own compiled version into the status file, so this screen can tell and say so.
+     */
+    private fun warnIfServiceIsStale() {
+        if (staleWarned) return
+        val context = context ?: return
+        val status = ReelDiagnostics.readStatus(context)
+        if (status.isEmpty()) return
+        val serviceCode = status["serviceVersionCode"] ?: return
+        if (serviceCode == BuildConfig.VERSION_CODE.toString()) return
+        staleWarned = true
+        MaterialAlertDialogBuilder(context)
+            .setTitle(R.string.reel_service_stale_title)
+            .setMessage(
+                getString(
+                    R.string.reel_service_stale_message,
+                    status["serviceVersionName"] ?: "?",
+                    BuildConfig.VERSION_NAME
+                )
+            )
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
+    }
+
     private fun showPositionDragOverlay() {
         if (positionScrim != null) return
         val config = viewModel.overlayConfig.value
@@ -286,6 +315,11 @@ class ReelCounterFragment : Fragment() {
             },
             onDismiss = { positionScrim = null }
         )
+    }
+
+    companion object {
+        // One dialog per app run, not one per visit to the screen.
+        private var staleWarned = false
     }
 
     private fun colorHex(color: Int): String =
@@ -334,6 +368,17 @@ class ReelCounterFragment : Fragment() {
             append("Reel counter diagnostics ")
             append(SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date(now)))
             append("\n\n")
+
+            val serviceCode = status["serviceVersionCode"]
+            if (status.isNotEmpty() && serviceCode != null &&
+                serviceCode != neth.iecal.curbox.BuildConfig.VERSION_CODE.toString()
+            ) {
+                append("!! THE SERVICE IS RUNNING AN OLDER BUILD (")
+                append(status["serviceVersionName"] ?: "?")
+                append(") THAN THIS SCREEN (")
+                append(neth.iecal.curbox.BuildConfig.VERSION_NAME)
+                append(").\n   Turn Horus App Blocker off and on in Accessibility settings.\n\n")
+            }
 
             append("Device\n")
             for (line in DeviceFacts.lines(context)) {

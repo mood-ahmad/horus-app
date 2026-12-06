@@ -447,6 +447,8 @@ class ReelsCountTracker {
         ReelDiagnostics.writeStatus(
             linkedMapOf(
                 "updatedAtMs" to System.currentTimeMillis().toString(),
+                "serviceVersionCode" to neth.iecal.curbox.BuildConfig.VERSION_CODE.toString(),
+                "serviceVersionName" to neth.iecal.curbox.BuildConfig.VERSION_NAME,
                 "sessionCount" to sessionCount.toString(),
                 "todayCount" to todayCount.toString(),
                 "switchOn" to isOnDisplayCounter.toString(),
