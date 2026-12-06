@@ -1,0 +1,11 @@
+Reel counter
+
+- The counter shows one session count per app: 1 on the first forward swipe after you open a short-video app, +1 for each forward swipe, gone when you leave.
+- One page counts once. The same page reported twice by the system no longer counts twice, and a page that did not move on screen is not counted at all.
+- Placement is re-applied whenever settings change, so the counter stays where you put it.
+- A stale accessibility service is now reported with a dialog instead of silently ignoring your new settings.
+- Live updates: the counter settings say whether this phone can show the counter in the status bar, and open the page that allows it. On Android 16.0 the row tells you it is not available.
+
+Charts and polish
+
+- The weekly chart shows counts, not hours.

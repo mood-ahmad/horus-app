@@ -9,6 +9,9 @@ on:
       tag:
         description: 'Tag/version name for the release (e.g. v1.4.1)'
         required: true
+      build_number:
+        description: 'Build number driving versionName and versionCode, e.g. 206. Must be above the published build.'
+        required: true
 
 permissions:
   contents: write
@@ -52,8 +55,32 @@ jobs:
           gradle-version: wrapper
           arguments: clean
 
+      - name: Check the build number
+        env:
+          BUILD_NUMBER: ${{ github.event.inputs.build_number }}
+        run: |
+          set -euo pipefail
+          if [ -z "${BUILD_NUMBER:-}" ]; then
+            echo "::error::build_number is required: GITHUB_RUN_NUMBER counts runs of this workflow, so it cannot name a release."
+            exit 1
+          fi
+          case "$BUILD_NUMBER" in
+            ''|*[!0-9]*) echo "::error::build_number must be a whole number, got '$BUILD_NUMBER'."; exit 1 ;;
+          esac
+          echo "PASS: build number $BUILD_NUMBER"
+
       - name: Build Fdroid Release APK
-        run: ./gradlew assembleFdroidRelease
+        env:
+          BUILD_NUMBER: ${{ github.event.inputs.build_number }}
+        run: |
+          set -euo pipefail
+          # GITHUB_RUN_NUMBER counts runs of THIS workflow, so on a fresh workflow it starts at 1
+          # and app/build.gradle.kts would name the release 1.2.1 with versionCode 100001, which is
+          # below every published build and installs as a downgrade. The operator's number wins.
+          if [ -n "${BUILD_NUMBER:-}" ]; then
+            export GITHUB_RUN_NUMBER="$BUILD_NUMBER"
+          fi
+          ./gradlew assembleFdroidRelease
 
       - name: Read changelog for this version
         id: desc
@@ -111,7 +138,7 @@ jobs:
         id: apk
         run: |
           SRC="${{ steps.sign_app_fdroid.outputs.signedReleaseFile }}"
-          DEST="curbox-${{ steps.tag.outputs.name }}-fdroid.apk"
+          DEST="horus-${{ steps.tag.outputs.name }}-fdroid.apk"
           cp "$SRC" "$DEST"
           echo "path=$DEST" >> $GITHUB_OUTPUT
 
