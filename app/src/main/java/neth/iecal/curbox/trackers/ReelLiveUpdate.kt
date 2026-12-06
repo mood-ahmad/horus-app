@@ -1,0 +1,335 @@
+package neth.iecal.curbox.trackers
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import android.provider.Settings
+import neth.iecal.curbox.R
+
+/**
+ * The counter on the system's own surface: an ongoing notification that asks to be promoted, which
+ * Android 16 shows as a status bar chip and Samsung shows in the Now Bar.
+ *
+ * This is an experiment with a hard gate. Nothing is posted unless the device is API 36 or higher,
+ * notifications are enabled, and the system says this app may post promoted notifications at all.
+ * When the gate is closed nothing is posted and the counter is drawn by the overlay instead, so a
+ * phone that cannot promote never gets a permanent notification in the shade as a consolation prize.
+ *
+ * Promotion is the system's decision and it can take it back. [state] is how we find out: the
+ * system's own flag on our own notification, not a guess from what the screen looks like.
+ */
+object ReelLiveUpdate {
+
+    /** Build switch for the experiment. Off leaves the overlay as the only path. */
+    const val ENABLED = true
+
+    /** Android 16. Everything below the guards in this file does not exist on older releases. */
+    private const val API_36 = 36
+
+    const val CHANNEL_ID = "reel_live_update"
+    const val NOTIFICATION_ID = 47201
+
+    enum class State {
+        /** Not on screen at all: never posted, or he dismissed it. */
+        ABSENT,
+
+        /** Posted and promoted by the system. */
+        PROMOTED,
+
+        /** Posted but not promoted: the system demoted it, or never promoted it. */
+        DEMOTED
+    }
+
+    fun manager(context: Context): NotificationManager? =
+        context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+
+    /**
+     * Why the system surface is not available, in words he can read in diagnostics. "not allowed" is
+     * the Live updates allowance for this app, which he grants on a settings page, not a permission
+     * dialog, and which [openPromotionSettings] takes him straight to.
+     */
+    fun blockReason(context: Context): String {
+        if (!ENABLED) return "switched off in this build"
+        if (Build.VERSION.SDK_INT < API_36) return "Android below 16 (API " + Build.VERSION.SDK_INT + ")"
+        val nm = manager(context) ?: return "no notification service"
+        return try {
+            if (!nm.areNotificationsEnabled()) "notifications turned off for the app"
+            else if (!canPostPromoted(nm)) "promoted notifications not allowed yet (Android has not allowed Live updates for this app)"
+            else "available"
+        } catch (t: Throwable) {
+            "unreadable (" + t.javaClass.simpleName + ")"
+        }
+    }
+
+    /** Whether the system surface is even possible here, before anything is posted. */
+    fun canUse(context: Context): Boolean {
+        if (!ENABLED) return false
+        if (Build.VERSION.SDK_INT < API_36) return false
+        val nm = manager(context) ?: return false
+        return try {
+            nm.areNotificationsEnabled() && canPostPromoted(nm)
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
+    /**
+     * Whether the system surface can be attempted. The ordinary path needs the platform to say this
+     * app may promote at all. The probe path posts anyway, because One UI reports "not allowed" on
+     * builds that still render a Live Notification, and only a real post tells us which it is.
+     */
+    fun canAttempt(context: Context, probe: Boolean): Boolean =
+        if (probe) canProbe(context) else canUse(context)
+
+    private fun canProbe(context: Context): Boolean {
+        if (!ENABLED) return false
+        if (Build.VERSION.SDK_INT < API_36) return false
+        val nm = manager(context) ?: return false
+        return try {
+            nm.areNotificationsEnabled()
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
+    /** Posts the counter. False means the gate was closed and nothing was posted. */
+    fun post(context: Context, count: Int, probe: Boolean = false): Boolean {
+        if (!canAttempt(context, probe)) return false
+        val nm = manager(context) ?: return false
+        val notification = if (probe) buildProbe(context, count) else build(context, count) ?: return false
+        return try {
+            ensureChannel(nm)
+            nm.notify(NOTIFICATION_ID, notification)
+            true
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
+    /** Re-posts with the new count. Returns the state the system reports afterwards. */
+    fun update(context: Context, count: Int, probe: Boolean = false): State {
+        if (!canAttempt(context, probe)) return State.ABSENT
+        val nm = manager(context) ?: return State.ABSENT
+        val notification = if (probe) buildProbe(context, count) else build(context, count) ?: return State.ABSENT
+        try {
+            ensureChannel(nm)
+            nm.notify(NOTIFICATION_ID, notification)
+        } catch (_: Throwable) {
+            return State.ABSENT
+        }
+        return state(context)
+    }
+
+    fun cancel(context: Context) {
+        try {
+            manager(context)?.cancel(NOTIFICATION_ID)
+        } catch (_: Throwable) {
+        }
+    }
+
+    /**
+     * What the system says about our notification right now. ABSENT means it is not on screen, which
+     * is either "never posted" or "he dismissed it"; DEMOTED means it is there but no longer promoted.
+     */
+    fun state(context: Context): State {
+        if (Build.VERSION.SDK_INT < API_36) return State.ABSENT
+        val nm = manager(context) ?: return State.ABSENT
+        val active = try {
+            nm.activeNotifications
+        } catch (_: Throwable) {
+            return State.ABSENT
+        }
+        val mine = active.firstOrNull { it.id == NOTIFICATION_ID } ?: return State.ABSENT
+        return if (isPromoted(mine.notification)) {
+            State.PROMOTED
+        } else {
+            State.DEMOTED
+        }
+    }
+
+    /**
+     * Opens the system page where Live updates are allowed for this app. The action constant is read
+     * by reflection for the same reason as [requestPromotion]: the stub this app compiles against may
+     * not carry it, while an Android 16 device does. Returns false when nothing opened, and falls back
+     * to the app's own notification settings page, because a matching activity need not exist.
+     */
+    fun openPromotionSettings(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT < API_36) return false
+        val action = try {
+            Class.forName("android.provider.Settings")
+                .getField("ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS")
+                .get(null) as? String
+        } catch (_: Throwable) {
+            null
+        }
+        if (action != null) {
+            val direct = Intent(action).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+            if (start(context, direct)) return true
+        }
+        val fallback = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+        return start(context, fallback)
+    }
+
+    private fun start(context: Context, intent: Intent): Boolean = try {
+        context.startActivity(intent)
+        true
+    } catch (_: Throwable) {
+        false
+    }
+
+    /**
+     * Whether our notification exists on screen at all, promoted or not. On One UI the promotion flag
+     * is not trustworthy: the phone can render the notification without ever setting it, so the probe
+     * path asks this instead of asking whether it was promoted.
+     */
+    fun isPosted(context: Context): Boolean = state(context) != State.ABSENT
+
+    /** Whether the notification we are about to post is even eligible, for the diagnostics. */
+    fun hasPromotableCharacteristics(context: Context, count: Int): Boolean {
+        if (Build.VERSION.SDK_INT < API_36) return false
+        return try {
+            // The channel is part of eligibility, so create it before asking, or a fresh install
+            // would report the notification as unacceptable when it is only unprepared.
+            manager(context)?.let { ensureChannel(it) }
+            build(context, count)?.let { hasPromotableCharacteristics(it) } == true
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
+    // ---- API 36 members, reached by reflection ----
+    // This app compiles against SDK 35, so the platform methods and the flag constant that Android 16
+    // added are not in the stub it builds against. Reading them reflectively keeps one implementation
+    // that still loads and runs on 36 without raising compileSdk for the whole app.
+
+    /** NotificationManager.canPostPromotedNotifications(), API 36. */
+    private fun canPostPromoted(nm: NotificationManager): Boolean = try {
+        nm.javaClass.getMethod("canPostPromotedNotifications").invoke(nm) as? Boolean ?: false
+    } catch (_: Throwable) {
+        false
+    }
+
+    /** Notification.FLAG_PROMOTED_ONGOING, API 36: the system's own word on whether it is promoted. */
+    private fun isPromoted(notification: Notification): Boolean = try {
+        val flag = Notification::class.java.getField("FLAG_PROMOTED_ONGOING").getInt(null)
+        (notification.flags and flag) != 0
+    } catch (_: Throwable) {
+        false
+    }
+
+    /** Notification.Builder.setShortCriticalText(), API 36: the few words a Live Update shows. */
+    private fun setShortCriticalText(builder: Any, text: String) {
+        try {
+            builder.javaClass.getMethod("setShortCriticalText", String::class.java)
+                .invoke(builder, text)
+        } catch (_: Throwable) {
+        }
+    }
+
+    /** NotificationCompat.Builder.setRequestPromotedOngoing(), which may not be in this core version. */
+    private fun setRequestPromoted(builder: Any, requested: Boolean) {
+        try {
+            builder.javaClass.getMethod("setRequestPromotedOngoing", java.lang.Boolean.TYPE)
+                .invoke(builder, requested)
+        } catch (_: Throwable) {
+        }
+    }
+
+    /** Notification.hasPromotableCharacteristics(), API 36. */
+    private fun hasPromotableCharacteristics(notification: Notification): Boolean = try {
+        notification.javaClass.getMethod("hasPromotableCharacteristics")
+            .invoke(notification) as? Boolean ?: false
+    } catch (_: Throwable) {
+        false
+    }
+
+    private fun ensureChannel(nm: NotificationManager) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        if (nm.getNotificationChannel(CHANNEL_ID) != null) return
+        // IMPORTANCE_MIN is explicitly disqualified from promotion, so LOW and not MIN.
+        val channel = NotificationChannel(
+            CHANNEL_ID,
+            "Reel counter",
+            NotificationManager.IMPORTANCE_LOW
+        ).apply {
+            description = "Shows today's reel count on the system surface"
+            setShowBadge(false)
+            enableVibration(false)
+            setSound(null, null)
+        }
+        nm.createNotificationChannel(channel)
+    }
+
+    /**
+     * Asks the system to promote the notification. Called through reflection because the framework
+     * method is not in the public SDK stub this app compiles against even at compileSdk 36, while an
+     * Android 16 device does have it. A failure here means no promotion, and an unpromoted ongoing
+     * notification is a permanent line in the shade, which is the one thing this path must not leave
+     * behind, so [build] refuses rather than posting it.
+     */
+    private fun requestPromotion(builder: Notification.Builder): Boolean = try {
+        builder.javaClass
+            .getMethod("setRequestPromotedOngoing", java.lang.Boolean.TYPE)
+            .invoke(builder, true)
+        true
+    } catch (_: Throwable) {
+        false
+    }
+
+    /**
+     * The notification for the probe path. Same content as [build], built through NotificationCompat
+     * so the promotion request and the short critical text exist even on a base-36 framework whose
+     * own methods are missing, and posted whether or not the platform admits this app may promote.
+     */
+    private fun buildProbe(context: Context, count: Int): Notification {
+        val text = context.getString(R.string.reel_live_update_text, count)
+        val builder = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_horus)
+            .setContentTitle(context.getString(R.string.reel_live_update_title))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setShowWhen(false)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+        try {
+            setRequestPromoted(builder, true)
+            setShortCriticalText(builder, count.toString())
+        } catch (_: Throwable) {
+        }
+        return builder.build()
+    }
+
+    /** The notification to post, or null when this device cannot promote it after all. */
+    private fun build(context: Context, count: Int): Notification? {
+        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Notification.Builder(context, CHANNEL_ID)
+        } else {
+            Notification.Builder(context)
+        }
+        builder
+            .setSmallIcon(R.drawable.ic_stat_horus)
+            .setContentTitle(context.getString(R.string.reel_live_update_title))
+            .setContentText(context.getString(R.string.reel_live_update_text, count))
+            .setStyle(
+                Notification.BigTextStyle()
+                    .bigText(context.getString(R.string.reel_live_update_text, count))
+            )
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setShowWhen(false)
+            .setDefaults(0)
+        if (Build.VERSION.SDK_INT >= API_36) {
+            if (!requestPromotion(builder)) return null
+            setShortCriticalText(builder, count.toString())
+        } else {
+            return null
+        }
+        return builder.build()
+    }
+}

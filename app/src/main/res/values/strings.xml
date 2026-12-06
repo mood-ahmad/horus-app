@@ -1829,4 +1829,6 @@
     <string name="guidance_connect_step1">Open Developer options and turn Wireless debugging off, then on again.</string>
     <string name="guidance_connect_step2">Keep the phone on the same Wi-Fi network.</string>
     <string name="guidance_connect_step3">Come back to Horus and tap Retry connection. You do not need to pair again.</string>
+    <string name="reel_live_update_title">Reel counter</string>
+    <string name="reel_live_update_text">%1$d reels today</string>
 </resources>

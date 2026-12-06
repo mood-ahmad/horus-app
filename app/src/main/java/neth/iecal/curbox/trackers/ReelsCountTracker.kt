@@ -85,6 +85,12 @@ class ReelsCountTracker {
     private val recentPagedReels = mutableMapOf<String, ArrayDeque<PagedReel>>()
 
     private var ignored = listOf<String>()
+
+    /**
+     * True while the count lives in Android 16's promoted ongoing notification. The overlay and the
+     * notification are never both on screen: one surface per device, chosen in [showCounterSurface].
+     */
+    private var liveUpdatePosted = false
     fun setup(
         service: BaseBlockingService,
         overlayManager: ReelsOverlayManager,
@@ -154,14 +160,7 @@ class ReelsCountTracker {
                     return
                 }
                 if ((event.eventType and data.eventType) == 0) return
-                if (Settings.canDrawOverlays(service) && !overlayManager.isOverlayVisible) {
-                    postOverlayUpdate {
-                        if (!overlayManager.isOverlayVisible) {
-                            overlayManager.reelsScrolledThisSession = todayCount
-                            overlayManager.startDisplaying(overlayConfig, shouldShowCounter())
-                        }
-                    }
-                }
+                showCounterSurface()
 
                 when {
                     // The detector reads its own position, so wait for it instead of guessing from text.
@@ -176,8 +175,14 @@ class ReelsCountTracker {
                         data.initialComparator
                     )
                 }
-            } else if (overlayManager.isOverlayVisible) {
-                postOverlayUpdate { overlayManager.removeOverlay() }
+            } else {
+                if (overlayManager.isOverlayVisible) {
+                    postOverlayUpdate { overlayManager.removeOverlay() }
+                }
+                if (liveUpdatePosted) {
+                    liveUpdatePosted = false
+                    ReelLiveUpdate.cancel(service)
+                }
                 return
             }
 
@@ -327,6 +332,31 @@ class ReelsCountTracker {
         return first.author != second.author || isSubstantialTextChange(first.text, second.text)
     }
 
+    /**
+     * Puts the count on the surface this device has: Android 16's promoted ongoing notification when
+     * the system allows it, our own overlay otherwise. Never both, and never a plain notification in
+     * the shade as a consolation prize.
+     */
+    private fun showCounterSurface() {
+        if (!liveUpdatePosted && ReelLiveUpdate.canUse(service)) {
+            liveUpdatePosted = ReelLiveUpdate.post(service, todayCount)
+        }
+        if (liveUpdatePosted) {
+            if (overlayManager.isOverlayVisible) {
+                postOverlayUpdate { overlayManager.removeOverlay() }
+            }
+            return
+        }
+        if (Settings.canDrawOverlays(service) && !overlayManager.isOverlayVisible) {
+            postOverlayUpdate {
+                if (!overlayManager.isOverlayVisible) {
+                    overlayManager.reelsScrolledThisSession = todayCount
+                    overlayManager.startDisplaying(overlayConfig, shouldShowCounter())
+                }
+            }
+        }
+    }
+
     fun getTodayCount(): Int = todayCount
 
     private fun onReelCounted(packageName: String) {
@@ -338,6 +368,16 @@ class ReelsCountTracker {
         todayCount++
         reelCountedCallback(packageName)
         overlayManager.reelsScrolledThisSession = todayCount
+
+        if (liveUpdatePosted) {
+            // Same count source as the overlay, on the system's own surface.
+            if (ReelLiveUpdate.update(service, todayCount) == ReelLiveUpdate.State.ABSENT) {
+                // The system dropped or the user dismissed it, so fall back to the overlay.
+                liveUpdatePosted = false
+                showCounterSurface()
+            }
+            return
+        }
 
         postOverlayUpdate {
             val shouldShow = shouldShowCounter()
@@ -392,6 +432,10 @@ class ReelsCountTracker {
 
     private fun hideReelCounter() {
         postOverlayUpdate { overlayManager.setCounterVisible(false) }
+        if (liveUpdatePosted) {
+            liveUpdatePosted = false
+            ReelLiveUpdate.cancel(service)
+        }
     }
 
     private fun shouldShowCounter(): Boolean =
