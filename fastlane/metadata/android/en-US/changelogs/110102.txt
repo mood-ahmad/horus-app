@@ -1,0 +1,7 @@
+Mindful Messages now speak nine more languages: German, Spanish, Italian, Japanese, Portuguese, Russian, Turkish, Vietnamese and Simplified Chinese. Each one carries the full set of 100 messages.
+
+The first message now arrives 5 minutes after a supported app opens, then the gap shrinks to 30 seconds and widens back to 5 minutes, again and again while the app stays open.
+
+On Android 16 the counter is a Live update instead of an overlay, with a settings row that opens the system page when promoted notifications are off.
+
+The counter starts from zero each time an app opens and counts each video once. The counter screen shows the day's total across every app.
