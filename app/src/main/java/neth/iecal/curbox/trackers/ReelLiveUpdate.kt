@@ -44,6 +44,23 @@ object ReelLiveUpdate {
     fun manager(context: Context): NotificationManager? =
         context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
 
+    /**
+     * Why the system surface is not available, in words he can read in diagnostics. "not allowed" is
+     * the permission the person grants in the app's notification settings, which is not a bug.
+     */
+    fun blockReason(context: Context): String {
+        if (!ENABLED) return "switched off in this build"
+        if (Build.VERSION.SDK_INT < API_36) return "Android below 16 (API " + Build.VERSION.SDK_INT + ")"
+        val nm = manager(context) ?: return "no notification service"
+        return try {
+            if (!nm.areNotificationsEnabled()) "notifications turned off for the app"
+            else if (!nm.canPostPromotedNotifications()) "promoted notifications not allowed (grant it in the app's notification settings)"
+            else "available"
+        } catch (t: Throwable) {
+            "unreadable (" + t.javaClass.simpleName + ")"
+        }
+    }
+
     /** Whether the system surface is even possible here, before anything is posted. */
     fun canUse(context: Context): Boolean {
         if (!ENABLED) return false

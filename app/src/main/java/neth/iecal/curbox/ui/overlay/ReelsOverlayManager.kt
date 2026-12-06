@@ -33,6 +33,13 @@ class ReelsOverlayManager(private val context: Context) {
 
     var reelsScrolledThisSession = 0
 
+    /** Where the counter ended up and why, for the diagnostics screen. */
+    var placementNote = "not placed yet"
+        private set
+    private var placeFailure = ""
+    private var screenWidthPx = 0
+    private var screenHeightPx = 0
+
     @SuppressLint("InlinedApi")
     fun startDisplaying(
         config: ReelCounterOverlayConfig = ReelCounterOverlayConfig(),
@@ -65,6 +72,8 @@ class ReelsOverlayManager(private val context: Context) {
         val dm = context.resources.displayMetrics
         val screenWidth = dm.widthPixels
         val screenHeight = dm.heightPixels
+        screenWidthPx = screenWidth
+        screenHeightPx = screenHeight
 
         val layoutParams = LayoutParams(
             LayoutParams.WRAP_CONTENT,
@@ -106,19 +115,48 @@ class ReelsOverlayManager(private val context: Context) {
             ViewTreeObserver.OnGlobalLayoutListener {
             override fun onGlobalLayout() {
                 root.viewTreeObserver?.removeOnGlobalLayoutListener(this)
-                val vw = root.width
-                val vh = root.height
-                if (!config.useStatusBarPlacement() || !placeBelowStatusBar(root, layoutParams, vw, vh)) {
-                    layoutParams.x = ((screenWidth * config.positionX) - vw / 2f)
-                        .toInt().coerceIn(0, (screenWidth - vw).coerceAtLeast(0))
-                    layoutParams.y = ((screenHeight * config.positionY) - vh / 2f)
-                        .toInt().coerceIn(0, (screenHeight - vh).coerceAtLeast(0))
-                }
-                try {
-                    windowManager?.updateViewLayout(root, layoutParams)
-                } catch (_: Exception) {}
+                applyPlacement(root, layoutParams, config)
             }
         })
+    }
+
+    /**
+     * Puts the counter where the config says, and keeps the reason for the diagnostics.
+     *
+     * This runs when the window is first laid out and again on every settings change, because the
+     * placement is a decision about the config: changing the switch while the counter is attached
+     * has to move it then, not on the next time he enters the app.
+     */
+    private fun applyPlacement(root: View, params: LayoutParams, config: ReelCounterOverlayConfig) {
+        val vw = root.width
+        val vh = root.height
+        val useStrip = config.useStatusBarPlacement()
+        if (useStrip && placeBelowStatusBar(root, params, vw, vh)) {
+            placementNote = "under the status bar (strip " + params.y + "px)"
+        } else {
+            params.x = ((screenWidthPx * config.positionX) - vw / 2f)
+                .toInt().coerceIn(0, (screenWidthPx - vw).coerceAtLeast(0))
+            params.y = ((screenHeightPx * config.positionY) - vh / 2f)
+                .toInt().coerceIn(0, (screenHeightPx - vh).coerceAtLeast(0))
+            placementNote = when {
+                !useStrip && config.statusBarPlacement == false ->
+                    "stored position (the switch is off)"
+                !useStrip ->
+                    "stored position (switch never set and this position was moved by hand)"
+                else ->
+                    "stored position (placement abandoned: " + placeFailure + ")"
+            }
+        }
+        try {
+            windowManager?.updateViewLayout(root, params)
+        } catch (_: Exception) {}
+    }
+
+    /** Re-place the attached counter after a settings change. */
+    fun reposition(config: ReelCounterOverlayConfig) {
+        val root = overlayView ?: return
+        val params = root.layoutParams as? LayoutParams ?: return
+        applyPlacement(root, params, config)
     }
 
     /**
@@ -154,10 +192,24 @@ class ReelsOverlayManager(private val context: Context) {
         // second read rather than the fallback for old releases only.
         if (stripHeight <= 0) stripHeight = statusBarHeightPx()
         // A sane strip is a thin band at the top; anything else means we cannot measure it here.
-        if (stripHeight <= 0 || stripHeight > dm.heightPixels / 4) return false
+        if (stripHeight <= 0) {
+            placeFailure = "no status bar height"
+            return false
+        }
+        if (stripHeight > dm.heightPixels / 4) {
+            placeFailure = "status bar height " + stripHeight + "px is not a strip"
+            return false
+        }
 
         val y = stripHeight + (2 * dm.density).toInt()
-        if (y + vh > dm.heightPixels) return false
+        if (y + vh > dm.heightPixels) {
+            placeFailure = "no room below a " + stripHeight + "px strip"
+            return false
+        }
+        if (vw <= 0 || vh <= 0) {
+            placeFailure = "counter has no measured size yet"
+            return false
+        }
         var left = 0
         var right = dm.widthPixels
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && insets != null) {

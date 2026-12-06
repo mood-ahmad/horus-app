@@ -226,7 +226,7 @@ class ReelCounterFragment : Fragment() {
         }
 
         // This chart is shared with the time screens; here the series is reels, not hours.
-        binding.weeklyBarGraph.setUnit(WeeklyBarGraphView.Unit.COUNT)
+        binding.weeklyBarGraph.setUnit(WeeklyBarGraphView.UnitMode.COUNT)
 
         viewModel.weeklyData.observe(viewLifecycleOwner) { data ->
             binding.weeklyBarGraph.setData(data, viewModel.selectedDayIndex.value ?: 6)
@@ -386,6 +386,7 @@ class ReelCounterFragment : Fragment() {
                 }
                 append("  live update state: ").append(status["liveUpdateState"] ?: "?").append('\n')
                 append("  placement: ").append(status["placement"] ?: "?").append('\n')
+                append("  placement note: ").append(status["placementNote"] ?: "?").append('\n')
                 append("  position: x=").append(status["positionX"] ?: "?")
                 append(" y=").append(status["positionY"] ?: "?").append('\n')
                 append("  overlay attached: ").append(status["overlayAttached"] ?: "?").append('\n')

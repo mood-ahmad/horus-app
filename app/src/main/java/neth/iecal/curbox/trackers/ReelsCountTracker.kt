@@ -108,6 +108,7 @@ class ReelsCountTracker {
                 isOnDisplayCounter = settings.isReelCounterOn
                 overlayConfig = settings.reelCounterOverlayConfig
                 postOverlayUpdate {
+                    overlayManager.reposition(overlayConfig)
                     overlayManager.binding?.reelCounter?.text = todayCount.toString()
                     if (!shouldShowCounter()) overlayManager.hideNow()
                 }
@@ -303,6 +304,7 @@ class ReelsCountTracker {
             pathNote = "live-update, waiting for the first swipe"
             postOverlayUpdate { overlayManager.removeOverlay() }
         } else {
+            pathNote = "overlay (" + ReelLiveUpdate.blockReason(service) + ")"
             ensureOverlay()
         }
         publishStatus(force = true)
@@ -458,6 +460,7 @@ class ReelsCountTracker {
                 "liveUpdateState" to lastLiveUpdateState.name,
                 "canPostPromoted" to canPostPromotedNote,
                 "placement" to (if (overlayConfig.useStatusBarPlacement()) "under-status-bar" else "stored"),
+                "placementNote" to overlayManager.placementNote,
                 "overlayAttached" to overlayManager.isOverlayVisible.toString(),
                 "ignoredPackages" to ignored.joinToString(","),
                 "lastDecision" to lastDecisionText,

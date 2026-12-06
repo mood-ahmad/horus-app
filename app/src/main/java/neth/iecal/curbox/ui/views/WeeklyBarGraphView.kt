@@ -156,11 +156,11 @@ class WeeklyBarGraphView @JvmOverloads constructor(
      * time are hours, the reel counter's series is a count of reels. Printing "264h" for 264 reels
      * was the label claiming a unit the series never had.
      */
-    enum class Unit { HOURS, COUNT }
+    enum class UnitMode { HOURS, COUNT }
 
-    private var unit = Unit.HOURS
+    private var unit = UnitMode.HOURS
 
-    fun setUnit(value: Unit) {
+    fun setUnit(value: UnitMode) {
         if (unit != value) {
             unit = value
             invalidate()
@@ -168,7 +168,7 @@ class WeeklyBarGraphView @JvmOverloads constructor(
     }
 
     private fun niceMax(v: Float): Float {
-        if (unit == Unit.COUNT) {
+        if (unit == UnitMode.COUNT) {
             val countSteps = floatArrayOf(5f, 10f, 25f, 50f, 100f, 150f, 200f, 250f, 300f, 400f, 500f, 750f, 1000f)
             for (st in countSteps) if (v <= st) return st
             return kotlin.math.ceil(v / 100f) * 100f
@@ -186,13 +186,13 @@ class WeeklyBarGraphView @JvmOverloads constructor(
     }
 
     private fun fmtValue(v: Float): String = when (unit) {
-        Unit.HOURS -> fmtHours(v)
-        Unit.COUNT -> if (v <= 0f) "0" else kotlin.math.round(v).toInt().toString()
+        UnitMode.HOURS -> fmtHours(v)
+        UnitMode.COUNT -> if (v <= 0f) "0" else kotlin.math.round(v).toInt().toString()
     }
 
     private fun fmtAverage(v: Float): String = when (unit) {
-        Unit.HOURS -> "Avg " + fmtAvg(v)
-        Unit.COUNT -> {
+        UnitMode.HOURS -> "Avg " + fmtAvg(v)
+        UnitMode.COUNT -> {
             val rounded = kotlin.math.round(v * 10f) / 10f
             "Avg " + if (rounded % 1f == 0f) rounded.toInt().toString() else rounded.toString()
         }
