@@ -77,6 +77,9 @@ class ReelsCountTracker {
     private var lastPromotionCheckMs = 0L
     // Cached so the diagnostics can report it without a binder call on every event.
     private var lastLiveUpdateState = ReelLiveUpdate.State.ABSENT
+
+    /** The status bar chip probe, off unless he switched it on in the counter settings. */
+    private var statusChipProbe = false
     private var notificationPosted = false
     private var canPostPromotedNote = "unknown"
 
@@ -106,6 +109,7 @@ class ReelsCountTracker {
         scope.launch {
             service.dataStoreManager.settings.collectLatest { settings ->
                 isOnDisplayCounter = settings.isReelCounterOn
+                statusChipProbe = settings.reelStatusChip
                 overlayConfig = settings.reelCounterOverlayConfig
                 postOverlayUpdate {
                     overlayManager.reposition(overlayConfig)
@@ -298,10 +302,14 @@ class ReelsCountTracker {
         notificationPosted = false
         systemSurfaceActive = false
         pathNote = "overlay"
-        if (!liveUpdateBlocked && ReelLiveUpdate.canUse(service)) {
+        if (!liveUpdateBlocked && ReelLiveUpdate.canAttempt(service, statusChipProbe)) {
             // The path is decided now so the first swipe does not swap surfaces mid-session.
             systemSurfaceActive = true
-            pathNote = "live-update, waiting for the first swipe"
+            pathNote = if (statusChipProbe) {
+                "live-update probe (posted even though the platform refuses promotion), waiting for the first swipe"
+            } else {
+                "live-update, waiting for the first swipe"
+            }
             postOverlayUpdate { overlayManager.removeOverlay() }
         } else {
             pathNote = "overlay (" + ReelLiveUpdate.blockReason(service) + ")"
@@ -354,9 +362,9 @@ class ReelsCountTracker {
     private fun publishSessionSurface() {
         if (systemSurfaceActive) {
             lastLiveUpdateState = if (notificationPosted) {
-                ReelLiveUpdate.update(service, sessionCount)
+                ReelLiveUpdate.update(service, sessionCount, statusChipProbe)
             } else {
-                notificationPosted = ReelLiveUpdate.post(service, sessionCount)
+                notificationPosted = ReelLiveUpdate.post(service, sessionCount, statusChipProbe)
                 if (notificationPosted) {
                     lastPromotionCheckMs = System.currentTimeMillis()
                     ReelLiveUpdate.State.PROMOTED

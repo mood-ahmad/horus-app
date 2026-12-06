@@ -367,6 +367,10 @@ class DataStoreManager(private val context: Context) {
         updateGated(GatedSettingsField.UI_HIDER) { transform(it.uiHiderConfig.normalized()) }
     }
 
+    suspend fun updateReelStatusChip(enabled: Boolean) {
+        settingsDataStore.updateData { it.copy(reelStatusChip = enabled) }
+    }
+
     suspend fun updateReelCounterOverlayConfig(config: neth.iecal.curbox.data.models.ReelCounterOverlayConfig) {
         settingsDataStore.updateData { it.copy(reelCounterOverlayConfig = config) }
     }

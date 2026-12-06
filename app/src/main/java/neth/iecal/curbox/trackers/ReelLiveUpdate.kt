@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import androidx.core.app.NotificationCompat
 import android.provider.Settings
 import neth.iecal.curbox.R
 
@@ -76,11 +77,30 @@ object ReelLiveUpdate {
         }
     }
 
-    /** Posts the counter. False means the gate was closed and nothing was posted. */
-    fun post(context: Context, count: Int): Boolean {
-        if (!canUse(context)) return false
+    /**
+     * Whether the system surface can be attempted. The ordinary path needs the platform to say this
+     * app may promote at all. The probe path posts anyway, because One UI reports "not allowed" on
+     * builds that still render a Live Notification, and only a real post tells us which it is.
+     */
+    fun canAttempt(context: Context, probe: Boolean): Boolean =
+        if (probe) canProbe(context) else canUse(context)
+
+    private fun canProbe(context: Context): Boolean {
+        if (!ENABLED) return false
+        if (Build.VERSION.SDK_INT < API_36) return false
         val nm = manager(context) ?: return false
-        val notification = build(context, count) ?: return false
+        return try {
+            nm.areNotificationsEnabled()
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
+    /** Posts the counter. False means the gate was closed and nothing was posted. */
+    fun post(context: Context, count: Int, probe: Boolean = false): Boolean {
+        if (!canAttempt(context, probe)) return false
+        val nm = manager(context) ?: return false
+        val notification = if (probe) buildProbe(context, count) else build(context, count) ?: return false
         return try {
             ensureChannel(nm)
             nm.notify(NOTIFICATION_ID, notification)
@@ -91,10 +111,10 @@ object ReelLiveUpdate {
     }
 
     /** Re-posts with the new count. Returns the state the system reports afterwards. */
-    fun update(context: Context, count: Int): State {
-        if (!canUse(context)) return State.ABSENT
+    fun update(context: Context, count: Int, probe: Boolean = false): State {
+        if (!canAttempt(context, probe)) return State.ABSENT
         val nm = manager(context) ?: return State.ABSENT
-        val notification = build(context, count) ?: return State.ABSENT
+        val notification = if (probe) buildProbe(context, count) else build(context, count) ?: return State.ABSENT
         try {
             ensureChannel(nm)
             nm.notify(NOTIFICATION_ID, notification)
@@ -206,6 +226,30 @@ object ReelLiveUpdate {
         true
     } catch (_: Throwable) {
         false
+    }
+
+    /**
+     * The notification for the probe path. Same content as [build], built through NotificationCompat
+     * so the promotion request and the short critical text exist even on a base-36 framework whose
+     * own methods are missing, and posted whether or not the platform admits this app may promote.
+     */
+    private fun buildProbe(context: Context, count: Int): Notification {
+        val text = context.getString(R.string.reel_live_update_text, count)
+        val builder = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_horus)
+            .setContentTitle(context.getString(R.string.reel_live_update_title))
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setShowWhen(false)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+        try {
+            builder.setRequestPromotedOngoing(true)
+            builder.setShortCriticalText(count.toString())
+        } catch (_: Throwable) {
+        }
+        return builder.build()
     }
 
     /** The notification to post, or null when this device cannot promote it after all. */

@@ -79,6 +79,13 @@ class ReelCounterViewModel(application: Application) : AndroidViewModel(applicat
         }
     }
 
+    fun setStatusChip(enabled: Boolean) {
+        viewModelScope.launch {
+            dataStoreManager.updateReelStatusChip(enabled)
+            requestReelCounterRefresh()
+        }
+    }
+
     fun updateOverlayConfig(config: ReelCounterOverlayConfig) {
         viewModelScope.launch {
             dataStoreManager.updateReelCounterOverlayConfig(config)

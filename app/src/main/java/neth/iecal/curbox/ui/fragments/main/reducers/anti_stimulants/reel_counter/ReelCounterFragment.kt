@@ -177,6 +177,9 @@ class ReelCounterFragment : Fragment() {
                 if (binding.switchEnableCounter.isChecked != settings.isReelCounterOn) {
                     binding.switchEnableCounter.isChecked = settings.isReelCounterOn
                 }
+                if (binding.switchStatusChip.isChecked != settings.reelStatusChip) {
+                    binding.switchStatusChip.isChecked = settings.reelStatusChip
+                }
                 isUpdatingUi = false
             }
         }
@@ -510,7 +513,11 @@ class ReelCounterFragment : Fragment() {
             binding.tvLiveUpdatesState.visibility = View.GONE
             binding.tvLiveUpdatesHint.visibility = View.GONE
             binding.btnAllowLiveUpdates.visibility = View.GONE
+            binding.rowStatusChip.visibility = View.GONE
             return
+        }
+        binding.switchStatusChip.setOnCheckedChangeListener { _, isChecked ->
+            if (!isUpdatingUi) viewModel.setStatusChip(isChecked)
         }
         binding.btnAllowLiveUpdates.setOnClickListener {
             ReelLiveUpdate.openPromotionSettings(requireContext())

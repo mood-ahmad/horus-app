@@ -15,6 +15,12 @@ data class Settings(
     val reelBlockerConfig: ReelBlocker = ReelBlocker(),
     val keywordBlockerConfig: KeywordBlocker = KeywordBlocker(),
     val isReelCounterOn: Boolean = true,
+    /**
+     * Probe for the status bar chip. Off by default: when on, the counter is posted as an ongoing
+     * notification even if the platform says this app may not promote it, which is the only way to
+     * find out what a One UI build actually renders. Degrades to an ordinary notification.
+     */
+    val reelStatusChip: Boolean = false,
     val grayscaleGroups: List<GrayscaleGroup> = listOf(),
     val usageTrackerIgnoredApps: List<String> = listOf(),
     val isAppUsageTrackingEnabled: Boolean = true,
