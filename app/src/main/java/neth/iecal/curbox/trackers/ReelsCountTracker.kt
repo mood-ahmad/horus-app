@@ -469,7 +469,9 @@ class ReelsCountTracker {
         pathNote = "overlay after $reason"
         ensureOverlay()
         postOverlayUpdate {
-            overlayManager.binding?.reelCounter?.text = todayCount.toString()
+            // The counter shows the session count everywhere; the day total is a record, not a surface.
+            overlayManager.reelsScrolledThisSession = sessionCount
+            overlayManager.binding?.reelCounter?.text = sessionCount.toString()
             if (shouldShowCounter()) overlayManager.showPersistent() else overlayManager.hideNow()
         }
         publishStatus(force = true)
