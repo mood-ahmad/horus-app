@@ -1,6 +1,7 @@
 package neth.iecal.curbox.hardcoded
 
 import android.content.Context
+import neth.iecal.curbox.hardcoded.mindful.MINDFUL_MESSAGES_DE
 import java.util.Locale
 
 /**
@@ -29,6 +30,7 @@ object MindfulMessageDefaults {
     fun messagesFor(languageTag: String): List<String> =
         when (languageTag.lowercase(Locale.ROOT).substringBefore('-')) {
             "ar" -> ARABIC
+            "de" -> MINDFUL_MESSAGES_DE
             else -> ENGLISH
         }
 
