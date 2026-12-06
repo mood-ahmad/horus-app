@@ -367,7 +367,10 @@ class ReelCounterFragment : Fragment() {
                 append("  NO STATUS FILE. The service has not run since this build was installed, so the\n")
                 append("  counter cannot draw. Toggle the accessibility service off and on, then retry.\n")
             } else {
-                append("  today's count: ").append(status["todayCount"] ?: "?").append('\n')
+                append("  session count (what the counter shows): ")
+                append(status["sessionCount"] ?: "?").append('\n')
+                append("  today's count, all apps (record only): ")
+                append(status["todayCount"] ?: "?").append('\n')
                 append("  switch: ").append(if (status["switchOn"] == "true") "ON" else "OFF").append('\n')
                 append("  checkpoints: ").append(status["checkpointsEnabled"] ?: "?")
                 append(" every ").append(status["checkpointInterval"] ?: "?").append('\n')

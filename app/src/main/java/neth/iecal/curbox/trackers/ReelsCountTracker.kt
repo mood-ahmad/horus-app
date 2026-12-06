@@ -60,6 +60,9 @@ class ReelsCountTracker {
     private var isOnDisplayCounter = true
     private var overlayConfig = ReelCounterOverlayConfig()
     private var todayCount = 0
+    // What the counter shows: one session, one app. Starts at 1 on the first forward swipe after the
+    // app is opened and is thrown away when he leaves. todayCount stays the day's record.
+    private var sessionCount = 0
     private var lastDateStr = TimeTools.getCurrentDate()
     private var reelCountedCallback: (String) -> Unit = {}
 
@@ -74,6 +77,7 @@ class ReelsCountTracker {
     private var lastPromotionCheckMs = 0L
     // Cached so the diagnostics can report it without a binder call on every event.
     private var lastLiveUpdateState = ReelLiveUpdate.State.ABSENT
+    private var notificationPosted = false
     private var canPostPromotedNote = "unknown"
 
     // Diagnostics only.
@@ -226,25 +230,9 @@ class ReelsCountTracker {
             lastDateStr = date
         }
         todayCount += amount
+        sessionCount += amount
         repeat(amount) { reelCountedCallback(packageName) }
-        overlayManager.reelsScrolledThisSession = todayCount
-
-        if (systemSurfaceActive) {
-            when (ReelLiveUpdate.update(service, todayCount)) {
-                ReelLiveUpdate.State.PROMOTED -> Unit
-                ReelLiveUpdate.State.DEMOTED -> fallBackToOwnDrawing("live update demoted by the system")
-                ReelLiveUpdate.State.ABSENT -> fallBackToOwnDrawing("live update gone, dismissed")
-            }
-        } else {
-            postOverlayUpdate {
-                overlayManager.binding?.reelCounter?.text = todayCount.toString()
-                if (shouldShowCounter()) {
-                    overlayManager.showPersistent()
-                } else {
-                    overlayManager.hideNow()
-                }
-            }
-        }
+        publishSessionSurface()
 
         scope.launch {
             try {
@@ -294,7 +282,7 @@ class ReelsCountTracker {
         if (!Settings.canDrawOverlays(service)) return
         postOverlayUpdate {
             if (!overlayManager.isOverlayVisible) {
-                overlayManager.reelsScrolledThisSession = todayCount
+                overlayManager.reelsScrolledThisSession = sessionCount
                 overlayManager.startDisplaying(overlayConfig, false)
             }
         }
@@ -304,25 +292,27 @@ class ReelsCountTracker {
     private fun enterSupportedApp(pkg: String) {
         if (sessionPkg == pkg) return
         sessionPkg = pkg
+        // A new app is a new session: the count starts over and nothing is on screen until he swipes.
+        sessionCount = 0
+        notificationPosted = false
         systemSurfaceActive = false
         pathNote = "overlay"
-        if (shouldShowCounter() && !liveUpdateBlocked && ReelLiveUpdate.canUse(service)) {
-            systemSurfaceActive = ReelLiveUpdate.post(service, todayCount)
-            lastLiveUpdateState = ReelLiveUpdate.state(service)
-            if (systemSurfaceActive) {
-                pathNote = "live-update"
-                lastPromotionCheckMs = System.currentTimeMillis()
-                // The system is showing it, so our own drawing goes away entirely.
-                postOverlayUpdate { overlayManager.removeOverlay() }
-            }
+        if (!liveUpdateBlocked && ReelLiveUpdate.canUse(service)) {
+            // The path is decided now so the first swipe does not swap surfaces mid-session.
+            systemSurfaceActive = true
+            pathNote = "live-update, waiting for the first swipe"
+            postOverlayUpdate { overlayManager.removeOverlay() }
+        } else {
+            ensureOverlay()
         }
-        if (!systemSurfaceActive) ensureOverlay()
         publishStatus(force = true)
     }
 
     private fun leaveSupportedApp() {
         if (sessionPkg == null && !overlayManager.isOverlayVisible && !systemSurfaceActive) return
         sessionPkg = null
+        sessionCount = 0
+        notificationPosted = false
         systemSurfaceActive = false
         lastLiveUpdateState = ReelLiveUpdate.State.ABSENT
         ReelLiveUpdate.cancel(service)
@@ -332,6 +322,12 @@ class ReelsCountTracker {
 
     /** Bring up whichever surface owns the counter right now, and only that one. */
     private fun showCounter() {
+        if (sessionCount <= 0) {
+            // Nothing has been watched in this session yet, so there is no number to put up. The
+            // chosen path stays chosen; it just has not posted anything.
+            postOverlayUpdate { overlayManager.hideNow() }
+            return
+        }
         if (!shouldShowCounter()) {
             hideCounter()
             return
@@ -342,8 +338,47 @@ class ReelsCountTracker {
         }
         ensureOverlay()
         postOverlayUpdate {
-            overlayManager.binding?.reelCounter?.text = todayCount.toString()
+            overlayManager.reelsScrolledThisSession = sessionCount
+            overlayManager.binding?.reelCounter?.text = sessionCount.toString()
             overlayManager.showPersistent()
+        }
+    }
+
+    /**
+     * Puts the session count on whichever surface owns it. The notification is posted on the first
+     * counted swipe, not when the app opens, so an app he opens and leaves without watching anything
+     * never puts a permanent line in the shade.
+     */
+    private fun publishSessionSurface() {
+        if (systemSurfaceActive) {
+            lastLiveUpdateState = if (notificationPosted) {
+                ReelLiveUpdate.update(service, sessionCount)
+            } else {
+                notificationPosted = ReelLiveUpdate.post(service, sessionCount)
+                if (notificationPosted) {
+                    lastPromotionCheckMs = System.currentTimeMillis()
+                    ReelLiveUpdate.State.PROMOTED
+                } else {
+                    ReelLiveUpdate.State.ABSENT
+                }
+            }
+            if (notificationPosted) {
+                // The system is showing it, so our own drawing goes away entirely.
+                postOverlayUpdate { overlayManager.removeOverlay() }
+            } else {
+                fallBackToOwnDrawing("live update could not be posted")
+            }
+            publishStatus()
+            return
+        }
+        postOverlayUpdate {
+            overlayManager.reelsScrolledThisSession = sessionCount
+            overlayManager.binding?.reelCounter?.text = sessionCount.toString()
+            if (shouldShowCounter()) {
+                overlayManager.showPersistent()
+            } else {
+                overlayManager.hideNow()
+            }
         }
     }
 
@@ -352,6 +387,7 @@ class ReelsCountTracker {
      * it was demoted or dismissed mid-session we take the counter back without losing the number.
      */
     private fun refreshSystemSurface() {
+        if (!notificationPosted) return
         val now = System.currentTimeMillis()
         if (now - lastPromotionCheckMs < PROMOTION_CHECK_MS) return
         lastPromotionCheckMs = now
@@ -366,6 +402,7 @@ class ReelsCountTracker {
     private fun fallBackToOwnDrawing(reason: String) {
         if (!systemSurfaceActive) return
         systemSurfaceActive = false
+        notificationPosted = false
         lastLiveUpdateState = ReelLiveUpdate.State.ABSENT
         if (reason.contains("dismissed")) liveUpdateBlocked = true
         ReelLiveUpdate.cancel(service)
@@ -388,7 +425,7 @@ class ReelsCountTracker {
     }
 
     private fun shouldShowCounter(): Boolean =
-        isOnDisplayCounter && overlayConfig.shouldShowAtCount(todayCount)
+        isOnDisplayCounter && overlayConfig.shouldShowAtCount(sessionCount)
 
     private fun postOverlayUpdate(block: () -> Unit) {
         mainHandler.post {
@@ -408,13 +445,14 @@ class ReelsCountTracker {
         ReelDiagnostics.writeStatus(
             linkedMapOf(
                 "updatedAtMs" to System.currentTimeMillis().toString(),
+                "sessionCount" to sessionCount.toString(),
                 "todayCount" to todayCount.toString(),
                 "switchOn" to isOnDisplayCounter.toString(),
                 "checkpointsEnabled" to overlayConfig.checkpointsEnabled.toString(),
                 "checkpointInterval" to overlayConfig.checkpointInterval.toString(),
                 "positionX" to overlayConfig.positionX.toString(),
                 "positionY" to overlayConfig.positionY.toString(),
-                "displayRule" to "persistent-while-in-app",
+                "displayRule" to "session-per-app",
                 "displayPath" to (if (systemSurfaceActive) "live-update" else "overlay"),
                 "pathNote" to pathNote,
                 "liveUpdateState" to lastLiveUpdateState.name,
