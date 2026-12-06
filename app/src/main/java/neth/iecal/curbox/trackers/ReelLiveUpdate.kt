@@ -182,6 +182,13 @@ object ReelLiveUpdate {
         false
     }
 
+    /**
+     * Whether our notification exists on screen at all, promoted or not. On One UI the promotion flag
+     * is not trustworthy: the phone can render the notification without ever setting it, so the probe
+     * path asks this instead of asking whether it was promoted.
+     */
+    fun isPosted(context: Context): Boolean = state(context) != State.ABSENT
+
     /** Whether the notification we are about to post is even eligible, for the diagnostics. */
     fun hasPromotableCharacteristics(context: Context, count: Int): Boolean {
         if (Build.VERSION.SDK_INT < API_36) return false

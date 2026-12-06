@@ -360,6 +360,10 @@ class ReelsCountTracker {
      * never puts a permanent line in the shade.
      */
     private fun publishSessionSurface() {
+        if (systemSurfaceActive && statusChipProbe) {
+            publishProbeSurface()
+            return
+        }
         if (systemSurfaceActive) {
             lastLiveUpdateState = if (notificationPosted) {
                 ReelLiveUpdate.update(service, sessionCount, statusChipProbe)
@@ -393,6 +397,38 @@ class ReelsCountTracker {
     }
 
     /**
+     * The probe surface: post the count, then look at whether the notification exists at all and let
+     * that decide the one surface. The promotion flag is not used here, because One UI shows the
+     * notification without ever setting it, and treating that as "not promoted" is what made the
+     * chip and our own drawing take turns on his phone.
+     */
+    private fun publishProbeSurface() {
+        val posted = if (notificationPosted) {
+            ReelLiveUpdate.update(service, sessionCount, true)
+            ReelLiveUpdate.isPosted(service)
+        } else {
+            ReelLiveUpdate.post(service, sessionCount, true)
+        }
+        notificationPosted = posted
+        lastPromotionCheckMs = System.currentTimeMillis()
+        if (posted) {
+            lastLiveUpdateState = ReelLiveUpdate.state(service)
+            pathNote = "live-update probe, notification posted"
+            postOverlayUpdate { overlayManager.removeOverlay() }
+        } else {
+            lastLiveUpdateState = ReelLiveUpdate.State.ABSENT
+            pathNote = "overlay (probe notification not on screen, reposting on the next swipe)"
+            ensureOverlay()
+            postOverlayUpdate {
+                overlayManager.reelsScrolledThisSession = sessionCount
+                overlayManager.binding?.reelCounter?.text = sessionCount.toString()
+                if (shouldShowCounter()) overlayManager.showPersistent() else overlayManager.hideNow()
+            }
+        }
+        publishStatus()
+    }
+
+    /**
      * Promotion is the system's to keep or take back, so its state is re-read rather than assumed. If
      * it was demoted or dismissed mid-session we take the counter back without losing the number.
      */
@@ -401,6 +437,20 @@ class ReelsCountTracker {
         val now = System.currentTimeMillis()
         if (now - lastPromotionCheckMs < PROMOTION_CHECK_MS) return
         lastPromotionCheckMs = now
+        if (statusChipProbe) {
+            // Probe: the same rule as the post path, so the two never disagree about the owner.
+            if (ReelLiveUpdate.isPosted(service)) {
+                lastLiveUpdateState = ReelLiveUpdate.state(service)
+                pathNote = "live-update probe, notification posted"
+                postOverlayUpdate { overlayManager.removeOverlay() }
+            } else {
+                lastLiveUpdateState = ReelLiveUpdate.State.ABSENT
+                notificationPosted = false
+                pathNote = "overlay (probe notification gone, reposting on the next swipe)"
+                ensureOverlay()
+            }
+            return
+        }
         lastLiveUpdateState = ReelLiveUpdate.state(service)
         when (lastLiveUpdateState) {
             ReelLiveUpdate.State.PROMOTED -> Unit
