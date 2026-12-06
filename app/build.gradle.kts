@@ -101,7 +101,7 @@ androidComponents {
 
 android {
     namespace = "neth.iecal.curbox"
-    compileSdk = 35
+    compileSdk = 36
 
     flavorDimensions += "version"
 

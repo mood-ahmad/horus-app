@@ -1763,6 +1763,11 @@
     <string name="mindful_diagnostics_title">Mindful diagnostics</string>
     <string name="mindful_diagnostics_copy">Copy</string>
     <string name="mindful_diagnostics_clear">Clear log</string>
+    <string name="reel_status_bar_placement">Status bar level</string>
+    <string name="reel_status_bar_placement_hint">Draw the counter under the status bar instead of where you dropped it. Dragging the counter turns this off.</string>
+    <string name="reel_live_update_channel">Reel counter (system surface)</string>
+    <string name="reel_live_update_title">Reels today</string>
+    <string name="reel_live_update_text">%1$d reels today</string>
     <string name="reel_diagnostics_title">Reel diagnostics</string>
     <string name="reel_diagnostics_copy">Copy</string>
     <string name="reel_diagnostics_clear">Clear log</string>

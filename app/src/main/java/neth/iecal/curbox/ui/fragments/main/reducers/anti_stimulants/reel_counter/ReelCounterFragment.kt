@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import neth.iecal.curbox.blockers.ReelDiagnostics
 import neth.iecal.curbox.hardcoded.SupportedReelApps
+import neth.iecal.curbox.utils.DeviceFacts
 import neth.iecal.curbox.utils.ViewUtils
 import neth.iecal.curbox.R
 import neth.iecal.curbox.databinding.FragmentReelCounterBinding
@@ -82,6 +83,13 @@ class ReelCounterFragment : Fragment() {
                 value.toInt()
             )
             viewModel.updateOverlayConfig(viewModel.overlayConfig.value.copy(textSize = value))
+        }
+
+        binding.switchStatusBarPlacement.setOnCheckedChangeListener { _, isChecked ->
+            if (isUpdatingUi) return@setOnCheckedChangeListener
+            viewModel.updateOverlayConfig(
+                viewModel.overlayConfig.value.copy(statusBarPlacement = isChecked)
+            )
         }
 
         binding.switchReelCheckpoints.setOnCheckedChangeListener { _, isChecked ->
@@ -173,6 +181,10 @@ class ReelCounterFragment : Fragment() {
                     config.textSize.toInt()
                 )
 
+                if (binding.switchStatusBarPlacement.isChecked != config.useStatusBarPlacement()) {
+                    binding.switchStatusBarPlacement.isChecked = config.useStatusBarPlacement()
+                }
+
                 if (binding.switchReelCheckpoints.isChecked != config.checkpointsEnabled) {
                     binding.switchReelCheckpoints.isChecked = config.checkpointsEnabled
                 }
@@ -263,7 +275,10 @@ class ReelCounterFragment : Fragment() {
                 }
             },
             onPositionSaved = { x, y ->
-                viewModel.updateOverlayConfig(config.copy(positionX = x, positionY = y))
+                // Dragging is the opt-out: the spot he dropped it at is where it stays.
+                viewModel.updateOverlayConfig(
+                    config.copy(positionX = x, positionY = y, statusBarPlacement = false)
+                )
             },
             onDismiss = { positionScrim = null }
         )
@@ -316,6 +331,12 @@ class ReelCounterFragment : Fragment() {
             append(SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date(now)))
             append("\n\n")
 
+            append("Device\n")
+            for (line in DeviceFacts.lines(context)) {
+                append("  ").append(line).append('\n')
+            }
+            append('\n')
+
             append("Supported apps (")
             append(SupportedReelApps.reelData.size)
             append(")\n")
@@ -350,7 +371,14 @@ class ReelCounterFragment : Fragment() {
                 append("  switch: ").append(if (status["switchOn"] == "true") "ON" else "OFF").append('\n')
                 append("  checkpoints: ").append(status["checkpointsEnabled"] ?: "?")
                 append(" every ").append(status["checkpointInterval"] ?: "?").append('\n')
-                append("  flash: ").append(status["flashMs"] ?: "?").append(" ms\n")
+                append("  display rule: ").append(status["displayRule"] ?: "?").append('\n')
+                append("  path: ").append(status["displayPath"] ?: "?").append('\n')
+                val pathNote = status["pathNote"]
+                if (!pathNote.isNullOrBlank()) {
+                    append("  path note: ").append(pathNote).append('\n')
+                }
+                append("  live update state: ").append(status["liveUpdateState"] ?: "?").append('\n')
+                append("  placement: ").append(status["placement"] ?: "?").append('\n')
                 append("  position: x=").append(status["positionX"] ?: "?")
                 append(" y=").append(status["positionY"] ?: "?").append('\n')
                 append("  overlay attached: ").append(status["overlayAttached"] ?: "?").append('\n')

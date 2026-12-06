@@ -35,6 +35,7 @@ import neth.iecal.curbox.services.AppBlockerService
 import neth.iecal.curbox.ui.activity.SelectAppsActivity
 import neth.iecal.curbox.ui.overlay.OverlayDragHelper
 import neth.iecal.curbox.ui.views.ColorPickerDialog
+import neth.iecal.curbox.utils.DeviceFacts
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -268,6 +269,12 @@ class MindfulMessagesFragment : Fragment() {
             append("Mindful diagnostics ")
             append(SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date(now)))
             append("\n\n")
+
+            append("Device\n")
+            for (line in DeviceFacts.lines(context)) {
+                append("  ").append(line).append('\n')
+            }
+            append('\n')
 
             append("Press-time checks (this screen, now)\n")
             append("  switch stored: ").append(if (config.isActive) "ON" else "OFF").append('\n')

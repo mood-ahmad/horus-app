@@ -44,6 +44,9 @@ class ReelsCountTracker {
 
         /** Floor between two counted pages, so one swipe settling twice cannot count twice. */
         private const val COUNT_COOLDOWN_MS = 300L
+
+        /** How often the system's promotion state is re-read while it is showing the counter. */
+        private const val PROMOTION_CHECK_MS = 2_000L
     }
 
     private lateinit var service: BaseBlockingService
@@ -63,9 +66,20 @@ class ReelsCountTracker {
     private val lastCountAtMs = mutableMapOf<String, Long>()
     private var ignored = listOf<String>()
 
+    // Which surface is showing the counter. Exactly one at a time: the system surface while it is
+    // promoted, our own overlay otherwise, never both.
+    private var sessionPkg: String? = null
+    private var systemSurfaceActive = false
+    private var liveUpdateBlocked = false
+    private var lastPromotionCheckMs = 0L
+    // Cached so the diagnostics can report it without a binder call on every event.
+    private var lastLiveUpdateState = ReelLiveUpdate.State.ABSENT
+    private var canPostPromotedNote = "unknown"
+
     // Diagnostics only.
     private var lastDecisionText = "none"
     private var lastCountAtMsAny = 0L
+    private var pathNote = "overlay"
 
     fun setup(
         service: BaseBlockingService,
@@ -77,6 +91,7 @@ class ReelsCountTracker {
         crashLogger = CrashLogger(service)
         reelCountedCallback = onReelCounted
         ReelDiagnostics.init(service)
+        canPostPromotedNote = neth.iecal.curbox.utils.DeviceFacts.canPostPromoted(service)
 
         ignored = listOf("com.android.systemui",
             service.packageName,
@@ -115,15 +130,16 @@ class ReelsCountTracker {
 
             val data = reelData[pkg]
             if (data == null) {
-                if (overlayManager.isOverlayVisible) {
-                    postOverlayUpdate { overlayManager.removeOverlay() }
-                }
+                leaveSupportedApp()
                 return
             }
 
+            enterSupportedApp(pkg)
+
             val detection = reelDetection
             if (detection == null || !detection.pagerFound) {
-                hideReelCounter()
+                // In the app but not on a reel surface. The counter stays where it is: while he is
+                // inside a supported app it does not hide.
                 record(
                     pkg,
                     ev,
@@ -145,7 +161,7 @@ class ReelsCountTracker {
                 return
             }
 
-            ensureOverlay()
+            showCounter()
             val decision = countIfPageAdvanced(pkg, detection)
             record(pkg, ev, decision)
         } catch (error: Exception) {
@@ -213,12 +229,20 @@ class ReelsCountTracker {
         repeat(amount) { reelCountedCallback(packageName) }
         overlayManager.reelsScrolledThisSession = todayCount
 
-        postOverlayUpdate {
-            overlayManager.binding?.reelCounter?.text = todayCount.toString()
-            if (shouldShowCounter()) {
-                overlayManager.showFor()
-            } else {
-                overlayManager.hideNow()
+        if (systemSurfaceActive) {
+            when (ReelLiveUpdate.update(service, todayCount)) {
+                ReelLiveUpdate.State.PROMOTED -> Unit
+                ReelLiveUpdate.State.DEMOTED -> fallBackToOwnDrawing("live update demoted by the system")
+                ReelLiveUpdate.State.ABSENT -> fallBackToOwnDrawing("live update gone, dismissed")
+            }
+        } else {
+            postOverlayUpdate {
+                overlayManager.binding?.reelCounter?.text = todayCount.toString()
+                if (shouldShowCounter()) {
+                    overlayManager.showPersistent()
+                } else {
+                    overlayManager.hideNow()
+                }
             }
         }
 
@@ -256,6 +280,7 @@ class ReelsCountTracker {
     }
 
     fun onDestroy() {
+        ReelLiveUpdate.cancel(service)
         postOverlayUpdate {
             overlayManager.removeOverlay()
             overlayManager.binding = null
@@ -263,7 +288,7 @@ class ReelsCountTracker {
         try { service.unregisterReceiver(refreshReceiver) } catch (_: Exception) {}
     }
 
-    /** Attach the counter if it is not attached yet. It starts hidden; the flash brings it up. */
+    /** Attach our own drawing if it is not attached yet. It comes up when the counter is shown. */
     private fun ensureOverlay() {
         if (overlayManager.isOverlayVisible) return
         if (!Settings.canDrawOverlays(service)) return
@@ -275,7 +300,90 @@ class ReelsCountTracker {
         }
     }
 
-    private fun hideReelCounter() {
+    /** A new supported app is a new session: exactly one surface takes the counter, never two. */
+    private fun enterSupportedApp(pkg: String) {
+        if (sessionPkg == pkg) return
+        sessionPkg = pkg
+        systemSurfaceActive = false
+        pathNote = "overlay"
+        if (shouldShowCounter() && !liveUpdateBlocked && ReelLiveUpdate.canUse(service)) {
+            systemSurfaceActive = ReelLiveUpdate.post(service, todayCount)
+            lastLiveUpdateState = ReelLiveUpdate.state(service)
+            if (systemSurfaceActive) {
+                pathNote = "live-update"
+                lastPromotionCheckMs = System.currentTimeMillis()
+                // The system is showing it, so our own drawing goes away entirely.
+                postOverlayUpdate { overlayManager.removeOverlay() }
+            }
+        }
+        if (!systemSurfaceActive) ensureOverlay()
+        publishStatus(force = true)
+    }
+
+    private fun leaveSupportedApp() {
+        if (sessionPkg == null && !overlayManager.isOverlayVisible && !systemSurfaceActive) return
+        sessionPkg = null
+        systemSurfaceActive = false
+        lastLiveUpdateState = ReelLiveUpdate.State.ABSENT
+        ReelLiveUpdate.cancel(service)
+        postOverlayUpdate { overlayManager.removeOverlay() }
+        publishStatus(force = true)
+    }
+
+    /** Bring up whichever surface owns the counter right now, and only that one. */
+    private fun showCounter() {
+        if (!shouldShowCounter()) {
+            hideCounter()
+            return
+        }
+        if (systemSurfaceActive) {
+            refreshSystemSurface()
+            return
+        }
+        ensureOverlay()
+        postOverlayUpdate {
+            overlayManager.binding?.reelCounter?.text = todayCount.toString()
+            overlayManager.showPersistent()
+        }
+    }
+
+    /**
+     * Promotion is the system's to keep or take back, so its state is re-read rather than assumed. If
+     * it was demoted or dismissed mid-session we take the counter back without losing the number.
+     */
+    private fun refreshSystemSurface() {
+        val now = System.currentTimeMillis()
+        if (now - lastPromotionCheckMs < PROMOTION_CHECK_MS) return
+        lastPromotionCheckMs = now
+        lastLiveUpdateState = ReelLiveUpdate.state(service)
+        when (lastLiveUpdateState) {
+            ReelLiveUpdate.State.PROMOTED -> Unit
+            ReelLiveUpdate.State.DEMOTED -> fallBackToOwnDrawing("live update demoted by the system")
+            ReelLiveUpdate.State.ABSENT -> fallBackToOwnDrawing("live update gone, dismissed")
+        }
+    }
+
+    private fun fallBackToOwnDrawing(reason: String) {
+        if (!systemSurfaceActive) return
+        systemSurfaceActive = false
+        lastLiveUpdateState = ReelLiveUpdate.State.ABSENT
+        if (reason.contains("dismissed")) liveUpdateBlocked = true
+        ReelLiveUpdate.cancel(service)
+        pathNote = "overlay after $reason"
+        ensureOverlay()
+        postOverlayUpdate {
+            overlayManager.binding?.reelCounter?.text = todayCount.toString()
+            if (shouldShowCounter()) overlayManager.showPersistent() else overlayManager.hideNow()
+        }
+        publishStatus(force = true)
+    }
+
+    private fun hideCounter() {
+        if (systemSurfaceActive) {
+            systemSurfaceActive = false
+            lastLiveUpdateState = ReelLiveUpdate.State.ABSENT
+            ReelLiveUpdate.cancel(service)
+        }
         postOverlayUpdate { overlayManager.hideNow() }
     }
 
@@ -292,7 +400,11 @@ class ReelsCountTracker {
         }
     }
 
-    private fun publishStatus() {
+    private fun publishStatus(force: Boolean = false) {
+        if (force) {
+            lastLiveUpdateState = ReelLiveUpdate.state(service)
+            canPostPromotedNote = neth.iecal.curbox.utils.DeviceFacts.canPostPromoted(service)
+        }
         ReelDiagnostics.writeStatus(
             linkedMapOf(
                 "updatedAtMs" to System.currentTimeMillis().toString(),
@@ -302,7 +414,12 @@ class ReelsCountTracker {
                 "checkpointInterval" to overlayConfig.checkpointInterval.toString(),
                 "positionX" to overlayConfig.positionX.toString(),
                 "positionY" to overlayConfig.positionY.toString(),
-                "flashMs" to ReelsOverlayManager.FLASH_MS.toString(),
+                "displayRule" to "persistent-while-in-app",
+                "displayPath" to (if (systemSurfaceActive) "live-update" else "overlay"),
+                "pathNote" to pathNote,
+                "liveUpdateState" to lastLiveUpdateState.name,
+                "canPostPromoted" to canPostPromotedNote,
+                "placement" to (if (overlayConfig.useStatusBarPlacement()) "under-status-bar" else "stored"),
                 "overlayAttached" to overlayManager.isOverlayVisible.toString(),
                 "ignoredPackages" to ignored.joinToString(","),
                 "lastDecision" to lastDecisionText,

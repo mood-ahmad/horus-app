@@ -4,12 +4,12 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
 import android.graphics.PixelFormat
-import android.os.Handler
-import android.os.Looper
+import android.os.Build
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewTreeObserver
+import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.WindowManager.LayoutParams
 import neth.iecal.curbox.data.models.ReelCounterOverlayConfig
@@ -18,10 +18,10 @@ import neth.iecal.curbox.databinding.OverlayUsageStatBinding
 /**
  * The short-form video counter.
  *
- * The view is attached once and kept attached; what the person sees is a flash: [showFor] brings it
- * up, hides it again after [FLASH_MS], and nothing else decides visibility. The previous version tied
- * visibility to whether a reel was currently detected, which left it on screen for a whole session
- * and left it permanently invisible whenever the overlay manager got stuck.
+ * The view is attached once and kept attached while he is in a supported app, and it does not hide on
+ * a timer: [showPersistent] brings it up and it stays up until he leaves the app. It sits on the line
+ * directly under the status bar, clear of the camera cutout, or at the position he dragged it to when
+ * he has turned that placement off, and a position he set himself always wins.
  */
 class ReelsOverlayManager(private val context: Context) {
 
@@ -30,8 +30,6 @@ class ReelsOverlayManager(private val context: Context) {
     var isOverlayVisible = false
         private set
     private var windowManager: WindowManager? = null
-    private val mainHandler = Handler(Looper.getMainLooper())
-    private var hideRunnable: Runnable? = null
 
     var reelsScrolledThisSession = 0
 
@@ -110,10 +108,12 @@ class ReelsOverlayManager(private val context: Context) {
                 root.viewTreeObserver?.removeOnGlobalLayoutListener(this)
                 val vw = root.width
                 val vh = root.height
-                layoutParams.x = ((screenWidth * config.positionX) - vw / 2f)
-                    .toInt().coerceIn(0, (screenWidth - vw).coerceAtLeast(0))
-                layoutParams.y = ((screenHeight * config.positionY) - vh / 2f)
-                    .toInt().coerceIn(0, (screenHeight - vh).coerceAtLeast(0))
+                if (!config.useStatusBarPlacement() || !placeBelowStatusBar(root, layoutParams, vw, vh)) {
+                    layoutParams.x = ((screenWidth * config.positionX) - vw / 2f)
+                        .toInt().coerceIn(0, (screenWidth - vw).coerceAtLeast(0))
+                    layoutParams.y = ((screenHeight * config.positionY) - vh / 2f)
+                        .toInt().coerceIn(0, (screenHeight - vh).coerceAtLeast(0))
+                }
                 try {
                     windowManager?.updateViewLayout(root, layoutParams)
                 } catch (_: Exception) {}
@@ -121,18 +121,77 @@ class ReelsOverlayManager(private val context: Context) {
         })
     }
 
-    /** Bring the counter up and hide it again after [durationMs]. One swipe, one flash. */
-    fun showFor(durationMs: Long = FLASH_MS) {
+    /**
+     * Bring the counter up and leave it up. While he is inside a supported app it stays visible; the
+     * only things that hide it are leaving the app, the switch being off, or a checkpoint interval.
+     */
+    fun showPersistent() {
         if (!isOverlayVisible) return
-        cancelHide()
         setCounterVisible(true)
-        val runnable = Runnable { setCounterVisible(false) }
-        hideRunnable = runnable
-        mainHandler.postDelayed(runnable, durationMs)
+    }
+
+    /**
+     * Puts the counter on the same level as the status bar without overlapping anything: one line
+     * below the strip, centred, and clear of the camera cutout.
+     *
+     * Why below the strip and not inside it: the clock and the notification icons are drawn by
+     * SystemUI in its own window. An accessibility service can only see that window with
+     * FLAG_RETRIEVE_INTERACTIVE_WINDOWS plus a walk of SystemUI's node tree, and even then only nodes
+     * carrying text or a content description are visible, so it could never prove the gap between
+     * them is free. Covering the clock is worse than sitting one line lower, so this uses the two
+     * numbers the system does report exactly - the strip height and the cutout - and takes the safe
+     * line under it, the same rule on every device.
+     */
+    private fun placeBelowStatusBar(root: View, params: LayoutParams, vw: Int, vh: Int): Boolean {
+        val dm = context.resources.displayMetrics
+        val insets = root.rootWindowInsets
+        var stripHeight = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && insets != null) {
+            insets.getInsets(WindowInsets.Type.statusBars()).top
+        } else {
+            0
+        }
+        // An overlay window sometimes reports no insets at all, so the system's own dimension is the
+        // second read rather than the fallback for old releases only.
+        if (stripHeight <= 0) stripHeight = statusBarHeightPx()
+        // A sane strip is a thin band at the top; anything else means we cannot measure it here.
+        if (stripHeight <= 0 || stripHeight > dm.heightPixels / 4) return false
+
+        val y = stripHeight + (2 * dm.density).toInt()
+        if (y + vh > dm.heightPixels) return false
+        var left = 0
+        var right = dm.widthPixels
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && insets != null) {
+            val cutout = insets.displayCutout
+            if (cutout != null) {
+                // A notch can reach below the strip, so a hole that reaches our line still matters.
+                val hole = cutout.boundingRects.firstOrNull { it.width() > 0 && it.bottom > y }
+                if (hole != null) {
+                    if (right - hole.right >= hole.left - left) left = hole.right else right = hole.left
+                }
+                left = maxOf(left, cutout.safeInsetLeft)
+                right = minOf(right, dm.widthPixels - cutout.safeInsetRight)
+            }
+        }
+        val span = (right - left).coerceAtLeast(vw)
+        params.x = (left + (span - vw) / 2).coerceAtLeast(0)
+        params.y = y
+        return true
+    }
+
+    private fun statusBarHeightPx(): Int {
+        val id = context.resources.getIdentifier("status_bar_height", "dimen", "android")
+        return if (id > 0) {
+            try {
+                context.resources.getDimensionPixelSize(id)
+            } catch (_: Throwable) {
+                0
+            }
+        } else {
+            0
+        }
     }
 
     fun hideNow() {
-        cancelHide()
         setCounterVisible(false)
     }
 
@@ -140,13 +199,7 @@ class ReelsOverlayManager(private val context: Context) {
         binding?.root?.alpha = if (isVisible) 1f else 0f
     }
 
-    private fun cancelHide() {
-        hideRunnable?.let { mainHandler.removeCallbacks(it) }
-        hideRunnable = null
-    }
-
     fun removeOverlay() {
-        cancelHide()
         val view = overlayView
         try {
             if (view != null && windowManager != null) windowManager?.removeView(view)
@@ -156,10 +209,5 @@ class ReelsOverlayManager(private val context: Context) {
             binding = null
             isOverlayVisible = false
         }
-    }
-
-    companion object {
-        /** How long the counter stays on screen after a swipe. */
-        const val FLASH_MS = 3_000L
     }
 }
