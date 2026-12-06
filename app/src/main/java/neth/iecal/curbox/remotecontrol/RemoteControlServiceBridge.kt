@@ -1772,9 +1772,23 @@ class RemoteControlServiceBridge(
                 override fun onCommandError(
                     error: String
                 ) {
+                    /*
+                     * Keep the reason and the end of the captured
+                     * output: the last lines are what says why the
+                     * script stopped.
+                     */
+                    val detail =
+                        if (error.length <= 1400) {
+                            error
+                        } else {
+                            error.take(400) +
+                                "\n...\n" +
+                                error.takeLast(1000)
+                        }
+
                     completeOnce(
                         false,
-                        error.take(1400)
+                        detail
                     )
                 }
             },
@@ -1946,29 +1960,128 @@ class RemoteControlServiceBridge(
 
             # ---------------------------------------------------
             # Step 2: Replace the entire runtime tree.
+            #
+            # Primary route: the privileged shell unpacks the
+            # installed APK itself. Every installed APK is
+            # world-readable, so this route works on release
+            # builds too. The old route read the app's private
+            # staging copy through "run-as", which Android
+            # only allows when the app is debuggable.
+            #
+            # Fallback route: that run-as + tar pipeline.
+            #
+            # If neither route deploys the runtime, print a
+            # readable reason and fail. Never abort silently.
             # ---------------------------------------------------
             rm -rf "${'$'}{target}"
             mkdir -p "${'$'}{target}"
 
-            run-as "$pkg" sh -c \
-                "cd '$staging' && tar cf - ." \
-                | (
-                    cd "${'$'}{target}"
-                    tar xf -
-                )
+            apk_stage="${'$'}{target}.apk_stage"
+            copy_route="none"
+
+            rm -rf "${'$'}{apk_stage}" 2>/dev/null || true
+
+            apk_path=$(pm path "$pkg" 2>/dev/null | sed -n 's/^package://p' | head -n 1)
+
+            if [ -z "${'$'}{apk_path}" ]; then
+                echo "APK_PATH_MISSING=1"
+            else
+                echo "APK_PATH=${'$'}{apk_path}"
+            fi
+
+            unzip_cmd=""
+
+            if command -v unzip >/dev/null 2>&1; then
+                unzip_cmd="unzip"
+            elif toybox unzip 2>&1 | head -n 1 | grep -qi unzip; then
+                unzip_cmd="toybox unzip"
+            fi
+
+            if [ -z "${'$'}{unzip_cmd}" ]; then
+                echo "UNZIP_MISSING=1"
+            fi
+
+            if [ -n "${'$'}{apk_path}" ] &&
+               [ -n "${'$'}{unzip_cmd}" ] &&
+               [ -r "${'$'}{apk_path}" ]; then
+
+                mkdir -p "${'$'}{apk_stage}" 2>/dev/null || true
+
+                if ${'$'}{unzip_cmd} -o "${'$'}{apk_path}" \
+                        'assets/cloudphone/*' \
+                        -d "${'$'}{apk_stage}" \
+                        >/dev/null 2>&1; then
+                    if [ -d "${'$'}{apk_stage}/assets/cloudphone" ]; then
+                        if cp -R \
+                                "${'$'}{apk_stage}/assets/cloudphone/." \
+                                "${'$'}{target}/" \
+                                2>/dev/null; then
+                            copy_route="apk_unzip"
+                        fi
+                    else
+                        echo "APK_EXTRACT_EMPTY=1"
+                    fi
+                else
+                    echo "APK_EXTRACT_FAILED=1"
+                fi
+            fi
+
+            if [ "${'$'}{copy_route}" = "none" ]; then
+                echo "APK_UNZIP_ROUTE_UNAVAILABLE=1"
+
+                rm -rf "${'$'}{target}"
+                mkdir -p "${'$'}{target}"
+
+                if run-as "$pkg" sh -c \
+                        "cd '$staging' && tar cf - ." \
+                        | (
+                            cd "${'$'}{target}"
+                            tar xf -
+                        )
+                then
+                    copy_route="run_as_tar"
+                fi
+            fi
+
+            rm -rf "${'$'}{apk_stage}" 2>/dev/null || true
+
+            if [ "${'$'}{copy_route}" = "none" ]; then
+                echo "WORKDIR_COPY_FAILED=1"
+                echo "WORKDIR_COPY_ERROR=the runtime tree could not be deployed"
+                echo "WORKDIR_COPY_APK=${'$'}{apk_path:-unknown}"
+                echo "WORKDIR_COPY_UNZIP=${'$'}{unzip_cmd:-missing}"
+                exit 1
+            fi
+
+            echo "COPY_ROUTE=${'$'}{copy_route}"
 
             # ---------------------------------------------------
             # Step 3: Verify that the deployment produced every
-            # required runtime component.
+            # required runtime component. Name the missing piece
+            # instead of dying silently inside "set -e".
             # ---------------------------------------------------
-            test -s "${'$'}{target}/cloudphone-agent"
-            test -s "${'$'}{target}/webrtc-signaling"
-            test -s "${'$'}{target}/cloudflared"
-            test -s "${'$'}{target}/libsys_core.so"
+            for required in \
+                cloudphone-agent \
+                webrtc-signaling \
+                cloudflared \
+                libsys_core.so \
+                certs/server.crt \
+                certs/server.key
+            do
+                if [ ! -s "${'$'}{target}/${'$'}{required}" ]; then
+                    echo "MISSING_RUNTIME_FILE=${'$'}{required}"
+                    echo "WORKDIR_COPY_FAILED=1"
+                    echo "WORKDIR_COPY_ERROR=runtime tree is incomplete after deployment"
+                    exit 1
+                fi
+            done
 
-            test -d "${'$'}{target}/assets"
-            test -s "${'$'}{target}/certs/server.crt"
-            test -s "${'$'}{target}/certs/server.key"
+            if [ ! -d "${'$'}{target}/assets" ]; then
+                echo "MISSING_RUNTIME_DIR=assets"
+                echo "WORKDIR_COPY_FAILED=1"
+                echo "WORKDIR_COPY_ERROR=runtime tree is incomplete after deployment"
+                exit 1
+            fi
 
             chmod 711 "${'$'}{target}/cloudphone-agent"
             chmod 711 "${'$'}{target}/webrtc-signaling"
