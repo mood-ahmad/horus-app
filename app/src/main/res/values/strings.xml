@@ -1844,4 +1844,10 @@
     <string name="guidance_connect_step1">Open Developer options and turn Wireless debugging off, then on again.</string>
     <string name="guidance_connect_step2">Keep the phone on the same Wi-Fi network.</string>
     <string name="guidance_connect_step3">Come back to Horus and tap Retry connection. You do not need to pair again.</string>
+    <string name="reel_live_updates_title">Live updates</string>
+    <string name="reel_live_updates_hint">Android 16 only shows the counter in the status bar for apps you allow. This opens that page.</string>
+    <string name="btn_allow_live_updates">Allow Live updates</string>
+    <string name="reel_live_updates_state_allowed">Allowed. Android can show the counter in the status bar.</string>
+    <string name="reel_live_updates_state_blocked">Not allowed yet. Android is keeping the counter off the status bar.</string>
+    <string name="reel_live_updates_state_shape">Allowed, but Android does not accept this notification for the status bar.</string>
 </resources>

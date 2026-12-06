@@ -4,7 +4,9 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.content.Intent
 import android.os.Build
+import android.provider.Settings
 import neth.iecal.curbox.R
 
 /**
@@ -46,7 +48,8 @@ object ReelLiveUpdate {
 
     /**
      * Why the system surface is not available, in words he can read in diagnostics. "not allowed" is
-     * the permission the person grants in the app's notification settings, which is not a bug.
+     * the Live updates allowance for this app, which he grants on a settings page, not a permission
+     * dialog, and which [openPromotionSettings] takes him straight to.
      */
     fun blockReason(context: Context): String {
         if (!ENABLED) return "switched off in this build"
@@ -54,7 +57,7 @@ object ReelLiveUpdate {
         val nm = manager(context) ?: return "no notification service"
         return try {
             if (!nm.areNotificationsEnabled()) "notifications turned off for the app"
-            else if (!nm.canPostPromotedNotifications()) "promoted notifications not allowed (grant it in the app's notification settings)"
+            else if (!nm.canPostPromotedNotifications()) "promoted notifications not allowed yet (Android has not allowed Live updates for this app)"
             else "available"
         } catch (t: Throwable) {
             "unreadable (" + t.javaClass.simpleName + ")"
@@ -128,10 +131,44 @@ object ReelLiveUpdate {
         }
     }
 
+    /**
+     * Opens the system page where Live updates are allowed for this app. The action constant is read
+     * by reflection for the same reason as [requestPromotion]: the stub this app compiles against may
+     * not carry it, while an Android 16 device does. Returns false when nothing opened, and falls back
+     * to the app's own notification settings page, because a matching activity need not exist.
+     */
+    fun openPromotionSettings(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT < API_36) return false
+        val action = try {
+            Class.forName("android.provider.Settings")
+                .getField("ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS")
+                .get(null) as? String
+        } catch (_: Throwable) {
+            null
+        }
+        if (action != null) {
+            val direct = Intent(action).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+            if (start(context, direct)) return true
+        }
+        val fallback = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+        return start(context, fallback)
+    }
+
+    private fun start(context: Context, intent: Intent): Boolean = try {
+        context.startActivity(intent)
+        true
+    } catch (_: Throwable) {
+        false
+    }
+
     /** Whether the notification we are about to post is even eligible, for the diagnostics. */
     fun hasPromotableCharacteristics(context: Context, count: Int): Boolean {
         if (Build.VERSION.SDK_INT < API_36) return false
         return try {
+            // The channel is part of eligibility, so create it before asking, or a fresh install
+            // would report the notification as unacceptable when it is only unprepared.
+            manager(context)?.let { ensureChannel(it) }
             build(context, count)?.hasPromotableCharacteristics() == true
         } catch (_: Throwable) {
             false

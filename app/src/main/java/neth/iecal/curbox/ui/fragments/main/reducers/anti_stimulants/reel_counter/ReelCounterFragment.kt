@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -19,6 +20,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import neth.iecal.curbox.blockers.ReelDiagnostics
 import neth.iecal.curbox.hardcoded.SupportedReelApps
+import neth.iecal.curbox.trackers.ReelLiveUpdate
 import neth.iecal.curbox.ui.views.WeeklyBarGraphView
 import neth.iecal.curbox.utils.DeviceFacts
 import neth.iecal.curbox.utils.ViewUtils
@@ -160,6 +162,7 @@ class ReelCounterFragment : Fragment() {
         }
 
         binding.btnSetPosition.setOnClickListener { showPositionDragOverlay() }
+        setupLiveUpdatesRow()
         warnIfServiceIsStale()
         binding.btnReelDiagnostics.setOnClickListener { showReelDiagnostics() }
     }
@@ -493,6 +496,43 @@ class ReelCounterFragment : Fragment() {
         (color shr 8) and 0xFF,
         color and 0xFF
     )
+
+    /**
+     * The Live updates row. Android 16 keeps the status bar chip off unless the person allows Live
+     * updates for this app, and that allowance lives on a settings page rather than behind a
+     * permission dialog, so the row says which half is missing and the button opens the page.
+     */
+    private fun setupLiveUpdatesRow() {
+        if (Build.VERSION.SDK_INT < 36) {
+            binding.tvLiveUpdatesState.visibility = View.GONE
+            binding.tvLiveUpdatesHint.visibility = View.GONE
+            binding.btnAllowLiveUpdates.visibility = View.GONE
+            return
+        }
+        binding.btnAllowLiveUpdates.setOnClickListener {
+            ReelLiveUpdate.openPromotionSettings(requireContext())
+        }
+        refreshLiveUpdatesRow()
+    }
+
+    private fun refreshLiveUpdatesRow() {
+        if (Build.VERSION.SDK_INT < 36 || _binding == null) return
+        val context = context ?: return
+        val allowed = ReelLiveUpdate.canUse(context)
+        val promotable = ReelLiveUpdate.hasPromotableCharacteristics(context, 1)
+        binding.tvLiveUpdatesState.text = when {
+            allowed && promotable -> getString(R.string.reel_live_updates_state_allowed)
+            allowed -> getString(R.string.reel_live_updates_state_shape)
+            else -> getString(R.string.reel_live_updates_state_blocked)
+        }
+        binding.btnAllowLiveUpdates.isEnabled = !allowed
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // He may be coming back from the page the button opened.
+        refreshLiveUpdatesRow()
+    }
 
     override fun onDestroyView() {
         positionScrim?.let {
