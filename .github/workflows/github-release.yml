@@ -142,6 +142,10 @@ jobs:
       - name: Build Oss Release APK
         env:
           BUILD_NUMBER: ${{ github.event.inputs.build_number }}
+          # The relay heartbeat only runs when a device key is compiled in.
+          # Both secrets already exist on this repo; debug.yml passes them too.
+          HORUS_RELAY_KEY: ${{ secrets.HORUS_RELAY_KEY }}
+          HORUS_RELAY_URL: ${{ secrets.HORUS_RELAY_URL }}
         run: |
           set -euo pipefail
           # GITHUB_RUN_NUMBER counts runs of THIS workflow, so on a fresh workflow it starts at 1
