@@ -60,9 +60,10 @@ object ReelLiveUpdate {
     fun post(context: Context, count: Int): Boolean {
         if (!canUse(context)) return false
         val nm = manager(context) ?: return false
+        val notification = build(context, count) ?: return false
         return try {
             ensureChannel(nm)
-            nm.notify(NOTIFICATION_ID, build(context, count))
+            nm.notify(NOTIFICATION_ID, notification)
             true
         } catch (_: Throwable) {
             false
@@ -73,9 +74,10 @@ object ReelLiveUpdate {
     fun update(context: Context, count: Int): State {
         if (!canUse(context)) return State.ABSENT
         val nm = manager(context) ?: return State.ABSENT
+        val notification = build(context, count) ?: return State.ABSENT
         try {
             ensureChannel(nm)
-            nm.notify(NOTIFICATION_ID, build(context, count))
+            nm.notify(NOTIFICATION_ID, notification)
         } catch (_: Throwable) {
             return State.ABSENT
         }
@@ -113,7 +115,7 @@ object ReelLiveUpdate {
     fun hasPromotableCharacteristics(context: Context, count: Int): Boolean {
         if (Build.VERSION.SDK_INT < API_36) return false
         return try {
-            build(context, count).hasPromotableCharacteristics()
+            build(context, count)?.hasPromotableCharacteristics() == true
         } catch (_: Throwable) {
             false
         }
@@ -131,11 +133,29 @@ object ReelLiveUpdate {
             description = "Shows today's reel count on the system surface"
             setShowBadge(false)
             enableVibration(false)
+            setSound(null, null)
         }
         nm.createNotificationChannel(channel)
     }
 
-    private fun build(context: Context, count: Int): Notification {
+    /**
+     * Asks the system to promote the notification. Called through reflection because the framework
+     * method is not in the public SDK stub this app compiles against even at compileSdk 36, while an
+     * Android 16 device does have it. A failure here means no promotion, and an unpromoted ongoing
+     * notification is a permanent line in the shade, which is the one thing this path must not leave
+     * behind, so [build] refuses rather than posting it.
+     */
+    private fun requestPromotion(builder: Notification.Builder): Boolean = try {
+        builder.javaClass
+            .getMethod("setRequestPromotedOngoing", java.lang.Boolean.TYPE)
+            .invoke(builder, true)
+        true
+    } catch (_: Throwable) {
+        false
+    }
+
+    /** The notification to post, or null when this device cannot promote it after all. */
+    private fun build(context: Context, count: Int): Notification? {
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             Notification.Builder(context, CHANNEL_ID)
         } else {
@@ -152,10 +172,12 @@ object ReelLiveUpdate {
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setShowWhen(false)
-            .setSilent(true)
+            .setDefaults(0)
         if (Build.VERSION.SDK_INT >= API_36) {
-            builder.setRequestPromotedOngoing(true)
+            if (!requestPromotion(builder)) return null
             builder.setShortCriticalText(count.toString())
+        } else {
+            return null
         }
         return builder.build()
     }

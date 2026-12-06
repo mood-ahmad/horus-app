@@ -31,7 +31,9 @@ object DeviceFacts {
 
     /** Whether the platform lets this app ask for a promoted ongoing notification, or why not. */
     fun canPostPromoted(context: Context): String {
-        if (Build.VERSION.SDK_INT < 36) return "not available below API 36 (this device is API $apiLevel)"
+        if (Build.VERSION.SDK_INT < 36) {
+            return "not available below API 36 (this device is API " + apiLevel() + ")"
+        }
         return try {
             val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             nm.canPostPromotedNotifications().toString()
