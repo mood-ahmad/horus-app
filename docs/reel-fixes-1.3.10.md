@@ -64,8 +64,7 @@ that app has been seen here, so the rule is a guess about what it draws.
     highest non-reel are the same number, 0.860, and they are the same case pair, a 0.93 list with an
     0.80 child. The safe window is empty. What decides is structure: the player must fill the nearest
     scrolling container above it, never the first or the outermost one; an intermediate container must
-    sit between that list and the player and hug the player's bounds; and no tappable node may sit
-    between the player and its list. The fraction is the fifth and last condition and a backstop,
+    sit between that list and the player, hug the player's bounds, and not be tappable itself. The fraction is the fifth and last condition and a backstop,
     not the decision: a floor at 0.8 that stops a thumbnail passing. It sits in a gap only 0.137 wide,
     between the highest non-reel we hold at 0.711 and the lowest real reel at 0.848, and it is the one
     condition of the five that could be wrong on a phone we have not seen. A device outside that band
@@ -127,7 +126,7 @@ that app has been seen here, so the rule is a guess about what it draws.
     twelve, with the two TikTok trees unreadable because the dumps carry no class. It refuses the Lite
     "More videos" list, which the fraction alone counted, and it refuses the Instagram home feed, whose
     tab pager's page is a full-size wrapper that the first attempt mistook for a player
-    (ReelAppConfig.structuralScript, ReelAppConfig.hasFillingChild). Verified: JVM tests,
+    (ReelAppConfig.structuralScript, ReelAppConfig.fillsIntoScrolling). Verified: JVM tests,
     StructuralRuleTest, twelve cases, and the twelve-tree table below.
 
 17. Facebook Lite's rule was another project's rule written into our source. Removed. Lite runs the app's
@@ -155,8 +154,8 @@ real capture.
 
 The verdict per tree, with the condition that decided it:
 
-- facebook-katana-reel (REAL-OURS): counted, player 0.848 of its nearest list, container hugs, nothing
-  tappable between them.
+- facebook-katana-reel (REAL-OURS): counted, player 0.848 of its nearest list, container hugs it and is
+  not tappable.
 - facebook-lite-reels-tab (DERIVED): counted, 0.909.
 - facebook-lite-fold-inner (DERIVED): counted, 1.000.
 - facebook-lite-feed-reel (DERIVED): counted, 0.860. This is the reel half of the 0.860 pair.
@@ -168,8 +167,9 @@ The verdict per tree, with the condition that decided it:
 - instagram-home-feed (REAL-THIRD-PARTY): refused, no node that fills a container that hugs it without
   a filling child of its own: the tab pager's page is a full-size wrapper.
 - the fold's feed video that fills its whole list (DERIVED, the case another project refuses because
-  size alone would match it): refused by the tappable row, not by the fraction. StructuralRuleTest holds
-  it as its own case.
+  size alone would match it): COUNTED, and it is the known false positive. Its player sits inside a
+  tappable container, which the rule could refuse only by also refusing our own reel, whose player is
+  itself tappable. StructuralRuleTest pins the decision.
 - tiktok-home-feed, tiktok-dm-video (CONVERTED-INCOMPLETE): no player found, because there is no class
   to find a scrolling container with. UNPROVEN, not refused.
 - tiktok-comments, tiktok-inbox (CONVERTED-INCOMPLETE): no player found, which is the right answer for
@@ -181,24 +181,22 @@ Known risks, in the words they deserve:
   feeds and miss some reels, and the first thing he would notice is a feed getting blocked. Requiring
   all three signals biases toward not counting rather than counting wrongly, which is the side to err
   on.
-- RESOLVED, and it was the risk the other project was most worried about: a feed video that fills the
-  whole feed list on a short or wide screen, which size alone cannot refuse. The published capture
-  encodes that case on the Pixel 9 Pro Fold inner screen (FacebookLiteDetectionTest.kt line 82) and the
-  shape rule refuses it on the tappable row, not on size: StructuralRuleTest holds it as its own case.
-  What is left of the risk is a device where that row is not tappable at all, which no tree we hold
-  shows.
-- The flag that separates the two cases in the published capture is clickable, not long-clickable, and
-  the rule reads clickable only: the feed rows are `isClickable = true` (lines 80, 84, 87) while the
-  reel opened from the feed is `.copy(isLongClickable = true)` (line 68, "its player container is
-  long-clickable only"). Refusing on long-clickable would lose that reel, so StructuralRuleTest pins
-  both directions: a clickable wrapper is refused, a long-clickable one is counted.
-- A reel's own item may be tappable on some apps. Tapping a feed reel pauses it, so its wrapper can be
-  clickable, and the tappable-wrapper condition would then refuse it. In the one reel tree that carries
-  a wrapper the marker is longclick, not click, so the condition holds there; this is unverified
-  elsewhere and errs toward not counting. This is the sharpest of the unknowns, because it would break
-  the apps that work today rather than the ones that never matched. There is no way to test it without
-  a phone: the tree that would settle it is a capture of a reel opened from the feed on a phone where
-  the item is tappable, and we have none.
+- NOT RESOLVED, and this is the one that matters: a feed video that fills the whole feed list on a short
+  or wide screen, inside a tappable row, which the other project refuses because its player sits inside
+  a tappable container. We cannot refuse it. In our own capture the player is itself tappable and
+  carries a full-size overlay child, so the tappable node is sometimes the player and sometimes the
+  container, and the two trees are structurally identical: same bounds, same depth, same flags apart
+  from which node carries them. A rule that refused a tappable container would lose the one real reel we
+  hold, so the rule counts this shape and the false positive is named rather than hidden.
+  StructuralRuleTest pins the decision (`aTappableContainerHuggingThePlayerIsCountedAndThatIsTheKnownRisk`)
+  so nobody closes it quietly without a capture. What would settle it: a capture of a feed video on a
+  fold's inner screen, or of a reel whose player is not tappable.
+- The flag the published capture uses to separate a reel from a feed is clickable, not long-clickable:
+  the feed rows are `isClickable = true` (lines 80, 84, 87) while the reel opened from the feed is
+  `.copy(isLongClickable = true)` (line 68, "its player container is long-clickable only"). The rule
+  therefore reads clickable only, on the container that hugs the player, and a long-clickable container
+  is counted. StructuralRuleTest pins that direction
+  (`aLongClickableWrapperDoesNotRefuseAReel`), so nobody adds long-clickable and loses the reel.
 - Facebook Lite's "More videos" list fills its list at 1.000 and is refused only by the missing
   intermediate container, so the margin there is one view group deep.
 - TikTok For You is UNPROVEN as a shape rule, because the only TikTok trees carry no class. It is not a
@@ -210,8 +208,9 @@ Known risks, in the words they deserve:
   and it is documented as an inference rather than a proof.
 
 Five things stay unknown, in those words: TikTok as a shape rule, Snapchat Spotlight, Instagram Reels,
-and stories and direct messages against real captures, and whether a real feed reel's own wrapper is
-tappable, which would make the wrapper condition refuse it.
+and stories and direct messages against real captures, and whether a real feed reel's own item is
+tappable, which is the same fact as the false positive above seen from the other side: we cannot tell a
+tappable player from a tappable container without a capture that shows one of them.
 
 One fixture was corrected, not fitted. `facebook-lite-reel.txt` had the page and the player with nothing
 between them. The published capture it is derived from builds `list > page > player container > player`
