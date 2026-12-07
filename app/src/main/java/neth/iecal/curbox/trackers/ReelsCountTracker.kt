@@ -718,6 +718,11 @@ class ReelsCountTracker {
         todayCount++
         val sessionCount = (sessionCounts[packageName] ?: 0) + 1
         sessionCounts[packageName] = sessionCount
+        // The report reads this field, not the map. It used to be written only from
+        // getSessionCount(), which nothing calls while the Live update is posted, so his dump said
+        // "18 counted, session-count: 0": the tally climbed and the number he was shown stayed at
+        // the last value written, zero. The decision and the display now come from the same place.
+        neth.iecal.curbox.blockers.ReelDetectionLog.noteSessionCount(sessionCount)
         if (reelKey != null) lastReelKey = reelKey
         persistSession()
         reelCountedCallback(packageName)
