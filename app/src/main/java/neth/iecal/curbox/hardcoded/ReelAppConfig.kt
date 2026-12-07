@@ -491,25 +491,6 @@ class ReelAppConfig {
                 eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
                     AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
             ),
-            // X has no short-video id. tweet_auto_playable_content_parent is on every single video,
-            // so it only counts together with the full screen gate, and there is no structural
-            // fallback for X: a timeline video must never be read as a short-video feed.
-            // X is Compose now, and its only surviving signal is a bare tag under android:id/content,
-            // so the id is matched without a package prefix. The structural rule still runs for the
-            // View based builds, where a timeline row cannot pass the full screen checks anyway.
-                eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
-                    AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
-            ),
-            // Reddit's watch feed is its own fragment, so watch_feed_fragment is the strongest of the
-            // three ids that shipped code carries for it.
-                eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
-                    AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
-            ),
-            // Pinterest has no public reels id, so this stays structural, with the Pin closeup
-            // action bar as a veto so a photo closeup is never counted as a reel.
-                eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
-                    AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
-            ),
             // LinkedIn's vertical video viewer, from its shipped code. The negatives are the feed,
             // the composer and the notifications tab, none of which is a short-video surface.
             "com.linkedin.android" to ReelAppData(
