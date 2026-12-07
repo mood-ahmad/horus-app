@@ -48,13 +48,16 @@ class CravingSessionsMigrationTest {
     fun theDatabaseIsAtTheVersionTheMigrationEndsOn() {
         val text = databaseSource
         assertTrue("AppDatabase.kt has to be readable for this check to mean anything", text.isNotEmpty())
+        val version = Regex("""version\s*=\s*(\d+)\s*,""").find(text)?.groupValues?.get(1)?.toInt()
+        assertTrue("AppDatabase.kt has to declare a version for this check to mean anything", version != null)
+        val declared = version!!
         assertTrue(
             "the craving table arrives with version 11",
-            Regex("""version\s*=\s*11\s*,""").containsMatchIn(text)
+            Regex("""Migration\(\s*10\s*,\s*11\s*\)""").containsMatchIn(text)
         )
         assertTrue(
-            "and the migration has to start at 10",
-            Regex("""Migration\(\s*10\s*,\s*11\s*\)""").containsMatchIn(text)
+            "the last step has to land on the declared version, $version, or an upgrade stalls one short",
+            Regex("""Migration\(\s*${declared - 1}\s*,\s*$declared\s*\)""").containsMatchIn(text)
         )
     }
 
@@ -124,9 +127,12 @@ class CravingSessionsMigrationTest {
         // empty the database instead.
         val text = databaseSource
         assertTrue("AppDatabase.kt has to be readable for this check to mean anything", text.isNotEmpty())
+        val version = Regex("""version\s*=\s*(\d+)\s*,""").find(text)?.groupValues?.get(1)?.toInt()
+        assertTrue("AppDatabase.kt has to declare a version for this check to mean anything", version != null)
+        val declared = version!!
         assertTrue(
-            "MIGRATION_10_11 has to be handed to addMigrations",
-            text.contains("addMigrations(") && text.contains("MIGRATION_10_11)")
+            "the newest migration has to be handed to addMigrations, MIGRATION_${declared - 1}_$declared",
+            text.contains("addMigrations(") && text.contains("MIGRATION_${declared - 1}_$declared)")
         )
     }
 }

@@ -36,7 +36,21 @@ import neth.iecal.curbox.ui.fragments.main.reducers.blockertools.reelBlocker.Ree
 import neth.iecal.curbox.ui.fragments.main.reducers.blockertools.uiHider.UiHiderEditorFragment
 import neth.iecal.curbox.ui.fragments.main.reducers.blockertools.uiHider.UiHiderFragment
 import neth.iecal.curbox.ui.fragments.main.usage.AllAppsUsageFragment
+import neth.iecal.curbox.data.db.AppDatabase
+import neth.iecal.curbox.ui.fragments.main.focus.achievement.FocusAchievement
+import neth.iecal.curbox.ui.fragments.main.focus.achievement.FocusAchievementDialog
+import neth.iecal.curbox.ui.fragments.main.focus.achievement.FocusTimelapse
 import neth.iecal.curbox.utils.BlurFadeAnimator
+import neth.iecal.curbox.utils.DataStoreManager
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.time.ZoneId
 
 class FragmentActivity : AppCompatActivity() {
 
@@ -108,6 +122,7 @@ class FragmentActivity : AppCompatActivity() {
 
         maybeShowTermsConsent()
         maybeShowWhatsNew()
+        watchFocusAchievements()
 
         supportFragmentManager.registerFragmentLifecycleCallbacks(
             object : androidx.fragment.app.FragmentManager.FragmentLifecycleCallbacks() {
@@ -451,6 +466,43 @@ class FragmentActivity : AppCompatActivity() {
                         }
 
                     true
+                }
+            }
+        }
+    }
+
+    /**
+     * Shows the card for a focus session or Pomodoro that just ended.
+     *
+     * Room and DataStore both notify across processes, so a session the service finishes while the
+     * app is open shows its card straight away. The end time of the last card shown is kept in the
+     * preferences, so a card is shown once and not again on the next launch.
+     */
+    private fun watchFocusAchievements() {
+        lifecycleScope.launch(Dispatchers.IO) {
+            FocusTimelapse.deleteStale(this@FragmentActivity, System.currentTimeMillis())
+        }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                val prefs = getSharedPreferences("AppPreferences", Context.MODE_PRIVATE)
+                combine(
+                    AppDatabase.getInstance(this@FragmentActivity).focusStatsDao().getAllSessionsFlow(),
+                    DataStoreManager(this@FragmentActivity).settings
+                ) { rows, settings ->
+                    FocusAchievement.findNew(
+                        rows,
+                        settings,
+                        prefs.getLong(FocusAchievement.PREF_LAST_CELEBRATED_END, 0L),
+                        System.currentTimeMillis(),
+                        ZoneId.systemDefault()
+                    )
+                }.flowOn(Dispatchers.Default).collect { achievement ->
+                    if (achievement == null) return@collect
+                    if (supportFragmentManager.isStateSaved) return@collect
+                    if (supportFragmentManager.findFragmentByTag(FocusAchievementDialog.TAG) != null) return@collect
+                    prefs.edit().putLong(FocusAchievement.PREF_LAST_CELEBRATED_END, achievement.endMs).apply()
+                    FocusAchievementDialog.newInstance(achievement)
+                        .show(supportFragmentManager, FocusAchievementDialog.TAG)
                 }
             }
         }

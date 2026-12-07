@@ -1108,6 +1108,62 @@
     <string name="group_websites_empty">Chưa có trang web nào.</string>
     <string name="group_websites_import">Nhập</string>
     <string name="group_websites_export">Xuất</string>
+            <string name="focus_card_making_video_hint">Việc này mất vài giây.</string>
+    <string name="focus_card_background_add">Thêm nền</string>
+    <string name="focus_card_background_change">Đổi nền</string>
+    <string name="focus_card_background_none">Không nền</string>
+    <string name="focus_card_background_title">Chọn một nền</string>
+    <string name="focus_card_camera_denied">Horus cần máy ảnh để chụp ảnh.</string>
+    <string name="focus_card_caption">%1$s tập trung</string>
+    <string name="focus_card_done">Xong</string>
+    <string name="focus_card_edit">Sửa thẻ</string>
+    <string name="focus_card_format_post">Bài đăng 4:5</string>
+    <string name="focus_card_format_square">Vuông 1:1</string>
+    <string name="focus_card_format_story">Tin 9:16</string>
+    <string name="focus_card_hours">%1$d giờ</string>
+    <string name="focus_card_hours_minutes">%1$d giờ %2$d phút</string>
+    <string name="focus_card_leave_discard">Rời đi</string>
+    <string name="focus_card_leave_message">Nếu rời đi bây giờ, timelapse này sẽ bị xoá. Hãy lưu để xem hoặc chia sẻ sau.</string>
+    <string name="focus_card_leave_save">Lưu</string>
+    <string name="focus_card_leave_title">Giữ timelapse này?</string>
+    <string name="focus_card_making_video">Đang tạo video</string>
+    <string name="focus_card_minutes">%1$d phút</string>
+    <string name="focus_card_minutes_seconds">%1$d phút %2$02d giây</string>
+    <string name="focus_card_percent">%1$d%%</string>
+    <string name="focus_card_phase_break">đang nghỉ</string>
+    <string name="focus_card_phase_focus">đang tập trung…</string>
+    <string name="focus_card_photo_change">Đổi ảnh</string>
+    <string name="focus_card_photo_failed">Không tải được ảnh đó.</string>
+    <string name="focus_card_photo_pick">Chọn từ thư viện</string>
+    <string name="focus_card_photo_take">Chụp ảnh</string>
+    <string name="focus_card_photo_timelapse">Dùng timelapse của bạn</string>
+    <string name="focus_card_photo_title">Thêm ảnh bàn làm việc của bạn</string>
+    <string name="focus_card_rotate">Xoay video</string>
+    <string name="focus_card_save">Lưu thẻ</string>
+    <string name="focus_card_save_failed">Không lưu được thẻ. Vui lòng thử lại.</string>
+    <string name="focus_card_save_gallery">Lưu vào thư viện</string>
+    <string name="focus_card_saved">Đã lưu. Tìm trong Thống kê tập trung, mục Thẻ đã lưu.</string>
+    <string name="focus_card_saved_gallery">Đã lưu vào thư viện của bạn.</string>
+    <string name="focus_card_share">Chia sẻ</string>
+    <string name="focus_card_share_failed">Không chia sẻ được thẻ. Vui lòng thử lại.</string>
+    <string name="focus_card_share_text">Tôi vừa tập trung %1$s với Horus.</string>
+    <string name="focus_card_share_title">Chia sẻ thẻ tập trung của bạn</string>
+    <string name="focus_card_storage_denied">Horus cần quyền truy cập bộ nhớ để lưu vào thư viện.</string>
+    <string name="focus_card_theme_ink">Mực</string>
+    <string name="focus_card_theme_mono">Đơn sắc</string>
+    <string name="focus_card_theme_photo">Ảnh</string>
+    <string name="focus_card_theme_polaroid">Polaroid</string>
+    <string name="focus_card_unit_focused">tập trung</string>
+    <string name="focus_saved_card_delete_message">Thẻ sẽ bị xoá khỏi Horus. Bản sao trong thư viện vẫn còn.</string>
+    <string name="focus_saved_card_delete_title">Xoá thẻ này?</string>
+    <string name="focus_saved_cards">Thẻ đã lưu</string>
+    <string name="focus_saved_cards_empty">Thẻ bạn lưu sẽ hiện ở đây. Nhấn Lưu trên một thẻ tập trung.</string>
+    <plurals name="focus_card_minutes_word">
+        <item quantity="other">%d phút tập trung</item>
+    </plurals>
+    <plurals name="focus_card_streak">
+        <item quantity="other">%d ngày liên tiếp</item>
+    </plurals>
         điện thoại
         là
         được thiết kế
