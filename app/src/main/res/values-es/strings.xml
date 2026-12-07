@@ -784,8 +784,6 @@
         <item quantity="one">La protección se apagará sola en %1$d día. Una vez que empiece la espera, no se puede detener.</item>
         <item quantity="other">La protección se apagará sola en %1$d días. Una vez que empiece la espera, no se puede detener.</item>
     </plurals>
-
-    <!-- Units -->
     <string name="unit_minutes">Minutos</string>
     <string name="unit_hours">Horas</string>
     <string name="unit_days">Días</string>
@@ -893,16 +891,6 @@
     <string name="sip_stretch_break_title">Hora de una pausa</string>
     <string name="sip_stretch_break_body">Tus apps se abrirán otra vez cuando termine el temporizador.</string>
     <string name="sip_stretch_go_home">Ir a la pantalla de inicio</string>
-    <string-array name="sip_stretch_tips">
-        <item>Bebe un vaso lleno de agua.</item>
-        <item>Levántate y estira los brazos hacia arriba.</item>
-        <item>Gira los hombros hacia atrás cinco veces.</item>
-        <item>Mira por la ventana algo lejano.</item>
-        <item>Da una vuelta corta por la habitación.</item>
-        <item>Respira despacio y suelta todo el aire.</item>
-        <item>Gira la cabeza con suavidad de un lado a otro.</item>
-        <item>Sacude las manos y las muñecas.</item>
-    </string-array>
     <string name="scheduled_notifications">Notificaciones programadas</string>
     <string name="scheduled_notifications_card_desc">Recibe notificaciones a horas fijas</string>
     <string name="enable_scheduled_notifications">Activar notificaciones programadas</string>
@@ -921,7 +909,6 @@
         <item quantity="one">%d notificación esperó a esta hora.</item>
         <item quantity="other">%d notificaciones esperaron a esta hora.</item>
     </plurals>
-    <!-- Nudges: friendly notifications when phone use looks like autopilot. -->
     <string name="nudges_card_desc">Un aviso cuando llevas demasiado tiempo con el móvil</string>
     <string name="nudges_intro">Horus se da cuenta cuando entras en piloto automático: un scroll largo, muchos reels o mirar el móvil una y otra vez. Entonces te manda un aviso rápido y amable para que elijas qué hacer después.</string>
     <string name="nudges_enable">Mándame avisos</string>
@@ -967,6 +954,26 @@
         <item quantity="many">cerca de %d horas</item>
         <item quantity="other">cerca de %d horas</item>
     </plurals>
+    <string name="nudges">Avisos</string>
+    <string name="group_websites">Sitios web</string>
+    <string name="group_websites_desc">Sitios que bloquea este grupo, además de sus apps. Uno por línea, o importa una lista.</string>
+    <string name="group_websites_add_hint">Añadir un sitio web</string>
+    <string name="group_websites_empty">Aún no hay sitios web.</string>
+    <string name="group_websites_import">Importar</string>
+    <string name="group_websites_export">Exportar</string>
+
+    <!-- Units -->
+    <string-array name="sip_stretch_tips">
+        <item>Bebe un vaso lleno de agua.</item>
+        <item>Levántate y estira los brazos hacia arriba.</item>
+        <item>Gira los hombros hacia atrás cinco veces.</item>
+        <item>Mira por la ventana algo lejano.</item>
+        <item>Da una vuelta corta por la habitación.</item>
+        <item>Respira despacio y suelta todo el aire.</item>
+        <item>Gira la cabeza con suavidad de un lado a otro.</item>
+        <item>Sacude las manos y las muñecas.</item>
+    </string-array>
+    <!-- Nudges: friendly notifications when phone use looks like autopilot. -->
     <string-array name="nudge_session_gentle">
         <item>%2$d minutos en %1$s|¿Sigues disfrutándolo o solo estás haciendo scroll?</item>
         <item>Un chequeo rápido|Abriste %1$s hace %2$d minutos. ¿Mereció la pena?</item>
@@ -1119,5 +1126,4 @@
         <item>Oye. Oye.|Acabo de decir buenas noches. ¿Por qué estamos en %1$s?</item>
         <item>Te pillé|%1$s a las %4$s. El tú de mañana va a estar muy cansado.</item>
     </string-array>
-    <string name="nudges">Avisos</string>
 </resources>

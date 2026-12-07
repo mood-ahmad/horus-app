@@ -1041,16 +1041,6 @@
     <string name="sip_stretch_break_title">Mola zamanı</string>
     <string name="sip_stretch_break_body">Süre bitince uygulamaların yeniden açılacak.</string>
     <string name="sip_stretch_go_home">Ana ekrana git</string>
-    <string-array name="sip_stretch_tips">
-        <item>Bir bardak su iç.</item>
-        <item>Ayağa kalk ve yukarı uzan.</item>
-        <item>Omuzlarını beş kez geriye çevir.</item>
-        <item>Pencereden uzağa bak.</item>
-        <item>Odada kısa bir tur at.</item>
-        <item>Yavaşça nefes al ve tamamen ver.</item>
-        <item>Başını yavaşça iki yana çevir.</item>
-        <item>Ellerini ve bileklerini silkele.</item>
-    </string-array>
     <string name="scheduled_notifications">Zamanlanmış bildirimler</string>
     <string name="scheduled_notifications_card_desc">Bildirimleri belirli saatlerde al</string>
     <string name="enable_scheduled_notifications">Zamanlanmış bildirimleri aç</string>
@@ -1069,7 +1059,6 @@
         <item quantity="one">%d bildirim bu saati bekledi.</item>
         <item quantity="other">%d bildirim bu saati bekledi.</item>
     </plurals>
-    <!-- Nudges: friendly notifications when phone use looks like autopilot. -->
     <string name="nudges_card_desc">Telefonda çok uzun kaldığında küçük bir hatırlatma</string>
     <string name="nudges_intro">Horus otopilota geçtiğini fark eder: uzun kaydırma, çok fazla reels ya da telefona tekrar tekrar bakmak. O anda ne yapacağını senin seçmen için kısa ve dostça bir bildirim gönderir.</string>
     <string name="nudges_enable">Bana hatırlatma gönder</string>
@@ -1112,6 +1101,24 @@
         <item quantity="one">yaklaşık bir saat</item>
         <item quantity="other">yaklaşık %d saat</item>
     </plurals>
+    <string name="nudges">Hatırlatmalar</string>
+    <string name="group_websites">Web siteleri</string>
+    <string name="group_websites_desc">Bu grubun uygulamalarına ek olarak engellediği siteler. Her satıra bir tane, ya da bir liste içe aktar.</string>
+    <string name="group_websites_add_hint">Site ekle</string>
+    <string name="group_websites_empty">Henüz site yok.</string>
+    <string name="group_websites_import">İçe aktar</string>
+    <string name="group_websites_export">Dışa aktar</string>
+    <string-array name="sip_stretch_tips">
+        <item>Bir bardak su iç.</item>
+        <item>Ayağa kalk ve yukarı uzan.</item>
+        <item>Omuzlarını beş kez geriye çevir.</item>
+        <item>Pencereden uzağa bak.</item>
+        <item>Odada kısa bir tur at.</item>
+        <item>Yavaşça nefes al ve tamamen ver.</item>
+        <item>Başını yavaşça iki yana çevir.</item>
+        <item>Ellerini ve bileklerini silkele.</item>
+    </string-array>
+    <!-- Nudges: friendly notifications when phone use looks like autopilot. -->
     <string-array name="nudge_session_gentle">
         <item>%1$s üzerinde %2$d dakika|Hâlâ keyif alıyor musun, yoksa sadece kaydırıyor musun?</item>
         <item>Hızlı bir kontrol|%1$s uygulamasını %2$d dakika önce açtın. Değdi mi?</item>
@@ -1264,5 +1271,4 @@
         <item>Hey. Hey.|Daha yeni iyi geceler dedim. Neden %1$s üzerindeyiz?</item>
         <item>Yakaladım|Saat %4$s uygulama %1$s. Yarınki sen çok yorgun olacak.</item>
     </string-array>
-    <string name="nudges">Hatırlatmalar</string>
 </resources>

@@ -26,6 +26,8 @@ class AppBlockerSettingViewModel(application: Application) : AndroidViewModel(ap
     var currentUsageConfig: AppUsageConfig = AppUsageConfig(uniformLimit = 0)
     var currentTimeConfig: AppTimeConfig = AppTimeConfig.allDay()
     var warningScrnConfig: AppBlockerWarningScreenConfig = AppBlockerWarningScreenConfig()
+    /** Websites of the app group being created or edited, kept here until the group is saved. */
+    var selectedKeywords: List<String> = emptyList()
 
     private val dataStoreManager = DataStoreManager(application)
     private val usageStats = UsageStatsHelper(application)

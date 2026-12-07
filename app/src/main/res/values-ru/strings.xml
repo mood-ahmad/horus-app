@@ -788,8 +788,6 @@
         <item quantity="many">Защита отключится сама через %1$d дней. Как только начнётся ожидание, его нельзя будет остановить.</item>
         <item quantity="other">Защита отключится сама через %1$d дня. Как только начнётся ожидание, его нельзя будет остановить.</item>
     </plurals>
-
-    <!-- Units -->
     <string name="unit_minutes">Минуты</string>
     <string name="unit_hours">Часы</string>
     <string name="unit_days">Дни</string>
@@ -905,16 +903,6 @@
     <string name="sip_stretch_break_title">Пора сделать паузу</string>
     <string name="sip_stretch_break_body">Приложения снова откроются, когда таймер закончится.</string>
     <string name="sip_stretch_go_home">На главный экран</string>
-    <string-array name="sip_stretch_tips">
-        <item>Выпейте полный стакан воды.</item>
-        <item>Встаньте и потянитесь вверх.</item>
-        <item>Прокрутите плечи назад пять раз.</item>
-        <item>Посмотрите в окно на что-нибудь далёкое.</item>
-        <item>Пройдитесь по комнате.</item>
-        <item>Медленно вдохните и полностью выдохните.</item>
-        <item>Плавно поверните голову в стороны.</item>
-        <item>Встряхните кисти и запястья.</item>
-    </string-array>
     <string name="scheduled_notifications">Уведомления по расписанию</string>
     <string name="scheduled_notifications_card_desc">Получайте уведомления в заданное время</string>
     <string name="enable_scheduled_notifications">Включить уведомления по расписанию</string>
@@ -935,7 +923,6 @@
         <item quantity="many">%d уведомлений ждали этого времени.</item>
         <item quantity="other">%d уведомления ждали этого времени.</item>
     </plurals>
-    <!-- Nudges: friendly notifications when phone use looks like autopilot. -->
     <string name="nudges_card_desc">Мягкое напоминание, когда ты слишком долго в телефоне</string>
     <string name="nudges_intro">Horus замечает, когда ты уходишь в автопилот: долго листаешь, смотришь много рилсов или снова и снова берёшь телефон. Тогда он присылает короткое дружеское уведомление, чтобы ты сам решил, что делать дальше.</string>
     <string name="nudges_enable">Присылать мне напоминания</string>
@@ -984,6 +971,26 @@
         <item quantity="many">около %d часов</item>
         <item quantity="other">около %d часа</item>
     </plurals>
+    <string name="nudges">Напоминания</string>
+    <string name="group_websites">Сайты</string>
+    <string name="group_websites_desc">Сайты, которые эта группа блокирует вместе со своими приложениями. По одному в строке, или импортируйте список.</string>
+    <string name="group_websites_add_hint">Добавить сайт</string>
+    <string name="group_websites_empty">Сайтов пока нет.</string>
+    <string name="group_websites_import">Импорт</string>
+    <string name="group_websites_export">Экспорт</string>
+
+    <!-- Units -->
+    <string-array name="sip_stretch_tips">
+        <item>Выпейте полный стакан воды.</item>
+        <item>Встаньте и потянитесь вверх.</item>
+        <item>Прокрутите плечи назад пять раз.</item>
+        <item>Посмотрите в окно на что-нибудь далёкое.</item>
+        <item>Пройдитесь по комнате.</item>
+        <item>Медленно вдохните и полностью выдохните.</item>
+        <item>Плавно поверните голову в стороны.</item>
+        <item>Встряхните кисти и запястья.</item>
+    </string-array>
+    <!-- Nudges: friendly notifications when phone use looks like autopilot. -->
     <string-array name="nudge_session_gentle">
         <item>%2$d минут в %1$s|Тебе ещё нравится или ты просто листаешь?</item>
         <item>Быстрая проверка|Ты открыл %1$s %2$d минут назад. Стоило того?</item>
@@ -1136,5 +1143,4 @@
         <item>Эй. Эй.|Я только что пожелал спокойной ночи. Почему мы в %1$s?</item>
         <item>Поймал|%1$s в %4$s. Твой завтрашний ты будет очень уставшим.</item>
     </string-array>
-    <string name="nudges">Напоминания</string>
 </resources>

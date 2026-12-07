@@ -782,8 +782,6 @@
     <plurals name="anti_uninstall_timed_confirm">
         <item quantity="other">保護は%1$d日後に自動的にオフになります。待機が始まると、止めることはできません。</item>
     </plurals>
-
-    <!-- Units -->
     <string name="unit_minutes">分</string>
     <string name="unit_hours">時間</string>
     <string name="unit_days">日</string>
@@ -887,16 +885,6 @@
     <string name="sip_stretch_break_title">休憩の時間です</string>
     <string name="sip_stretch_break_body">タイマーが終わるとアプリがまた開きます。</string>
     <string name="sip_stretch_go_home">ホーム画面へ</string>
-    <string-array name="sip_stretch_tips">
-        <item>コップ一杯の水を飲みましょう。</item>
-        <item>立ち上がって背伸びをしましょう。</item>
-        <item>肩を後ろに5回まわしましょう。</item>
-        <item>窓の外の遠くを見ましょう。</item>
-        <item>部屋を少し歩きましょう。</item>
-        <item>ゆっくり吸って、全部吐きましょう。</item>
-        <item>首をゆっくり左右に動かしましょう。</item>
-        <item>手と手首を振りましょう。</item>
-    </string-array>
     <string name="scheduled_notifications">スケジュール通知</string>
     <string name="scheduled_notifications_card_desc">決まった時間に通知を受け取る</string>
     <string name="enable_scheduled_notifications">スケジュール通知を有効にする</string>
@@ -914,7 +902,6 @@
     <plurals name="scheduled_notifications_ping_body">
         <item quantity="other">%d件の通知がこの時間まで待っていました。</item>
     </plurals>
-    <!-- Nudges: friendly notifications when phone use looks like autopilot. -->
     <string name="nudges_card_desc">スマホを長く使いすぎたときにそっと知らせます</string>
     <string name="nudges_intro">Horus は、長くスクロールしたり、リールをたくさん見たり、何度もスマホを確認したりする「自動操縦」の状態に気づきます。そして、次にどうするかを自分で選べるように、短くてやさしい通知を送ります。</string>
     <string name="nudges_enable">通知を受け取る</string>
@@ -954,6 +941,26 @@
     <plurals name="nudge_break_hours">
         <item quantity="other">約%d時間</item>
     </plurals>
+    <string name="nudges">通知</string>
+    <string name="group_websites">ウェブサイト</string>
+    <string name="group_websites_desc">このグループがアプリに加えてブロックするサイトです。1行に1つ、またはリストを読み込めます。</string>
+    <string name="group_websites_add_hint">サイトを追加</string>
+    <string name="group_websites_empty">まだサイトがありません。</string>
+    <string name="group_websites_import">読み込む</string>
+    <string name="group_websites_export">書き出す</string>
+
+    <!-- Units -->
+    <string-array name="sip_stretch_tips">
+        <item>コップ一杯の水を飲みましょう。</item>
+        <item>立ち上がって背伸びをしましょう。</item>
+        <item>肩を後ろに5回まわしましょう。</item>
+        <item>窓の外の遠くを見ましょう。</item>
+        <item>部屋を少し歩きましょう。</item>
+        <item>ゆっくり吸って、全部吐きましょう。</item>
+        <item>首をゆっくり左右に動かしましょう。</item>
+        <item>手と手首を振りましょう。</item>
+    </string-array>
+    <!-- Nudges: friendly notifications when phone use looks like autopilot. -->
     <string-array name="nudge_session_gentle">
         <item>%1$s に %2$d 分|まだ楽しんでいますか？それともただスクロール？</item>
         <item>ちょっと確認|%2$d 分前に %1$s を開きました。意味はありましたか？</item>
@@ -1106,5 +1113,4 @@
         <item>ねえ。ねえ。|たった今おやすみと言いました。なぜ %1$s に？</item>
         <item>見つけました|%4$s に %1$s。明日のあなたはとても眠いですよ。</item>
     </string-array>
-    <string name="nudges">通知</string>
 </resources>

@@ -782,8 +782,6 @@
     <plurals name="anti_uninstall_timed_confirm">
         <item quantity="other">保护将在 %1$d 天后自动关闭。一旦开始等待，就无法停止。</item>
     </plurals>
-
-    <!-- Units -->
     <string name="unit_minutes">分钟</string>
     <string name="unit_hours">小时</string>
     <string name="unit_days">天</string>
@@ -842,8 +840,6 @@
     <string name="urge_surf_move_desc">深蹲、爬楼梯或快走。</string>
     <string name="urge_surf_move_effort">活动到呼吸变快的程度。简单拉伸不算。时间结束时，手机会震动提醒你。</string>
     <string name="urge_surf_move_options">做 30 个深蹲
-或上下楼梯
-或快走一会儿</string>
     <string name="urge_surf_move_title">活动身体</string>
     <string name="urge_surf_puzzle_desc">把方块拖到棋盘上，不计分。</string>
     <string name="urge_surf_puzzle_hint">把方块拖到棋盘上。填满一行或一列即可消除。</string>
@@ -889,16 +885,6 @@
     <string name="sip_stretch_break_title">该休息了</string>
     <string name="sip_stretch_break_body">计时结束后应用会重新打开。</string>
     <string name="sip_stretch_go_home">回到主屏幕</string>
-    <string-array name="sip_stretch_tips">
-        <item>喝一整杯水。</item>
-        <item>站起来向上伸展。</item>
-        <item>肩膀向后转五次。</item>
-        <item>望向窗外远处。</item>
-        <item>在房间里走一小圈。</item>
-        <item>慢慢吸气，再全部呼出。</item>
-        <item>轻轻左右转动头部。</item>
-        <item>甩甩手和手腕。</item>
-    </string-array>
     <string name="scheduled_notifications">定时通知</string>
     <string name="scheduled_notifications_card_desc">在固定时间接收通知</string>
     <string name="enable_scheduled_notifications">开启定时通知</string>
@@ -916,7 +902,6 @@
     <plurals name="scheduled_notifications_ping_body">
         <item quantity="other">%d 条通知等到了这个时间。</item>
     </plurals>
-    <!-- Nudges: friendly notifications when phone use looks like autopilot. -->
     <string name="nudges_card_desc">在手机上待太久时给你一个提醒</string>
     <string name="nudges_intro">Horus 会察觉你进入自动模式的时候：长时间滑动、连刷很多短视频，或者一遍又一遍地看手机。这时它会发一条简短友好的提醒，让你自己选择接下来做什么。</string>
     <string name="nudges_enable">给我发提醒</string>
@@ -956,6 +941,28 @@
     <plurals name="nudge_break_hours">
         <item quantity="other">约 %d 小时</item>
     </plurals>
+    <string name="nudges">提醒</string>
+    <string name="group_websites">网站</string>
+    <string name="group_websites_desc">这个组在应用之外还会拦截的网站。每行一个，或导入一份列表。</string>
+    <string name="group_websites_add_hint">添加网站</string>
+    <string name="group_websites_empty">还没有网站。</string>
+    <string name="group_websites_import">导入</string>
+    <string name="group_websites_export">导出</string>
+
+    <!-- Units -->
+或上下楼梯
+或快走一会儿</string>
+    <string-array name="sip_stretch_tips">
+        <item>喝一整杯水。</item>
+        <item>站起来向上伸展。</item>
+        <item>肩膀向后转五次。</item>
+        <item>望向窗外远处。</item>
+        <item>在房间里走一小圈。</item>
+        <item>慢慢吸气，再全部呼出。</item>
+        <item>轻轻左右转动头部。</item>
+        <item>甩甩手和手腕。</item>
+    </string-array>
+    <!-- Nudges: friendly notifications when phone use looks like autopilot. -->
     <string-array name="nudge_session_gentle">
         <item>在 %1$s 上 %2$d 分钟|你还在享受，还是只是在滑？</item>
         <item>快速确认|你在 %2$d 分钟前打开了 %1$s。值得吗？</item>
@@ -1108,5 +1115,4 @@
         <item>嘿。嘿。|我刚说了晚安。为什么在 %1$s？</item>
         <item>抓到你|%4$s 还在 %1$s。明天的你会特别困。</item>
     </string-array>
-    <string name="nudges">提醒</string>
 </resources>

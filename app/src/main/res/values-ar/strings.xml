@@ -800,8 +800,6 @@
         <item quantity="many">ستُغلق الحماية تلقائيًا خلال %1$d يومًا. بمجرد بدء الانتظار، لا يمكن إيقافه.</item>
         <item quantity="other">ستُغلق الحماية تلقائيًا خلال %1$d يوم. بمجرد بدء الانتظار، لا يمكن إيقافه.</item>
     </plurals>
-
-    <!-- Units -->
     <string name="unit_minutes">دقائق</string>
     <string name="unit_hours">ساعات</string>
     <string name="unit_days">أيام</string>
@@ -835,8 +833,6 @@
     <string name="no_time_group">لا توجد مجموعة زمنية (طوال اليوم)</string>
     <string name="linked_time_group">المجموعة الزمنية: %1$s</string>
     <string name="linked_warning_managed">تتم إدارة شاشة التحذير بواسطة مجموعة الاستخدام المرتبطة</string>
-
-    <!-- Direct Access guidance cards -->
     <string name="guidance_check_again">تحقق مرة أخرى</string>
     <string name="guidance_need_help">تحتاج مساعدة؟</string>
     <string name="guidance_all_clear">كل ما يستطيع حورس فحصه سليم.</string>
@@ -969,16 +965,6 @@
     <string name="sip_stretch_break_title">حان وقت الراحة</string>
     <string name="sip_stretch_break_body">ستُفتح تطبيقاتك مرة أخرى عند انتهاء المؤقت.</string>
     <string name="sip_stretch_go_home">الذهاب إلى الشاشة الرئيسية</string>
-    <string-array name="sip_stretch_tips">
-        <item>اشرب كوبًا كاملًا من الماء.</item>
-        <item>قف وارفع يديك نحو الأعلى.</item>
-        <item>أدر كتفيك للخلف خمس مرات.</item>
-        <item>انظر من النافذة إلى شيء بعيد.</item>
-        <item>امشِ قليلًا في الغرفة.</item>
-        <item>خذ نفسًا ببطء ثم أخرجه كله.</item>
-        <item>أدر رأسك برفق من جهة إلى أخرى.</item>
-        <item>حرّك يديك ورسغيك.</item>
-    </string-array>
     <string name="scheduled_notifications">إشعارات مجدولة</string>
     <string name="scheduled_notifications_card_desc">استقبل الإشعارات في أوقات محددة</string>
     <string name="enable_scheduled_notifications">تفعيل الإشعارات المجدولة</string>
@@ -1001,13 +987,9 @@
         <item quantity="many">انتظر %d إشعارًا هذا الوقت.</item>
         <item quantity="other">انتظر %d إشعار هذا الوقت.</item>
     </plurals>
-
-    
-    <!-- The three strings that were still English in this locale. -->
     <string name="scrcpy">عين Horus</string>
     <string name="reel_live_update_needs_permission">يعرض أندرويد 16 العداد كتحديث مباشر. اسمح بالإشعارات والتحديثات المباشرة لـ Horus، وإلا سيعود العداد إلى الطبقة العائمة.</string>
     <string name="reel_live_update_open_settings">فتح إعدادات الإشعارات</string>
-    <!-- Nudges: friendly notifications when phone use looks like autopilot. -->
     <string name="nudges_card_desc">تنبيه لطيف عندما تطول على هاتفك</string>
     <string name="nudges_intro">يرصد حورس اللحظة التي تنسحب فيها إلى التصفح التلقائي: تمرير طويل، أو كثير من الريلز، أو فتح الهاتف مرارًا وتكرارًا. حينها يرسل لك تنبيهًا سريعًا وودودًا لتختار ما تفعله بعد ذلك.</string>
     <string name="nudges_enable">أرسل لي التنبيهات</string>
@@ -1062,6 +1044,31 @@
         <item quantity="many">نحو %d ساعة</item>
         <item quantity="other">نحو %d ساعة</item>
     </plurals>
+    <string name="nudges">تنبيهات</string>
+    <string name="group_websites">المواقع</string>
+    <string name="group_websites_desc">مواقع تحظرها هذه المجموعة إضافة إلى تطبيقاتها. واحد في كل سطر، أو استورد قائمة.</string>
+    <string name="group_websites_add_hint">أضف موقعًا</string>
+    <string name="group_websites_empty">لا توجد مواقع بعد.</string>
+    <string name="group_websites_import">استيراد</string>
+    <string name="group_websites_export">تصدير</string>
+
+    <!-- Units -->
+
+    <!-- Direct Access guidance cards -->
+    <string-array name="sip_stretch_tips">
+        <item>اشرب كوبًا كاملًا من الماء.</item>
+        <item>قف وارفع يديك نحو الأعلى.</item>
+        <item>أدر كتفيك للخلف خمس مرات.</item>
+        <item>انظر من النافذة إلى شيء بعيد.</item>
+        <item>امشِ قليلًا في الغرفة.</item>
+        <item>خذ نفسًا ببطء ثم أخرجه كله.</item>
+        <item>أدر رأسك برفق من جهة إلى أخرى.</item>
+        <item>حرّك يديك ورسغيك.</item>
+    </string-array>
+
+    
+    <!-- The three strings that were still English in this locale. -->
+    <!-- Nudges: friendly notifications when phone use looks like autopilot. -->
     <string-array name="nudge_session_gentle">
         <item>%2$d دقيقة على %1$s|هل ما زلت تستمتع، أم مجرد تمرير؟</item>
         <item>همسة سريعة|فتحت %1$s قبل %2$d دقيقة. هل ما زال الأمر يستحق؟</item>
@@ -1214,5 +1221,4 @@
         <item>يا أنت.|قلت تصبح على خير للتو. لماذا نحن على %1$s؟</item>
         <item>أمسكتك|%1$s في %4$s. غدك سيكون متعبًا جدًا.</item>
     </string-array>
-    <string name="nudges">تنبيهات</string>
 </resources>

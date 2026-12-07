@@ -361,15 +361,17 @@ class KeywordBlocker : BaseBlocker() {
             service.dataStoreManager.settings.collectLatest { settings ->
                 val keywordConfig =
                     settings.keywordBlockerConfig.upgradeLegacyKeywordGroupConfigs()
-                isTurnedOn = keywordConfig.isActive
+                // Keyword groups are enforced exactly as before; an app group's own websites are
+                // added on top, so nothing that blocks today stops blocking.
+                val websiteSources = websiteBlockingSources(
+                    settings.keywordBlockerConfig,
+                    settings.blockedAppGroups
+                )
+                isTurnedOn = websiteSources.isOn
                 isUnsupportedBrowserBlockingOn = keywordConfig.blockAllExceptSupported
                 browserBlocker.isTurnedOn = isTurnedOn
 
-                activeGroups = if (isTurnedOn) {
-                    keywordConfig.keywordGroups.filter { it.isActive }
-                } else {
-                    emptyList()
-                }
+                activeGroups = websiteSources.groups
 
                 groupPatternMap = activeGroups.associate { group ->
                     group.id to compileKeywords(group.selectedKeywords)
