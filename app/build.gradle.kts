@@ -315,11 +315,18 @@ android {
     buildTypes {
 
         release {
-            isMinifyEnabled = false
+            // The release APK shipped at 36.5 MB with everything the app ever compiled in it. R8
+            // removes what nothing reaches, and resource shrinking does the same for layouts,
+            // drawables and strings. Optimization is deliberately left off: shrinking removes what
+            // is unused, optimization rewrites what is used, and the first minified release of an
+            // app whose settings live in JSON should only take the first of those risks. The keep
+            // rules in proguard-rules.pro are what hold the stored format still.
+            isMinifyEnabled = true
+            isShrinkResources = true
 
             proguardFiles(
                 getDefaultProguardFile(
-                    "proguard-android-optimize.txt"
+                    "proguard-android.txt"
                 ),
                 "proguard-rules.pro"
             )

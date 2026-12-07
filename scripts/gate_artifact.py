@@ -57,7 +57,13 @@ ENGINE_ASSETS = [
 
 # Interpreter features the shipped detectors use. If one of these disappears the scripts still
 # parse but never run, which is the quiet failure that costs a whole app's detection.
-INTERPRETER_MARKERS = ["findAll", "isOnScreen", "reel_live_update"]
+#
+# The third marker used to be "reel_live_update". That was never an interpreter feature: it matched
+# a field name in the generated R class (reel_live_update_title and its siblings), so it proved the
+# string resources existed, not that the detector vocabulary shipped. It also named the Live update,
+# which was cancelled and deleted. "subtreeText" is the builtin every shipped detector calls to read
+# the page, so it is a marker that means what the check says.
+INTERPRETER_MARKERS = ["findAll", "isOnScreen", "subtreeText"]
 
 CREDIT_ADDRESS = "mhmdahmdofficial@gmail.com"
 
