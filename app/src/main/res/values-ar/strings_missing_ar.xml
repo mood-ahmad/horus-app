@@ -14,6 +14,7 @@
     <string name="engine_btn_email_log">سجل البريد</string>
     <string name="engine_output_label">المخرجات</string>
     <string name="engine_btn_copy">نسخ</string>
+    <string name="engine_btn_settings_dump">نسخة الإعدادات</string>
     <string name="engine_btn_clear">مسح</string>
     <string name="engine_copied">تم النسخ</string>
     <string name="engine_running">جارٍ التشغيل…</string>

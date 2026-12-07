@@ -18,6 +18,7 @@
 
     <string name="engine_output_label">Output</string>
     <string name="engine_btn_copy">Copy</string>
+    <string name="engine_btn_settings_dump">Settings dump</string>
     <string name="engine_btn_clear">Clear</string>
 
     <string name="engine_copied">Copied to clipboard</string>

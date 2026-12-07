@@ -345,6 +345,33 @@ class EngineDiagnosticsFragment : Fragment() {
             )
         }
 
+        // Read only. The device's secure and global settings, plus what this build's
+        // cmd notification offers, read through the privileged shell. Nothing is written or
+        // granted, and nothing leaves the phone: the copy button puts it on the clipboard.
+        binding.btnSettingsDump.setOnClickListener {
+            runDiagnostic(
+                label =
+                    "Settings dump",
+                command = """
+                    set +e
+
+                    echo "=== SECURE ==="
+                    settings list secure 2>&1
+
+                    echo ""
+                    echo "=== GLOBAL ==="
+                    settings list global 2>&1
+
+                    echo ""
+                    echo "=== CMD NOTIFICATION ==="
+                    cmd notification help 2>&1
+
+                    echo ""
+                    echo "DONE"
+                """.trimIndent()
+            )
+        }
+
         binding.btnListFiles.setOnClickListener {
             runDiagnostic(
                 label =
