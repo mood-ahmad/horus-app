@@ -1,5 +1,8 @@
 package neth.iecal.curbox
 
+import android.content.Context
+import android.content.ContextWrapper
+import android.view.WindowManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import neth.iecal.curbox.data.models.ReelCounterOverlayConfig
@@ -9,6 +12,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.lang.reflect.Proxy
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * The counter disappearing, on a real Android runtime.
@@ -17,56 +22,74 @@ import org.junit.runner.RunWith
  * and the guard in startDisplaying refused every later show for the rest of the session: the counter
  * was gone with nothing on screen and nothing in the log to say why.
  *
- * Whether an app context can add an accessibility overlay window is not the same on every Android
- * version: from 9 it is refused, and on 8.0 it is not. So this test asserts the invariant that holds
- * on all of them, which is what the bug was about: the flag must say what actually happened, and a
- * failed add must leave the next show allowed to try again. The first version of this test asserted
- * the API 34 behaviour and failed on 8.0 for that reason alone.
+ * Whether an app context is allowed to add an accessibility overlay window depends on the Android
+ * release, so the failure is forced here instead of hoped for: the manager is handed a WindowManager
+ * whose addView always throws. That makes the path this bug lived on the same on every API level, and
+ * the assertion is the invariant itself - the flag must say what actually happened, and after a failed
+ * add the next show must reach addView again rather than return at the guard.
  */
 @RunWith(AndroidJUnit4::class)
 class OverlayLatchTest {
 
-    @Test
-    fun theFlagSaysWhatHappenedAndAFailedAddDoesNotLatch() {
-        val instrumentation = InstrumentationRegistry.getInstrumentation()
-        val manager = ReelsOverlayManager(instrumentation.targetContext)
+    /** A WindowManager that refuses every add and counts how many times it was asked. */
+    private class RefusingWindowManager {
+        val addViewCalls = AtomicInteger(0)
 
-        // On the main thread, so the manager's hop runs the add inline and its failure lands here
+        val manager: WindowManager = Proxy.newProxyInstance(
+            WindowManager::class.java.classLoader,
+            arrayOf(WindowManager::class.java)
+        ) { proxy, method, args ->
+            when (method.name) {
+                "addView" -> {
+                    addViewCalls.incrementAndGet()
+                    throw WindowManager.BadTokenException("the platform refused the window")
+                }
+                "hashCode" -> System.identityHashCode(proxy)
+                "equals" -> proxy === args?.getOrNull(0)
+                "toString" -> "RefusingWindowManager"
+                else -> null
+            }
+        } as WindowManager
+    }
+
+    @Test
+    fun aFailedAddLeavesNothingMarkedUpAndTheNextShowIsAllowed() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val refusing = RefusingWindowManager()
+        val context = object : ContextWrapper(instrumentation.targetContext) {
+            override fun getSystemService(name: String): Any? =
+                if (name == Context.WINDOW_SERVICE) refusing.manager else super.getSystemService(name)
+        }
+        val manager = ReelsOverlayManager(context)
+
+        // On the main thread, so the manager's hop runs the add inline and the throw lands here
         // instead of on a looper nothing is watching.
         val first = runCatching {
             instrumentation.runOnMainSync {
                 manager.startDisplaying(ReelCounterOverlayConfig(), isVisible = true)
             }
         }
+        assertTrue("the refusing window manager must have made the add fail", first.isFailure)
+        assertEquals("the first show must ask addView once", 1, refusing.addViewCalls.get())
+        assertFalse("a failed add must leave the window unmarked", manager.isOverlayVisible)
+        assertFalse("and the pill unmarked", manager.isCounterShown)
 
-        assertEquals(
-            "the overlay must report itself up exactly when the add succeeded",
-            first.isSuccess,
-            manager.isOverlayVisible
-        )
-
-        if (first.isFailure) {
-            // Nothing is on screen, so nothing may stay marked as up, and the next show has to reach
-            // addView again instead of returning at the guard. That is the latch this test is for.
-            val second = runCatching {
-                instrumentation.runOnMainSync {
-                    manager.startDisplaying(ReelCounterOverlayConfig(), isVisible = true)
-                }
-            }
-            assertTrue(
-                "the second show must reach addView again instead of being refused by the guard",
-                second.isFailure
-            )
-            assertFalse(manager.isOverlayVisible)
-        } else {
-            // This platform allowed the add, so the window is up: a second show must be refused, and
-            // taking the window down must clear the flag so a later show is allowed again.
+        val second = runCatching {
             instrumentation.runOnMainSync {
                 manager.startDisplaying(ReelCounterOverlayConfig(), isVisible = true)
             }
-            assertTrue("the window is up, as it just said", manager.isOverlayVisible)
-            instrumentation.runOnMainSync { manager.removeOverlay() }
-            assertFalse("taking the window down must clear the flag", manager.isOverlayVisible)
         }
+        assertTrue("the second show must fail the same way the first did", second.isFailure)
+        assertEquals(
+            "the second show must reach addView again instead of being refused by the guard",
+            2,
+            refusing.addViewCalls.get()
+        )
+        assertFalse("still nothing marked up", manager.isOverlayVisible)
+        assertFalse("and still no pill", manager.isCounterShown)
+
+        // Taking down a window that never went up must be a no-op, not a throw or a stuck flag.
+        instrumentation.runOnMainSync { manager.removeOverlay() }
+        assertFalse(manager.isOverlayVisible)
     }
 }
