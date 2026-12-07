@@ -1,9 +1,7 @@
 # DERIVED, NOT CAPTURED.
 #
-# The feed case from the same published test (GPL-3, duartebarbosadev/Scrolless, Facebook Lite 535):
-# list > row container at about 0.59 of the screen > clickable row content > player at about 0.49.
-# The player does not fill the page, and the row around it is clickable, which is what separates a
-# feed video from a reel.
+# The structural facts are from the same published Facebook Lite capture; the tree below is ours. A
+# feed row at about 0.59 of the screen with a clickable row around the player, which is about 0.49.
 FrameLayout [0,0][1080,2400]
 RecyclerView [0,0][1080,1992]
 ViewGroup [0,100][1080,1516]

@@ -313,34 +313,6 @@ class FacebookReelFixtureTest {
     }
 
     @Test
-    fun aLiteReelChainIsCounted() {
-        // Derived from Scrolless's published FacebookLiteDetectionTest, not captured: list, page,
-        // non-clickable player container, player filling it.
-        val result = run(parseTree(fixtureText("facebook-lite-reel-scrolless-derived.txt")), lite = true)
-        assertNotNull("the capture-backed Lite reel chain did not count a reel", result)
-        assertTrue("the Lite path has to say so in its identity", result!!.startsWith("lite"))
-    }
-
-    @Test
-    fun aLiteFeedVideoIsNotAReel() {
-        // The same published test's feed case: the player sits in a clickable row at about half the
-        // screen height, so nothing may be counted.
-        assertNull(
-            "a Lite feed video was counted as a reel",
-            run(parseTree(fixtureText("facebook-lite-feed-scrolless-derived.txt")), lite = true)
-        )
-    }
-
-    @Test
-    fun aLiteFullBleedVideoInAClickableContainerIsNotAReel() {
-        // The reel chain with one thing changed: the page container is clickable, which is the
-        // separation the feed relies on. It must not count even though the player fills the page.
-        val clickablePage = fixtureText("facebook-lite-reel-scrolless-derived.txt")
-            .replace("ViewGroup [0,84][1080,2004]", "ViewGroup [0,84][1080,2004] click")
-        assertNull(run(parseTree(clickablePage), lite = true))
-    }
-
-    @Test
     fun twoReelsByTheSameAuthorAreNotTheSameReel() {
         val first = reelDetectionFromScriptResult(run(parseTree(fixtureText()))!!, { it })
         // The next reel by the same author: same surface and author, different caption and counts.
