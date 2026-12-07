@@ -655,12 +655,18 @@ object ReelLiveUpdate {
             if (posted == null) "not posted right now" else "flags=0x" + Integer.toHexString(posted.notification.flags)
         )
 
+        // He sees the counter as a Live update on this phone, tapping it expands, and
+        // canPostPromotedNotifications still answers false. So a false answer here is a probe that
+        // disagrees with the screen, not a verdict, and it is never printed as one.
         val verdict = if (promoted) {
             "VERDICT: PROMOTED"
         } else if (!api36) {
             "VERDICT: NOT PROMOTED - this device is below API 36"
         } else {
-            "VERDICT: NOT PROMOTED - first failing condition: " + (firstFailure ?: "none, so the platform refused it on a condition it does not expose")
+            "VERDICT: PROBE DISAGREES WITH THE SCREEN - the counter has been seen as a Live update " +
+                "on this phone while canPostPromotedNotifications answered false, so this probe is " +
+                "not a verdict on whether promotion works. First condition it says no to: " +
+                (firstFailure ?: "none, so it refused on a condition it does not expose")
         }
         return verdict + "\n\n" + lines.joinToString("\n")
     }
@@ -672,10 +678,12 @@ object ReelLiveUpdate {
             return "allowed by the system; a newly posted counter is promoted"
         }
         val op = postPromotedAppOp(context)
-        return "NOT PROMOTED - canPostPromotedNotifications=false, appop " + OPSTR_POST_PROMOTED +
-            "=" + op + ", the switch's settings page " +
-            (if (hasPromotionSettingsPage(context)) "resolves on this phone" else "does not resolve on this phone") +
-            (if (op == "allowed") "" else "; press Live updates appop on this screen to set it through the shell")
+        // Same correction as promotionReport: the probe says no while the pill is on his screen, so
+        // this line reports the disagreement and stops short of calling it not promoted.
+        return "probe disagrees with the screen - canPostPromotedNotifications=false while the " +
+            "counter has been seen as a Live update here, appop " + OPSTR_POST_PROMOTED + "=" + op +
+            ", the switch's settings page " +
+            (if (hasPromotionSettingsPage(context)) "resolves on this phone" else "does not resolve on this phone")
     }
 
     /**
