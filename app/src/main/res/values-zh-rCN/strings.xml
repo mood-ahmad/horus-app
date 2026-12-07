@@ -955,6 +955,158 @@
     <plurals name="nudge_break_hours">
         <item quantity="other">约 %d 小时</item>
     </plurals>
+    <string-array name="nudge_session_gentle">
+        <item>在 %1$s 上 %2$d 分钟|你还在享受，还是只是在滑？</item>
+        <item>快速确认|你在 %2$d 分钟前打开了 %1$s。值得吗？</item>
+        <item>已经 %2$d 分钟|你打开 %1$s 是想做什么？找到了吗？</item>
+        <item>深呼吸一下|在 %1$s 上 %2$d 分钟了。现在感觉怎么样？</item>
+        <item>一个小问题|%1$s 还好玩吗，还是只是容易？</item>
+        <item>还在吗？|在 %1$s 上 %2$d 分钟。眨眨眼，伸个懒腰，然后再决定。</item>
+    </string-array>
+    <string-array name="nudge_session_playful">
+        <item>在 %1$s 上 %2$d 分钟|差不多是 %5$s 那么长。</item>
+        <item>还在 %1$s|%2$d 分钟了。今天没有别的想做的事吗？</item>
+        <item>好，%2$d 分钟|内容以后还在。我保证。</item>
+        <item>这次有点久了|%2$d 分钟。够做 %5$s 了。你自己决定。</item>
+        <item>说实话|%1$s 最后 10 分钟比前 10 分钟更好吗？</item>
+    </string-array>
+    <string-array name="nudge_session_cheeky">
+        <item>在 %1$s 上 %2$d 分钟|说实话，它早就不那么好玩了。</item>
+        <item>好吧，这有点多|在 %1$s 上 %2$d 分钟。差不多是 %5$s 那么长。</item>
+        <item>%2$d 分钟没了|拿不回来了。接下来的可以留着。</item>
+        <item>又是我|在 %1$s 上 %2$d 分钟。你不滑了，我就不问了。</item>
+        <item>说点真的|%1$s 有一整个团队在工作，就为了把你留在这里。你只要点一下就能离开。</item>
+        <item>冷知识|%1$s 的设计就是让你永远觉得没看完。什么时候结束，你说了算。</item>
+    </string-array>
+    <string-array name="nudge_reels">
+        <item>连刷 %2$d 条|你能说出其中三条吗？</item>
+        <item>这是 %2$d 条|内容永远刷不完。得由你来结束。</item>
+        <item>%2$d 条|它们全都糊在一起，是不是？</item>
+        <item>你看了 %2$d 条|比刚开始时感觉更好吗？</item>
+        <item>%2$d 条了|「再来一条」总会变成十条。就在这条停下？</item>
+    </string-array>
+    <string-array name="nudge_reels_again">
+        <item>现在 %2$d 条|每一条都是挑来让你继续滑的。你还是可以停。</item>
+        <item>还在滑？|%2$d 条了。脑子累了，拇指可能还没累。</item>
+        <item>%2$d 条|最好的那条不会来了。它从来不来。</item>
+        <item>好吧，%2$d 条|放下 2 分钟，看看自己什么感觉。</item>
+    </string-array>
+    <string-array name="nudge_reason">
+        <item>还记得为什么吗？|你告诉过我：「%5$s」。%1$s 对这件事有帮助吗？</item>
+        <item>你写的备注|「%5$s」。还是这样想吗？</item>
+        <item>这是你写的|「%5$s」。也许现在是个好时机。</item>
+        <item>嘿，这是你自己的话|「%5$s」。关掉 %1$s 去做吧？</item>
+    </string-array>
+    <string-array name="nudge_pickups">
+        <item>又来了？|这一小时解锁了 %2$d 次。你希望找到什么？</item>
+        <item>一小时 %2$d 次|里面没有新东西。也许把它扣过来放一会儿。</item>
+        <item>第 %2$d 次看手机|是无聊，还是在等什么？</item>
+        <item>这一小时 %2$d 次|试试把它放到另一个房间待一会儿。</item>
+        <item>嘿，你|在打开任何东西之前，你真正需要的是什么？</item>
+    </string-array>
+    <string-array name="nudge_bounce">
+        <item>跳来跳去|几分钟里打开了 %2$d 个应用。在找什么吗？</item>
+        <item>没有一样合意？|你刚打开了 %2$d 个应用。也许是无聊在说话。</item>
+        <item>10 分钟 %2$d 个应用|也许手机现在不是你需要的。</item>
+        <item>静不下来？|有时候那股痒是想休息，不是想新应用。</item>
+    </string-array>
+    <string-array name="nudge_over_usual">
+        <item>平常的一天|到现在 %3$s，差不多是你平时的量。多出来的都是额外。</item>
+        <item>今天 %3$s|这已经是你平时的量了。剩下的轻一点？</item>
+        <item>平常的量用完了|屏幕时间 %3$s。再多都是额外奖励。</item>
+    </string-array>
+    <string-array name="nudge_way_over_usual">
+        <item>今天 %3$s|远远超过你平时的量。今天很难熬吗？</item>
+        <item>手机用得很多的一天|到现在 %3$s。也许该收尾了。</item>
+        <item>远超平时|今天 %3$s。你更想做什么？</item>
+        <item>手机很长的一天|已经 %3$s 了。明天可以轻一点。</item>
+    </string-array>
+    <string-array name="nudge_bedtime_soon">
+        <item>%2$d 分钟后睡觉|正好找个地方停下来。</item>
+        <item>提醒一下|还有 %2$d 分钟就睡觉。把这个做完，然后放松？</item>
+        <item>快睡觉了|%2$d 分钟后手机去充电。说定了？</item>
+    </string-array>
+    <string-array name="nudge_late_night">
+        <item>现在 %4$s|床在叫你。手机去充电吧？</item>
+        <item>过了睡觉时间|明天你会累的。对明天的你好一点。</item>
+        <item>该放松了|关灯，把手机放远。剩下的可以等。</item>
+        <item>嘿，现在 %4$s|这里没有什么值得你少睡一觉。</item>
+    </string-array>
+    <string-array name="nudge_very_late_night">
+        <item>现在 %4$s|还没睡？这个可以等到早上。</item>
+        <item>去睡吧|认真的。明天你会感谢自己。</item>
+        <item>已经 %4$s 了|不管这是什么，你醒来时它还在。</item>
+        <item>好吧，真的很晚了|手机放下，闭上眼睛。你可以的。</item>
+    </string-array>
+    <string-array name="nudge_snooze_over">
+        <item>5 分钟到了|该按你说的关掉 %1$s 了。</item>
+        <item>时间到了|你多要了 5 分钟。准备好关掉 %1$s 了吗？</item>
+        <item>5 分钟到了|关掉 %1$s 就结束了。很简单。</item>
+    </string-array>
+    <string-array name="nudge_snooze_over_reels">
+        <item>那是 %2$d 条|你说再看 %2$d 条。就停在这里。</item>
+        <item>%2$d 条，完成|现在关掉 %1$s，说到做到。</item>
+        <item>该兑现了|%2$d 条，正如你说的。准备好了吗？</item>
+    </string-array>
+    <string-array name="nudge_win_listened">
+        <item>太好了！|你真的关掉了。我现在特别为你骄傲。</item>
+        <item>好吧，哇|你听了。说实话，没想到。</item>
+        <item>这才是我的人|去做点真实的事吧。我就在这里。</item>
+        <item>看看你|看吧？没有内容，世界照样转。</item>
+        <item>自由了！|去喝点水。伸个懒腰。看看窗外。</item>
+        <item>不错。|我在这里悄悄跳个小舞。</item>
+        <item>你做到了|关掉是最难的部分。你刚做完了最难的部分。</item>
+    </string-array>
+    <string-array name="nudge_win_progress">
+        <item>今天第 %2$d 次！|今天 %2$d 次好好停下。你越来越擅长了。</item>
+        <item>第 %2$d 次停下|每一次都让下一次更容易。</item>
+        <item>又来了！|今天第 %2$d 次放下手机。喜欢。</item>
+        <item>今天 %2$d 次|状态很好。继续保持。</item>
+    </string-array>
+    <string-array name="nudge_win_milestone">
+        <item>%2$d 次好好停下！|习惯正在形成。真的为你骄傲。</item>
+        <item>里程碑：%2$d|在关键时刻关掉应用 %2$d 次。</item>
+        <item>哇。%2$d。|从我们认识以来 %2$d 次。全是你自己做到的。</item>
+    </string-array>
+    <string-array name="nudge_win_kept_word">
+        <item>说到做到的人|你说 5 分钟就是 5 分钟。佩服。</item>
+        <item>分秒不差|说实话？厉害。大多数人会要更多。</item>
+        <item>看看谁守了承诺|是我。我在看着你。很骄傲。</item>
+    </string-array>
+    <string-array name="nudge_win_goodnight">
+        <item>晚安！|现在屏幕也放下，好吗？手机放下，闭上眼睛。</item>
+        <item>对。去睡。|放上充电器，别回头看。</item>
+        <item>为你骄傲|好好睡。我是认真的。</item>
+    </string-array>
+    <string-array name="nudge_win_comeback">
+        <item>回来了！|停两次比停一次更难。不错。</item>
+        <item>这就对了|滑回去很正常。回来才是真本事。</item>
+        <item>好，我原谅你|就是这样。去享受你的休息。</item>
+        <item>挽回！|你关掉了。这才重要。</item>
+    </string-array>
+    <string-array name="nudge_relapse">
+        <item>不要啊|我们做得那么好。%1$s？真的？</item>
+        <item>等等。什么。|你关掉了一个内容，%3$s 后打开了 %1$s。</item>
+        <item>我看到了|已经 %1$s 了？没关系。关掉它，我们就当没发生。</item>
+        <item>哎|那次休息只持续了 %3$s。我计时的。</item>
+        <item>不要，别是 %1$s|我没生气。只是有点难过。</item>
+        <item>等等|我们说好结束了。和我一起关掉 %1$s？</item>
+    </string-array>
+    <string-array name="nudge_relapse_hop">
+        <item>挺会钻空子|换到 %1$s 也算数，你知道的。</item>
+        <item>不错的尝试|%1$s 也是内容。和我一起关掉？</item>
+        <item>嗯|不同的应用，一样的滑动。真的想停吗？</item>
+    </string-array>
+    <string-array name="nudge_relapse_reason">
+        <item>嘿，还记得吗？|你告诉过我：「%5$s」。%1$s 到不了那里。</item>
+        <item>等等|「%5$s」。这是你说的。关掉 %1$s？</item>
+        <item>在滑之前|你写过「%5$s」。还想要吗？</item>
+    </string-array>
+    <string-array name="nudge_relapse_late_night">
+        <item>不要啊，现在 %4$s|又回到 %1$s？床就在旁边。</item>
+        <item>嘿。嘿。|我刚说了晚安。为什么在 %1$s？</item>
+        <item>抓到你|%4$s 还在 %1$s。明天的你会特别困。</item>
+    </string-array>
     <string name="nudges">提醒</string>
     <string name="group_websites">网站</string>
     <string name="group_websites_desc">这个组在应用之外还会拦截的网站。每行一个，或导入一份列表。</string>
