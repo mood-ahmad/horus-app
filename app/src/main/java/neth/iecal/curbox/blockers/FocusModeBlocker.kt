@@ -87,10 +87,10 @@ class FocusModeBlocker : BaseBlocker() {
         val toUnsuspend = currentlySuspendedPackages - newSuspendedPackages
 
         if (toSuspend.isNotEmpty()) {
-            AppSuspendHelper.suspendApps(toSuspend.toList())
+            AppSuspendHelper.suspendApps(serviceContext, toSuspend.toList())
         }
         if (toUnsuspend.isNotEmpty()) {
-            AppSuspendHelper.unsuspendApps(toUnsuspend.toList())
+            AppSuspendHelper.unsuspendApps(serviceContext, toUnsuspend.toList())
         }
 
         currentlySuspendedPackages = newSuspendedPackages
@@ -303,6 +303,10 @@ class FocusModeBlocker : BaseBlocker() {
         getDefaultLauncherPackageName(service.packageManager)?.let { essential.add(it) }
         getCurrentKeyboardPackageName(service)?.let { essential.add(it) }
         essentialPackages = essential
+
+        // Anything suspended before this process started is still suspended on the phone. The set is
+        // read back from disk so the first settings pass can release what no running session owns.
+        currentlySuspendedPackages = AppSuspendHelper.suspendedPackages(service)
 
         Log.d("essential package", essentialPackages.toString())
         blockerScope.launchSafely {
