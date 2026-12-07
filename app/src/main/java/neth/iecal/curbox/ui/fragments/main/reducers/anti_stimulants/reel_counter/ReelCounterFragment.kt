@@ -20,11 +20,18 @@ import neth.iecal.curbox.databinding.FragmentReelCounterBinding
 import neth.iecal.curbox.ui.overlay.OverlayDragHelper
 import neth.iecal.curbox.ui.views.ColorPickerDialog
 import java.util.Locale
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 
 class ReelCounterFragment : Fragment() {
 
     companion object {
         const val FRAGMENT_ID = "reel_counter"
+        private const val PREFS = "reel_counter_prefs"
+        private const val KEY_ASKED_NOTIFICATIONS = "asked_post_notifications"
     }
 
     private var _binding: FragmentReelCounterBinding? = null
@@ -77,13 +84,18 @@ class ReelCounterFragment : Fragment() {
         }
 
         // Android 16 draws the counter as a Live update. When the system has not allowed that for
-        // this app, say so and offer the system page, instead of posting nothing.
-        val liveUpdateAvailable = ReelLiveUpdate.canUse(requireContext())
-        binding.liveUpdateNotice.visibility =
-            if (Build.VERSION.SDK_INT >= 36 && !liveUpdateAvailable) View.VISIBLE else View.GONE
+        // this app, name the missing condition and offer the page that grants it, instead of
+        // falling back to the overlay without a word.
         binding.btnOpenLiveUpdateSettings.setOnClickListener {
-            ReelLiveUpdate.openPromotionSettings(requireContext())
+            val context = requireContext()
+            when (ReelLiveUpdate.reason(context)) {
+                ReelLiveUpdate.Reason.NOTIFICATIONS_OFF ->
+                    ReelLiveUpdate.openNotificationSettings(context)
+                else -> ReelLiveUpdate.openPromotionSettings(context)
+            }
         }
+        refreshLiveUpdateNotice()
+        requestNotificationPermissionOnce()
 
         binding.switchReelCheckpoints.setOnCheckedChangeListener { _, isChecked ->
             if (isUpdatingUi) return@setOnCheckedChangeListener
@@ -236,6 +248,68 @@ class ReelCounterFragment : Fragment() {
             binding.btnNextWeek.alpha = if (canGo) 1f else 0.3f
             binding.btnNextWeek.isEnabled = canGo
         }
+    }
+
+    /**
+     * Android 13 and up need POST_NOTIFICATIONS before anything can be posted, and until it is
+     * granted the Live update gate stays shut and the counter falls back to the overlay. It is asked
+     * here, when the counter screen opens, rather than at cold start: this is the screen that needs
+     * it, so the dialog arrives with context. It is asked once. If he refuses, the notice on this
+     * screen says which condition is missing and the button opens the system page, which is also the
+     * only way back after a permanent refusal, where the dialog will not show again.
+     */
+    private fun requestNotificationPermissionOnce() {
+        if (Build.VERSION.SDK_INT < 33) return
+        val context = context ?: return
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+            PackageManager.PERMISSION_GRANTED
+        ) return
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (prefs.getBoolean(KEY_ASKED_NOTIFICATIONS, false)) return
+        prefs.edit().putBoolean(KEY_ASKED_NOTIFICATIONS, true).apply()
+        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+
+    private val notificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) {
+        refreshLiveUpdateNotice()
+    }
+
+    /** Says which of the two conditions is missing, and what to do about that one. */
+    private fun refreshLiveUpdateNotice() {
+        val context = context ?: return
+        val reason = ReelLiveUpdate.reason(context)
+        if (Build.VERSION.SDK_INT < 36 || reason == ReelLiveUpdate.Reason.AVAILABLE) {
+            binding.liveUpdateNotice.visibility = View.GONE
+            return
+        }
+        binding.liveUpdateNotice.visibility = View.VISIBLE
+        binding.btnOpenLiveUpdateSettings.visibility = View.VISIBLE
+        when (reason) {
+            ReelLiveUpdate.Reason.NOTIFICATIONS_OFF -> {
+                binding.tvLiveUpdateNotice.text = getString(R.string.reel_live_update_notifications_off)
+                binding.btnOpenLiveUpdateSettings.setText(R.string.reel_live_update_open_notification_settings)
+            }
+            ReelLiveUpdate.Reason.LIVE_UPDATES_NOT_ALLOWED -> {
+                binding.tvLiveUpdateNotice.text =
+                    getString(R.string.reel_live_update_live_updates_not_allowed)
+                binding.btnOpenLiveUpdateSettings.setText(R.string.reel_live_update_open_live_update_settings)
+            }
+            else -> {
+                binding.tvLiveUpdateNotice.text = getString(
+                    R.string.reel_live_update_unavailable,
+                    ReelLiveUpdate.blockReason(context)
+                )
+                binding.btnOpenLiveUpdateSettings.visibility = View.GONE
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Coming back from the system page is the usual way the answer changes.
+        refreshLiveUpdateNotice()
     }
 
     private fun showPositionDragOverlay() {

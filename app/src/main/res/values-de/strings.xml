@@ -414,8 +414,13 @@
     <string name="dialog_selected_count">Ausgewählt: %1$d</string>
     <string name="dialog_turn_on_dnd">Bitte nicht stören aktivieren</string>
     <string name="reel_blocker_title">Kurzvideos sperren</string>
-    <string name="reel_blocker_allowed_apps_zero">Erlaubte Apps (0)</string>
-    <string name="reel_blocker_allowed_apps_count">Erlaubte Apps (%1$d)</string>
+    <string name="reel_blocker_blocked_apps_zero">Gesperrte Apps (0)</string>
+    <string name="reel_blocker_blocked_apps_count">Gesperrte Apps (%1$d)</string>
+    <string name="reel_blocker_blocked_apps_title">Apps, die gesperrt werden</string>
+    <string name="reel_blocker_blocked_apps_help">Wähle jede App, die gesperrt werden soll. Was du nicht auswählst, bleibt unangetastet.</string>
+    <string name="reel_blocker_choose_apps">Apps auswählen</string>
+    <string name="reel_blocker_no_apps_selected">Noch keine Apps ausgewählt, es wird also nichts gesperrt. Wähle die Apps, die gesperrt werden sollen.</string>
+    <string name="reel_blocker_off_hint">Sperren ist aus. Schalte es ein, und jede App in der Liste wird gesperrt.</string>
     <string name="label_show_more">Mehr anzeigen</string>
     <string name="label_all_time">Gesamter Zeitraum</string>
     <string name="btn_clear_filters">Filter zurücksetzen</string>

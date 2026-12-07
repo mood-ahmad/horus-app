@@ -65,6 +65,42 @@ object ReelLiveUpdate {
         }
     }
 
+    /** The same answer as [blockReason], as a value a screen can switch on and word itself. */
+    enum class Reason {
+        AVAILABLE,
+        SWITCHED_OFF,
+        ANDROID_TOO_OLD,
+        NO_SERVICE,
+        NOTIFICATIONS_OFF,
+        LIVE_UPDATES_NOT_ALLOWED,
+        UNREADABLE
+    }
+
+    fun reason(context: Context): Reason {
+        if (!ENABLED) return Reason.SWITCHED_OFF
+        if (Build.VERSION.SDK_INT < API_36) return Reason.ANDROID_TOO_OLD
+        val nm = manager(context) ?: return Reason.NO_SERVICE
+        return try {
+            when {
+                !nm.areNotificationsEnabled() -> Reason.NOTIFICATIONS_OFF
+                !canPostPromoted(nm) -> Reason.LIVE_UPDATES_NOT_ALLOWED
+                else -> Reason.AVAILABLE
+            }
+        } catch (_: Throwable) {
+            Reason.UNREADABLE
+        }
+    }
+
+    /** The app's own notification settings page, for when notifications are off altogether. */
+    fun openNotificationSettings(context: Context): Boolean {
+        val direct = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+        if (start(context, direct)) return true
+        val fallback = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+            .setData(android.net.Uri.fromParts("package", context.packageName, null))
+        return start(context, fallback)
+    }
+
     /** Whether the system surface is even possible here, before anything is posted. */
     fun canUse(context: Context): Boolean {
         if (!ENABLED) return false

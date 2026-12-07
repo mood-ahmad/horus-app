@@ -36,6 +36,12 @@ class SelectAppsActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_ALLOW_CURBOX = "ALLOW_CURBOX"
+
+        /** Screen title, for a caller whose list means something of its own. */
+        const val EXTRA_TITLE = "EXTRA_TITLE"
+
+        /** One line under the title saying what a checked box means for this caller. */
+        const val EXTRA_HELP = "EXTRA_HELP"
     }
 
     private lateinit var binding: ActivitySelectAppsBinding
@@ -75,6 +81,13 @@ class SelectAppsActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivitySelectAppsBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        intent.getStringExtra(EXTRA_TITLE)?.takeIf { it.isNotBlank() }?.let {
+            binding.title.text = it
+        }
+        intent.getStringExtra(EXTRA_HELP)?.takeIf { it.isNotBlank() }?.let {
+            binding.subtitle.text = it
+            binding.subtitle.visibility = View.VISIBLE
+        }
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, windowInsets ->
             val systemBars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
             val ime = windowInsets.getInsets(WindowInsetsCompat.Type.ime())

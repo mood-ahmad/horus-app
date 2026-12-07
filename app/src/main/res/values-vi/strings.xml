@@ -399,8 +399,13 @@
     <string name="dialog_selected_count">Đã chọn: %1$d</string>
     <string name="dialog_turn_on_dnd">Bật không làm phiền</string>
     <string name="reel_blocker_title">Chặn nội dung dạng ngắn</string>
-    <string name="reel_blocker_allowed_apps_zero">Ứng dụng được phép (0)</string>
-    <string name="reel_blocker_allowed_apps_count">Ứng dụng được phép (%1$d)</string>
+    <string name="reel_blocker_blocked_apps_zero">Ứng dụng bị chặn (0)</string>
+    <string name="reel_blocker_blocked_apps_count">Ứng dụng bị chặn (%1$d)</string>
+    <string name="reel_blocker_blocked_apps_title">Ứng dụng sẽ bị chặn</string>
+    <string name="reel_blocker_blocked_apps_help">Chọn mọi ứng dụng bạn muốn chặn. Ứng dụng không chọn sẽ được giữ nguyên.</string>
+    <string name="reel_blocker_choose_apps">Chọn ứng dụng</string>
+    <string name="reel_blocker_no_apps_selected">Chưa chọn ứng dụng nào nên chưa có gì bị chặn. Hãy chọn những ứng dụng bạn muốn chặn.</string>
+    <string name="reel_blocker_off_hint">Chặn đang tắt. Bật lên thì mọi ứng dụng trong danh sách sẽ bị chặn.</string>
     <string name="label_show_more">Hiển thị thêm</string>
     <string name="label_all_time">mọi lúc</string>
     <string name="btn_clear_filters">Xóa bộ lọc</string>

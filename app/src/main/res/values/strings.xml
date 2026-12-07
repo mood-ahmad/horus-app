@@ -452,8 +452,13 @@
     <string name="dialog_selected_count">Selected: %1$d</string>
     <string name="dialog_turn_on_dnd">Turn on do not disturb</string>
     <string name="reel_blocker_title">Block Short Form Content</string>
-    <string name="reel_blocker_allowed_apps_zero">Allowed apps (0)</string>
-    <string name="reel_blocker_allowed_apps_count">Allowed apps (%1$d)</string>
+    <string name="reel_blocker_blocked_apps_zero">Blocked apps (0)</string>
+    <string name="reel_blocker_blocked_apps_count">Blocked apps (%1$d)</string>
+    <string name="reel_blocker_blocked_apps_title">Apps that get blocked</string>
+    <string name="reel_blocker_blocked_apps_help">Check every app you want blocked. Anything you leave unchecked is left alone.</string>
+    <string name="reel_blocker_choose_apps">Choose apps</string>
+    <string name="reel_blocker_no_apps_selected">No apps selected yet, so nothing is blocked. Choose the apps you want blocked.</string>
+    <string name="reel_blocker_off_hint">Blocking is off. Turn it on and every app in the list is blocked.</string>
     <string name="allow_instagram_reels_from_dm_inbox">Allow Instagram Reels opened from DM inbox</string>
     <string name="label_show_more">Show More</string>
     <string name="label_all_time">All Time</string>
@@ -1833,4 +1838,9 @@
     <string name="reel_live_update_text">%1$d reels today</string>
     <string name="reel_live_update_needs_permission">Android 16 shows the counter as a Live update. Allow notifications and Live updates for Horus, or the counter falls back to the overlay.</string>
     <string name="reel_live_update_open_settings">Open notification settings</string>
+    <string name="reel_live_update_notifications_off">Android 16 shows the counter as a Live update, and notifications are turned off for Horus. Turn them on and the counter moves out of the overlay.</string>
+    <string name="reel_live_update_live_updates_not_allowed">Notifications are on, but Android has not allowed Live updates for Horus yet. Allow them on the Live updates page and the counter moves out of the overlay.</string>
+    <string name="reel_live_update_open_notification_settings">Open notification settings</string>
+    <string name="reel_live_update_open_live_update_settings">Open Live updates settings</string>
+    <string name="reel_live_update_unavailable">Live updates are unavailable: %1$s</string>
 </resources>

@@ -20,6 +20,8 @@ import neth.iecal.curbox.ui.activity.SelectAppsActivity
 import neth.iecal.curbox.utils.SettingsChangeDelayUtils
 import neth.iecal.curbox.utils.TemporaryDisableDialog
 import neth.iecal.curbox.utils.ViewUtils
+import neth.iecal.curbox.data.models.ReelBlocker
+import neth.iecal.curbox.data.models.effectiveBlockedPackages
 
 class ReelBlockerFragment : Fragment() {
 
@@ -34,7 +36,7 @@ class ReelBlockerFragment : Fragment() {
     ) { result ->
         if (result.resultCode == AppCompatActivity.RESULT_OK) {
             result.data?.getStringArrayListExtra("SELECTED_APPS")?.let { packages ->
-                viewModel.updateExcludedPackages(packages)
+                viewModel.updateBlockedPackages(packages)
             }
         }
     }
@@ -101,15 +103,7 @@ class ReelBlockerFragment : Fragment() {
             ReelBlockerCountSettingsFragment().show(childFragmentManager, ReelBlockerCountSettingsFragment.FRAGMENT_ID)
         }
 
-        binding.btnAllowedApps.setOnClickListener {
-            val config = viewModel.reelBlockerConfig.value
-            val intent = Intent(requireContext(), SelectAppsActivity::class.java).apply {
-                putStringArrayListExtra("PRE_SELECTED_APPS", ArrayList(config.excludedPackages))
-                putStringArrayListExtra("APP_LIST", ArrayList(ReelAppConfig.reelData.keys.sorted()))
-                putExtra("ALLOW_CUSTOM_APPS", false)
-            }
-            selectExcludedAppsLauncher.launch(intent)
-        }
+        binding.btnAllowedApps.setOnClickListener { openAppPicker() }
 
         binding.checkboxAllowInstagramDmReels.setOnCheckedChangeListener { _, isChecked ->
             if (!isUpdatingUi) {
@@ -142,10 +136,15 @@ class ReelBlockerFragment : Fragment() {
                     )
                 }
 
-                binding.btnAllowedApps.text = getString(
-                    R.string.reel_blocker_allowed_apps_count,
-                    config.excludedPackages.size
-                )
+                val blocked = effectiveBlockedPackages(config)
+                binding.btnAllowedApps.text = if (blocked.isEmpty()) {
+                    getString(R.string.reel_blocker_choose_apps)
+                } else {
+                    getString(R.string.reel_blocker_blocked_apps_count, blocked.size)
+                }
+                binding.textNoBlockedApps.isVisible = blocked.isEmpty()
+                // Off is a state of its own, not a broken screen: say it plainly.
+                binding.textBlockerOff.isVisible = !config.isActive
                 binding.checkboxAllowInstagramDmReels.isChecked =
                     config.allowInstagramReelsFromDmInbox
                 isUpdatingUi = false
@@ -153,6 +152,34 @@ class ReelBlockerFragment : Fragment() {
         }
     }
     
+    /**
+     * The blocked list this screen shows. A config stored by an older build is read through the
+     * migration here too, so the screen never shows an empty list for an install that blocks every
+     * supported app.
+     */
+    private fun effectiveBlockedPackages(config: ReelBlocker): List<String> {
+        config.blockedPackages?.let { return it }
+        val context = context ?: return emptyList()
+        val installed = try {
+            context.packageManager.getInstalledPackages(0).mapTo(HashSet()) { it.packageName }
+        } catch (_: Throwable) {
+            ReelAppConfig.reelData.keys
+        }
+        return config.effectiveBlockedPackages(installed).sorted()
+    }
+
+    private fun openAppPicker() {
+        val config = viewModel.reelBlockerConfig.value
+        val intent = Intent(requireContext(), SelectAppsActivity::class.java).apply {
+            putStringArrayListExtra("PRE_SELECTED_APPS", ArrayList(effectiveBlockedPackages(config)))
+            putStringArrayListExtra("APP_LIST", ArrayList(ReelAppConfig.reelData.keys.sorted()))
+            putExtra("ALLOW_CUSTOM_APPS", false)
+            putExtra(SelectAppsActivity.EXTRA_TITLE, getString(R.string.reel_blocker_blocked_apps_title))
+            putExtra(SelectAppsActivity.EXTRA_HELP, getString(R.string.reel_blocker_blocked_apps_help))
+        }
+        selectExcludedAppsLauncher.launch(intent)
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null

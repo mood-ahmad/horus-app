@@ -75,6 +75,16 @@
                     android:theme="@style/Theme.Material3.DayNight" />
             </com.google.android.material.card.MaterialCardView>
 
+            <!-- Set by a caller that passes EXTRA_HELP: what a checked box means on this screen. -->
+            <TextView
+                android:id="@+id/subtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:visibility="gone" />
+
         </LinearLayout>
     </com.google.android.material.appbar.AppBarLayout>
 

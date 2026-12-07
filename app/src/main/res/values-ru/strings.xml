@@ -339,8 +339,13 @@
     <string name="dialog_selected_count">Выбрано: %1$d</string>
     <string name="dialog_turn_on_dnd">Включить «Не беспокоить»</string>
     <string name="reel_blocker_title">Блокировать короткие видео</string>
-    <string name="reel_blocker_allowed_apps_zero">Разрешённые приложения (0)</string>
-    <string name="reel_blocker_allowed_apps_count">Разрешённые приложения (%1$d)</string>
+    <string name="reel_blocker_blocked_apps_zero">Заблокированные приложения (0)</string>
+    <string name="reel_blocker_blocked_apps_count">Заблокированные приложения (%1$d)</string>
+    <string name="reel_blocker_blocked_apps_title">Приложения, которые блокируются</string>
+    <string name="reel_blocker_blocked_apps_help">Отметьте каждое приложение, которое нужно блокировать. Неотмеченные приложения остаются без изменений.</string>
+    <string name="reel_blocker_choose_apps">Выбрать приложения</string>
+    <string name="reel_blocker_no_apps_selected">Приложения ещё не выбраны, поэтому ничего не блокируется. Выберите приложения, которые нужно блокировать.</string>
+    <string name="reel_blocker_off_hint">Блокировка выключена. Включите её, и все приложения из списка будут блокироваться.</string>
     <string name="label_show_more">Показать больше</string>
     <string name="label_all_time">За всё время</string>
     <string name="btn_clear_filters">Очистить фильтры</string>

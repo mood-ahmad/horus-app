@@ -1,6 +1,7 @@
 package neth.iecal.curbox.data.models
 
 import com.google.gson.Gson
+import neth.iecal.curbox.hardcoded.ReelAppConfig
 
 data class ReelBlocker(
     val warningScreenConfig: AppBlockerWarningScreenConfig = AppBlockerWarningScreenConfig(),
@@ -11,8 +12,17 @@ data class ReelBlocker(
     val settings: String = "",
     val isActive: Boolean = false,
     val temporarilyDisabledUntilMs: Long = 0L,
+    @Deprecated("Superseded by blockedPackages. Kept only so a config stored by an older build can be migrated once.")
     val excludedPackages: List<String> = emptyList(),
-    val allowInstagramReelsFromDmInbox: Boolean = false
+    val allowInstagramReelsFromDmInbox: Boolean = false,
+    /**
+     * The supported apps the blocker acts on. A package in this list is blocked when a short video
+     * opens; a package that is not listed is left alone.
+     *
+     * Null means the config was stored by a build that had no such field, so
+     * [effectiveBlockedPackages] has to read the old exemption list instead. Nothing keeps it null.
+     */
+    val blockedPackages: List<String>? = null
 )
 
 data class ReelBlockerConfig(
@@ -111,4 +121,44 @@ data class ReelCountConfig(
         result = 31 * result + dailyLimits.contentHashCode()
         return result
     }
+}
+
+/** Every package of a supported short-video app that is installed on this device. */
+fun installedSupportedPackages(installed: Set<String>): Set<String> =
+    ReelAppConfig.reelData.keys.filterTo(LinkedHashSet()) { it in installed }
+
+/**
+ * What a config stored before [ReelBlocker.blockedPackages] existed means on this device.
+ *
+ * The old list held the apps to leave alone, and an empty list meant "block every supported app".
+ * Both readings become an explicit blocked list, so an existing install keeps behaving exactly as
+ * it did before the field was introduced.
+ */
+fun ReelBlocker.legacyBlockedPackages(installed: Set<String>): Set<String> {
+    val supported = installedSupportedPackages(installed)
+    if (excludedPackages.isEmpty()) return supported
+    return supported - excludedPackages.toSet()
+}
+
+/**
+ * The blocked set this config means right now. A config stored by an older build is read through
+ * the migration until it has been written back, so an install that was blocking every app keeps
+ * blocking every app.
+ */
+fun ReelBlocker.effectiveBlockedPackages(installed: Set<String>): Set<String> =
+    blockedPackages?.toSet() ?: legacyBlockedPackages(installed)
+
+/**
+ * This config with the migration written in, or null when there is nothing to migrate.
+ *
+ * A fresh install lands on the same list without migrating: its exclusion list is empty, which reads
+ * as every supported installed app, and that is exactly the default the new model wants. What makes
+ * the feature opt-in is the master switch, not an empty list.
+ */
+fun ReelBlocker.migratedBlockedPackages(installed: Set<String>): ReelBlocker? {
+    if (blockedPackages != null) return null
+    return copy(
+        blockedPackages = legacyBlockedPackages(installed).sorted(),
+        excludedPackages = emptyList()
+    )
 }

@@ -47,6 +47,22 @@ class ReelsCountTracker {
         private const val PAGED_REEL_HISTORY = 50
         private const val MAX_SKIPPED_REELS = 10
         private const val TRACE_TAG = "ReelsCountTracker"
+
+        /**
+         * How long the session survives after the reel screen stops matching. An ad, the comments
+         * sheet or a half-loaded page makes the detector return null for a while; ending the
+         * session there is what used to wipe the counter mid-session.
+         */
+        private const val SESSION_GRACE_MS = 60_000L
+
+        /** How long a session can be restored after the accessibility service was recreated. */
+        private const val SESSION_RESUME_MS = 60_000L
+
+        private const val SESSION_PREFS = "reel_counter_session"
+        private const val KEY_PKG = "pkg"
+        private const val KEY_COUNT = "count"
+        private const val KEY_UPDATED_AT = "updated_at"
+        private const val KEY_LAST_REEL = "last_reel"
     }
 
     private lateinit var service: BaseBlockingService
@@ -97,6 +113,25 @@ class ReelsCountTracker {
     private var sessionPkg: String? = null
     private val sessionCounts = mutableMapOf<String, Int>()
     private val sessionSeen = mutableMapOf<String, MutableSet<String>>()
+
+    /** elapsedRealtime when the reel screen stopped matching; 0 while it still matches. */
+    private var sessionMissingSince = 0L
+
+    /** Last counted reel key, so a restarted service can resume without counting it again. */
+    private var lastReelKey = ""
+
+    private data class RestoredSession(
+        val pkg: String,
+        val count: Int,
+        val updatedAtMs: Long,
+        val lastReel: String
+    )
+
+    private var pendingRestore: RestoredSession? = null
+
+    private val sessionPrefs by lazy {
+        service.getSharedPreferences(SESSION_PREFS, Context.MODE_PRIVATE)
+    }
     fun setup(
         service: BaseBlockingService,
         overlayManager: ReelsOverlayManager,
@@ -132,6 +167,8 @@ class ReelsCountTracker {
                 todayCount = 0
             }
         }
+
+        pendingRestore = readPersistedSession()
     }
 
     /**
@@ -161,13 +198,30 @@ class ReelsCountTracker {
             if (data != null) {
                 if (dynamicComparator == null) {
                     lastDynamicText.remove(pkg)
-                    if (pagedSessions.remove(pkg) != null) trace("left reel viewer")
-                    // Leaving the viewer ends the session, so the next open starts from zero again.
-                    sessionPkg = null
-                    hideReelCounter()
+                    if (sessionPkg == pkg) {
+                        // Keep the session: an ad or a sheet is not the app being reopened.
+                        if (sessionMissingSince == 0L) {
+                            sessionMissingSince = SystemClock.elapsedRealtime()
+                            trace("reel screen lost, session kept for grace")
+                        }
+                        hideReelCounter()
+                    }
                     return
                 }
-                if (sessionPkg != pkg) beginSession(pkg)
+
+                adoptRestoredSession(pkg)
+
+                if (sessionPkg != pkg) {
+                    beginSession(pkg)
+                } else if (sessionMissingSince != 0L) {
+                    val gap = SystemClock.elapsedRealtime() - sessionMissingSince
+                    sessionMissingSince = 0L
+                    if (gap > SESSION_GRACE_MS) {
+                        trace("reel screen gone for ${gap}ms, new session")
+                        pagedSessions.remove(pkg)
+                        beginSession(pkg)
+                    }
+                }
                 if ((event.eventType and data.eventType) == 0) return
                 showCounterSurface()
 
@@ -336,9 +390,13 @@ class ReelsCountTracker {
         if (first.sessionStartedAt == second.sessionStartedAt &&
             first.index != UNKNOWN_INDEX && second.index != UNKNOWN_INDEX
         ) {
-            return first.index != second.index || first.author != second.author
+            return first.index != second.index
         }
-        return first.author != second.author || isSubstantialTextChange(first.text, second.text)
+        // Without a position the reel's own text decides. Comparing the author alone counted two
+        // different reels by the same account as one, which is a missed increment.
+        if (first.text == second.text) return false
+        if (first.text.isEmpty() || second.text.isEmpty()) return true
+        return isSubstantialTextChange(first.text, second.text)
     }
 
     /**
@@ -375,7 +433,72 @@ class ReelsCountTracker {
         sessionPkg = pkg
         sessionCounts[pkg] = 0
         sessionSeen[pkg] = mutableSetOf()
+        sessionMissingSince = 0L
+        lastReelKey = ""
+        persistSession()
         trace("new session for $pkg")
+    }
+
+    /**
+     * Writes the live session down so a recreated accessibility service can pick it up again
+     * instead of starting the counter from zero while the app is still open.
+     */
+    private fun persistSession() {
+        val pkg = sessionPkg ?: return
+        sessionPrefs.edit()
+            .putString(KEY_PKG, pkg)
+            .putInt(KEY_COUNT, sessionCounts[pkg] ?: 0)
+            .putLong(KEY_UPDATED_AT, System.currentTimeMillis())
+            .putString(KEY_LAST_REEL, lastReelKey)
+            .apply()
+    }
+
+    private fun readPersistedSession(): RestoredSession? {
+        return try {
+            val prefs = sessionPrefs
+            val pkg = prefs.getString(KEY_PKG, null)
+            if (pkg.isNullOrBlank()) return null
+            RestoredSession(
+                pkg = pkg,
+                count = prefs.getInt(KEY_COUNT, 0),
+                updatedAtMs = prefs.getLong(KEY_UPDATED_AT, 0L),
+                lastReel = prefs.getString(KEY_LAST_REEL, "") ?: ""
+            )
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    /**
+     * Resumes the persisted session for this package when it is still recent, and seeds the
+     * duplicate guards so the reel already on screen is not counted a second time.
+     */
+    private fun adoptRestoredSession(pkg: String) {
+        val restored = pendingRestore ?: return
+        pendingRestore = null
+        if (restored.pkg != pkg || sessionPkg != null) return
+        if (System.currentTimeMillis() - restored.updatedAtMs > SESSION_RESUME_MS) return
+
+        sessionPkg = pkg
+        sessionCounts[pkg] = restored.count
+        sessionMissingSince = 0L
+        lastReelKey = restored.lastReel
+        sessionSeen.getOrPut(pkg) { mutableSetOf() }.add(restored.lastReel)
+
+        if (restored.lastReel.startsWith("pos:")) {
+            val index = restored.lastReel.removePrefix("pos:").toIntOrNull()
+            if (index != null) {
+                val started = SystemClock.uptimeMillis()
+                val session = PagedSession(startedAt = started)
+                session.current = PagedReel(started, index, "", "")
+                session.seenIndices.add(index)
+                pagedSessions[pkg] = session
+            }
+        } else if (restored.lastReel.startsWith("text:")) {
+            lastDynamicText[pkg] = restored.lastReel.removePrefix("text:")
+        }
+
+        trace("resumed session for $pkg at ${restored.count}")
     }
 
     /**
@@ -400,6 +523,8 @@ class ReelsCountTracker {
         todayCount++
         val sessionCount = (sessionCounts[packageName] ?: 0) + 1
         sessionCounts[packageName] = sessionCount
+        if (reelKey != null) lastReelKey = reelKey
+        persistSession()
         reelCountedCallback(packageName)
         overlayManager.reelsScrolledThisSession = sessionCount
 

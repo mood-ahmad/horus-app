@@ -4,27 +4,77 @@ import com.google.gson.Gson
 import neth.iecal.curbox.data.models.ReelBlocker
 import neth.iecal.curbox.data.models.ReelBlockingType
 import neth.iecal.curbox.data.models.ReelUsageConfig
+import neth.iecal.curbox.data.models.effectiveBlockedPackages
+import neth.iecal.curbox.data.models.legacyBlockedPackages
+import neth.iecal.curbox.data.models.migratedBlockedPackages
 import neth.iecal.curbox.data.models.upgradeLegacyConfig
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ReelBlockerRestrictionComparatorTest {
 
+    private val instagram = "com.instagram.android"
+    private val tiktok = "com.zhiliaoapp.musically"
+
     @Test
-    fun oldStoredConfigGetsEmptyExcludedPackages() {
+    fun oldStoredConfigHasNoBlockedList() {
         val config = Gson().fromJson("""{"isActive":true}""", ReelBlocker::class.java)
 
+        assertNull(config.blockedPackages)
         assertTrue(config.excludedPackages.isEmpty())
         assertFalse(config.allowInstagramReelsFromDmInbox)
     }
 
+    /** An old config with no exemptions meant "block every supported app", and still does. */
     @Test
-    fun addingExcludedPackageIsWeaker() {
-        val old = ReelBlocker(isActive = true)
-        val new = old.copy(excludedPackages = listOf("com.instagram.android"))
+    fun legacyEmptyExemptionListBlocksEveryInstalledSupportedApp() {
+        val legacy = ReelBlocker(isActive = true)
+
+        val blocked = legacy.legacyBlockedPackages(setOf(instagram, tiktok, "com.example.other"))
+
+        assertEquals(setOf(instagram, tiktok), blocked)
+    }
+
+    /** An old config with exemptions keeps exactly those apps unblocked. */
+    @Test
+    fun legacyExemptionsBecomeUnblockedApps() {
+        val legacy = ReelBlocker(isActive = true, excludedPackages = listOf(instagram))
+
+        val blocked = legacy.legacyBlockedPackages(setOf(instagram, tiktok))
+
+        assertEquals(setOf(tiktok), blocked)
+    }
+
+    @Test
+    fun migrationWritesTheBlockedListOnceAndKeepsTheSwitch() {
+        val legacy = ReelBlocker(isActive = true, excludedPackages = listOf(instagram))
+
+        val migrated = legacy.migratedBlockedPackages(setOf(instagram, tiktok))!!
+
+        assertEquals(listOf(tiktok), migrated.blockedPackages)
+        assertTrue(migrated.excludedPackages.isEmpty())
+        assertTrue(migrated.isActive)
+        assertNull(migrated.migratedBlockedPackages(setOf(instagram, tiktok)))
+        assertEquals(setOf(tiktok), migrated.effectiveBlockedPackages(setOf(instagram, tiktok)))
+    }
+
+    @Test
+    fun uncheckingAnAppIsWeaker() {
+        val old = ReelBlocker(isActive = true, blockedPackages = listOf(instagram, tiktok))
+        val new = old.copy(blockedPackages = listOf(tiktok))
 
         assertFalse(RestrictionComparator.reelBlocker(old, new))
+    }
+
+    @Test
+    fun checkingAnotherAppIsStricter() {
+        val old = ReelBlocker(isActive = true, blockedPackages = listOf(tiktok))
+        val new = old.copy(blockedPackages = listOf(tiktok, instagram))
+
+        assertTrue(RestrictionComparator.reelBlocker(old, new))
     }
 
     @Test
@@ -38,17 +88,6 @@ class ReelBlockerRestrictionComparatorTest {
 
         assertTrue(config.schedule.everydayIntervals.single().endHour == 24)
         assertTrue(config.usage.uniformLimit == 30L)
-    }
-
-    @Test
-    fun removingExcludedPackageIsStricter() {
-        val old = ReelBlocker(
-            isActive = true,
-            excludedPackages = listOf("com.instagram.android")
-        )
-        val new = old.copy(excludedPackages = emptyList())
-
-        assertTrue(RestrictionComparator.reelBlocker(old, new))
     }
 
     @Test

@@ -17,6 +17,10 @@ import neth.iecal.curbox.data.models.ReelBlockerConfig
 import neth.iecal.curbox.data.models.upgradeLegacyConfig
 import neth.iecal.curbox.data.models.AppBlockerWarningScreenConfig
 import neth.iecal.curbox.utils.DataStoreManager
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import neth.iecal.curbox.data.models.migratedBlockedPackages
+import neth.iecal.curbox.hardcoded.ReelAppConfig
 
 class ReelBlockerViewModel(application: Application) : AndroidViewModel(application) {
     private val dataStoreManager = DataStoreManager(application)
@@ -24,12 +28,20 @@ class ReelBlockerViewModel(application: Application) : AndroidViewModel(applicat
     val reelBlockerConfig: StateFlow<ReelBlocker> = _reelBlockerConfig
     private val _temporaryDisableAvailable = MutableStateFlow(true)
     val temporaryDisableAvailable: StateFlow<Boolean> = _temporaryDisableAvailable
+    private var blockedPackagesMigrationAttempted = false
 
     init {
         viewModelScope.launch {
             dataStoreManager.settingsForEditing.collectLatest { settings ->
-                _reelBlockerConfig.value = settings.reelBlockerConfig.upgradeLegacyConfig()
+                val stored = settings.reelBlockerConfig.upgradeLegacyConfig()
+                _reelBlockerConfig.value = stored
                 _temporaryDisableAvailable.value = !settings.settingsChangeDelayConfig2.isEnabled
+                if (stored.blockedPackages == null && !blockedPackagesMigrationAttempted) {
+                    blockedPackagesMigrationAttempted = true
+                    val installed = withContext(Dispatchers.IO) { installedPackages() }
+                    stored.migratedBlockedPackages(installed)
+                        ?.let { dataStoreManager.updateReelBlockerConfig(it) }
+                }
             }
         }
     }
@@ -67,8 +79,20 @@ class ReelBlockerViewModel(application: Application) : AndroidViewModel(applicat
         updateConfig(_reelBlockerConfig.value.copy(warningScreenConfig = config))
     }
 
-    fun updateExcludedPackages(packages: List<String>) {
-        updateConfig(_reelBlockerConfig.value.copy(excludedPackages = packages.distinct()))
+    fun updateBlockedPackages(packages: List<String>) {
+        updateConfig(
+            _reelBlockerConfig.value.copy(
+                blockedPackages = packages.distinct().sorted(),
+                excludedPackages = emptyList()
+            )
+        )
+    }
+
+    private fun installedPackages(): Set<String> = try {
+        getApplication<Application>().packageManager.getInstalledPackages(0)
+            .mapTo(HashSet()) { it.packageName }
+    } catch (_: Throwable) {
+        ReelAppConfig.reelData.keys
     }
 
     fun setAllowInstagramReelsFromDmInbox(allow: Boolean) {

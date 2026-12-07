@@ -395,8 +395,13 @@
   <string name="dialog_selected_count">Seçili: %1$d</string>
   <string name="dialog_turn_on_dnd">Rahatsız Etmeyin modunu aç</string>
   <string name="reel_blocker_title">Kısa Videoları Engelle</string>
-  <string name="reel_blocker_allowed_apps_zero">İzin verilen uygulamalar (0)</string>
-  <string name="reel_blocker_allowed_apps_count">İzin verilen uygulamalar (%1$d)</string>
+  <string name="reel_blocker_blocked_apps_zero">Engellenen uygulamalar (0)</string>
+  <string name="reel_blocker_blocked_apps_count">Engellenen uygulamalar (%1$d)</string>
+  <string name="reel_blocker_blocked_apps_title">Engellenecek uygulamalar</string>
+  <string name="reel_blocker_blocked_apps_help">Engellemek istediğin her uygulamayı işaretle. İşaretlemediklerin olduğu gibi kalır.</string>
+  <string name="reel_blocker_choose_apps">Uygulama seç</string>
+  <string name="reel_blocker_no_apps_selected">Henüz uygulama seçilmedi, bu yüzden hiçbir şey engellenmiyor. Engellemek istediğin uygulamaları seç.</string>
+  <string name="reel_blocker_off_hint">Engelleme kapalı. Açtığında listedeki her uygulama engellenir.</string>
   <string name="label_show_more">Daha Fazla Göster</string>
   <string name="label_all_time">Tüm Zamanlar</string>
   <string name="btn_clear_filters">Filtreleri Temizle</string>

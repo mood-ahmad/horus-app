@@ -39,6 +39,19 @@
                 android:textStyle="bold"
                 android:visibility="gone" />
 
+            <!-- The switch is the opt-in. With it off nothing is blocked, so the screen says that
+                 instead of looking like a configured blocker that does nothing. -->
+            <TextView
+                android:id="@+id/text_blocker_off"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="-12dp"
+                android:layout_marginBottom="20dp"
+                android:text="@string/reel_blocker_off_hint"
+                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:visibility="gone" />
+
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -87,11 +100,23 @@
                 style="@style/Widget.Material3.Button.TonalButton"
                 android:layout_width="match_parent"
                 android:layout_height="60dp"
-                android:text="@string/reel_blocker_allowed_apps_zero"
+                android:text="@string/reel_blocker_choose_apps"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 app:backgroundTint="?attr/colorSurfaceContainer"
                 app:icon="@drawable/baseline_app_shortcut_24"
                 app:iconTint="?attr/colorOnSurfaceVariant" />
+
+            <!-- Nothing is blocked until he picks apps, so say so instead of looking configured. -->
+            <TextView
+                android:id="@+id/text_no_blocked_apps"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="8dp"
+                android:paddingBottom="8dp"
+                android:text="@string/reel_blocker_no_apps_selected"
+                android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:visibility="gone" />
 
             <com.google.android.material.checkbox.MaterialCheckBox
                 android:id="@+id/checkbox_allow_instagram_dm_reels"

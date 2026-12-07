@@ -339,8 +339,13 @@
     <string name="dialog_selected_count">Selecionados: %1$d</string>
     <string name="dialog_turn_on_dnd">Ativar não perturbe</string>
     <string name="reel_blocker_title">Bloquear vídeos curtos</string>
-    <string name="reel_blocker_allowed_apps_zero">Apps permitidos (0)</string>
-    <string name="reel_blocker_allowed_apps_count">Apps permitidos (%1$d)</string>
+    <string name="reel_blocker_blocked_apps_zero">Apps bloqueados (0)</string>
+    <string name="reel_blocker_blocked_apps_count">Apps bloqueados (%1$d)</string>
+    <string name="reel_blocker_blocked_apps_title">Apps que serão bloqueados</string>
+    <string name="reel_blocker_blocked_apps_help">Marque cada app que você quer bloquear. O que ficar desmarcado continua liberado.</string>
+    <string name="reel_blocker_choose_apps">Escolher apps</string>
+    <string name="reel_blocker_no_apps_selected">Nenhum app selecionado ainda, então nada é bloqueado. Escolha os apps que você quer bloquear.</string>
+    <string name="reel_blocker_off_hint">O bloqueio está desligado. Ligue e todos os apps da lista serão bloqueados.</string>
     <string name="label_show_more">Mostrar mais</string>
     <string name="label_all_time">Todo o período</string>
     <string name="btn_clear_filters">Limpar filtros</string>

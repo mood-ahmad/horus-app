@@ -29,6 +29,8 @@ import neth.iecal.curbox.ui.activity.WarningActivity
 import neth.iecal.curbox.utils.TimeTools
 import neth.iecal.curbox.utils.TimerNotification
 import java.util.Calendar
+import neth.iecal.curbox.data.models.effectiveBlockedPackages
+import neth.iecal.curbox.data.models.migratedBlockedPackages
 
 class ReelBlocker : BaseBlocker() {
 
@@ -47,6 +49,13 @@ class ReelBlocker : BaseBlocker() {
     private lateinit var service : BaseBlockingService
 
     private var reelBlockerConfig: ReelBlocker = ReelBlocker(isActive = false)
+
+    /** Packages the blocker acts on, resolved from the config. Empty until [setupBlocker] has run. */
+    @Volatile
+    private var blockedPackages: Set<String> = emptySet()
+    @Volatile
+    private var installedPackages: Set<String> = emptySet()
+    private var blockedPackagesMigrationAttempted = false
     private var timeBAsedConfig : ReelTimeConfig? = null
     private var countBasedConfig : ReelCountConfig? = null
     private var currentDailyCount: Int = 0
@@ -88,7 +97,7 @@ class ReelBlocker : BaseBlocker() {
         }
 
         val pkg = event.packageName?.toString() ?: return
-        if (pkg in reelBlockerConfig.excludedPackages) return
+        if (pkg !in blockedPackages) return
         if (pkg == ReelAppConfig.INSTAGRAM_PACKAGE &&
             isInstagramReelOpenedFromDmInbox &&
             reelBlockerConfig.allowInstagramReelsFromDmInbox
@@ -141,14 +150,35 @@ class ReelBlocker : BaseBlocker() {
 
         settingsJob = CoroutineScope(Dispatchers.IO).launch {
             service.dataStoreManager.settings.collectLatest { settings ->
-                reelBlockerConfig = settings.reelBlockerConfig.upgradeLegacyConfig()
-                val config = reelBlockerConfig.config
+                val stored = settings.reelBlockerConfig.upgradeLegacyConfig()
+                reelBlockerConfig = stored
+                if (installedPackages.isEmpty()) {
+                    installedPackages = loadInstalledPackages()
+                }
+                blockedPackages = stored.effectiveBlockedPackages(installedPackages)
+                if (!blockedPackagesMigrationAttempted) {
+                    blockedPackagesMigrationAttempted = true
+                    stored.migratedBlockedPackages(installedPackages)
+                        ?.let { service.dataStoreManager.updateReelBlockerConfig(it) }
+                }
+                val config = stored.config
                 timeBAsedConfig = config?.schedule
                 countBasedConfig = config?.reelCount
             }
         }
 
         launchCountFlow(TimeTools.getCurrentDate())
+    }
+
+    /**
+     * Installed packages, which decide what the migration turns the old exemption list into. If the
+     * package manager cannot answer, every supported package counts as installed, so blocking stays
+     * on rather than silently turning itself off.
+     */
+    private fun loadInstalledPackages(): Set<String> = try {
+        service.packageManager.getInstalledPackages(0).mapTo(HashSet()) { it.packageName }
+    } catch (_: Throwable) {
+        ReelAppConfig.reelData.keys
     }
 
     /**
@@ -251,7 +281,7 @@ class ReelBlocker : BaseBlocker() {
     private fun getTodayReelUsageMillis(): Long = runBlocking {
         AppDatabase.getInstance(service).reelUsageStatsDao()
             .getForDate(TimeTools.getCurrentDate())
-            .filter { it.packageName !in reelBlockerConfig.excludedPackages }
+            .filter { it.packageName in blockedPackages }
             .sumOf { it.totalTime }
     }
 

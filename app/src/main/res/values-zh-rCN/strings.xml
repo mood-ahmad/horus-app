@@ -339,8 +339,13 @@
     <string name="dialog_selected_count">已选择：%1$d</string>
     <string name="dialog_turn_on_dnd">开启勿扰模式</string>
     <string name="reel_blocker_title">拦截短视频内容</string>
-    <string name="reel_blocker_allowed_apps_zero">允许的应用 (0)</string>
-    <string name="reel_blocker_allowed_apps_count">允许的应用 (%1$d)</string>
+    <string name="reel_blocker_blocked_apps_zero">拦截的应用 (0)</string>
+    <string name="reel_blocker_blocked_apps_count">拦截的应用 (%1$d)</string>
+    <string name="reel_blocker_blocked_apps_title">会被拦截的应用</string>
+    <string name="reel_blocker_blocked_apps_help">勾选你想拦截的每一个应用。未勾选的应用不受影响。</string>
+    <string name="reel_blocker_choose_apps">选择应用</string>
+    <string name="reel_blocker_no_apps_selected">尚未选择应用，因此不会拦截任何内容。请选择你想拦截的应用。</string>
+    <string name="reel_blocker_off_hint">拦截已关闭。开启后，列表中的所有应用都会被拦截。</string>
     <string name="label_show_more">显示更多</string>
     <string name="label_all_time">全部时间</string>
     <string name="btn_clear_filters">清除筛选</string>

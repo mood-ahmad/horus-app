@@ -339,8 +339,13 @@
     <string name="dialog_selected_count">Seleccionados: %1$d</string>
     <string name="dialog_turn_on_dnd">Activar no molestar</string>
     <string name="reel_blocker_title">Bloquear contenido de formato corto</string>
-    <string name="reel_blocker_allowed_apps_zero">Apps permitidas (0)</string>
-    <string name="reel_blocker_allowed_apps_count">Apps permitidas (%1$d)</string>
+    <string name="reel_blocker_blocked_apps_zero">Apps bloqueadas (0)</string>
+    <string name="reel_blocker_blocked_apps_count">Apps bloqueadas (%1$d)</string>
+    <string name="reel_blocker_blocked_apps_title">Apps que se bloquean</string>
+    <string name="reel_blocker_blocked_apps_help">Marca cada app que quieras bloquear. Lo que dejes sin marcar no se toca.</string>
+    <string name="reel_blocker_choose_apps">Elegir apps</string>
+    <string name="reel_blocker_no_apps_selected">Aún no hay apps seleccionadas, así que no se bloquea nada. Elige las apps que quieras bloquear.</string>
+    <string name="reel_blocker_off_hint">El bloqueo está desactivado. Actívalo y todas las apps de la lista se bloquean.</string>
     <string name="label_show_more">Ver más</string>
     <string name="label_all_time">Todo el tiempo</string>
     <string name="btn_clear_filters">Borrar filtros</string>

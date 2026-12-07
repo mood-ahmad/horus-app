@@ -116,7 +116,10 @@ object RestrictionComparator {
         val n = new.upgradeLegacyConfig(gson)
         if (!o.isActive) return true
         if (!n.isActive) return false
-        if (!o.excludedPackages.containsAll(n.excludedPackages)) return false
+        // The blocked list is the whole model now: an update is only same-or-stricter if it still
+        // blocks every app the old config blocked. A config stored before the field existed has no
+        // list here, so it never refuses an update on this ground.
+        if (!n.blockedPackages.orEmpty().containsAll(o.blockedPackages.orEmpty())) return false
         if (!o.allowInstagramReelsFromDmInbox && n.allowInstagramReelsFromDmInbox) return false
         if (!warningConfig(o.warningScreenConfig, n.warningScreenConfig)) return false
         val oldConfig = o.config ?: return false
