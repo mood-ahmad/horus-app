@@ -70,7 +70,7 @@ class OverlayThreadingTest {
             failure
         )
 
-        var messages = failure.toString()
+        var messages = failure!!.toString()
         var cause: Throwable? = failure.cause
         while (cause != null) {
             messages += " | " + cause
