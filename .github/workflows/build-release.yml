@@ -345,20 +345,21 @@ jobs:
         if: always()
         shell: bash
         run: |
-          set -euo pipefail
+          set +e
           {
             echo "### Gate summary"
             echo ""
             echo '```'
-            [ -s /tmp/gate_tests.txt ] && cat /tmp/gate_tests.txt || echo "FAIL tests - nothing ran"
+            if [ -s /tmp/gate_tests.txt ]; then cat /tmp/gate_tests.txt; else echo "FAIL tests - nothing ran"; fi
             echo ""
-            [ -s /tmp/gate_artifact.txt ] && cat /tmp/gate_artifact.txt || echo "FAIL artifact - the artifact gate did not run"
+            if [ -s /tmp/gate_artifact.txt ]; then cat /tmp/gate_artifact.txt; else echo "FAIL artifact - the artifact gate did not run"; fi
             echo ""
-            [ -s /tmp/gate_relay.txt ] && cat /tmp/gate_relay.txt || echo "FAIL relay - the relay gate did not run"
+            if [ -s /tmp/gate_relay.txt ]; then cat /tmp/gate_relay.txt; else echo "FAIL relay - the relay gate did not run"; fi
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           cp /tmp/gate_tests.txt /tmp/gate-summary.txt 2>/dev/null || true
-          { echo ""; cat /tmp/gate_artifact.txt 2>/dev/null; cat /tmp/gate_relay.txt 2>/dev/null; } >> /tmp/gate-summary.txt
+          { echo ""; cat /tmp/gate_artifact.txt 2>/dev/null; cat /tmp/gate_relay.txt 2>/dev/null; } >> /tmp/gate-summary.txt 2>/dev/null
+          exit 0
 
       - name: Upload the APK as a workflow artifact
         uses: actions/upload-artifact@v4

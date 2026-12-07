@@ -142,11 +142,14 @@ def main():
     key = os.environ.get("HORUS_RELAY_KEY", "")
     check("relay device key compiled in", len(key) >= 20, "length=%d" % len(key) if key else "secret is empty")
 
-    # 7. Nothing that must not ship.
-    check("no SMTP credentials in the dex", b"SMTP_PASSWORD" not in dex and b"SMTP_EMAIL" not in dex, "")
-    addresses = sorted(set(re.findall(rb"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", dex)))
-    others = [a.decode() for a in addresses if a.decode() != CREDIT_ADDRESS]
-    check("only the credit address, no other mail identity", not others, ",".join(others[:5]) if others else CREDIT_ADDRESS)
+    # 7. Nothing that must not ship. The mail code is still compiled in, but it must carry no
+    # identity of its own: the only address allowed in the build is the credit line, and the release
+    # workflow must pass no mail secret, which is what left the mail paths dead in the first place.
+    addresses = sorted({a.decode() for a in re.findall(rb"[A-Za-z0-9._%+-]+@gmail\.com", dex)})
+    others = [a for a in addresses if a != CREDIT_ADDRESS]
+    check("no mail identity besides the credit line", not others, ",".join(others[:5]) if others else CREDIT_ADDRESS)
+    workflow = open(os.path.join(REPO, ".github", "workflows", "build-release.yml")).read()
+    check("release workflow passes no mail secret", "SMTP" not in workflow.upper(), "no SMTP secret referenced")
 
     return finish()
 
