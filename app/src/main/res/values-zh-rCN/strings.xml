@@ -819,4 +819,7 @@
     <string name="linked_warning_managed">警告页面由关联的使用群组管理</string>
     <string name="suspend_blocked_apps">专注期间暂停被屏蔽的应用</string>
     <string name="suspend_blocked_apps_description">专注会话期间由 Android 本身锁定这些应用，即使拦截服务停止也无法打开。默认关闭：暂停状态可能比会话更久，甚至在重启后仍然存在。</string>
+    <string name="ghost_apps_tip_title">幽灵应用</string>
+    <string name="ghost_apps_tip_message">有些应用会闪现一个窗口又立刻返回。Horus 会跳过这种闪现，避免因此触发提醒或灰屏。在这里移除的应用不会再被添加。</string>
+    <string name="never_show_again">不再显示</string>
 </resources>

@@ -25,6 +25,7 @@ import neth.iecal.curbox.databinding.ItemGrayscaleGroupBinding
 import neth.iecal.curbox.ui.activity.FragmentActivity
 import neth.iecal.curbox.utils.PermissionUtils
 import android.net.Uri
+import neth.iecal.curbox.ui.views.GhostAppsTip
 
 class GrayscaleFragment : Fragment() {
 
@@ -109,6 +110,7 @@ class GrayscaleFragment : Fragment() {
             holder.itemBinding.switchActive.setOnCheckedChangeListener { _, isChecked ->
                 val updatedGroup = group.copy(isActive = isChecked)
                 viewModel.updateGroup(updatedGroup)
+                if (isChecked) GhostAppsTip.showIfNeeded(this@GrayscaleFragment)
             }
             
             holder.itemView.setOnClickListener {

@@ -821,4 +821,7 @@
     <string name="linked_warning_managed">A tela de aviso é gerenciada pelo grupo de uso vinculado</string>
     <string name="suspend_blocked_apps">Suspender apps bloqueadas durante o foco</string>
     <string name="suspend_blocked_apps_description">O próprio Android bloqueia estas apps durante uma sessão, mesmo que o serviço de bloqueio pare. Desativado por predefinição: a suspensão pode durar mais que a sessão e um reinício.</string>
+    <string name="ghost_apps_tip_title">Apps fantasma</string>
+    <string name="ghost_apps_tip_message">Algumas apps mostram uma janela por um instante e devolvem o ecrã. O Horus ignora esses pestanejos para que não disparem um aviso nem o ecrã em tons de cinza. As apps que removeres aqui nunca são adicionadas de novo.</string>
+    <string name="never_show_again">Não mostrar novamente</string>
 </resources>

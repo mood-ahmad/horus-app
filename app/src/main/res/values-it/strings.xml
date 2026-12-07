@@ -135,4 +135,7 @@
     <string name="linked_warning_managed">La schermata di avviso è gestita dal gruppo di utilizzo collegato</string>
     <string name="suspend_blocked_apps">Sospendi le app bloccate durante la concentrazione</string>
     <string name="suspend_blocked_apps_description">È Android stesso a bloccare queste app durante una sessione, anche se il servizio di blocco si ferma. Disattivato per impostazione predefinita: la sospensione può durare più della sessione e di un riavvio.</string>
+    <string name="ghost_apps_tip_title">App fantasma</string>
+    <string name="ghost_apps_tip_message">Alcune app mostrano una finestra per un istante e restituiscono lo schermo. Horus ignora questi sfarfallii, così non faranno scattare un avviso né la schermata in grigio. Le app che rimuovi qui non verranno aggiunte di nuovo.</string>
+    <string name="never_show_again">Non mostrare più</string>
 </resources>

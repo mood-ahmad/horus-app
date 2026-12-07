@@ -819,4 +819,7 @@
     <string name="linked_warning_managed">警告画面はリンクした使用グループによって管理されます</string>
     <string name="suspend_blocked_apps">集中中にブロック中のアプリを一時停止</string>
     <string name="suspend_blocked_apps_description">集中セッション中は Android 自体がこれらのアプリを停止するため、ブロックサービスが止まっても開けません。既定ではオフです。停止はセッションや再起動の後も残ることがあります。</string>
+    <string name="ghost_apps_tip_title">ゴーストアプリ</string>
+    <string name="ghost_apps_tip_message">一瞬だけウィンドウを表示してすぐ戻るアプリがあります。Horus はそのちらつきを無視するので、警告やグレースケール画面が誤って出ることはありません。ここで外したアプリが再び追加されることはありません。</string>
+    <string name="never_show_again">今後表示しない</string>
 </resources>

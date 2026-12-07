@@ -881,4 +881,7 @@
     <string name="removal_request_copied">اتنسخ</string>
     <string name="suspend_blocked_apps">إيقاف التطبيقات المحظورة أثناء التركيز</string>
     <string name="suspend_blocked_apps_description">أندرويد نفسه يمنع فتح هذه التطبيقات أثناء جلسة التركيز، حتى لو توقفت خدمة الحجب. معطّل افتراضيًا، لأن الإيقاف قد يستمر بعد انتهاء الجلسة وبعد إعادة التشغيل.</string>
+    <string name="ghost_apps_tip_title">التطبيقات الشبح</string>
+    <string name="ghost_apps_tip_message">بعض التطبيقات تفتح نافذة لجزء من الثانية ثم تعيدك إلى التطبيق. هورس يتجاهل هذه الومضات حتى لا يُطلق تحذير أو شاشة رمادية بسببها. التطبيقات التي تستبعدها هنا لن تُضاف مرة أخرى.</string>
+    <string name="never_show_again">لا تُظهرها مرة أخرى</string>
 </resources>

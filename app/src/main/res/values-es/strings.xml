@@ -821,4 +821,7 @@
     <string name="linked_warning_managed">El grupo de uso vinculado administra la pantalla de aviso</string>
     <string name="suspend_blocked_apps">Suspender las apps bloqueadas durante el enfoque</string>
     <string name="suspend_blocked_apps_description">Android mismo bloquea estas apps durante una sesión de enfoque, aunque el servicio de bloqueo se detenga. Desactivado por defecto: la suspensión puede durar más que la sesión y un reinicio.</string>
+    <string name="ghost_apps_tip_title">Apps fantasma</string>
+    <string name="ghost_apps_tip_message">Algunas apps muestran una ventana un instante y devuelven la pantalla. Horus ignora esos parpadeos para que no disparen un aviso ni la pantalla en gris. Las apps que quites aquí no se volverán a añadir.</string>
+    <string name="never_show_again">No volver a mostrar</string>
 </resources>

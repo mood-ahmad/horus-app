@@ -1699,4 +1699,7 @@
     <string name="unit_days">Ngày</string>
     <string name="suspend_blocked_apps">Tạm dừng ứng dụng bị chặn trong phiên tập trung</string>
     <string name="suspend_blocked_apps_description">Chính Android chặn các ứng dụng này trong phiên tập trung, kể cả khi dịch vụ chặn dừng lại. Mặc định tắt: việc tạm dừng có thể kéo dài hơn phiên và qua lần khởi động lại.</string>
+    <string name="ghost_apps_tip_title">Ứng dụng ma</string>
+    <string name="ghost_apps_tip_message">Một số ứng dụng hiện cửa sổ trong tích tắc rồi trả lại màn hình. Horus sẽ bỏ qua những nhấp nháy đó để không kích hoạt cảnh báo hay màn hình xám. Ứng dụng bạn bỏ ở đây sẽ không được thêm lại.</string>
+    <string name="never_show_again">Không hiện lại</string>
 </resources>
