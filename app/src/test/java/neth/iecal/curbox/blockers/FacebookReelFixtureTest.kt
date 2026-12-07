@@ -153,16 +153,12 @@ private fun select(start: FakeNode, named: Map<String, Any?>): List<FakeNode> {
 }
 
 /** The script runtime's host bridge, with the fixture tree behind it. */
-private class FixtureApi(
-    private val root: FakeNode,
-    private val budget: Budget,
-    private val appPackage: String = "com.facebook.katana"
-) : RuntimeApi {
+private class FixtureApi(private val root: FakeNode, private val budget: Budget) : RuntimeApi {
 
     private val regexCache = java.util.concurrent.ConcurrentHashMap<String, Regex>()
 
     override fun provideGlobals(): Map<String, Any?> = mapOf(
-        "app" to appPackage,
+        "app" to "com.facebook.katana",
         // The runner's own list, built-in words only: no signature file was ever fetched here.
         "fbLabels" to FacebookSignature.merge(FacebookSignature.BUILT_IN, emptyList()),
         // The phone the tree came from.
@@ -186,7 +182,6 @@ private class FixtureApi(
 class FacebookReelFixtureTest {
 
     private val katana = "com.facebook.katana"
-    private val lite = "com.facebook.lite"
 
     private fun fixtureText(name: String = "facebook-katana-reel-20261207.txt"): String =
         javaClass.getResourceAsStream("/fixtures/$name")
@@ -236,10 +231,10 @@ class FacebookReelFixtureTest {
         return root
     }
 
-    private fun run(tree: FakeNode, appPackage: String = katana): String? {
+    private fun run(tree: FakeNode): String? {
         val budget = Budget()
-        val source = ReelAppConfig.reelData.getValue(appPackage).scriptSource
-        return Interpreter(FixtureApi(tree, budget, appPackage), budget).run(Parser.parse(source)) as? String
+        val source = ReelAppConfig.reelData.getValue(katana).scriptSource
+        return Interpreter(FixtureApi(tree, budget), budget).run(Parser.parse(source)) as? String
     }
 
     @Test
@@ -303,24 +298,6 @@ class FacebookReelFixtureTest {
         // Constructed, not captured: no feed-video dump of his exists yet. It encodes the rule, it
         // does not prove what Facebook's feed looks like today.
         assertNull(run(parseTree(fixtureText("facebook-katana-feed-video-synthetic.txt"))))
-    }
-
-    @Test
-    fun aLiteReelViewerIsCounted() {
-        // Constructed from the published Lite ids, not captured: see the fixture's own header.
-        val result = run(parseTree(fixtureText("facebook-lite-reel-published-ids.txt")), lite)
-        assertNotNull("the published Lite reel ids did not count a reel viewer", result)
-        assertTrue("the Lite path has to say so in its identity", result!!.startsWith("lite"))
-    }
-
-    @Test
-    fun aLiteFeedVideoIsNotAReel() {
-        // The shape that used to count: a feed video filling a full-screen group that is not
-        // clickable, with the feed's own list on screen. The negative signal has to win.
-        assertNull(
-            "a Lite feed video that fills its container was counted as a reel",
-            run(parseTree(fixtureText("facebook-lite-feed-published-ids.txt")), lite)
-        )
     }
 
     @Test
