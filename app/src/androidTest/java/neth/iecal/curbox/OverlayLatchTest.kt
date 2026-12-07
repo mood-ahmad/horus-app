@@ -52,6 +52,12 @@ class OverlayLatchTest {
         } as WindowManager
     }
 
+    private fun describe(error: Throwable?): String {
+        if (error == null) return "no error"
+        val frames = error.stackTrace.take(5).joinToString(" <- ") { "${it.fileName}:${it.lineNumber}" }
+        return "${error.javaClass.name}: ${error.message} @ $frames"
+    }
+
     @Test
     fun aFailedAddLeavesNothingMarkedUpAndTheNextShowIsAllowed() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -60,6 +66,10 @@ class OverlayLatchTest {
             override fun getSystemService(name: String): Any? =
                 if (name == Context.WINDOW_SERVICE) refusing.manager else super.getSystemService(name)
         }
+        assertTrue(
+            "the wrapper must hand back the refusing manager, not the platform one",
+            context.getSystemService(Context.WINDOW_SERVICE) === refusing.manager
+        )
         val manager = ReelsOverlayManager(context)
 
         // On the main thread, so the manager's hop runs the add inline and the throw lands here
@@ -69,8 +79,15 @@ class OverlayLatchTest {
                 manager.startDisplaying(ReelCounterOverlayConfig(), isVisible = true)
             }
         }
-        assertTrue("the refusing window manager must have made the add fail", first.isFailure)
-        assertEquals("the first show must ask addView once", 1, refusing.addViewCalls.get())
+        assertTrue(
+            "the refusing window manager must have made the add fail: ${describe(first.exceptionOrNull())}",
+            first.isFailure
+        )
+        assertEquals(
+            "the first show must ask addView once: ${describe(first.exceptionOrNull())}",
+            1,
+            refusing.addViewCalls.get()
+        )
         assertFalse("a failed add must leave the window unmarked", manager.isOverlayVisible)
         assertFalse("and the pill unmarked", manager.isCounterShown)
 
