@@ -11,13 +11,16 @@ import neth.iecal.curbox.blockers.uihider.script.ScriptError
 import neth.iecal.curbox.blockers.uihider.script.Stmt
 import neth.iecal.curbox.hardcoded.FacebookSignature
 import neth.iecal.curbox.hardcoded.ReelAppConfig.Companion.INSTAGRAM_DM_REEL_MARKER
+import neth.iecal.curbox.hardcoded.ReelAppConfig.Companion.REEL_ROW_MARKER
 import neth.iecal.curbox.hardcoded.ReelAppConfig.Companion.watchedData
 import neth.iecal.curbox.services.BaseBlockingService
 
 data class ReelDetection(
     val comparator: String,
     val isInstagramReelOpenedFromDmInbox: Boolean = false,
-    val position: Int? = null
+    val position: Int? = null,
+    /** A row index the page reported, recorded for the report only. Nothing counts on it. */
+    val rowIndex: Int? = null
 )
 
 // not the cleanest way but okay ig
@@ -46,10 +49,22 @@ internal fun reelDetectionFromScriptResult(
         }
     }
 
+    // The row index is bookkeeping too, and it is stripped before the cleanser sees the text.
+    var rowIndex: Int? = null
+    if (comparator.contains(REEL_ROW_MARKER)) {
+        val lines = comparator.lines()
+        rowIndex = lines.firstOrNull { it.startsWith(REEL_ROW_MARKER) }
+            ?.removePrefix(REEL_ROW_MARKER)
+            ?.trim()
+            ?.toIntOrNull()
+        comparator = lines.filterNot { it.startsWith(REEL_ROW_MARKER) }.joinToString("\n")
+    }
+
     return ReelDetection(
         comparator = comparisonResultCleanser(comparator),
         isInstagramReelOpenedFromDmInbox = openedFromDmInbox,
-        position = position
+        position = position,
+        rowIndex = rowIndex
     )
 }
 
@@ -219,6 +234,7 @@ class ReelScriptRunner {
                     reason = reason,
                     eventType = event.eventType,
                     position = detection.position,
+                    rowIndex = detection.rowIndex,
                     text = detection.comparator,
                     eventText = eventText(event),
                     elapsedMs = elapsedMs(startedNs),

@@ -11,6 +11,16 @@ class ReelAppConfig {
         /** Marks the script report line that carries the reel position, such as a recycler row. */
         const val REEL_POSITION_MARKER = "\u001Fcurbox:reel_position:\u001F"
 
+        /**
+         * Marks a row index that is recorded and reported but never counted on.
+         *
+         * The Facebook page's row index is the one per-item signal that could tell two identical
+         * reels apart, and nobody knows yet whether Facebook sets it. Emitting it as a position
+         * would switch the counter onto a signal that has never been seen on a device, so it
+         * travels under its own marker: the report shows it, and the count does not read it.
+         */
+        const val REEL_ROW_MARKER = "\u001Fcurbox:reel_row:\u001F"
+
         private fun isOnScreenFunction() = """
             fn isOnScreen(node) {
                 if node == null or not node.visible { return false }
@@ -328,7 +338,13 @@ class ReelAppConfig {
             if viewer != null {
                 line = authorLine(viewer)
                 if line != null {
-                    return line + "\n" + root().subtreeText(32, 4000)
+                    # The page's own row index, the way the YouTube detector reads it: the one
+                    # per-item signal that could tell two identical reels apart. Where the app does
+                    # not set it the field is null, and the report then shows no position at all,
+                    # which is itself the answer to whether this app can separate two reels.
+                    row = viewer.rowIndex
+                    if row == null { return line + "\n" + root().subtreeText(32, 4000) }
+                    return "$REEL_ROW_MARKER" + str(row) + "\n" + line + "\n" + root().subtreeText(32, 4000)
                 }
             }
 
@@ -367,7 +383,9 @@ class ReelAppConfig {
                     if list == null { continue }
                     if not list.scrollable { continue }
                     if list.h < screen.height * 0.8 { continue }
-                    return "lite\n" + root().subtreeText(32, 4000)
+                    row = node.rowIndex
+                    if row == null { return "lite\n" + root().subtreeText(32, 4000) }
+                    return "$REEL_ROW_MARKER" + str(row) + "\n" + "lite\n" + root().subtreeText(32, 4000)
                 }
             }
 

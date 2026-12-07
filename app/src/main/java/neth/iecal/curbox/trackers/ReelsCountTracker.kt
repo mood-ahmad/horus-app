@@ -254,8 +254,14 @@ class ReelsCountTracker {
         val pagerClassName = watchedData[pkg]?.pagerClassName ?: return false
         // Horizontal pagers, such as the main tab pager, share the class but never scroll vertically.
         if (event.className?.toString() != pagerClassName || event.scrollDeltaY == 0) return false
-        if (event.fromIndex < 0) return false
-        pagerPositions[pkg] = PagerPosition(event.fromIndex, SystemClock.uptimeMillis())
+        // RecyclerView-backed pagers do not set fromIndex, so this used to return false on every
+        // Facebook and Instagram scroll: the position was never recorded and the settled re-read
+        // after the pager stops never ran. The scroll itself is what needs the re-read; the index is
+        // recorded when the app actually reports one, and the progression check falls back to the
+        // reel text when it does not, exactly as it did before.
+        if (event.fromIndex >= 0) {
+            pagerPositions[pkg] = PagerPosition(event.fromIndex, SystemClock.uptimeMillis())
+        }
         return true
     }
 

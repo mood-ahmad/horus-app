@@ -179,7 +179,8 @@ object ReelDetectionLog {
         elapsedMs: Long,
         nodes: Int,
         error: String? = null,
-        overOld: Boolean = false
+        overOld: Boolean = false,
+        rowIndex: Int? = null
     ) {
         attemptTotal++
         val bucket = when (reason) {
@@ -215,6 +216,10 @@ object ReelDetectionLog {
             }
             append(" pos=")
             append(position ?: "none")
+            // Whether the page itself reported a row: the answer to whether Facebook can tell two
+            // identical reels apart on this phone.
+            append(" row=")
+            append(rowIndex ?: "-")
             if (!eventText.isNullOrBlank()) {
                 append(" event=\"")
                 append(cut(eventText, MAX_EVENT_TEXT))
