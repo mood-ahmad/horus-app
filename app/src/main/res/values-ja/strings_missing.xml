@@ -106,6 +106,8 @@
     <string name="engine_btn_signaling_log">Signalingログ</string>
     <string name="engine_btn_launch_log">起動ログ</string>
     <string name="engine_btn_email_log">メールログ</string>
+    <string name="engine_btn_live_updates">ライブ更新</string>
+    <string name="engine_btn_send_report">レポートを送信</string>
     <string name="engine_output_label">出力</string>
     <string name="engine_btn_copy">コピー</string>
     <string name="engine_btn_clear">消去</string>
