@@ -182,13 +182,11 @@ object PersistentPrivilegesManager {
                 )
             ) return
             prefs.edit().putBoolean("samsung_battery_requested", true).apply()
+            // The request file is written and the service taps through the page; what used to open
+            // that page was a startActivity from the background, which Android refuses for this app
+            // on every version that matters and which threw where it did not. It is gone: he opens
+            // App info from the row in the app, and the service does the rest.
             BatteryUnrestrictedNavigator.request(appContext)
-            appContext.startActivity(
-                android.content.Intent(
-                    android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                    android.net.Uri.parse("package:" + appContext.packageName)
-                ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-            )
         } catch (_: Throwable) {
         }
     }
@@ -265,15 +263,11 @@ object PersistentPrivilegesManager {
                     // Shell refused: open the system screen; the accessibility
                     // service taps Activate and the service finishes the setup.
                     try {
+                        // The request file arms the service; the screen itself is no longer opened
+                        // from here. A background activity start is refused on modern Android, and
+                        // the failure was silent. He opens the device-admin screen from the row in
+                        // the app and the service taps Activate on it.
                         neth.iecal.curbox.utils.privileged.adb.AdminActivationRequest.request(appContext)
-                        appContext.startActivity(
-                            android.content.Intent(
-                                android.app.admin.DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN
-                            ).putExtra(
-                                android.app.admin.DevicePolicyManager.EXTRA_DEVICE_ADMIN,
-                                neth.iecal.curbox.utils.AntiUninstallManager.adminComponent(appContext)
-                            ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-                        )
                     } catch (_: Throwable) {
                     }
                 }
