@@ -9,6 +9,7 @@ import neth.iecal.curbox.blockers.uihider.script.Interpreter
 import neth.iecal.curbox.blockers.uihider.script.Parser
 import neth.iecal.curbox.blockers.uihider.script.ScriptError
 import neth.iecal.curbox.blockers.uihider.script.Stmt
+import neth.iecal.curbox.hardcoded.FacebookSignature
 import neth.iecal.curbox.hardcoded.ReelAppConfig.Companion.INSTAGRAM_DM_REEL_MARKER
 import neth.iecal.curbox.hardcoded.ReelAppConfig.Companion.watchedData
 import neth.iecal.curbox.services.BaseBlockingService
@@ -67,6 +68,16 @@ class ReelScriptRunner {
     private val scriptErrors = HashMap<String, String>()
     private var screen: Map<String, Any?> = emptyMap()
 
+    /**
+     * The words a Facebook reel surface can be labelled with, for the `fbLabels` global.
+     *
+     * Built-in words always, plus anything a signature file added. It is read once at setup and
+     * again only if a background refresh brings a new list, and it is never empty: the detector's
+     * Facebook path reads this and nothing else, so it cannot be left waiting on a network answer.
+     */
+    @Volatile
+    private var fbLabels: List<String> = FacebookSignature.BUILT_IN
+
     fun setup(service: BaseBlockingService) {
         this.service = service
         crashLogger = CrashLogger(service)
@@ -79,6 +90,11 @@ class ReelScriptRunner {
             "height" to metrics.heightPixels.toDouble()
         )
         scriptErrors.clear()
+        fbLabels = FacebookSignature.labels(service)
+        // Returns at once and does nothing at all unless a signature URL is configured; if one ever
+        // is, an answer that arrives later replaces the list for the next detection and a failure
+        // changes nothing.
+        FacebookSignature.refresh(service) { updated -> fbLabels = updated }
         programs = buildMap {
             for ((packageName, data) in watchedData) {
                 try {
@@ -153,6 +169,7 @@ class ReelScriptRunner {
             globals = mapOf(
                 "app" to packageName,
                 "screen" to screen,
+                "fbLabels" to fbLabels,
                 "event" to mapOf(
                     "type" to eventTypeName(event.eventType),
                     "package" to packageName,

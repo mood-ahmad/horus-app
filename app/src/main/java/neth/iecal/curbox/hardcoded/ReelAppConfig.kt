@@ -233,9 +233,14 @@ class ReelAppConfig {
          * fills the pager exactly the way a reel does, so the bounds alone cannot separate them,
          * and the word is what does. It is matched in the forms his phone actually prints plus the
          * English brand word, never as a translated sentence, and the size test keeps every chip,
-         * tab and action bar out of it. If Facebook renames the surface in a language we have not
-         * seen, this path goes quiet rather than counting a feed video as a reel, which is the
-         * failure direction to want.
+         * tab and action bar out of it.
+         *
+         * The words come in as the `fbLabels` global, which the runner fills from
+         * [FacebookSignature]: the built-in words always, plus anything a signature file added. The
+         * list is never empty and the fetch can only add to it, so this path reads the same screen
+         * whether or not the phone has ever been online. If Facebook renames the surface in a
+         * language we have not seen, this path goes quiet rather than counting a feed video as a
+         * reel, which is the failure direction to want.
          *
          * The second path is Lite, where there is no such label: the video is a "video_view"
          * filling its parent, and reel versus feed is the clickability of the group above it. That
@@ -295,19 +300,20 @@ class ReelAppConfig {
             }
 
             # 1. The labelled viewer. The word is the brand word as his phone prints it, and the
-            # bounds test is what keeps chips, tabs and action bars out of it.
+            # bounds test is what keeps chips, tabs and action bars out of it. The list is built-in
+            # first and can only be extended from outside, never replaced.
+            labels = fbLabels
             viewer = null
             viewerArea = 0
             for node in findAll() {
                 if not isOnScreen(node) { continue }
                 desc = node.desc
                 if desc == null { continue }
-                label = trim(desc)
+                label = lower(trim(desc))
                 match = false
-                if label == "مقطع ريلز" { match = true }
-                if label == "ريلز" { match = true }
-                if lower(label) == "reels" { match = true }
-                if lower(label) == "reel" { match = true }
+                for known in labels {
+                    if label == known { match = true }
+                }
                 if not match { continue }
                 if node.w < screen.width * 0.9 { continue }
                 if node.h < screen.height * 0.6 { continue }

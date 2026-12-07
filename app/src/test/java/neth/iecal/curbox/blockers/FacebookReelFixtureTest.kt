@@ -8,6 +8,7 @@ import neth.iecal.curbox.blockers.uihider.script.RuntimeApi
 import neth.iecal.curbox.blockers.uihider.script.ScriptError
 import neth.iecal.curbox.blockers.uihider.script.ScriptNode
 import neth.iecal.curbox.blockers.uihider.script.Values
+import neth.iecal.curbox.hardcoded.FacebookSignature
 import neth.iecal.curbox.hardcoded.ReelAppConfig
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -158,6 +159,8 @@ private class FixtureApi(private val root: FakeNode, private val budget: Budget)
 
     override fun provideGlobals(): Map<String, Any?> = mapOf(
         "app" to "com.facebook.katana",
+        // The runner's own list, built-in words only: no signature file was ever fetched here.
+        "fbLabels" to FacebookSignature.merge(FacebookSignature.BUILT_IN, emptyList()),
         // The phone the tree came from.
         "screen" to mapOf("width" to 1080.0, "height" to 2400.0),
         "event" to mapOf("type" to "content", "package" to "com.facebook.katana")
