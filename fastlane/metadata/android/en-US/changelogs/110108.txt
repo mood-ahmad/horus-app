@@ -1,0 +1,13 @@
+Reels and blocking fixes from your testing of 1.1.7.
+
+Facebook: reels are found without reading any English label, and a comment box or a missing action
+rail no longer hides them.
+
+YouTube: reels are keyed by their row, so the count no longer collapses when the channel name is not
+in English.
+
+Categories: Likee and TikTok are blocked as whole apps instead of going through reel detection.
+Reddit, Pinterest and X are out of the reels set.
+
+Live update: the notification no longer asks to be colorized, which is what turned it back into an
+ordinary notification.
