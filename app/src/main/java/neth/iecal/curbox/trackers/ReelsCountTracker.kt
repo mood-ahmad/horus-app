@@ -20,6 +20,10 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import neth.iecal.curbox.BuildConfig
+import neth.iecal.curbox.blockers.ReelChange
+import neth.iecal.curbox.blockers.ReelDetectionLog
+import neth.iecal.curbox.blockers.ReelIdentity
+import neth.iecal.curbox.blockers.compareReelIdentity
 import neth.iecal.curbox.CrashLogger
 import neth.iecal.curbox.data.db.AppDatabase
 import neth.iecal.curbox.data.db.ReelStatsDao
@@ -374,8 +378,33 @@ class ReelsCountTracker {
             recordPagedReel(pkg, restarted, index, currentText)
             return
         }
-        if (previous != null && !isDifferentReel(previous, reel)) {
+        // The position decides when both reads have one; the text is the tiebreaker. A page with no
+        // position whose text did not change is reported as ambiguous rather than silently dropped.
+        val verdict = compareReelIdentity(
+            previous?.let {
+                ReelIdentity(
+                    index = it.index.takeIf { previousIndex -> previousIndex != UNKNOWN_INDEX },
+                    author = it.author,
+                    text = it.text
+                )
+            },
+            ReelIdentity(
+                index = index.takeIf { it != UNKNOWN_INDEX },
+                author = author,
+                text = currentText
+            ),
+            ::isSubstantialTextChange
+        )
+        if (previous != null && verdict.change != ReelChange.NEW) {
             previous.text = currentText
+            if (verdict.change == ReelChange.AMBIGUOUS) {
+                ReelDetectionLog.recordCount(
+                    packageName = pkg,
+                    counted = false,
+                    decidedBy = verdict.decidedBy,
+                    detail = "same author and text, no page index: this page cannot be told from the last one"
+                )
+            }
             return
         }
 
@@ -401,7 +430,13 @@ class ReelsCountTracker {
         // The index alone is not enough to name a reel: a pager can report one row for every page,
         // and then a new reel would reuse the key of the last one and be refused as already seen.
         // The reel's own text is part of the key, so a new page at a repeated index still counts.
-        onReelCounted(pkg, "pos:$index:$author")
+        val counted = onReelCounted(pkg, "pos:$index:$author")
+        ReelDetectionLog.recordCount(
+            packageName = pkg,
+            counted = counted,
+            decidedBy = verdict.decidedBy,
+            detail = "index=$index author=$author"
+        )
     }
 
     /** A quick swipe can pass a reel before it settles, but the pager still showed it. */
@@ -615,12 +650,12 @@ class ReelsCountTracker {
      * already seen cannot count it twice: the pager position, or the reel's own text when the app
      * exposes no position. A null key only comes from a caller that already knows it is new.
      */
-    private fun onReelCounted(packageName: String, reelKey: String? = null) {
+    private fun onReelCounted(packageName: String, reelKey: String? = null): Boolean {
         if (reelKey != null) {
             val seen = sessionSeen.getOrPut(packageName) { mutableSetOf() }
             if (!seen.add(reelKey)) {
                 trace("already counted in this session: $reelKey")
-                return
+                return false
             }
         }
 
@@ -654,7 +689,7 @@ class ReelsCountTracker {
                 liveUpdatePosted = false
                 showCounterSurface()
             }
-            return
+            return true
         }
 
         if (!ReelLiveUpdate.isLiveUpdatePlatform) {
@@ -668,6 +703,7 @@ class ReelsCountTracker {
                 overlayManager.setCounterVisible(shouldShow)
             }
         }
+        return true
     }
 
     private val refreshReceiver = object : BroadcastReceiver() {

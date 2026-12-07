@@ -49,7 +49,20 @@ object ReelDetectionLog {
     /** The last few raw events from the supported apps, with whether a window root was there. */
     private val recentEvents = ArrayDeque<String>()
 
+    /**
+     * Every counting decision, newest last, and the totals. A reel limit that never trips is either
+     * a detector that answers nothing or a counter that keeps deciding "same reel", and the reason
+     * was invisible before this: the counter said nothing about what decided.
+     */
+    private val countDecisions = ArrayDeque<String>()
+    private var countDecisionsTotal = 0
+    private var countedTotal = 0
+    private var notCountedTotal = 0
+
     private const val MAX_RECENT_EVENTS = 20
+
+    /** Counting decisions kept. Older ones are dropped and the report says how many. */
+    private const val MAX_COUNT_DECISIONS = 60
 
     /** How often the record is written for the report in the other process. */
     private const val PUBLISH_INTERVAL_MS = 2_000L
@@ -93,6 +106,10 @@ object ReelDetectionLog {
         compiled.clear()
         events.clear()
         recentEvents.clear()
+        countDecisions.clear()
+        countDecisionsTotal = 0
+        countedTotal = 0
+        notCountedTotal = 0
         eventTotal = 0
         lastEventPackage = ""
         lastEventType = ""
@@ -206,6 +223,23 @@ object ReelDetectionLog {
     }
 
     /**
+     * One counting decision: whether the counter took this page as a new reel, and what decided it.
+     * [decidedBy] is "index" or "text" for a normal decision, "first" for the first reel of a session,
+     * and "none" when nothing could tell this page from the previous one.
+     */
+    @Synchronized
+    fun recordCount(packageName: String, counted: Boolean, decidedBy: String, detail: String) {
+        countDecisionsTotal++
+        if (counted) countedTotal++ else notCountedTotal++
+        countDecisions.addLast(
+            clock.format(Date()) + " " + packageName + (if (counted) " counted" else " NOT counted") +
+                " by=" + decidedBy + " " + detail
+        )
+        while (countDecisions.size > MAX_COUNT_DECISIONS) countDecisions.removeFirst()
+        publish()
+    }
+
+    /**
      * Writes the whole record to a file for the report, at most every couple of seconds: the service
      * process is the only writer, the diagnostics screen is in another process and can read nothing
      * else, and writing on every event would put disk work on the event thread for no gain.
@@ -303,6 +337,31 @@ object ReelDetectionLog {
             append("  none\n")
         } else {
             for (line in recentEvents) {
+                append("  ")
+                append(line)
+                append('\n')
+            }
+        }
+
+        append("\ncount decisions: ")
+        append(countedTotal)
+        append(" counted, ")
+        append(notCountedTotal)
+        append(" not counted, ")
+        append(countDecisionsTotal)
+        append(" in total")
+        if (countDecisionsTotal > MAX_COUNT_DECISIONS) {
+            append(", showing the last ")
+            append(MAX_COUNT_DECISIONS)
+            append(" (")
+            append(countDecisionsTotal - MAX_COUNT_DECISIONS)
+            append(" older dropped)")
+        }
+        append("\n")
+        if (countDecisions.isEmpty()) {
+            append("  none: no reel reached the counter\n")
+        } else {
+            for (line in countDecisions) {
                 append("  ")
                 append(line)
                 append('\n')
