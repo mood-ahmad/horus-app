@@ -1015,15 +1015,19 @@
     <string name="urge_surf_struggling">Zorlanıyorum</string>
     <string name="urge_surf_repeated_blocks">Engellenen uygulamaları üst üste birkaç kez açtın. Bu güçlü bir dürtü olabilir. Atletmen için yardım ister misin?</string>
     <plurals name="urge_surf_stats_sessions">
+        <item quantity="one">%d dürtü atlattın.</item>
         <item quantity="other">%d dürtü atlattın.</item>
     </plurals>
     <plurals name="urge_surf_stats_went_down">
+        <item quantity="one">%2$d seferin %1$d tanesinde düştü.</item>
         <item quantity="other">%2$d seferin %1$d tanesinde düştü.</item>
     </plurals>
     <plurals name="urge_surf_result_down">
+        <item quantity="one">Dürtün %d puan düştü. Beklediğinde dürtüler çekilir.</item>
         <item quantity="other">Dürtün %d puan düştü. Beklediğinde dürtüler çekilir.</item>
     </plurals>
     <plurals name="urge_surf_result_usual_drop">
+        <item quantity="one">Dürtülerin genelde 3 dakikada %d puan düşer.</item>
         <item quantity="other">Dürtülerin genelde 3 dakikada %d puan düşer.</item>
     </plurals>
 </resources>
