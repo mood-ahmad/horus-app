@@ -414,6 +414,24 @@ object ReelLiveUpdate {
         "unknown (" + t.javaClass.simpleName + ")"
     }
 
+    /**
+     * The platform's own verdict on the notification we would post, API 36. This is the system's
+     * answer, not ours: it is what decides whether promotion is even considered.
+     */
+    fun platformEligibility(context: Context, count: Int): String = try {
+        if (Build.VERSION.SDK_INT < API_36) {
+            "no (API " + Build.VERSION.SDK_INT + ", needs 36)"
+        } else {
+            val notification = buildProbe(context, count)
+            val value = notification.javaClass
+                .getMethod("hasPromotableCharacteristics")
+                .invoke(notification) as Boolean
+            value.toString()
+        }
+    } catch (t: Throwable) {
+        "unknown (" + t.javaClass.simpleName + ")"
+    }
+
     /** Notification.hasPromotableCharacteristics(), API 36. */
     private fun hasPromotableCharacteristics(notification: Notification): Boolean = try {
         notification.javaClass.getMethod("hasPromotableCharacteristics")
