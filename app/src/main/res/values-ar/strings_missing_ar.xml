@@ -12,6 +12,8 @@
     <string name="engine_btn_signaling_log">سجل Signaling</string>
     <string name="engine_btn_launch_log">سجل التشغيل</string>
     <string name="engine_btn_email_log">سجل البريد</string>
+    <string name="engine_btn_live_updates">التحديثات المباشرة</string>
+    <string name="engine_btn_send_report">إرسال التقرير</string>
     <string name="engine_output_label">المخرجات</string>
     <string name="engine_btn_copy">نسخ</string>
     <string name="engine_btn_settings_dump">نسخة الإعدادات</string>
