@@ -822,4 +822,8 @@
     <string name="ghost_apps_tip_title">ゴーストアプリ</string>
     <string name="ghost_apps_tip_message">一瞬だけウィンドウを表示してすぐ戻るアプリがあります。Horus はそのちらつきを無視するので、警告やグレースケール画面が誤って出ることはありません。ここで外したアプリが再び追加されることはありません。</string>
     <string name="never_show_again">今後表示しない</string>
+    <string name="ghost_apps_section_description">一瞬だけウィンドウを表示するアプリは無視され、警告やグレースケール画面が誤って出ることはありません。</string>
+    <string name="choose_ghost_apps">アプリを選択</string>
+    <string name="ghost_apps_empty">ゴーストアプリはまだ見つかっていません。</string>
+    <string name="ghost_apps_remove">%1$s を削除</string>
 </resources>

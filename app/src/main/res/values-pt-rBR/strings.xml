@@ -824,4 +824,8 @@
     <string name="ghost_apps_tip_title">Apps fantasma</string>
     <string name="ghost_apps_tip_message">Algumas apps mostram uma janela por um instante e devolvem o ecrã. O Horus ignora esses pestanejos para que não disparem um aviso nem o ecrã em tons de cinza. As apps que removeres aqui nunca são adicionadas de novo.</string>
     <string name="never_show_again">Não mostrar novamente</string>
+    <string name="ghost_apps_section_description">As apps que mostram uma janela por um instante são ignoradas, para que não disparem um aviso nem o ecrã em tons de cinza.</string>
+    <string name="choose_ghost_apps">Escolher apps</string>
+    <string name="ghost_apps_empty">Ainda não foi detetada nenhuma app fantasma.</string>
+    <string name="ghost_apps_remove">Remover %1$s</string>
 </resources>

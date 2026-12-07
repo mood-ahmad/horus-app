@@ -1857,4 +1857,8 @@
     <string name="ghost_apps_tip_title">Ghost apps</string>
     <string name="ghost_apps_tip_message">Some apps flash a window for a split second and hand the screen back. Horus skips those blips, so a warning or a colour screen does not fire on them. Apps you remove here are never added back.</string>
     <string name="never_show_again">Never show again</string>
+    <string name="ghost_apps_section_description">Apps that flash a window for a split second are skipped, so a warning or a colour screen does not fire on them.</string>
+    <string name="choose_ghost_apps">Choose apps</string>
+    <string name="ghost_apps_empty">No ghost apps detected yet.</string>
+    <string name="ghost_apps_remove">Remove %1$s</string>
 </resources>

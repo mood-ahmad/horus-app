@@ -29,6 +29,13 @@ import neth.iecal.curbox.utils.LanguageUtils
 import neth.iecal.curbox.utils.privileged.adb.AdbChannelManager
 import neth.iecal.curbox.utils.privileged.adb.DirectAccessLifecycleManager
 import java.io.File
+import android.app.Activity
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.view.isVisible
+import com.google.android.material.chip.Chip
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import neth.iecal.curbox.ui.activity.SelectAppsActivity
 
 class InfoFragment : Fragment() {
 
@@ -43,6 +50,23 @@ class InfoFragment : Fragment() {
             requireContext()
         )
     }
+
+    // Ghost apps found by the service, and the list the user edits on this screen.
+    private var ghostApps: List<String> = emptyList()
+    private val selectGhostAppsLauncher =
+        registerForActivityResult(
+            ActivityResultContracts.StartActivityForResult()
+        ) { result ->
+            if (result.resultCode != Activity.RESULT_OK) {
+                return@registerForActivityResult
+            }
+            val apps = result.data
+                ?.getStringArrayListExtra("SELECTED_APPS")
+                ?: return@registerForActivityResult
+            lifecycleScope.launch {
+                dataStore.updateGhostApps(apps)
+            }
+        }
 
     private var renderingTrackingSettings =
         false
@@ -74,6 +98,7 @@ class InfoFragment : Fragment() {
         setupCreatorHeader()
         setupAccountSection()
         setupUsageTrackingSettings()
+        setupGhostApps()
         setupClickListeners()
         updateDirectAccessStatus()
 
@@ -189,6 +214,69 @@ class InfoFragment : Fragment() {
                 apply(binding.scrollInfo.scrollY)
             }
         }
+    }
+
+    private fun setupGhostApps() {
+        binding
+            .btnChooseGhostApps
+            .setOnClickListener {
+                val intent = Intent(requireContext(), SelectAppsActivity::class.java)
+                intent.putStringArrayListExtra(
+                    "PRE_SELECTED_APPS",
+                    ArrayList(ghostApps)
+                )
+                selectGhostAppsLauncher.launch(intent)
+            }
+
+        viewLifecycleOwner
+            .lifecycleScope
+            .launch {
+                viewLifecycleOwner
+                    .repeatOnLifecycle(
+                        Lifecycle.State.STARTED
+                    ) {
+                        dataStore
+                            .settings
+                            .map { it.ghostAppsConfig.ghostApps }
+                            .distinctUntilChanged()
+                            .collect { apps ->
+                                ghostApps = apps
+                                renderGhostApps(apps)
+                            }
+                    }
+            }
+    }
+
+    private suspend fun renderGhostApps(apps: List<String>) {
+        val packageManager = requireContext().packageManager
+        val labeledApps = withContext(Dispatchers.IO) {
+            apps.map { packageName ->
+                packageName to runCatching {
+                    packageManager.getApplicationLabel(
+                        packageManager.getApplicationInfo(packageName, 0)
+                    ).toString()
+                }.getOrDefault(packageName)
+            }.sortedBy { it.second.lowercase() }
+        }
+        val chipGroup = binding.chipGroupGhostApps
+        chipGroup.removeAllViews()
+        labeledApps.forEach { (packageName, label) ->
+            chipGroup.addView(
+                Chip(requireContext()).apply {
+                    text = label
+                    isCloseIconVisible = true
+                    closeIconContentDescription =
+                        getString(R.string.ghost_apps_remove, label)
+                    setOnCloseIconClickListener {
+                        viewLifecycleOwner.lifecycleScope.launch {
+                            dataStore.updateGhostApps(ghostApps - packageName)
+                        }
+                    }
+                }
+            )
+        }
+        chipGroup.isVisible = apps.isNotEmpty()
+        binding.textGhostAppsEmpty.isVisible = apps.isEmpty()
     }
 
     private fun setupUsageTrackingSettings() {

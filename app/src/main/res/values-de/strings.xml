@@ -1737,4 +1737,8 @@ Beachte, dass das Blockieren von Webseiten nur in unterstützten Browsern (wie C
     <string name="ghost_apps_tip_title">Geister-Apps</string>
     <string name="ghost_apps_tip_message">Manche Apps blitzen kurz auf und geben den Bildschirm wieder frei. Horus ignoriert diese Aussetzer, damit deshalb keine Warnung und kein Graustufenbild ausgelöst wird. Apps, die du hier entfernst, werden nie wieder hinzugefügt.</string>
     <string name="never_show_again">Nicht mehr anzeigen</string>
+    <string name="ghost_apps_section_description">Apps, die kurz ein Fenster aufblitzen lassen, werden übersprungen, damit deshalb keine Warnung und kein Graustufenbild ausgelöst wird.</string>
+    <string name="choose_ghost_apps">Apps auswählen</string>
+    <string name="ghost_apps_empty">Noch keine Geister-Apps gefunden.</string>
+    <string name="ghost_apps_remove">%1$s entfernen</string>
 </resources>

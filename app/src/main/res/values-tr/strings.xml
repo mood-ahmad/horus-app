@@ -972,4 +972,8 @@
     <string name="ghost_apps_tip_title">Hayalet uygulamalar</string>
     <string name="ghost_apps_tip_message">Bazı uygulamalar bir anlığına pencere açıp ekranı geri verir. Horus bu sıçramaları atlar; böylece uyarı ya da gri ekran bunlar yüzünden açılmaz. Burada kaldırdığın uygulamalar bir daha eklenmez.</string>
     <string name="never_show_again">Bir daha gösterme</string>
+    <string name="ghost_apps_section_description">Bir anlığına pencere açan uygulamalar atlanır; böylece uyarı ya da gri ekran bunlar yüzünden açılmaz.</string>
+    <string name="choose_ghost_apps">Uygulama seç</string>
+    <string name="ghost_apps_empty">Henüz hayalet uygulama bulunmadı.</string>
+    <string name="ghost_apps_remove">%1$s kaldır</string>
 </resources>

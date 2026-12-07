@@ -822,4 +822,8 @@
     <string name="ghost_apps_tip_title">幽灵应用</string>
     <string name="ghost_apps_tip_message">有些应用会闪现一个窗口又立刻返回。Horus 会跳过这种闪现，避免因此触发提醒或灰屏。在这里移除的应用不会再被添加。</string>
     <string name="never_show_again">不再显示</string>
+    <string name="ghost_apps_section_description">会闪现窗口的应用会被跳过，避免因此触发提醒或灰屏。</string>
+    <string name="choose_ghost_apps">选择应用</string>
+    <string name="ghost_apps_empty">尚未发现幽灵应用。</string>
+    <string name="ghost_apps_remove">移除 %1$s</string>
 </resources>

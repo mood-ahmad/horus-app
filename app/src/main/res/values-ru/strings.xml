@@ -828,4 +828,8 @@
     <string name="ghost_apps_tip_title">Приложения-призраки</string>
     <string name="ghost_apps_tip_message">Некоторые приложения на миг показывают окно и сразу возвращают экран. Horus пропускает такие вспышки, чтобы из-за них не срабатывало предупреждение или серый экран. Приложения, убранные здесь, больше не добавляются.</string>
     <string name="never_show_again">Больше не показывать</string>
+    <string name="ghost_apps_section_description">Приложения, которые на миг показывают окно, пропускаются, чтобы из-за них не срабатывало предупреждение или серый экран.</string>
+    <string name="choose_ghost_apps">Выбрать приложения</string>
+    <string name="ghost_apps_empty">Приложения-призраки пока не найдены.</string>
+    <string name="ghost_apps_remove">Убрать %1$s</string>
 </resources>

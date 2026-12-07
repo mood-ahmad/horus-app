@@ -824,4 +824,8 @@
     <string name="ghost_apps_tip_title">Apps fantasma</string>
     <string name="ghost_apps_tip_message">Algunas apps muestran una ventana un instante y devuelven la pantalla. Horus ignora esos parpadeos para que no disparen un aviso ni la pantalla en gris. Las apps que quites aquí no se volverán a añadir.</string>
     <string name="never_show_again">No volver a mostrar</string>
+    <string name="ghost_apps_section_description">Las apps que muestran una ventana un instante se ignoran, para que no disparen un aviso ni la pantalla en gris.</string>
+    <string name="choose_ghost_apps">Elegir apps</string>
+    <string name="ghost_apps_empty">Todavía no se ha detectado ninguna app fantasma.</string>
+    <string name="ghost_apps_remove">Quitar %1$s</string>
 </resources>

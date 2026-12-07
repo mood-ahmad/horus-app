@@ -1702,4 +1702,8 @@
     <string name="ghost_apps_tip_title">Ứng dụng ma</string>
     <string name="ghost_apps_tip_message">Một số ứng dụng hiện cửa sổ trong tích tắc rồi trả lại màn hình. Horus sẽ bỏ qua những nhấp nháy đó để không kích hoạt cảnh báo hay màn hình xám. Ứng dụng bạn bỏ ở đây sẽ không được thêm lại.</string>
     <string name="never_show_again">Không hiện lại</string>
+    <string name="ghost_apps_section_description">Ứng dụng hiện cửa sổ trong tích tắc sẽ bị bỏ qua để không kích hoạt cảnh báo hay màn hình xám.</string>
+    <string name="choose_ghost_apps">Chọn ứng dụng</string>
+    <string name="ghost_apps_empty">Chưa phát hiện ứng dụng ma nào.</string>
+    <string name="ghost_apps_remove">Xóa %1$s</string>
 </resources>
