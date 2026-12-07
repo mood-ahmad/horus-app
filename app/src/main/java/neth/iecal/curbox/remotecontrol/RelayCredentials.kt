@@ -5,8 +5,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import neth.iecal.curbox.BuildConfig
 import org.json.JSONObject
+import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
+import java.nio.channels.FileChannel
+import java.nio.file.StandardOpenOption
 import java.util.UUID
 
 /**
@@ -35,6 +38,20 @@ object RelayCredentials {
     private const val PATH_ENROLL = "/api/device/enroll"
     private const val TIMEOUT_MS = 15_000
 
+    /**
+     * Where the key lives now: a file, not preferences.
+     *
+     * The accessibility service runs in its own process, and Android gives each process its own copy
+     * of a preferences file, loaded once and never refreshed when the other process writes it. A key
+     * enrolled in one process was invisible in the other, so both enrolled, each enroll re-issued a
+     * key, and each process then held a key the other had already replaced. The relay answered 401.
+     * A file is read fresh on every call, so both processes see the same key.
+     */
+    private const val KEY_FILE = "device_key.txt"
+    private const val ID_FILE = "device_id.txt"
+    private const val BLOCKED_FILE = "enroll_blocked_until.txt"
+    private const val LOCK_FILE = "enroll.lock"
+
     /** The heartbeat's own storage, so an install keeps the id the relay already knows it by. */
     private const val DEVICE_PREFS = "horus_relay"
     private const val KEY_DEVICE_ID = "device_id"
@@ -52,11 +69,45 @@ object RelayCredentials {
      */
     private const val RETRY_WHEN_CLOSED_MS = 15 * 60_000L
 
-    @Volatile
-    private var cached: String? = null
+    private fun relayDir(context: Context): File =
+        File(context.applicationContext.filesDir, "relay")
 
-    @Volatile
-    private var loaded = false
+    private fun keyFile(context: Context): File = File(relayDir(context), KEY_FILE)
+
+    private fun readText(file: File): String? = try {
+        if (file.isFile) file.readText().trim().takeIf { it.isNotEmpty() } else null
+    } catch (_: Throwable) {
+        null
+    }
+
+    /** Written through a temporary file, so a reader never sees half a key. */
+    private fun writeText(file: File, text: String) {
+        try {
+            file.parentFile?.mkdirs()
+            val tmp = File(file.parentFile, file.name + ".tmp")
+            tmp.writeText(text)
+            if (!tmp.renameTo(file)) {
+                file.writeText(text)
+                tmp.delete()
+            }
+        } catch (_: Throwable) {
+        }
+    }
+
+    /**
+     * Runs [block] with an exclusive lock held across processes, so two processes cannot enroll at
+     * the same time and replace each other's key. If the lock cannot be taken the block still runs:
+     * a relay call that fails is better than a button that does nothing.
+     */
+    private fun <T> withEnrollLock(context: Context, block: () -> T): T = try {
+        val file = File(relayDir(context), LOCK_FILE)
+        file.parentFile?.mkdirs()
+        FileChannel.open(file.toPath(), StandardOpenOption.CREATE, StandardOpenOption.WRITE).use { channel ->
+            channel.lock().use { block() }
+        }
+    } catch (_: Throwable) {
+        block()
+    }
 
     /** The compiled key, which every install of this build shares. */
     fun compiledKey(): String = try {
@@ -70,8 +121,13 @@ object RelayCredentials {
      * Android ID so a reinstall keeps the same device rather than registering a new one.
      */
     fun deviceId(context: Context): String {
+        val idFile = File(relayDir(context), ID_FILE)
+        readText(idFile)?.let { return it }
         val prefs = context.applicationContext.getSharedPreferences(DEVICE_PREFS, Context.MODE_PRIVATE)
-        prefs.getString(KEY_DEVICE_ID, null)?.takeIf { it.isNotBlank() }?.let { return it }
+        prefs.getString(KEY_DEVICE_ID, null)?.takeIf { it.isNotBlank() }?.let {
+            writeText(idFile, it)
+            return it
+        }
         val androidId = try {
             android.provider.Settings.Secure.getString(
                 context.contentResolver,
@@ -86,22 +142,32 @@ object RelayCredentials {
             UUID.randomUUID().toString()
         }
         prefs.edit().putString(KEY_DEVICE_ID, created).apply()
+        writeText(idFile, created)
         return created
     }
 
-    /** This install's own key, or null when it has not enrolled yet. */
+    /**
+     * This install's own key, or null when it has not enrolled yet.
+     *
+     * Read from the file every time: a cached value in one process goes stale the moment the other
+     * process enrolls, and that is exactly what made the report fail while enrollment succeeded.
+     */
     fun stored(context: Context): String? {
-        if (loaded) return cached
-        val value = try {
+        val fromFile = readText(keyFile(context))
+        if (fromFile != null) return fromFile
+        // A key saved by a build that still used preferences, carried over once.
+        val legacy = try {
             context.applicationContext
                 .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 .getString(KEY_STORED, null)
         } catch (_: Throwable) {
             null
         }
-        cached = value
-        loaded = true
-        return value
+        if (!legacy.isNullOrBlank()) {
+            writeText(keyFile(context), legacy)
+            return legacy
+        }
+        return null
     }
 
     /** What every relay call should send: the per-install key when there is one, else the compiled key. */
@@ -112,8 +178,10 @@ object RelayCredentials {
 
     /** Forgets this install's key, so the next call falls back to the compiled one. */
     fun clear(context: Context) {
-        cached = null
-        loaded = true
+        try {
+            keyFile(context).delete()
+        } catch (_: Throwable) {
+        }
         try {
             context.applicationContext
                 .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -126,8 +194,8 @@ object RelayCredentials {
     }
 
     private fun save(context: Context, key: String) {
-        cached = key
-        loaded = true
+        writeText(keyFile(context), key)
+        // Kept as a mirror only, for a build that reads preferences.
         try {
             context.applicationContext
                 .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -138,42 +206,36 @@ object RelayCredentials {
         }
     }
 
-    private fun blockedUntil(context: Context): Long = try {
-        context.applicationContext
-            .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getLong(KEY_ENROLL_BLOCKED_UNTIL, 0L)
-    } catch (_: Throwable) {
-        0L
-    }
+    private fun blockedUntil(context: Context): Long =
+        readText(File(relayDir(context), BLOCKED_FILE))?.toLongOrNull() ?: 0L
 
     private fun blockFor(context: Context, millis: Long) {
-        try {
-            context.applicationContext
-                .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .edit()
-                .putLong(KEY_ENROLL_BLOCKED_UNTIL, System.currentTimeMillis() + millis)
-                .apply()
-        } catch (_: Throwable) {
-        }
+        writeText(File(relayDir(context), BLOCKED_FILE), (System.currentTimeMillis() + millis).toString())
     }
 
     /**
      * Enrolls this install if it has no key of its own yet. Never throws, never blocks anything: a
      * failure just means the compiled key keeps being used.
      */
-    suspend fun enrollIfNeeded(context: Context): Boolean {
-        if (hasOwnKey(context)) return true
-        if (System.currentTimeMillis() < blockedUntil(context)) return false
-        return enroll(context)
+    suspend fun enrollIfNeeded(context: Context): Boolean = withContext(Dispatchers.IO) {
+        if (hasOwnKey(context)) return@withContext true
+        if (System.currentTimeMillis() < blockedUntil(context)) return@withContext false
+        withEnrollLock(context) {
+            // Another process may have enrolled while this one waited for the lock. Enrolling again
+            // would replace the key it just stored.
+            if (hasOwnKey(context)) true else enrollLocked(context)
+        }
     }
 
     /** Drops the stored key and enrolls again, for when the relay refuses it. */
-    suspend fun reenroll(context: Context): Boolean {
-        clear(context)
-        return enroll(context)
+    suspend fun reenroll(context: Context): Boolean = withContext(Dispatchers.IO) {
+        withEnrollLock(context) {
+            clear(context)
+            enrollLocked(context)
+        }
     }
 
-    private suspend fun enroll(context: Context): Boolean = withContext(Dispatchers.IO) {
+    private fun enrollLocked(context: Context): Boolean {
         val base = try {
             BuildConfig.RELAY_URL.trimEnd('/')
         } catch (_: Throwable) {
@@ -182,7 +244,7 @@ object RelayCredentials {
         val bearer = compiledKey()
         if (base.isEmpty() || bearer.isEmpty()) {
             EventLogger.log("RELAY", "enroll skipped: no relay url or compiled key")
-            return@withContext false
+            return false
         }
 
         val id = deviceId(context)
@@ -239,7 +301,7 @@ object RelayCredentials {
                         EventLogger.log("RELAY", PATH_ENROLL + " -> HTTP " + code)
                     }
                 }
-                return@withContext false
+                return false
             }
 
             val text = conn.inputStream.bufferedReader().use { it.readText() }
@@ -252,7 +314,7 @@ object RelayCredentials {
             if (key.isEmpty()) {
                 blockFor(context, RETRY_AFTER_FAILURE_MS)
                 EventLogger.log("RELAY", "enroll returned no key")
-                return@withContext false
+                return false
             }
             // The key belongs to the id that was asked for. A different id in the reply would mean
             // the relay answered about another device, and that key must not be stored.
@@ -260,7 +322,7 @@ object RelayCredentials {
             if (answeredFor.isNotEmpty() && answeredFor != id) {
                 blockFor(context, RETRY_AFTER_FAILURE_MS)
                 EventLogger.log("RELAY", "enroll answered for another device id, not stored")
-                return@withContext false
+                return false
             }
             save(context, key)
             EventLogger.log(

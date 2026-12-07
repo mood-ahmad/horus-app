@@ -161,11 +161,12 @@ object RelayHeartbeat {
             .put("deviceId", deviceId(context))
             .put("report", text)
         var result = postOnce(context, PATH_REPORT, payload)
+        var enrolled = false
         if (result.code == 401) {
             // The report route refuses the key compiled into the build on purpose: a report belongs
             // to one device, so only that device's own key is accepted. Enroll once, then retry the
             // same body.
-            val enrolled = try {
+            val justEnrolled = try {
                 kotlinx.coroutines.runBlocking {
                     if (RelayCredentials.hasOwnKey(context)) {
                         RelayCredentials.reenroll(context)
@@ -176,7 +177,8 @@ object RelayHeartbeat {
             } catch (_: Throwable) {
                 false
             }
-            if (!enrolled) {
+            enrolled = justEnrolled
+            if (!justEnrolled) {
                 return "not sent: this install has no key of its own yet, and the report route " +
                     "refuses the shared one. Enrollment happens with the heartbeat, so try again " +
                     "in a minute."
@@ -184,14 +186,29 @@ object RelayHeartbeat {
             result = postOnce(context, PATH_REPORT, payload)
         }
         if (result.code !in 200..299) {
-            return "not sent: HTTP " + result.code + " on " + PATH_REPORT +
-                (if (result.error.isBlank()) "" else " - " + result.error)
+            // The relay's own words, not a bare code: he reads this line out to me.
+            val reason = relayReason(result.error)
+            return "not sent" + (if (enrolled) " even after enrolling" else "") +
+                ": HTTP " + result.code + " on " + PATH_REPORT +
+                (if (reason.isBlank()) "" else " - " + reason) +
+                " (device " + deviceId(context).take(8) + ")"
         }
         val reply = result.reply ?: return "not sent: the reply was not JSON"
         return if (reply.optBoolean("ok")) {
             "sent: id=" + reply.optString("id", "?") + ", " + text.length + " characters"
         } else {
             "refused by the relay: " + reply.optString("error", "no reason given")
+        }
+    }
+
+    /** The relay's own error text, out of its JSON reply, or the reply itself when it is not JSON. */
+    private fun relayReason(body: String): String {
+        if (body.isBlank()) return ""
+        return try {
+            val error = JSONObject(body).optString("error", "")
+            if (error.isNotBlank()) error else body.trim().take(200)
+        } catch (_: Throwable) {
+            body.trim().take(200)
         }
     }
 

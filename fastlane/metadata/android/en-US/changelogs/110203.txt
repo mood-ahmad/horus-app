@@ -1,0 +1,3 @@
+The device key now lives in a file both processes read, so the app and the accessibility service stop enrolling over each other and replacing each other's key, which is what made the report upload fail while enrollment succeeded. Enrolling is serialized across processes and skipped when a key already exists.
+
+Send report now prints the relay's own error text, with the device id, so the failure can be read out in one line.
