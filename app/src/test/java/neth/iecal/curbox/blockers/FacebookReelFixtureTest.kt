@@ -316,7 +316,7 @@ class FacebookReelFixtureTest {
     fun aLiteReelChainIsCounted() {
         // Derived from Scrolless's published FacebookLiteDetectionTest, not captured: list, page,
         // non-clickable player container, player filling it.
-        val result = run(parseTree(fixtureText("facebook-lite-reel-scrolless-derived.txt")), lite)
+        val result = run(parseTree(fixtureText("facebook-lite-reel-scrolless-derived.txt")), lite = true)
         assertNotNull("the capture-backed Lite reel chain did not count a reel", result)
         assertTrue("the Lite path has to say so in its identity", result!!.startsWith("lite"))
     }
@@ -327,7 +327,7 @@ class FacebookReelFixtureTest {
         // screen height, so nothing may be counted.
         assertNull(
             "a Lite feed video was counted as a reel",
-            run(parseTree(fixtureText("facebook-lite-feed-scrolless-derived.txt")), lite)
+            run(parseTree(fixtureText("facebook-lite-feed-scrolless-derived.txt")), lite = true)
         )
     }
 
@@ -337,7 +337,7 @@ class FacebookReelFixtureTest {
         // separation the feed relies on. It must not count even though the player fills the page.
         val clickablePage = fixtureText("facebook-lite-reel-scrolless-derived.txt")
             .replace("ViewGroup [0,84][1080,2004]", "ViewGroup [0,84][1080,2004] click")
-        assertNull(run(parseTree(clickablePage), lite))
+        assertNull(run(parseTree(clickablePage), lite = true))
     }
 
     @Test
