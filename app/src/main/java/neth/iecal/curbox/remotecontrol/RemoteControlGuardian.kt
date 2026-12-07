@@ -158,6 +158,8 @@ object RemoteControlGuardian {
         val appContext =
             context.applicationContext
 
+        RelayNotifier.init(appContext)
+
         synchronized(guardianDispatchLock) {
             synchronized(guardianLock) {
                 if (job?.isActive == true) {
@@ -2466,9 +2468,7 @@ object RemoteControlGuardian {
     private suspend fun sendAlertEmail() {
         try {
             val success =
-                EmailSender.sendAlert(
-                    deviceName =
-                        DeviceIdentity.getName(),
+                RelayNotifier.sendAlert(
                     reason =
                         "Remote-control engine failed to recover after " +
                             "$MAX_REPAIR_ATTEMPTS attempts"
@@ -2566,9 +2566,7 @@ object RemoteControlGuardian {
     private suspend fun sendCloudflareAlertEmail() {
         try {
             val success =
-                EmailSender.sendAlert(
-                    deviceName =
-                        DeviceIdentity.getName(),
+                RelayNotifier.sendAlert(
                     reason =
                         "Cloudflare public tunnel failed to recover " +
                             "after $MAX_REPAIR_ATTEMPTS attempts " +

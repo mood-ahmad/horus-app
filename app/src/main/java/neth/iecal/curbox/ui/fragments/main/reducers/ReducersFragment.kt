@@ -146,18 +146,18 @@ class ReducersFragment : Fragment() {
                     neth.iecal.curbox.remotecontrol.RemovalRequestRelay
                         .send(deviceId, requestId)
                 } catch (t: Throwable) {
-                    neth.iecal.curbox.remotecontrol.RemovalRequestRelay.Result
+                    neth.iecal.curbox.remotecontrol.RelayNotifier.Result
                         .Failed(t.javaClass.simpleName)
                 }
                 when (result) {
-                    is neth.iecal.curbox.remotecontrol.RemovalRequestRelay.Result.Sent -> {
+                    is neth.iecal.curbox.remotecontrol.RelayNotifier.Result.Sent -> {
                         android.widget.Toast.makeText(
                             appContext,
                             R.string.removal_request_sent,
                             android.widget.Toast.LENGTH_LONG
                         ).show()
                     }
-                    is neth.iecal.curbox.remotecontrol.RemovalRequestRelay.Result.Failed -> {
+                    is neth.iecal.curbox.remotecontrol.RelayNotifier.Result.Failed -> {
                         // Say what actually went wrong, and hand him the request so it is never lost.
                         showRemovalRequestBlock(block, result.reason)
                     }
