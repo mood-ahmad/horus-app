@@ -106,6 +106,8 @@
     <string name="engine_btn_signaling_log">Registro di Signaling</string>
     <string name="engine_btn_launch_log">Registro di avvio</string>
     <string name="engine_btn_email_log">Registro email</string>
+    <string name="engine_btn_live_updates">Aggiornamenti live</string>
+    <string name="engine_btn_send_report">Invia rapporto</string>
     <string name="engine_output_label">Output</string>
     <string name="engine_btn_copy">Copia</string>
     <string name="engine_btn_clear">Cancella</string>
