@@ -47,6 +47,12 @@ object ReelLiveUpdate {
     // which a LOW channel does not get, so this is a fresh channel at DEFAULT rather than an update
     // that could not take effect.
     const val CHANNEL_ID = "reel_live_update_v2"
+
+    /** The permission a promoted notification needs, API 36. */
+    private const val POST_PROMOTED_PERMISSION = "android.permission.POST_PROMOTED_NOTIFICATIONS"
+
+    /** Notification.FLAG_PROMOTED_ONGOING, which the system sets and the app never does. */
+    private const val FLAG_PROMOTED_ONGOING = 0x00000100
     const val NOTIFICATION_ID = 47201
     private const val CONTENT_INTENT_REQUEST = 47202
 
@@ -430,6 +436,116 @@ object ReelLiveUpdate {
         }
     } catch (t: Throwable) {
         "unknown (" + t.javaClass.simpleName + ")"
+    }
+
+    /**
+     * One screen that says why the counter is or is not a Live update: every condition the platform
+     * documents, each PASS or FAIL with the value that decided it, and a verdict at the top.
+     *
+     * The verdict is the platform's, not ours: a notification counts as promoted only when the
+     * system set FLAG_PROMOTED_ONGOING on the one we actually posted.
+     */
+    fun promotionReport(context: Context): String {
+        val lines = ArrayList<String>()
+        var firstFailure: String? = null
+
+        fun line(name: String, ok: Boolean, value: String) {
+            lines.add((if (ok) "PASS " else "FAIL ") + name + " - " + value)
+            if (!ok && firstFailure == null) firstFailure = name
+        }
+
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val api36 = Build.VERSION.SDK_INT >= API_36
+
+        // 1. The permission this feature needs, in our own package.
+        val declared = try {
+            val info = context.packageManager.getPackageInfo(
+                context.packageName,
+                android.content.pm.PackageManager.GET_PERMISSIONS
+            )
+            info.requestedPermissions?.contains(POST_PROMOTED_PERMISSION) == true
+        } catch (_: Throwable) {
+            false
+        }
+        line("POST_PROMOTED_NOTIFICATIONS declared", declared, POST_PROMOTED_PERMISSION)
+
+        // 2. The ordinary notification permission, which is a runtime grant.
+        val granted = nm.areNotificationsEnabled()
+        line("POST_NOTIFICATIONS granted", granted, granted.toString())
+
+        // 3. Whether the user allowed Live updates for this app.
+        val canPost = canPostPromoted(context)
+        line("canPostPromotedNotifications", canPost == "true", canPost)
+
+        // 4 to 10. The characteristics of the notification we would post.
+        val built = try {
+            buildProbe(context, 0)
+        } catch (t: Throwable) {
+            null
+        }
+        if (built == null) {
+            line("notification built", false, "could not build it")
+        } else {
+            val template = built.extras?.getString(Notification.EXTRA_TEMPLATE) ?: "none"
+            val supported = template.contains("BigTextStyle") ||
+                template.contains("CallStyle") ||
+                template.contains("ProgressStyle") ||
+                template.contains("MetricStyle") ||
+                template == "android.app.Notification$BigTextStyle" ||
+                template.isEmpty()
+            line("style supported", supported, template)
+
+            val ongoing = built.flags and Notification.FLAG_ONGOING_EVENT != 0
+            line("ongoing", ongoing, "flags=0x" + Integer.toHexString(built.flags))
+
+            val title = built.extras?.getCharSequence(Notification.EXTRA_TITLE)
+            line("content title", !title.isNullOrBlank(), title?.toString() ?: "none")
+
+            val custom = built.contentView != null || built.bigContentView != null
+            line("custom content view", !custom, custom.toString())
+
+            val summary = built.flags and Notification.FLAG_GROUP_SUMMARY != 0
+            line("group summary", !summary, summary.toString())
+
+            val colorized = built.extras?.getBoolean(Notification.EXTRA_COLORIZED) == true
+            line("colorized", !colorized, colorized.toString())
+        }
+
+        // 10. The channel, whose importance cannot change once it exists on a phone.
+        val channel = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            nm.getNotificationChannel(CHANNEL_ID)
+        } else {
+            null
+        }
+        val importance = channel?.importance
+        val importanceOk = importance != null && importance != NotificationManager.IMPORTANCE_MIN
+        line("channel importance", importanceOk, CHANNEL_ID + " importance=" + (importance ?: "none"))
+
+        // 11. The platform's own verdict on the characteristics.
+        val characteristics = platformEligibility(context, 0)
+        line("hasPromotableCharacteristics", characteristics == "true", characteristics)
+
+        // 12. What the system did with the notification we actually posted.
+        val posted = try {
+            nm.activeNotifications.firstOrNull { it.id == NOTIFICATION_ID }
+        } catch (_: Throwable) {
+            null
+        }
+        val promoted = posted != null && posted.notification.flags and FLAG_PROMOTED_ONGOING != 0
+        line(
+            "posted notification promoted",
+            promoted,
+            if (posted == null) "not posted right now" else "flags=0x" + Integer.toHexString(posted.notification.flags)
+        )
+
+        val verdict = if (promoted) {
+            "VERDICT: PROMOTED"
+        } else if (!api36) {
+            "VERDICT: NOT PROMOTED - this device is below API 36"
+        } else {
+            "VERDICT: NOT PROMOTED - first failing condition: " + (firstFailure ?: "none, so the platform refused it on a condition it does not expose")
+        }
+        return verdict + "\n\n" + lines.joinToString("\n")
     }
 
     /** Notification.hasPromotableCharacteristics(), API 36. */

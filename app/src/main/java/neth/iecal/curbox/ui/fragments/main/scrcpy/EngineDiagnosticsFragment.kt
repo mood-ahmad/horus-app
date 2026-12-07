@@ -368,8 +368,8 @@ class EngineDiagnosticsFragment : Fragment() {
 
                     echo ""
                     echo "=== LIVE UPDATE CHECK ==="
-                    echo "canPostPromotedNotifications: ${neth.iecal.curbox.trackers.ReelLiveUpdate.canPostPromoted(requireContext())}"
-                    echo "hasPromotableCharacteristics: ${neth.iecal.curbox.trackers.ReelLiveUpdate.platformEligibility(requireContext(), 0)}"
+                    echo "${neth.iecal.curbox.trackers.ReelLiveUpdate.promotionReport(requireContext())}"
+                    echo ""
                     echo "channel:"
                     dumpsys notification --noredact 2>&1 | grep -i -A10 "reel_live_update_v2" | grep -iE "id=|importance|name=" | head -8
                     echo ""
