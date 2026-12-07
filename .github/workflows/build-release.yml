@@ -434,3 +434,68 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: ./gradlew :app:connectedOssDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=neth.iecal.curbox.OverlayLatchTest --stacktrace
+
+  # The same suite on four Android versions, because a rule that holds on API 34 says nothing about
+  # API 26. It proves this app's behaviour on those versions and nothing about the third-party apps,
+  # which cannot run on an emulator at all. Separate job, continue-on-error, so a slow emulator can
+  # never block a build and a red emulator can never hide a red build.
+  device-matrix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: [26, 29, 33, 35]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4.2.1
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools build-tools;35.0.0 emulator'
+
+      - name: Give permission to executable
+        run: chmod +x gradlew
+
+      - name: Download the signing key
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.BINARIES_TOKEN }}
+          BINARIES_REPOSITORY: mood-ahmad/curbox-scrcpy-binaries
+          SCRCPY_RELEASE_TAG: binaries-v046
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/release-signing
+          gh release download "$SCRCPY_RELEASE_TAG" \
+            --repo "$BINARIES_REPOSITORY" \
+            --pattern "curbox-release.jks" \
+            --dir /tmp/release-signing
+          test -s /tmp/release-signing/curbox-release.jks
+          cp /tmp/release-signing/curbox-release.jks app/curbox-release.jks
+          echo "PASS: signing key present"
+
+      - name: Run the instrumentation suite on this Android version
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api-level }}
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: ./gradlew :app:connectedOssDebugAndroidTest --stacktrace
