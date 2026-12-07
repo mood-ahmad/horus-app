@@ -27,7 +27,7 @@ import org.junit.Test
  * What this does not prove: that Facebook still puts the shorts marker on screen in a build we have
  * not seen. It proves the detector reads the screen he actually has.
  */
-private class FakeNode(
+internal class FakeNode(
     val className: String,
     val id: String?,
     val desc: String?,
@@ -131,7 +131,7 @@ private class FakeNode(
 }
 
 /** The runtime's selector vocabulary, over the fixture instead of a live tree. */
-private fun select(start: FakeNode, named: Map<String, Any?>): List<FakeNode> {
+internal fun select(start: FakeNode, named: Map<String, Any?>): List<FakeNode> {
     val checks: List<(FakeNode) -> Boolean> = named.map { (key, value) ->
         val s = Values.stringify(value)
         when (key) {
@@ -158,7 +158,7 @@ private fun select(start: FakeNode, named: Map<String, Any?>): List<FakeNode> {
 }
 
 /** The script runtime's host bridge, with the fixture tree behind it. */
-private class FixtureApi(
+internal class FixtureApi(
     private val root: FakeNode,
     private val budget: Budget,
     private val packageName: String = "com.facebook.katana"
