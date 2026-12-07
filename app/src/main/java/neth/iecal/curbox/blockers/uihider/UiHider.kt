@@ -3,9 +3,9 @@ package neth.iecal.curbox.blockers.uihider
 import android.annotation.SuppressLint
 import android.content.BroadcastReceiver
 import android.content.Context
-import android.content.Context.RECEIVER_EXPORTED
 import android.content.Intent
 import android.content.IntentFilter
+import androidx.core.content.ContextCompat
 import android.os.Build
 import android.os.SystemClock
 import android.util.Log
@@ -98,7 +98,7 @@ class UiHider : BaseBlocker() {
     fun setupReceivers() {
         val filter = IntentFilter(INTENT_ACTION_REFRESH_UI_HIDER)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            service.registerReceiver(refreshReceiver, filter, RECEIVER_NOT_EXPORTED)
+            service.registerReceiver(refreshReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
         } else {
             service.registerReceiver(refreshReceiver, filter)
         }
