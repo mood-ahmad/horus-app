@@ -1,8 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The short-video pagers of known apps, as the accessibility service sees them. On these one
+<!--
+     Ported from DetoxDroid, https://github.com/flxapps/DetoxDroid, Copyright flxapps.
+     DetoxDroid is licensed under the GNU General Public License v3.0, which is the licence of this
+     app as well. Adapted for this app: the table was cut down to the apps this counter watches, the
+     element and attribute names are this app's own, and the reading of the entry was changed to
+     match the scrolled view and then its nearest ancestors. The entries themselves are DetoxDroid's.
+
+     The short-video pagers of known apps, as the accessibility service sees them. On these one
      swipe is one video, and a swipe every ten seconds never looks like fast scrolling, so the
      counter goes by the pager's own position (or by forward swipes where it reports none) instead
-     of by the page's text. Ported from DetoxDroid's table, GPL-3.
+     of by the page's text.
 
      An id that starts with "id/" belongs to the app's own package. It is matched against the
      scrolled view and, where that one has no id of its own, against its nearest ancestors: a
