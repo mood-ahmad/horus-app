@@ -375,11 +375,11 @@ class ReelAppConfig {
                     if indexOf(lower(id), "video_view") < 0 { continue }
                     if node.w < screen.width * 0.9 { continue }
                     if node.h < screen.height * 0.7 { continue }
-                    page = node.parent
+                    page = node.parent()
                     if page == null { continue }
                     if page.clickable { continue }
                     if page.h < screen.height * 0.7 { continue }
-                    list = page.parent
+                    list = page.parent()
                     if list == null { continue }
                     if not list.scrollable { continue }
                     if list.h < screen.height * 0.8 { continue }
