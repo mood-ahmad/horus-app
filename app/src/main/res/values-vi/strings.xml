@@ -1794,4 +1794,102 @@
     <plurals name="scheduled_notifications_ping_body">
         <item quantity="other">%d thông báo đã chờ đến giờ này.</item>
     </plurals>
+    <!-- Advanced analytics: the numbers behind the usage screen. -->
+    <string name="analytics_active_days">Ngày đã dùng</string>
+    <string name="analytics_app_opens">Lần mở ứng dụng</string>
+    <string name="analytics_apps_used">Ứng dụng đã dùng</string>
+    <string name="analytics_average_visit">Lượt truy cập trung bình</string>
+    <string name="analytics_busiest_around">Bận rộn nhất khoảng %1$s</string>
+    <string name="analytics_busiest_day">Ngày bận rộn nhất</string>
+    <string name="analytics_category_other">Khác</string>
+    <string name="analytics_change">So với trước</string>
+    <string name="analytics_change_detail">So với %1$d ngày trước đó</string>
+    <string name="analytics_change_down">Giảm %1$s</string>
+    <string name="analytics_change_none">Không có dữ liệu trước</string>
+    <string name="analytics_change_up">Tăng %1$s</string>
+    <string name="analytics_daily_average">Trung bình mỗi ngày</string>
+    <string name="analytics_day_selected">%1$s: %2$s</string>
+    <string name="analytics_days_hint">Chạm vào cột để xem ngày đó. Đường đứt là mức trung bình mỗi ngày.</string>
+    <string name="analytics_days_of">%1$d trên %2$d</string>
+    <string name="analytics_detail_separator"> · </string>
+    <string name="analytics_each_visit">Khoảng %1$s mỗi lượt</string>
+    <string name="analytics_focus_ended_early">Kết thúc sớm</string>
+    <string name="analytics_focus_finished">Hoàn thành</string>
+    <string name="analytics_focus_sessions">Phiên tập trung</string>
+    <string name="analytics_focus_time">Thời gian tập trung</string>
+    <string name="analytics_hour_selected">%1$s: tổng %2$s, khoảng %3$s mỗi ngày</string>
+    <string name="analytics_hours_hint">Tổng thời gian theo từng giờ trong ngày. Chạm vào cột để xem chi tiết.</string>
+    <string name="analytics_longest_day">Nhiều nhất vào %1$s với %2$s</string>
+    <string name="analytics_mindful_pauses">Dừng có ý thức</string>
+    <string name="analytics_no_intents">Không có lần dừng có ý thức nào trong khoảng này.</string>
+    <string name="analytics_no_reels">Không có video ngắn nào được ghi trong khoảng này.</string>
+    <string name="analytics_no_websites">Không có trang web nào được ghi trong khoảng này.</string>
+    <string name="analytics_none">Không có</string>
+    <string name="analytics_part_afternoon">Chiều, 12 đến 18 giờ</string>
+    <string name="analytics_part_evening">Tối, 18 giờ đến nửa đêm</string>
+    <string name="analytics_part_morning">Sáng, 6 đến 12 giờ</string>
+    <string name="analytics_part_night">Đêm, nửa đêm đến 6 giờ</string>
+    <string name="analytics_peak_hour">Giờ cao nhất</string>
+    <string name="analytics_per_day">%1$s mỗi ngày</string>
+    <string name="analytics_percent">%1$d%%</string>
+    <string name="analytics_quietest_day">Ngày yên nhất</string>
+    <string name="analytics_range_label">%1$s đến %2$s</string>
+    <string name="analytics_reels_average">Thời gian mỗi video</string>
+    <string name="analytics_reels_time">Thời gian xem</string>
+    <string name="analytics_reels_watched">Video đã xem</string>
+    <string name="analytics_seconds">%1$d giây</string>
+    <string name="analytics_share_of_browsing">%1$d%% lượt duyệt</string>
+    <string name="analytics_share_of_time">%1$d%% thời gian của bạn</string>
+    <string name="analytics_show_all_apps">Hiện tất cả ứng dụng</string>
+    <string name="analytics_show_fewer_apps">Hiện ít ứng dụng hơn</string>
+    <string name="analytics_summary_night">%1$s thời gian của bạn diễn ra từ nửa đêm đến 6 giờ sáng.</string>
+    <string name="analytics_summary_peak">Bạn dùng điện thoại nhiều nhất khoảng %1$s.</string>
+    <string name="analytics_summary_top_three">3 ứng dụng hàng đầu chiếm %1$d%% thời gian của bạn.</string>
+    <string name="analytics_summary_total">Bạn đã dành %1$s trên điện thoại. Tức khoảng %2$s mỗi ngày, hay %3$d%% mỗi ngày.</string>
+    <string name="analytics_summary_weekend_less">Vào cuối tuần bạn dùng ít hơn %1$s mỗi ngày so với ngày thường.</string>
+    <string name="analytics_summary_weekend_more">Vào cuối tuần bạn dùng nhiều hơn %1$s mỗi ngày so với ngày thường.</string>
+    <string name="analytics_time_unlocked">Thời gian sau khi mở khóa</string>
+    <string name="analytics_total_time">Tổng thời gian màn hình</string>
+    <string name="analytics_trend_down">Giảm %1$s so với trước</string>
+    <string name="analytics_trend_new">Chưa dùng trước đây</string>
+    <string name="analytics_trend_up">Tăng %1$s so với trước</string>
+    <string name="analytics_under_minute">Dưới 1 phút</string>
+    <string name="analytics_used_on_days">Dùng %1$d trong %2$d ngày</string>
+    <string name="analytics_visited_on_days">Truy cập %1$d trong %2$d ngày</string>
+    <string name="analytics_week_hint">Mỗi ô là một giờ. Ô đậm hơn nghĩa là nhiều thời gian hơn. Chạm để xem chi tiết.</string>
+    <string name="analytics_week_selected">%1$s khoảng %2$s: trung bình khoảng %3$s</string>
+    <string name="analytics_weekday_average">Trung bình ngày thường</string>
+    <string name="analytics_weekend_average">Trung bình cuối tuần</string>
+    <plurals name="analytics_apps_count">
+        <item quantity="other">%d ứng dụng</item>
+    </plurals>
+    <plurals name="analytics_opens">
+        <item quantity="other">Mở %d lần</item>
+    </plurals>
+    <plurals name="analytics_pauses_count">
+        <item quantity="other">%d lần dừng</item>
+    </plurals>
+    <plurals name="analytics_videos_count">
+        <item quantity="other">%d video</item>
+    </plurals>
+    <!-- Advanced analytics: the card that opens the screen. -->
+    <string name="advanced_analytics">Phân tích nâng cao</string>
+    <string name="advanced_analytics_desc">Những con số phía sau việc dùng máy, theo ngày, giờ và ứng dụng.</string>
+    <!-- Advanced analytics: the screen's own labels. -->
+    <string name="analytics_empty_desc">Dùng điện thoại một lúc rồi quay lại. Các mẫu sử dụng sẽ hiện ở đây.</string>
+    <string name="analytics_empty_title">Chưa có gì để hiển thị</string>
+    <string name="analytics_footer">Những con số này đến từ việc sử dụng được ghi trên điện thoại này.</string>
+    <string name="analytics_range_14">14 ngày</string>
+    <string name="analytics_range_30">30 ngày</string>
+    <string name="analytics_range_7">7 ngày</string>
+    <string name="analytics_range_90">90 ngày</string>
+    <string name="analytics_section_apps">Tất cả ứng dụng</string>
+    <string name="analytics_section_categories">Loại ứng dụng</string>
+    <string name="analytics_section_days">Từng ngày</string>
+    <string name="analytics_section_focus">Tập trung và nghỉ có ý thức</string>
+    <string name="analytics_section_hours">Từng giờ</string>
+    <string name="analytics_section_overview">Tổng quan</string>
+    <string name="analytics_section_reels">Video ngắn</string>
+    <string name="analytics_section_websites">Trang web</string>
+    <string name="analytics_section_week">Tuần của bạn</string>
 </resources>

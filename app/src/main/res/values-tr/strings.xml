@@ -1069,4 +1069,106 @@
         <item quantity="one">%d bildirim bu saati bekledi.</item>
         <item quantity="other">%d bildirim bu saati bekledi.</item>
     </plurals>
+    <!-- Advanced analytics: the numbers behind the usage screen. -->
+    <string name="analytics_active_days">Kullanılan günler</string>
+    <string name="analytics_app_opens">Uygulama açılışları</string>
+    <string name="analytics_apps_used">Kullanılan uygulamalar</string>
+    <string name="analytics_average_visit">Ortalama ziyaret</string>
+    <string name="analytics_busiest_around">En yoğun %1$s civarı</string>
+    <string name="analytics_busiest_day">En yoğun gün</string>
+    <string name="analytics_category_other">Diğer</string>
+    <string name="analytics_change">Öncekine göre</string>
+    <string name="analytics_change_detail">Önceki %1$d güne göre</string>
+    <string name="analytics_change_down">%1$s azaldı</string>
+    <string name="analytics_change_none">Önceki veri yok</string>
+    <string name="analytics_change_up">%1$s arttı</string>
+    <string name="analytics_daily_average">Günlük ortalama</string>
+    <string name="analytics_day_selected">%1$s: %2$s</string>
+    <string name="analytics_days_hint">O günü görmek için bir çubuğa dokun. Kesikli çizgi günlük ortalaman.</string>
+    <string name="analytics_days_of">%1$d / %2$d</string>
+    <string name="analytics_detail_separator"> · </string>
+    <string name="analytics_each_visit">Ziyaret başına yaklaşık %1$s</string>
+    <string name="analytics_focus_ended_early">Erken bitti</string>
+    <string name="analytics_focus_finished">Tamamlandı</string>
+    <string name="analytics_focus_sessions">Odak oturumları</string>
+    <string name="analytics_focus_time">Odakta geçen süre</string>
+    <string name="analytics_hour_selected">%1$s: toplam %2$s, günde yaklaşık %3$s</string>
+    <string name="analytics_hours_hint">Günün her saatindeki toplam süre. Ayrıntı için bir çubuğa dokun.</string>
+    <string name="analytics_longest_day">En çok %1$s günü, %2$s</string>
+    <string name="analytics_mindful_pauses">Bilinçli molalar</string>
+    <string name="analytics_no_intents">Bu aralıkta bilinçli mola yok.</string>
+    <string name="analytics_no_reels">Bu aralıkta kısa video kaydedilmedi.</string>
+    <string name="analytics_no_websites">Bu aralıkta site kaydedilmedi.</string>
+    <string name="analytics_none">Yok</string>
+    <string name="analytics_part_afternoon">Öğleden sonra, 12–18</string>
+    <string name="analytics_part_evening">Akşam, 18–24</string>
+    <string name="analytics_part_morning">Sabah, 06–12</string>
+    <string name="analytics_part_night">Gece, 00–06</string>
+    <string name="analytics_peak_hour">En yoğun saat</string>
+    <string name="analytics_per_day">Günde %1$s</string>
+    <string name="analytics_percent">%1$d%%</string>
+    <string name="analytics_quietest_day">En sakin gün</string>
+    <string name="analytics_range_label">%1$s – %2$s</string>
+    <string name="analytics_reels_average">Video başına süre</string>
+    <string name="analytics_reels_time">İzleme süresi</string>
+    <string name="analytics_reels_watched">İzlenen videolar</string>
+    <string name="analytics_seconds">%1$d sn</string>
+    <string name="analytics_share_of_browsing">Gezinmenin %1$d%%'si</string>
+    <string name="analytics_share_of_time">Zamanının %1$d%%'si</string>
+    <string name="analytics_show_all_apps">Tüm uygulamaları göster</string>
+    <string name="analytics_show_fewer_apps">Daha az uygulama göster</string>
+    <string name="analytics_summary_night">Zamanının %1$s kadarı gece 00–06 arasında geçti.</string>
+    <string name="analytics_summary_peak">Telefonunu en çok %1$s civarında kullanıyorsun.</string>
+    <string name="analytics_summary_top_three">En çok kullandığın 3 uygulama zamanının %1$d%%'sini alıyor.</string>
+    <string name="analytics_summary_total">Telefonda %1$s geçirdin. Bu günde yaklaşık %2$s, yani her günün %3$d%%'si.</string>
+    <string name="analytics_summary_weekend_less">Hafta sonları hafta içine göre günde %1$s daha az kullanıyorsun.</string>
+    <string name="analytics_summary_weekend_more">Hafta sonları hafta içine göre günde %1$s daha fazla kullanıyorsun.</string>
+    <string name="analytics_time_unlocked">Kilit açıldıktan sonraki süre</string>
+    <string name="analytics_total_time">Toplam ekran süresi</string>
+    <string name="analytics_trend_down">Öncekine göre %1$s az</string>
+    <string name="analytics_trend_new">Daha önce kullanılmadı</string>
+    <string name="analytics_trend_up">Öncekine göre %1$s fazla</string>
+    <string name="analytics_under_minute">1 dakikadan az</string>
+    <string name="analytics_used_on_days">%2$d günün %1$d gününde kullanıldı</string>
+    <string name="analytics_visited_on_days">%2$d günün %1$d gününde ziyaret edildi</string>
+    <string name="analytics_week_hint">Her kare bir saat. Koyu kareler daha çok zaman demek. Ayrıntı için dokun.</string>
+    <string name="analytics_week_selected">%1$s %2$s civarı: ortalama yaklaşık %3$s</string>
+    <string name="analytics_weekday_average">Hafta içi ortalaması</string>
+    <string name="analytics_weekend_average">Hafta sonu ortalaması</string>
+    <plurals name="analytics_apps_count">
+        <item quantity="one">%d uygulama</item>
+        <item quantity="other">%d uygulama</item>
+    </plurals>
+    <plurals name="analytics_opens">
+        <item quantity="one">%d kez açıldı</item>
+        <item quantity="other">%d kez açıldı</item>
+    </plurals>
+    <plurals name="analytics_pauses_count">
+        <item quantity="one">%d mola</item>
+        <item quantity="other">%d mola</item>
+    </plurals>
+    <plurals name="analytics_videos_count">
+        <item quantity="one">%d video</item>
+        <item quantity="other">%d video</item>
+    </plurals>
+    <!-- Advanced analytics: the card that opens the screen. -->
+    <string name="advanced_analytics">Gelişmiş analiz</string>
+    <string name="advanced_analytics_desc">Kullanımının arkasındaki sayılar: gün, saat ve uygulama bazında.</string>
+    <!-- Advanced analytics: the screen's own labels. -->
+    <string name="analytics_empty_desc">Telefonunu bir süre kullan ve geri dön. Kalıpların burada görünecek.</string>
+    <string name="analytics_empty_title">Henüz gösterilecek bir şey yok</string>
+    <string name="analytics_footer">Bu sayılar bu telefonda kaydedilen kullanımdan gelir.</string>
+    <string name="analytics_range_14">14 gün</string>
+    <string name="analytics_range_30">30 gün</string>
+    <string name="analytics_range_7">7 gün</string>
+    <string name="analytics_range_90">90 gün</string>
+    <string name="analytics_section_apps">Tüm uygulamalar</string>
+    <string name="analytics_section_categories">Uygulama türleri</string>
+    <string name="analytics_section_days">Gün gün</string>
+    <string name="analytics_section_focus">Odak ve bilinçli molalar</string>
+    <string name="analytics_section_hours">Saat saat</string>
+    <string name="analytics_section_overview">Bir bakışta</string>
+    <string name="analytics_section_reels">Kısa videolar</string>
+    <string name="analytics_section_websites">Web siteleri</string>
+    <string name="analytics_section_week">Haftan</string>
 </resources>
