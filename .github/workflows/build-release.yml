@@ -369,3 +369,71 @@ jobs:
             ${{ steps.apk.outputs.path }}
             /tmp/gate-summary.txt
           if-no-files-found: error
+
+  # The overlay crash was a process death, not a screen failing, so a green build is not proof of
+  # anything on its own. This job runs one instrumentation test class on an emulator and proves the
+  # two halves of the argument on a real Android runtime: that addView from a worker thread fails with
+  # the Looper error the phone reported, and that the main-thread hop puts the work on the main looper.
+  # It is a separate job on purpose: a slow or flaky emulator can never block the build above, and
+  # continue-on-error keeps a red emulator from hiding a red build.
+  overlay-threading-proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    continue-on-error: true
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4.2.1
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools build-tools;35.0.0 emulator'
+
+      - name: Give permission to executable
+        run: chmod +x gradlew
+
+      # The debug build type is signed with the stable key, and the key lives in the private
+      # binaries repository, so the test build needs it the same way the release build does.
+      - name: Download the signing key
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.BINARIES_TOKEN }}
+          BINARIES_REPOSITORY: mood-ahmad/curbox-scrcpy-binaries
+          SCRCPY_RELEASE_TAG: binaries-v046
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/release-signing
+          gh release download "$SCRCPY_RELEASE_TAG" \
+            --repo "$BINARIES_REPOSITORY" \
+            --pattern "curbox-release.jks" \
+            --dir /tmp/release-signing
+          test -s /tmp/release-signing/curbox-release.jks
+          cp /tmp/release-signing/curbox-release.jks app/curbox-release.jks
+          echo "PASS: signing key present"
+
+      - name: Run the overlay threading proof on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            ./gradlew :app:connectedOssDebugAndroidTest \
+              -Pandroid.testInstrumentationRunnerArguments.class=neth.iecal.curbox.OverlayThreadingTest \
+              --stacktrace
