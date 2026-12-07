@@ -65,9 +65,12 @@ that app has been seen here, so the rule is a guess about what it draws.
     0.80 child. The safe window is empty. What decides is structure: the player must fill the nearest
     scrolling container above it, never the first or the outermost one; an intermediate container must
     sit between that list and the player and hug the player's bounds; and no tappable node may sit
-    between the player and its list. The fraction survives only as a floor at 0.8, so a thumbnail
-    cannot pass: the highest non-reel we hold fills its list at 0.711 and the lowest reel at 0.848
-    (ReelAppConfig.structuralScript). Every fraction here is the player against its NEAREST scrolling
+    between the player and its list. The fraction is the fifth and last condition and a backstop,
+    not the decision: a floor at 0.8 that stops a thumbnail passing. It sits in a gap only 0.137 wide,
+    between the highest non-reel we hold at 0.711 and the lowest real reel at 0.848, and it is the one
+    condition of the five that could be wrong on a phone we have not seen. A device outside that band
+    is misjudged, and the not-firing counter in item 12 is what would reveal it
+    (ReelAppConfig.structuralScript, line 359). Every fraction here is the player against its NEAREST scrolling
     container, and the denominator is part of the number: against the outermost list his own reel
     measures 1.000 instead of 0.848, and the TikTok home player measures 0.940 of the screen and 1.000
     of the content area above the bottom bar, six points apart on the same tree. Measured, nearest
@@ -164,6 +167,9 @@ The verdict per tree, with the condition that decided it:
 - facebook-lite-profile-video (DERIVED): refused by the floor at 0.287.
 - instagram-home-feed (REAL-THIRD-PARTY): refused, no node that fills a container that hugs it without
   a filling child of its own: the tab pager's page is a full-size wrapper.
+- the fold's feed video that fills its whole list (DERIVED, the case another project refuses because
+  size alone would match it): refused by the tappable row, not by the fraction. StructuralRuleTest holds
+  it as its own case.
 - tiktok-home-feed, tiktok-dm-video (CONVERTED-INCOMPLETE): no player found, because there is no class
   to find a scrolling container with. UNPROVEN, not refused.
 - tiktok-comments, tiktok-inbox (CONVERTED-INCOMPLETE): no player found, which is the right answer for
@@ -183,7 +189,10 @@ Known risks, in the words they deserve:
 - A reel's own item may be tappable on some apps. Tapping a feed reel pauses it, so its wrapper can be
   clickable, and the tappable-wrapper condition would then refuse it. In the one reel tree that carries
   a wrapper the marker is longclick, not click, so the condition holds there; this is unverified
-  elsewhere and errs toward not counting.
+  elsewhere and errs toward not counting. This is the sharpest of the unknowns, because it would break
+  the apps that work today rather than the ones that never matched. There is no way to test it without
+  a phone: the tree that would settle it is a capture of a reel opened from the feed on a phone where
+  the item is tappable, and we have none.
 - Facebook Lite's "More videos" list fills its list at 1.000 and is refused only by the missing
   intermediate container, so the margin there is one view group deep.
 - TikTok For You is UNPROVEN as a shape rule, because the only TikTok trees carry no class. It is not a
@@ -193,6 +202,17 @@ Known risks, in the words they deserve:
 - Instagram Reels is a rule with no witness. Nine projects were checked and none has committed a Reels
   tree. What backs the Instagram path is another project's tested ids at sdk 28, 35 and 37, not a tree,
   and it is documented as an inference rather than a proof.
+
+Five things stay unknown, in those words: TikTok as a shape rule, Snapchat Spotlight, Instagram Reels,
+and stories and direct messages against real captures, and whether a real feed reel's own wrapper is
+tappable, which would make the wrapper condition refuse it.
+
+One fixture was corrected, not fitted. `facebook-lite-reel.txt` had the page and the player with nothing
+between them. The published capture it is derived from builds `list > page > player container > player`
+with the container at 0.8 hugging the player: duartebarbosadev/Scrolless at commit d5d74f21,
+`core/domain/src/test/kotlin/com/scrolless/app/core/domain/model/FacebookLiteDetectionTest.kt`, line 63,
+`container(2, 1, 0.8f)` under `list(0.88f)` and `container(1, 0, 0.88f)`. The fixture was missing a node
+the source has, so it was misrepresenting the tree and the node is now there.
 
 The reference case is his own reel: one RecyclerView [51,93][1023,2091] with eight visible children, six
 at exactly the list's bounds, one at 0.865 and one at 0.162. It is the only real reel signature we hold,
