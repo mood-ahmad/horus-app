@@ -11,6 +11,8 @@ import android.provider.Settings
 import neth.iecal.curbox.R
 import android.app.Activity
 import android.net.Uri
+import android.os.Bundle
+import android.util.Log
 
 /**
  * The counter on the system's own surface: an ongoing notification that asks to be promoted, which
@@ -41,6 +43,18 @@ object ReelLiveUpdate {
 
     const val CHANNEL_ID = "reel_live_update"
     const val NOTIFICATION_ID = 47201
+
+    private const val TAG = "ReelLiveUpdate"
+
+    /**
+     * The key Notification.EXTRA_REQUEST_PROMOTED_ONGOING carries.
+     *
+     * That constant and the setter behind it are API 36.1, not 36: on Android 16.0
+     * Notification.Builder has no setRequestPromotedOngoing at all, so a reflection lookup finds
+     * nothing and the notification is never built. Setting this extra asks for promotion on 36.0 and
+     * 36.1 alike, which is what the platform documents for apps that compile below 36.1.
+     */
+    private const val EXTRA_REQUEST_PROMOTED_ONGOING = "android.requestPromotedOngoing"
 
     /**
      * The per-app Live updates switch. Android documents it as
@@ -79,9 +93,11 @@ object ReelLiveUpdate {
         if (Build.VERSION.SDK_INT < API_36) return "Android below 16 (API " + Build.VERSION.SDK_INT + ")"
         val nm = manager(context) ?: return "no notification service"
         return try {
-            if (!nm.areNotificationsEnabled()) "notifications turned off for the app"
-            else if (!canPostPromoted(nm)) "promoted notifications not allowed yet (Android has not allowed Live updates for this app)"
-            else "available"
+            when {
+                !nm.areNotificationsEnabled() -> "notification permission is not granted"
+                !canPostPromoted(nm) -> "posted, but Android has not promoted it to a Live update"
+                else -> "available"
+            }
         } catch (t: Throwable) {
             "unreadable (" + t.javaClass.simpleName + ")"
         }
@@ -123,13 +139,19 @@ object ReelLiveUpdate {
         return start(context, fallback)
     }
 
-    /** Whether the system surface is even possible here, before anything is posted. */
+    /**
+     * Whether this app may post the counter at all.
+     *
+     * Promotion is not part of this: the system promotes a qualifying notification by itself, and
+     * canPostPromotedNotifications() only says whether it has done so. Waiting for that answer before
+     * posting is what left the counter invisible on a phone where the system had not promoted yet.
+     */
     fun canUse(context: Context): Boolean {
         if (!ENABLED) return false
         if (Build.VERSION.SDK_INT < API_36) return false
         val nm = manager(context) ?: return false
         return try {
-            nm.areNotificationsEnabled() && canPostPromoted(nm)
+            nm.areNotificationsEnabled()
         } catch (_: Throwable) {
             false
         }
@@ -156,14 +178,26 @@ object ReelLiveUpdate {
 
     /** Posts the counter. False means the gate was closed and nothing was posted. */
     fun post(context: Context, count: Int, probe: Boolean = false): Boolean {
-        if (!canAttempt(context, probe)) return false
-        val nm = manager(context) ?: return false
-        val notification = if (probe) buildProbe(context, count) else build(context, count) ?: return false
+        if (!canAttempt(context, probe)) {
+            Log.w(TAG, "not posted: gate closed, " + blockReason(context))
+            return false
+        }
+        val nm = manager(context)
+        if (nm == null) {
+            Log.w(TAG, "not posted: no notification manager")
+            return false
+        }
+        val notification = if (probe) buildProbe(context, count) else build(context, count)
+        if (notification == null) {
+            Log.w(TAG, "not posted: the notification could not be built")
+            return false
+        }
         return try {
             ensureChannel(nm)
             nm.notify(NOTIFICATION_ID, notification)
             true
-        } catch (_: Throwable) {
+        } catch (t: Throwable) {
+            Log.w(TAG, "not posted: " + t.javaClass.simpleName)
             false
         }
     }
@@ -308,6 +342,12 @@ object ReelLiveUpdate {
         try {
             builder.javaClass.getMethod("setRequestPromotedOngoing", java.lang.Boolean.TYPE)
                 .invoke(builder, requested)
+            return
+        } catch (_: Throwable) {
+        }
+        try {
+            (builder as NotificationCompat.Builder)
+                .addExtras(Bundle().apply { putBoolean(EXTRA_REQUEST_PROMOTED_ONGOING, requested) })
         } catch (_: Throwable) {
         }
     }
@@ -344,13 +384,22 @@ object ReelLiveUpdate {
      * notification is a permanent line in the shade, which is the one thing this path must not leave
      * behind, so [build] refuses rather than posting it.
      */
-    private fun requestPromotion(builder: Notification.Builder): Boolean = try {
-        builder.javaClass
-            .getMethod("setRequestPromotedOngoing", java.lang.Boolean.TYPE)
-            .invoke(builder, true)
-        true
-    } catch (_: Throwable) {
-        false
+    private fun requestPromotion(builder: Notification.Builder): Boolean {
+        // API 36.1 and up have the setter. 36.0 does not, and that is the phone this was tested on.
+        try {
+            builder.javaClass
+                .getMethod("setRequestPromotedOngoing", java.lang.Boolean.TYPE)
+                .invoke(builder, true)
+            return true
+        } catch (_: Throwable) {
+        }
+        return try {
+            builder.addExtras(Bundle().apply { putBoolean(EXTRA_REQUEST_PROMOTED_ONGOING, true) })
+            true
+        } catch (t: Throwable) {
+            Log.w(TAG, "promotion could not be requested: " + t.javaClass.simpleName)
+            false
+        }
     }
 
     /**
@@ -397,9 +446,14 @@ object ReelLiveUpdate {
             .setShowWhen(false)
             .setDefaults(0)
         if (Build.VERSION.SDK_INT >= API_36) {
-            if (!requestPromotion(builder)) return null
+            // Asking is all the app can do; whether it is promoted is the system's decision on a
+            // qualifying notification, so a build that cannot ask still posts the counter.
+            if (!requestPromotion(builder)) {
+                Log.w(TAG, "posting without the promotion request: this build cannot make it")
+            }
             setShortCriticalText(builder, count.toString())
         } else {
+            Log.w(TAG, "not built: Live updates need API 36, this is API " + Build.VERSION.SDK_INT)
             return null
         }
         return builder.build()

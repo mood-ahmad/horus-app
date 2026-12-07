@@ -1841,6 +1841,7 @@
     <string name="reel_live_update_notifications_off">Android 16 shows the counter as a Live update, and notifications are turned off for Horus. Turn them on and the counter moves out of the overlay.</string>
     <string name="reel_live_update_live_updates_not_allowed">Notifications are on, but Android has not allowed Live updates for Horus yet. Allow them on the Live updates page and the counter moves out of the overlay.</string>
     <string name="reel_live_update_open_notification_settings">Open notification settings</string>
+    <string name="reel_live_update_not_promoted">The counter is posted as a notification, but Android has not promoted it to a Live update. It still counts.</string>
     <string name="reel_live_update_open_live_update_settings">Open Live updates settings</string>
     <string name="reel_live_update_no_settings_page">This phone has no page for the Live updates allowance, so it cannot be turned on here. The counter stays in the overlay.</string>
     <string name="reel_live_update_unavailable">Live updates are unavailable: %1$s</string>
