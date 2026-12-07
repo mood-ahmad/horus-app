@@ -11,8 +11,12 @@ whoever runs the next build.
 1. **Unit tests, whole suite.** `./gradlew testOssReleaseUnitTest --continue` on the variant that
    ships. Every suite is summarised per class (tests, failures, errors, skipped, seconds). One
    failing test fails the build.
-2. **Lint.** `./gradlew lintOssRelease`. A fatal or error finding fails the build; warnings are
-   listed and do not.
+2. **Lint.** `./gradlew lintOssRelease`, then `scripts/gate_lint.py` compares the report with
+   `scripts/lint-baseline.txt`. The tree already carries 63 blocking findings, almost all of them
+   translations that were never written for the nine locales, and blocking every build on those
+   would block every build forever. The baseline records what already existed; a **new** fatal or
+   error finding fails the build, and the count of known ones is printed with the summary. Refresh
+   the baseline only when a finding is deliberately accepted, never to make a build pass.
 3. **Artifact gate.** `scripts/gate_artifact.py` reads the signed APK and checks, with evidence:
    the signature verifies and carries the CurBox certificate, the package name is
    `dev.mhmdahmd.horus`, the versionCode is above the delivered one (`scripts/version_floor.txt`),

@@ -96,32 +96,24 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
-          import glob, os, xml.etree.ElementTree as ET
-          rows = []
+          {
+            python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
           total = fails = errors = skipped = 0
+          rows = []
           for path in sorted(glob.glob('app/build/test-results/**/TEST-*.xml', recursive=True)):
               r = ET.parse(path).getroot()
               t = int(r.get('tests', 0)); f = int(r.get('failures', 0))
               e = int(r.get('errors', 0)); s = int(r.get('skipped', 0))
               total += t; fails += f; errors += e; skipped += s
               rows.append((r.get('name'), t, f, e, s, r.get('time')))
-          print('### Unit tests (ossRelease)')
-          print('')
-          print('| suite | tests | failures | errors | skipped | seconds |')
-          print('|---|---|---|---|---|---|')
           for name, t, f, e, s, tm in rows:
-              print(f'| {name} | {t} | {f} | {e} | {s} | {tm} |')
-          print('')
-          print(f'**Totals: {total} tests, {fails} failures, {errors} errors, {skipped} skipped across {len(rows)} suites**')
-          failed = [r[0] for r in rows if r[2] or r[3]]
-          if failed:
-              print('')
-              print('Failing suites: ' + ', '.join(failed))
-          open('/tmp/test-totals.txt', 'w').write(f'{total} {fails} {errors} {skipped} {len(rows)}')
+              status = 'PASS' if f == 0 and e == 0 else 'FAIL'
+              print(f'{status} suite {name} - {t} tests, {f} failures, {e} errors, {s} skipped, {tm}s')
+          print(f'{"PASS" if fails == 0 and errors == 0 and total > 0 else "FAIL"} unit tests - {total} tests in {len(rows)} suites, {fails} failures, {errors} errors, {skipped} skipped')
           PY
-          echo "--- failure detail ---"
-          grep -rh -A6 "<failure\|<error" app/build/test-results/**/TEST-*.xml 2>/dev/null | head -n 200 || true
+          } | tee /tmp/gate_tests.txt
+          cat /tmp/gate_tests.txt >> "$GITHUB_STEP_SUMMARY"
 
       - name: Run lint on the shipped variant
         id: lint
@@ -138,34 +130,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          REPORT="$(find app/build/reports -name 'lint-results-ossRelease.xml' | head -n 1)"
-          if [ -z "$REPORT" ]; then
-            echo "### Lint" >> "$GITHUB_STEP_SUMMARY"
-            echo "" >> "$GITHUB_STEP_SUMMARY"
-            echo "No lint report was produced." >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          python3 - "$REPORT" <<'PY' >> "$GITHUB_STEP_SUMMARY"
-          import sys, xml.etree.ElementTree as ET
-          root = ET.parse(sys.argv[1]).getroot()
-          counts = {}
-          for issue in root.findall('issue'):
-              counts[issue.get('severity')] = counts.get(issue.get('severity'), 0) + 1
-          print('### Lint (ossRelease)')
-          print('')
-          for sev in ('Fatal', 'Error', 'Warning', 'Information'):
-              if sev in counts:
-                  print(f'- {sev}: {counts[sev]}')
-          errors = counts.get('Fatal', 0) + counts.get('Error', 0)
-          print('')
-          print(f'**Errors that would block a release build: {errors}**')
-          print('')
-          for issue in root.findall('issue'):
-              if issue.get('severity') in ('Fatal', 'Error'):
-                  loc = issue.find('location')
-                  where = f"{loc.get('file')}:{loc.get('line')}" if loc is not None else '?'
-                  print(f'- {issue.get("id")} at {where}: {issue.get("message")}')
-          PY
+          REPORT="$(find app/build/reports -name 'lint-results-ossRelease.xml' | head -n 1 || true)"
+          python3 scripts/gate_lint.py "${REPORT:-/nonexistent}" | tee /tmp/gate_lint.txt
+          cat /tmp/gate_lint.txt >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload the reports
         if: always()
@@ -177,23 +144,22 @@ jobs:
             app/build/reports/**
           if-no-files-found: warn
 
-      - name: Fail the run when a test failed
+      - name: Fail the run when a test or lint check failed
         if: always()
         shell: bash
         run: |
           set -euo pipefail
-          if [ ! -s /tmp/test-totals.txt ]; then
-            echo "::error::no test results were produced"
-            exit 1
+          status=0
+          [ -s /tmp/gate_tests.txt ] || { echo "::error::no test results were produced"; status=1; }
+          [ -s /tmp/gate_lint.txt ] || { echo "::error::no lint results were produced"; status=1; }
+          if [ -s /tmp/gate_tests.txt ] && grep -q '^FAIL' /tmp/gate_tests.txt; then
+            grep '^FAIL' /tmp/gate_tests.txt
+            status=1
           fi
-          read -r total fails errors skipped suites < /tmp/test-totals.txt
-          echo "tests=$total failures=$fails errors=$errors skipped=$skipped suites=$suites"
-          if [ "$total" -eq 0 ]; then
-            echo "::error::the test task ran but reported zero tests"
-            exit 1
+          if [ -s /tmp/gate_lint.txt ] && grep -q '^FAIL' /tmp/gate_lint.txt; then
+            grep '^FAIL' /tmp/gate_lint.txt
+            status=1
           fi
-          if [ "$fails" -ne 0 ] || [ "$errors" -ne 0 ]; then
-            echo "::error::$fails failures and $errors errors"
-            exit 1
-          fi
-          echo "PASS: every test passed"
+          [ -s /tmp/gate_tests.txt ] && grep -q 'unit tests - 0 tests' /tmp/gate_tests.txt && { echo "::error::the test task reported zero tests"; status=1; }
+          [ "$status" -eq 0 ] && echo "PASS: every test and lint check passed"
+          exit "$status"

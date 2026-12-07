@@ -176,23 +176,7 @@ jobs:
           print(f'{"PASS" if fails == 0 and errors == 0 and total > 0 else "FAIL"} unit tests - {total} tests in {len(rows)} suites, {fails} failures, {errors} errors, {skipped} skipped')
           PY
           REPORT="$(find app/build/reports -name 'lint-results-ossRelease.xml' | head -n 1 || true)"
-          if [ -n "$REPORT" ]; then
-            python3 - "$REPORT" >> /tmp/gate_tests.txt 2>&1 <<'PY' || true
-          import sys, xml.etree.ElementTree as ET
-          root = ET.parse(sys.argv[1]).getroot()
-          errors = [i for i in root.findall('issue') if i.get('severity') in ('Fatal', 'Error')]
-          warnings = [i for i in root.findall('issue') if i.get('severity') == 'Warning']
-          if errors:
-              for issue in errors:
-                  loc = issue.find('location')
-                  where = f"{loc.get('file')}:{loc.get('line')}" if loc is not None else '?'
-                  print(f'FAIL lint - {issue.get("id")} at {where}: {issue.get("message")}')
-          else:
-              print(f'PASS lint - 0 errors, {len(warnings)} warnings')
-          PY
-          else
-            echo "FAIL lint - no lint report was produced" >> /tmp/gate_tests.txt
-          fi
+          python3 scripts/gate_lint.py "${REPORT:-/nonexistent}" >> /tmp/gate_tests.txt 2>&1 || true
           cat /tmp/gate_tests.txt
           {
             echo "### Unit tests and lint"
