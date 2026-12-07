@@ -968,7 +968,7 @@
   <string name="unit_hours">Saat</string>
   <string name="unit_days">Gün</string>
     <string name="suspend_blocked_apps">Odak sırasında engellenen uygulamaları askıya al</string>
-    <string name="suspend_blocked_apps_description">Odak oturumu sırasında bu uygulamaları Android'in kendisi kilitler; engelleyici hizmeti dursa bile açılamazlar. Varsayılan olarak kapalıdır: askıya alma oturumdan ve yeniden başlatmadan sonra da sürebilir.</string>
+    <string name="suspend_blocked_apps_description">Odak oturumu sırasında bu uygulamaları Android\'in kendisi kilitler; engelleyici hizmeti dursa bile açılamazlar. Varsayılan olarak kapalıdır: askıya alma oturumdan ve yeniden başlatmadan sonra da sürebilir.</string>
     <string name="ghost_apps_tip_title">Hayalet uygulamalar</string>
     <string name="ghost_apps_tip_message">Bazı uygulamalar bir anlığına pencere açıp ekranı geri verir. Horus bu sıçramaları atlar; böylece uyarı ya da gri ekran bunlar yüzünden açılmaz. Burada kaldırdığın uygulamalar bir daha eklenmez.</string>
     <string name="never_show_again">Bir daha gösterme</string>
