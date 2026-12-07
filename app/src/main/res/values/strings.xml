@@ -1954,4 +1954,11 @@
         <item quantity="one">%d notification waited for this time.</item>
         <item quantity="other">%d notifications waited for this time.</item>
     </plurals>
+    <!-- Websites on an app group: additive to the keyword blocker's own groups. -->
+    <string name="group_websites">Websites</string>
+    <string name="group_websites_desc">Sites this group blocks, on top of its apps. One per line, or import a list.</string>
+    <string name="group_websites_add_hint">Add a website</string>
+    <string name="group_websites_empty">No websites yet.</string>
+    <string name="group_websites_import">Import</string>
+    <string name="group_websites_export">Export</string>
 </resources>

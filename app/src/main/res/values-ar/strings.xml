@@ -1007,4 +1007,10 @@
     <string name="scrcpy">عين Horus</string>
     <string name="reel_live_update_needs_permission">يعرض أندرويد 16 العداد كتحديث مباشر. اسمح بالإشعارات والتحديثات المباشرة لـ Horus، وإلا سيعود العداد إلى الطبقة العائمة.</string>
     <string name="reel_live_update_open_settings">فتح إعدادات الإشعارات</string>
+    <string name="group_websites">المواقع</string>
+    <string name="group_websites_desc">مواقع تحظرها هذه المجموعة إضافة إلى تطبيقاتها. واحد في كل سطر، أو استورد قائمة.</string>
+    <string name="group_websites_add_hint">أضف موقعًا</string>
+    <string name="group_websites_empty">لا توجد مواقع بعد.</string>
+    <string name="group_websites_import">استيراد</string>
+    <string name="group_websites_export">تصدير</string>
 </resources>

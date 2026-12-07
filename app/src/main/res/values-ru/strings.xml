@@ -935,4 +935,10 @@
         <item quantity="many">%d уведомлений ждали этого времени.</item>
         <item quantity="other">%d уведомления ждали этого времени.</item>
     </plurals>
+    <string name="group_websites">Сайты</string>
+    <string name="group_websites_desc">Сайты, которые эта группа блокирует вместе со своими приложениями. По одному в строке, или импортируйте список.</string>
+    <string name="group_websites_add_hint">Добавить сайт</string>
+    <string name="group_websites_empty">Сайтов пока нет.</string>
+    <string name="group_websites_import">Импорт</string>
+    <string name="group_websites_export">Экспорт</string>
 </resources>

@@ -16,6 +16,12 @@ data class AppGroup(
     val setting:String = "",
     @Deprecated("Use config")
     val linkedTimeGroupId: String? = null,
+    /**
+     * Websites this group blocks, alongside its apps. Empty for every group saved before this
+     * existed, so stored settings load exactly as they did. Keyword groups keep their own list;
+     * the two are read separately and both keep blocking.
+     */
+    val selectedKeywords: List<String> = listOf(),
 )
 
 enum class AppBlockingType{

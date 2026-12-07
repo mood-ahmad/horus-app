@@ -916,4 +916,10 @@
     <plurals name="scheduled_notifications_ping_body">
         <item quantity="other">%d 条通知等到了这个时间。</item>
     </plurals>
+    <string name="group_websites">网站</string>
+    <string name="group_websites_desc">这个组在应用之外还会拦截的网站。每行一个，或导入一份列表。</string>
+    <string name="group_websites_add_hint">添加网站</string>
+    <string name="group_websites_empty">还没有网站。</string>
+    <string name="group_websites_import">导入</string>
+    <string name="group_websites_export">导出</string>
 </resources>

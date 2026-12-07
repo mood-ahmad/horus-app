@@ -1069,4 +1069,10 @@
         <item quantity="one">%d bildirim bu saati bekledi.</item>
         <item quantity="other">%d bildirim bu saati bekledi.</item>
     </plurals>
+    <string name="group_websites">Web siteleri</string>
+    <string name="group_websites_desc">Bu grubun uygulamalarına ek olarak engellediği siteler. Her satıra bir tane, ya da bir liste içe aktar.</string>
+    <string name="group_websites_add_hint">Site ekle</string>
+    <string name="group_websites_empty">Henüz site yok.</string>
+    <string name="group_websites_import">İçe aktar</string>
+    <string name="group_websites_export">Dışa aktar</string>
 </resources>

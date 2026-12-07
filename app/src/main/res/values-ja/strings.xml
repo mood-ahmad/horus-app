@@ -914,4 +914,10 @@
     <plurals name="scheduled_notifications_ping_body">
         <item quantity="other">%d件の通知がこの時間まで待っていました。</item>
     </plurals>
+    <string name="group_websites">ウェブサイト</string>
+    <string name="group_websites_desc">このグループがアプリに加えてブロックするサイトです。1行に1つ、またはリストを読み込めます。</string>
+    <string name="group_websites_add_hint">サイトを追加</string>
+    <string name="group_websites_empty">まだサイトがありません。</string>
+    <string name="group_websites_import">読み込む</string>
+    <string name="group_websites_export">書き出す</string>
 </resources>

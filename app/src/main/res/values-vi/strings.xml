@@ -1794,4 +1794,10 @@
     <plurals name="scheduled_notifications_ping_body">
         <item quantity="other">%d thông báo đã chờ đến giờ này.</item>
     </plurals>
+    <string name="group_websites">Trang web</string>
+    <string name="group_websites_desc">Những trang web nhóm này chặn, bên cạnh các ứng dụng của nó. Mỗi dòng một trang, hoặc nhập một danh sách.</string>
+    <string name="group_websites_add_hint">Thêm trang web</string>
+    <string name="group_websites_empty">Chưa có trang web nào.</string>
+    <string name="group_websites_import">Nhập</string>
+    <string name="group_websites_export">Xuất</string>
 </resources>

@@ -921,4 +921,10 @@
         <item quantity="one">%d notificação esperou por este horário.</item>
         <item quantity="other">%d notificações esperaram por este horário.</item>
     </plurals>
+    <string name="group_websites">Sites</string>
+    <string name="group_websites_desc">Sites que este grupo bloqueia, além dos apps. Um por linha, ou importe uma lista.</string>
+    <string name="group_websites_add_hint">Adicionar um site</string>
+    <string name="group_websites_empty">Nenhum site ainda.</string>
+    <string name="group_websites_import">Importar</string>
+    <string name="group_websites_export">Exportar</string>
 </resources>

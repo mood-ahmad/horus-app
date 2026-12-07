@@ -67,6 +67,11 @@ class CreateAppGroupFragment : Fragment() {
         val prefillPackage = requireActivity().intent.getStringExtra("prefill_package")
         binding.btnDeleteGroup.visibility = View.GONE
 
+        if (groupId == null) {
+            // A new group starts empty; an edit loads its own list below.
+            viewModel.selectedKeywords = emptyList()
+        }
+
         if (groupId == null && !isPrefilled && prefillPackage != null) {
             isPrefilled = true
             selectedApps = arrayListOf(prefillPackage)
@@ -97,6 +102,7 @@ class CreateAppGroupFragment : Fragment() {
                             viewModel.currentUsageConfig = config.usage
                         }
                         viewModel.warningScrnConfig = group.warningScreenConfig
+                        viewModel.selectedKeywords = group.selectedKeywords
                     }
                 }
             }
@@ -106,6 +112,14 @@ class CreateAppGroupFragment : Fragment() {
 
         binding.btnConfigureSchedule.setOnClickListener { openScheduleEditor() }
         binding.btnConfigureUsage.setOnClickListener { openUsageEditor() }
+        binding.configureWebsites.setOnClickListener {
+            parentFragmentManager.beginTransaction()
+                .hide(this)
+                .add(R.id.fragment_holder, GroupWebsitesFragment())
+                .addToBackStack(null)
+                .commit()
+        }
+
         binding.configureWarningScreen.setOnClickListener {
             val configFragment = neth.iecal.curbox.ui.fragments.main.reducers.blockertools.shared.WarningConfigFragment.newInstance(
                 viewModel.warningScrnConfig, 
@@ -168,7 +182,8 @@ class CreateAppGroupFragment : Fragment() {
                 if (isEditingRecord && targetExistingGroup != null) targetExistingGroup.isActive
                 else true,
             temporarilyDisabledUntilMs = targetExistingGroup?.temporarilyDisabledUntilMs ?: 0L,
-            warningScreenConfig = viewModel.warningScrnConfig
+            warningScreenConfig = viewModel.warningScrnConfig,
+            selectedKeywords = viewModel.selectedKeywords
         )
 
         val conflicts = newGroup.scheduleConflictsWith(viewModel.groups.value)

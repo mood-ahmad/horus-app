@@ -1834,4 +1834,10 @@ Beachte, dass das Blockieren von Webseiten nur in unterstützten Browsern (wie C
         <item quantity="one">%d Benachrichtigung hat auf diese Zeit gewartet.</item>
         <item quantity="other">%d Benachrichtigungen haben auf diese Zeit gewartet.</item>
     </plurals>
+    <string name="group_websites">Websites</string>
+    <string name="group_websites_desc">Seiten, die diese Gruppe zusätzlich zu ihren Apps blockiert. Eine pro Zeile, oder importiere eine Liste.</string>
+    <string name="group_websites_add_hint">Website hinzufügen</string>
+    <string name="group_websites_empty">Noch keine Websites.</string>
+    <string name="group_websites_import">Importieren</string>
+    <string name="group_websites_export">Exportieren</string>
 </resources>

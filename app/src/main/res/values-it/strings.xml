@@ -235,4 +235,10 @@
         <item quantity="one">%d notifica ha aspettato questo orario.</item>
         <item quantity="other">%d notifiche hanno aspettato questo orario.</item>
     </plurals>
+    <string name="group_websites">Siti web</string>
+    <string name="group_websites_desc">Siti che questo gruppo blocca, oltre alle sue app. Uno per riga, oppure importa un elenco.</string>
+    <string name="group_websites_add_hint">Aggiungi un sito</string>
+    <string name="group_websites_empty">Ancora nessun sito.</string>
+    <string name="group_websites_import">Importa</string>
+    <string name="group_websites_export">Esporta</string>
 </resources>
