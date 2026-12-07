@@ -894,9 +894,16 @@ class AppBlockerService : BaseBlockingService() {
 
         // Counted before anything else looks at it, so a report can tell "this app never sent us an
         // event" apart from "it sent events and its detector found nothing".
+        val eventPackage = event.packageName?.toString()
+        // Whether the window root is there is read only for the apps this build ships a detector for:
+        // it is a binder call, and it is the one fact that separates "the app never reached us" from
+        // "it reached us and the detector could not look".
+        val reelPackage = eventPackage != null &&
+            neth.iecal.curbox.hardcoded.ReelAppConfig.reelData.containsKey(eventPackage)
         neth.iecal.curbox.blockers.ReelDetectionLog.recordEvent(
-            event.packageName?.toString(),
-            event.eventType
+            eventPackage,
+            event.eventType,
+            rootAvailable = if (reelPackage) rootInActiveWindow != null else null
         )
 
         logNavEvent(event)

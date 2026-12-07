@@ -44,6 +44,11 @@ object ReelDetectionLog {
     /** package -> [text, blank, failed], for the one-line verdict. */
     private val outcomes = LinkedHashMap<String, IntArray>()
 
+    /** The last few raw events from the supported apps, with whether a window root was there. */
+    private val recentEvents = ArrayDeque<String>()
+
+    private const val MAX_RECENT_EVENTS = 20
+
     private val clock = SimpleDateFormat("HH:mm:ss.SSS", Locale.US)
 
     /** Forgets everything recorded so far, so a report after a fix shows only what happened after it. */
@@ -53,6 +58,7 @@ object ReelDetectionLog {
         attemptTotal = 0
         compiled.clear()
         events.clear()
+        recentEvents.clear()
         eventTotal = 0
         lastEventPackage = ""
         lastEventType = ""
@@ -80,7 +86,7 @@ object ReelDetectionLog {
      * detector found nothing".
      */
     @Synchronized
-    fun recordEvent(packageName: String?, eventType: Int) {
+    fun recordEvent(packageName: String?, eventType: Int, rootAvailable: Boolean? = null) {
         val pkg = packageName ?: return
         if (!ReelAppConfig.reelData.containsKey(pkg)) return
         events[pkg] = (events[pkg] ?: 0) + 1
@@ -88,6 +94,11 @@ object ReelDetectionLog {
         lastEventPackage = pkg
         lastEventType = typeName(eventType)
         lastEventAt = System.currentTimeMillis()
+        recentEvents.addLast(
+            clock.format(Date()) + " " + pkg + " " + typeName(eventType) +
+                (if (rootAvailable == null) "" else " root=" + (if (rootAvailable) "yes" else "NO"))
+        )
+        while (recentEvents.size > MAX_RECENT_EVENTS) recentEvents.removeFirst()
     }
 
     /**
@@ -207,6 +218,21 @@ object ReelDetectionLog {
                 append(pkg)
                 append(' ')
                 append(count)
+                append('\n')
+            }
+        }
+
+        append("\nlast events, newest last (showing the last ")
+        append(MAX_RECENT_EVENTS)
+        append(" of ")
+        append(eventTotal)
+        append("):\n")
+        if (recentEvents.isEmpty()) {
+            append("  none\n")
+        } else {
+            for (line in recentEvents) {
+                append("  ")
+                append(line)
                 append('\n')
             }
         }
