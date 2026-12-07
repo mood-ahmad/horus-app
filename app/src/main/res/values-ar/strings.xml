@@ -875,4 +875,8 @@
     <string name="guidance_connect_step3">ارجع إلى حورس واضغط إعادة الاتصال. لا حاجة إلى الاقتران مرة أخرى.</string>
     <string name="reel_live_update_title">عداد الريلز</string>
     <string name="reel_live_update_text">%1$d ريل في الجلسة دي</string>
+    <string name="removal_request_manual_title">ابعت دي للمالك</string>
+    <string name="removal_request_manual_body">النسخة دي مش بتبعت إيميل، فالطلب ما اتبعتش. انسخ القيم دي وابعتهم للمالك، والموافقة لازم تكون بنفس القيم بالظبط.\n\n%1$s</string>
+    <string name="removal_request_copy">نسخ</string>
+    <string name="removal_request_copied">اتنسخ</string>
 </resources>

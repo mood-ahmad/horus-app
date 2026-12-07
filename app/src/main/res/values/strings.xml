@@ -1793,6 +1793,10 @@
     <string name="removal_request_title">Request protection removal</string>
     <string name="removal_request_subtitle">Ask the owner to approve lifting uninstall protection on this device</string>
     <string name="removal_request_sent">Request sent. Waiting for approval.</string>
+    <string name="removal_request_manual_title">Send this to the owner</string>
+    <string name="removal_request_manual_body">This build cannot send email, so the request was not sent. Copy these values and send them to the owner; the approval has to echo them exactly.\n\n%1$s</string>
+    <string name="removal_request_copy">Copy</string>
+    <string name="removal_request_copied">Copied</string>
     <string name="removal_request_failed">Could not send the request. Check the connection and try again.</string>
     <string name="anti_uninstall_summary_remote">Turns off only after you request removal and it is approved.</string>
     <string name="anti_uninstall_remote_hint">Use "Request protection removal" on the Reducers screen.</string>

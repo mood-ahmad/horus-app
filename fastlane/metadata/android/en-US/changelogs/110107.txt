@@ -6,6 +6,8 @@ Blocking was dead on every app once the Live update started showing: the day's c
 
 Leaving a reel app and coming back puts the counter back from zero, and tapping the counter no longer resets it.
 
-On Samsung, when the counter is posted but not promoted, the counter screen now says so and opens the Developer options page. Other phones keep the standard wording.
+Protection removal: this build cannot send email, so the request is no longer reported as a connection failure. The screen shows the device and request values with a copy button, so the request can still reach the owner.
+
+On Samsung, when the counter is posted but not promoted, the counter screen says so and opens the Developer options page. Other phones keep the standard wording.
 
 New read-only Settings dump button on the engine diagnostics screen, and a read-only DUMP_SETTINGS API state.

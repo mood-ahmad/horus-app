@@ -268,6 +268,19 @@ object EmailSender {
 
     // -------------------------------------------------------------------------
 
+    /**
+     * Whether this build carries the SMTP settings at all. The release build deliberately ships no
+     * mail credentials, so a feature that asks to send an email has to say so plainly instead of
+     * reporting a connection problem that never happened.
+     */
+    fun isConfigured(): Boolean = try {
+        BuildConfig.SMTP_EMAIL.trim().isNotEmpty() &&
+            BuildConfig.SMTP_PASSWORD.isNotBlank() &&
+            BuildConfig.TARGET_EMAIL.trim().isNotEmpty()
+    } catch (_: Throwable) {
+        false
+    }
+
     private suspend fun send(
         subject: String,
         body: String,

@@ -14,6 +14,7 @@ import androidx.fragment.app.Fragment
 import neth.iecal.curbox.BuildConfig
 import neth.iecal.curbox.R
 
+import android.content.Context
 import android.content.Intent
 import neth.iecal.curbox.ui.activity.FragmentActivity
 import neth.iecal.curbox.utils.ViewUtils
@@ -137,6 +138,14 @@ class ReducersFragment : Fragment() {
             val appContext = requireContext().applicationContext
             val deviceId = neth.iecal.curbox.remotecontrol.ProtectionRemoval.deviceId(appContext)
             val requestId = neth.iecal.curbox.remotecontrol.ProtectionRemoval.newRequest(appContext)
+            if (!neth.iecal.curbox.remotecontrol.EmailSender.isConfigured()) {
+                // This build ships no mail credentials, so nothing was sent and nothing failed to
+                // connect. Show the request itself so it can still reach the owner.
+                showRemovalRequestBlock(
+                    "Device: " + deviceId + "\nRequest: " + requestId
+                )
+                return@setOnClickListener
+            }
             viewLifecycleOwner.lifecycleScope.launch {
                 val sent = try {
                     neth.iecal.curbox.remotecontrol.EmailSender
@@ -151,6 +160,31 @@ class ReducersFragment : Fragment() {
                 ).show()
             }
         }
+
+    /**
+     * Shows the identifiers a signed approval has to echo, with a copy button. Used when this build
+     * cannot send mail, so the request can still reach the owner by another route.
+     */
+    private fun showRemovalRequestBlock(block: String) {
+        val context = requireContext()
+        androidx.appcompat.app.AlertDialog.Builder(context)
+            .setTitle(R.string.removal_request_manual_title)
+            .setMessage(getString(R.string.removal_request_manual_body, block))
+            .setPositiveButton(R.string.removal_request_copy) { _, _ ->
+                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE)
+                    as android.content.ClipboardManager
+                clipboard.setPrimaryClip(
+                    android.content.ClipData.newPlainText("Horus protection removal", block)
+                )
+                android.widget.Toast.makeText(
+                    context,
+                    R.string.removal_request_copied,
+                    android.widget.Toast.LENGTH_SHORT
+                ).show()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
 
         val advancedHeader = view.findViewById<View>(R.id.advanced_header)
         val advancedContent = view.findViewById<View>(R.id.advanced_content)
