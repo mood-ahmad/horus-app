@@ -963,7 +963,7 @@
         <item quantity="other">%d minutos</item>
     </plurals>
     <plurals name="nudge_break_hours">
-        <item quantity="one">cerca de uma hora</item>
+        <item quantity="one">cerca de %d hora</item>
         <item quantity="many">cerca de %d horas</item>
         <item quantity="other">cerca de %d horas</item>
     </plurals>
