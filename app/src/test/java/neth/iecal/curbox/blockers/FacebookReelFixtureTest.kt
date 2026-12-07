@@ -158,12 +158,16 @@ private fun select(start: FakeNode, named: Map<String, Any?>): List<FakeNode> {
 }
 
 /** The script runtime's host bridge, with the fixture tree behind it. */
-private class FixtureApi(private val root: FakeNode, private val budget: Budget) : RuntimeApi {
+private class FixtureApi(
+    private val root: FakeNode,
+    private val budget: Budget,
+    private val packageName: String = "com.facebook.katana"
+) : RuntimeApi {
 
     private val regexCache = java.util.concurrent.ConcurrentHashMap<String, Regex>()
 
     override fun provideGlobals(): Map<String, Any?> = mapOf(
-        "app" to "com.facebook.katana",
+        "app" to packageName,
         // The runner's own list, built-in words only: no signature file was ever fetched here.
         "fbLabels" to FacebookSignature.merge(FacebookSignature.BUILT_IN, emptyList()),
         // The phone the tree came from.
@@ -238,10 +242,11 @@ class FacebookReelFixtureTest {
         return root
     }
 
-    private fun run(tree: FakeNode): String? {
+    private fun run(tree: FakeNode, lite: Boolean = false): String? {
         val budget = Budget()
-        val source = ReelAppConfig.reelData.getValue(katana).scriptSource
-        return Interpreter(FixtureApi(tree, budget), budget).run(Parser.parse(source)) as? String
+        val packageName = if (lite) "com.facebook.lite" else katana
+        val source = ReelAppConfig.reelData.getValue(packageName).scriptSource
+        return Interpreter(FixtureApi(tree, budget, packageName), budget).run(Parser.parse(source)) as? String
     }
 
     @Test

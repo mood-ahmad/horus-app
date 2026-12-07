@@ -51,17 +51,18 @@ internal fun reelDetectionFromScriptResult(
 
     // The row index is bookkeeping too, and it is stripped before the cleanser sees the text.
     var rowIndex: Int? = null
-    if (comparator.contains(REEL_ROW_MARKER)) {
-        val lines = comparator.lines()
+    var text = comparator
+    if (text.contains(REEL_ROW_MARKER)) {
+        val lines = text.lines()
         rowIndex = lines.firstOrNull { it.startsWith(REEL_ROW_MARKER) }
             ?.removePrefix(REEL_ROW_MARKER)
             ?.trim()
             ?.toIntOrNull()
-        comparator = lines.filterNot { it.startsWith(REEL_ROW_MARKER) }.joinToString("\n")
+        text = lines.filterNot { it.startsWith(REEL_ROW_MARKER) }.joinToString("\n")
     }
 
     return ReelDetection(
-        comparator = comparisonResultCleanser(comparator),
+        comparator = comparisonResultCleanser(text),
         isInstagramReelOpenedFromDmInbox = openedFromDmInbox,
         position = position,
         rowIndex = rowIndex
