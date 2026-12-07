@@ -45,8 +45,12 @@ object RelayCredentials {
     /** A device waiting for the owner to approve it should not ask on every launch. */
     private const val RETRY_WHILE_PENDING_MS = 5 * 60_000L
 
-    /** A closed enrollment stays closed; there is nothing to gain by asking again soon. */
-    private const val RETRY_WHEN_CLOSED_MS = 6 * 60 * 60_000L
+    /**
+     * A closed enrollment is retried slowly rather than never: a device that stops asking because it
+     * was told no once stays lost until the app is opened, and the relay can open enrollment again at
+     * any time.
+     */
+    private const val RETRY_WHEN_CLOSED_MS = 15 * 60_000L
 
     @Volatile
     private var cached: String? = null

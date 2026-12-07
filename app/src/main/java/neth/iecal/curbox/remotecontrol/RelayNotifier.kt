@@ -64,18 +64,15 @@ object RelayNotifier {
         if (first !is Result.Failed) return first
 
         val context = appContext ?: return first
-        if (!RelayCredentials.hasOwnKey(context)) return first
         when (first.reason) {
-            // The relay said this device should enroll: it no longer knows the stored key.
-            REASON_ENROLL -> {
-                EventLogger.log("RELAY", "stored key refused, enrolling again")
-                if (!RelayCredentials.reenroll(context)) return first
-            }
-            // A refusal that does not ask for enrollment: the compiled key is still accepted while
-            // the relay's migration flag is on, so the message is not lost to a stale key.
-            REASON_UNAUTHORIZED -> {
-                EventLogger.log("RELAY", "stored key refused, falling back to the compiled key")
-                RelayCredentials.clear(context)
+            // Both refusals mean the same thing: this key is not usable. The relay says which it is
+            // with "enroll" in the body, but a device must never go quiet because it was told no, so
+            // the answer is the same either way - enroll once, then send the request again. When
+            // enrollment is closed the compiled key is still accepted while the relay's migration
+            // flag is on, and that is what the retry then carries.
+            REASON_ENROLL, REASON_UNAUTHORIZED -> {
+                EventLogger.log("RELAY", "key refused on $path, enrolling once")
+                RelayCredentials.reenroll(context)
             }
             else -> return first
         }
