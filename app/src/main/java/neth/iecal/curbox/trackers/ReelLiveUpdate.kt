@@ -602,7 +602,9 @@ object ReelLiveUpdate {
             line("notification built", false, "could not build it")
         } else {
             val template = built.extras?.getString(Notification.EXTRA_TEMPLATE) ?: "none"
-            val supported = template.contains("BigTextStyle") ||
+            // "none" is a plain notification, which is what this one is now that the duplicate
+            // big text is gone. A plain row is not a reason to refuse promotion.
+            val supported = template == "none" || template.contains("BigTextStyle") ||
                 template.contains("CallStyle") ||
                 template.contains("ProgressStyle") ||
                 template.contains("MetricStyle") ||
@@ -810,7 +812,10 @@ object ReelLiveUpdate {
             .setSmallIcon(R.drawable.ic_stat_horus)
             .setContentTitle(text)
             .setContentText(context.getString(R.string.reel_live_update_title))
-            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            // No BigTextStyle. Its big text was the same sentence as the title, and a heads-up
+            // renders the big text as the second line, so the banner read the same sentence twice
+            // and the expanded row a third time. The two lines are now different: the count, and
+            // what it is counting.
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setShowWhen(false)
@@ -820,7 +825,8 @@ object ReelLiveUpdate {
             // the counter stopped showing as a Live update and became an ordinary notification.
         try {
             setRequestPromoted(builder, true)
-            setShortCriticalText(builder, count.toString())
+            // The chip shows this line alone, so it carries the meaning and not a bare number.
+            setShortCriticalText(builder, text)
         } catch (_: Throwable) {
         }
         contentIntent(context)?.let { builder.setContentIntent(it) }
@@ -839,7 +845,8 @@ object ReelLiveUpdate {
             .setSmallIcon(R.drawable.ic_stat_horus)
             .setContentTitle(text)
             .setContentText(context.getString(R.string.reel_live_update_title))
-            .setStyle(Notification.BigTextStyle().bigText(text))
+            // No BigTextStyle: see buildProbe. It repeated the title in the banner and in the
+            // expanded row.
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setShowWhen(false)
@@ -852,7 +859,7 @@ object ReelLiveUpdate {
             if (!requestPromotion(builder)) {
                 Log.w(TAG, "posting without the promotion request: this build cannot make it")
             }
-            setShortCriticalText(builder, count.toString())
+            setShortCriticalText(builder, text)
         } else {
             Log.w(TAG, "not built: Live updates need API 36, this is API " + Build.VERSION.SDK_INT)
             return null
