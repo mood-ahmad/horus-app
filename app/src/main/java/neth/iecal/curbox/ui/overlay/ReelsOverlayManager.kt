@@ -26,20 +26,47 @@ class ReelsOverlayManager(
 
     var reelsScrolledThisSession = 0
 
-    fun startDisplaying(config: ReelCounterOverlayConfig = ReelCounterOverlayConfig(), isVisible: Boolean = true) {
+    /**
+     * @param anchoredToTop puts the drawing under the status bar, centred, whatever position the
+     * settings carry. The reel counter is the app's Now Bar, and it has one place on the screen.
+     */
+    fun startDisplaying(
+        config: ReelCounterOverlayConfig = ReelCounterOverlayConfig(),
+        isVisible: Boolean = true,
+        anchoredToTop: Boolean = false
+    ) {
         if (overlayView != null || isOverlayVisible) return
         // Building and adding the view happens on the main thread, always: addView builds a ViewRootImpl
         // and its Handler, which throws from a worker thread.
         main.run {
-            display(config, isVisible)
+            display(config, isVisible, anchoredToTop)
         }
+    }
+
+    /** Whether the drawing is grown to the expanded state, see [toggleExpanded]. */
+    var isExpanded = false
+        private set
+
+    /**
+     * Grows the count on a tap and shrinks it on the next one. The same window, the same number:
+     * the expansion is a scale on the view, so nothing is re-added and the position never moves.
+     */
+    fun toggleExpanded() {
+        isExpanded = !isExpanded
+        val view = binding?.reelCounter ?: return
+        val scale = if (isExpanded) EXPANDED_SCALE else 1f
+        view.animate().scaleX(scale).scaleY(scale).setDuration(120).start()
+    }
+
+    private companion object {
+        const val EXPANDED_SCALE = 1.6f
     }
 
     // The cutout flag below is API 28 and the app still runs on 26: inlined as a constant it is
     // harmless on the older releases, which ignore it. The suppression has to sit on the function
     // that writes it, which is this one after the main-thread split.
     @SuppressLint("InlinedApi")
-    private fun display(config: ReelCounterOverlayConfig, isVisible: Boolean) {
+    private fun display(config: ReelCounterOverlayConfig, isVisible: Boolean, anchoredToTop: Boolean) {
         binding = OverlayUsageStatBinding.inflate(LayoutInflater.from(context))
         isOverlayVisible = true
         overlayView = binding?.root
@@ -68,19 +95,28 @@ class ReelsOverlayManager(
         val screenWidth = dm.widthPixels
         val screenHeight = dm.heightPixels
 
+        // A tap has to reach the drawing, so the window is touchable. It is wrap_content, so the
+        // area it takes away from the app below is the pill itself and nothing else.
+        val flags = LayoutParams.FLAG_NOT_FOCUSABLE or LayoutParams.FLAG_LAYOUT_IN_SCREEN
         val layoutParams = LayoutParams(
             LayoutParams.WRAP_CONTENT,
             LayoutParams.WRAP_CONTENT,
             LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-            LayoutParams.FLAG_NOT_FOCUSABLE or
-                    LayoutParams.FLAG_NOT_TOUCHABLE or
-                    LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-                    LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+            flags,
             PixelFormat.TRANSLUCENT
         ).apply {
-            gravity = Gravity.TOP or Gravity.START
-            x = (screenWidth * config.positionX).toInt()
-            y = (screenHeight * config.positionY).toInt()
+            if (anchoredToTop) {
+                // Under the status bar, centred: the place a Now Bar lives. Measured from the
+                // status bar's own height, so it is the same distance from the top on every phone
+                // and never sits under the clock or the notch.
+                gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+                x = 0
+                y = statusBarHeight() + (6 * context.resources.displayMetrics.density).toInt()
+            } else {
+                gravity = Gravity.TOP or Gravity.START
+                x = (screenWidth * config.positionX).toInt()
+                y = (screenHeight * config.positionY).toInt()
+            }
             layoutInDisplayCutoutMode = LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         }
 
@@ -88,6 +124,12 @@ class ReelsOverlayManager(
         main.run {
             windowManager?.addView(overlayView, layoutParams)
         }
+
+        overlayView?.setOnClickListener { toggleExpanded() }
+
+        // Anchored to the top there is nothing to measure: the window manager centres it, so the
+        // listener that re-centres a dragged pill is not needed.
+        if (anchoredToTop) return
 
         overlayView?.viewTreeObserver?.addOnGlobalLayoutListener(object :
             ViewTreeObserver.OnGlobalLayoutListener {
@@ -108,6 +150,16 @@ class ReelsOverlayManager(
         })
     }
 
+    /** The status bar's height, so the drawing sits under it on every phone. */
+    private fun statusBarHeight(): Int {
+        val id = context.resources.getIdentifier("status_bar_height", "dimen", "android")
+        val fromResources = if (id > 0) {
+            runCatching { context.resources.getDimensionPixelSize(id) }.getOrDefault(0)
+        } else 0
+        return if (fromResources > 0) fromResources
+        else (24 * context.resources.displayMetrics.density).toInt()
+    }
+
     fun setCounterVisible(isVisible: Boolean) {
         binding?.root?.alpha = if (isVisible) 1f else 0f
     }
@@ -126,6 +178,7 @@ class ReelsOverlayManager(
             overlayView = null
             binding = null
             isOverlayVisible = false
+            isExpanded = false
         }
     }
 }

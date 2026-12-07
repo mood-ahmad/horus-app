@@ -31,6 +31,13 @@ import neth.iecal.curbox.data.db.ReelStatsDao
 import neth.iecal.curbox.data.db.ReelStatsEntity
 import neth.iecal.curbox.data.models.ReelCounterOverlayConfig
 import neth.iecal.curbox.hardcoded.ReelAppConfig.Companion.watchedData
+import neth.iecal.curbox.reels.ForegroundAppMonitor
+import neth.iecal.curbox.reels.ForegroundDecision
+import neth.iecal.curbox.reels.ScrollSurfaces
+import neth.iecal.curbox.reels.ShortVideoRuns
+import neth.iecal.curbox.reels.WindowSignal
+import neth.iecal.curbox.utils.privileged.PrivilegedBackend
+import neth.iecal.curbox.utils.privileged.PrivilegedRunner
 import neth.iecal.curbox.services.BaseBlockingService
 import neth.iecal.curbox.ui.overlay.ReelsOverlayManager
 import neth.iecal.curbox.utils.TimeTools
@@ -46,6 +53,21 @@ class ReelsCountTracker {
 
         /** Delay after the last pager scroll before the service asks for one more settled read. */
         const val PAGER_SETTLE_RECHECK_MS = 250L
+
+        /**
+         * After a confirmed leave the reel app is not watched again for this long. A launcher
+         * animation or a quick switch puts it back in front for a moment, and starting a session on
+         * that is what used to make the counter flash and restart from zero. The same idea as
+         * speedbump's post-interception cooldown.
+         */
+        const val POST_LEAVE_COOLDOWN_MS = 1_200L
+
+        /**
+         * The one shell command the counter ever runs, and only at the leave check. It asks which
+         * activity is resumed; the accessibility read is still the source when the shell is absent.
+         */
+        private const val FOREGROUND_COMMAND =
+            "dumpsys activity activities | grep -m1 -E 'mResumedActivity|topResumedActivity'"
 
         private const val UNKNOWN_INDEX = -1
 
@@ -126,6 +148,24 @@ class ReelsCountTracker {
     private var ignored = listOf<String>()
 
     /**
+     * Decides which app is in front from the window events, so the keyboard, the share sheet, the
+     * app switcher and our own overlay do not read as him leaving. Ported from DetoxDroid, GPL-3.
+     */
+    private var foregroundMonitor: ForegroundAppMonitor? = null
+
+    /** One run of swipes per app: on a pager we know by id, one swipe is one video. */
+    private val shortVideoRuns = ShortVideoRuns()
+    private val runVideos = mutableMapOf<String, Int>()
+
+    /** See [POST_LEAVE_COOLDOWN_MS]. */
+    private var leaveCooldownUntil = 0L
+
+    /** Which source settled the last leave: the shell, or an accessibility read. */
+    @Volatile
+    var lastLeaveSource: String = "none"
+        private set
+
+    /**
      * True while the count lives in Android 16's promoted ongoing notification. The overlay and the
      * notification are never both on screen: one surface per device, chosen in [showCounterSurface].
      */
@@ -175,6 +215,10 @@ class ReelsCountTracker {
         ignored = listOf("com.android.systemui",
             service.packageName,
             "com.google.android.apps.wellbeing")
+        foregroundMonitor = ForegroundAppMonitor(service.packageName).apply {
+            ignorePackages(ignored)
+            ignoreKeyboardsOf(inputMethodPackages())
+        }
         val db = AppDatabase.getInstance(service)
         this.reelStatsDao = db.reelStatsDao()
 
@@ -210,6 +254,9 @@ class ReelsCountTracker {
         if (event.eventType != AccessibilityEvent.TYPE_VIEW_SCROLLED) return false
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return false
         val pkg = event.packageName?.toString() ?: return false
+        // An app whose script has no pager of its own is counted by the pager we know by view id.
+        // Apps that do have one keep their own path, so one swipe is never counted twice.
+        if (watchedData[pkg]?.pagerClassName == null) countKnownShortVideoPager(event, pkg)
         val pagerClassName = watchedData[pkg]?.pagerClassName ?: return false
         // Horizontal pagers, such as the main tab pager, share the class but never scroll vertically.
         if (event.className?.toString() != pagerClassName || event.scrollDeltaY == 0) return false
@@ -222,15 +269,22 @@ class ReelsCountTracker {
         try {
             val pkg = event?.packageName?.toString() ?: return
             if (ignored.contains(pkg)) return
+            if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+                noteWindowSignal(pkg, event)
+            }
 
             // The counter watches every app we can read a reel in, not the apps he blocks: a reel
             // is counted here whether or not shorts blocking is on for that app.
             val data = watchedData[pkg]
 
+            // Just after a confirmed leave the reel app can flash back in front for a moment. That is
+            // not a new session, and starting one there is what made the counter restart at zero.
+            if (sessionPkg == null && SystemClock.elapsedRealtime() < leaveCooldownUntil) return
+
             if (data != null) {
                 if (dynamicComparator == null) {
                     if (sessionPkg == pkg) {
-                        val foreground = foregroundPackage()
+                        val foreground = confirmedForeground()
                         if (foreground != null && foreground != pkg &&
                             foreground != service.packageName && !isInputMethod(foreground)) {
                             // One foreground read is not enough to end a session. This read is taken in
@@ -537,44 +591,19 @@ class ReelsCountTracker {
      * the shade as a consolation prize.
      */
     private fun showCounterSurface() {
-        if (liveUpdatePosted && ReelLiveUpdate.state(service) == ReelLiveUpdate.State.ABSENT) {
-            // He dismissed it, or the system took it away. The session is still running, so the
-            // surface has to come back rather than staying gone until the app is restarted.
-            liveUpdatePosted = false
-        }
-        if (!liveUpdatePosted && ReelLiveUpdate.canUse(service)) {
-            val count = getSessionCount()
-            val onScreen = ReelLiveUpdate.state(service) != ReelLiveUpdate.State.ABSENT
-            if (onScreen && count == lastPostedCount) {
-                // The surface already shows this number. Posting it again would be a second alert
-                // for a count he has already seen, which is exactly what the recording shows.
-                liveUpdatePosted = true
-            } else {
-                liveUpdatePosted = ReelLiveUpdate.post(service, count)
-                if (liveUpdatePosted) lastPostedCount = count
-            }
-        }
+        // The system's Live update is cancelled, so our own drawing is the only surface. It is
+        // drawn from the accessibility service, which is the one process that can put a window over
+        // another app without a permission dialog of its own.
         if (liveUpdatePosted) {
-            if (overlayManager.isOverlayVisible) {
-                postOverlayUpdate { overlayManager.removeOverlay() }
-            }
-            return
+            liveUpdatePosted = false
+            ReelLiveUpdate.cancel(service)
         }
-        if (ReelLiveUpdate.isLiveUpdatePlatform) {
-            // Android 16 and up has one surface only. When the Live update is not allowed, the
-            // counter screen says which condition is missing; drawing the old overlay here would
-            // put two counters on one phone.
-            if (overlayManager.isOverlayVisible) {
-                postOverlayUpdate { overlayManager.removeOverlay() }
-            }
-            return
-        }
-        if (Settings.canDrawOverlays(service) && !overlayManager.isOverlayVisible) {
-            postOverlayUpdate {
-                if (!overlayManager.isOverlayVisible) {
-                    overlayManager.reelsScrolledThisSession = getSessionCount()
-                    overlayManager.startDisplaying(overlayConfig, shouldShowCounter())
-                }
+        if (!Settings.canDrawOverlays(service)) return
+        if (overlayManager.isOverlayVisible) return
+        postOverlayUpdate {
+            if (!overlayManager.isOverlayVisible) {
+                overlayManager.reelsScrolledThisSession = getSessionCount()
+                overlayManager.startDisplaying(overlayConfig, shouldShowCounter(), anchoredToTop = true)
             }
         }
     }
@@ -613,20 +642,152 @@ class ReelsCountTracker {
         pendingLeaveSince = 0L
         pendingLeavePkg = null
         if (pkg == null || sessionPkg != pkg) return
-        val now = foregroundPackage()
-        if (now == null) {
-            session("foreground unreadable at the leave check, session kept")
+        confirmForegroundWithShell { shellPkg ->
+            val now = shellPkg ?: accessibilityForeground()
+            if (now == null) {
+                session("foreground unreadable at the leave check, session kept")
+                return@confirmForegroundWithShell
+            }
+            if (now == pkg || now == service.packageName || isInputMethod(now)) {
+                session("leave did not hold ($now), session kept")
+                return@confirmForegroundWithShell
+            }
+            session("left $pkg for $now, session over [$lastLeaveSource]")
+            endSession()
+            leaveCooldownUntil = SystemClock.elapsedRealtime() + POST_LEAVE_COOLDOWN_MS
+            if (overlayManager.isOverlayVisible) {
+                postOverlayUpdate { overlayManager.removeOverlay() }
+            }
+        }
+    }
+
+    /**
+     * Asks the privileged shell which activity is resumed, once, at the leave check. This is the
+     * only shell call the counter makes: one `dumpsys activity` per leave is affordable, one per
+     * scroll event is not, and it is never on the path that counts. Without a shell, or when the
+     * shell answers with nothing, the accessibility read decides and [lastLeaveSource] says so.
+     */
+    private fun confirmForegroundWithShell(onResult: (String?) -> Unit) {
+        if (!PrivilegedRunner.isAvailable()) {
+            lastLeaveSource = "accessibility, no shell"
+            onResult(null)
             return
         }
-        if (now == pkg || now == service.packageName || isInputMethod(now)) {
-            session("leave did not hold ($now), session kept")
-            return
+        var answered = false
+        val listener = object : PrivilegedBackend.CommandResultListener {
+            override fun onCommandResult(output: String, done: Boolean) {
+                if (answered) return
+                val parsed = parseResumedPackage(output)
+                if (parsed == null) {
+                    if (!done) return
+                    answered = true
+                    lastLeaveSource = "accessibility, shell gave nothing"
+                    mainHandler.post { onResult(null) }
+                    return
+                }
+                answered = true
+                lastLeaveSource = "shell"
+                mainHandler.post { onResult(parsed) }
+            }
+
+            override fun onCommandError(error: String) {
+                if (answered) return
+                answered = true
+                lastLeaveSource = "accessibility, shell error"
+                mainHandler.post { onResult(null) }
+            }
         }
-        session("left $pkg for $now, session over")
-        endSession()
-        if (overlayManager.isOverlayVisible) {
-            postOverlayUpdate { overlayManager.removeOverlay() }
+        try {
+            PrivilegedRunner.executeCommand(
+                FOREGROUND_COMMAND,
+                listener,
+                lineBundle = 50,
+                timeoutMs = 4_000L
+            )
+        } catch (t: Throwable) {
+            if (!answered) {
+                answered = true
+                lastLeaveSource = "accessibility, shell threw"
+                onResult(null)
+            }
         }
+    }
+
+    /** The package out of a `mResumedActivity` line, or null when the line is not there. */
+    private fun parseResumedPackage(output: String): String? {
+        val line = output.lineSequence().firstOrNull {
+            it.contains("mResumedActivity") || it.contains("topResumedActivity")
+        } ?: return null
+        val token = line.trim().substringAfterLast(' ')
+        if (token.isEmpty()) return null
+        val pkg = token.substringBefore('/')
+        return pkg.takeIf { it.contains('.') && !it.contains(' ') && !it.contains('{') }
+    }
+
+    /**
+     * Feeds one window event to the foreground monitor. The monitor drops the surfaces that are not
+     * a switch and waits out a switch that lands on the heels of another, which is what an
+     * app-switch animation or a share sheet looks like from here.
+     */
+    private fun noteWindowSignal(pkg: String, event: AccessibilityEvent) {
+        val monitor = foregroundMonitor ?: return
+        val className = try { event.className?.toString() ?: "" } catch (_: Throwable) { "" }
+        when (val decision = monitor.onWindow(WindowSignal(pkg, className, true), SystemClock.elapsedRealtime())) {
+            is ForegroundDecision.Changed -> notePublishedForeground(decision.packageName)
+            is ForegroundDecision.Settling -> mainHandler.postDelayed({
+                val settled = monitor.settle(SystemClock.elapsedRealtime())
+                if (settled != null) notePublishedForeground(settled.packageName)
+            }, decision.delayMs)
+            else -> {}
+        }
+    }
+
+    private fun notePublishedForeground(pkg: String) {
+        val session = sessionPkg ?: return
+        if (pkg == session || pkg == service.packageName) return
+        confirmLeave(pkg)
+    }
+
+    /** The app in front as the window events settled it, falling back to one accessibility read. */
+    private fun confirmedForeground(): String? {
+        val settled = foregroundMonitor?.currentPackage
+        if (settled != null && settled.isNotEmpty()) return settled
+        return foregroundPackage()
+    }
+
+    private fun accessibilityForeground(): String? = confirmedForeground()
+
+    /** The input methods installed on this phone, so their windows never read as a leave. */
+    private fun inputMethodPackages(): List<String> = try {
+        val imm = service.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+        imm?.enabledInputMethodList?.map { it.packageName } ?: emptyList()
+    } catch (_: Throwable) {
+        emptyList()
+    }
+
+    /**
+     * Counts a swipe on a pager we know by view id, whether or not that app's own script recognises
+     * the page: one swipe is one video. The pager's first visible position decides where it reports
+     * one, and a forward swipe where it reports none; swiping back counts nothing.
+     */
+    private fun countKnownShortVideoPager(event: AccessibilityEvent, pkg: String) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return
+        if (sessionPkg != pkg) return
+        val source = try { event.source } catch (_: Throwable) { null } ?: return
+        val surface = try {
+            ScrollSurfaces.surfaceOf(service, pkg, source, climb = true)
+        } catch (_: Throwable) {
+            null
+        } finally {
+            try { source.recycle() } catch (_: Throwable) {}
+        }
+        if (surface == null) return
+        if (!ScrollSurfaces.isShortVideoPager(service, pkg, surface)) return
+        val run = shortVideoRuns.onScrollEvent(pkg, surface, event.fromIndex, event.scrollDeltaY > 0)
+        val before = if (run.fresh) 0 else (runVideos[pkg] ?: 0)
+        runVideos[pkg] = run.videos
+        if (run.videos <= before) return
+        onReelCounted(pkg, "sv:$surface:${run.videos}")
     }
 
     private fun beginSession(pkg: String) {
@@ -642,18 +803,11 @@ class ReelsCountTracker {
         lastDynamicText.remove(pkg)
         pagedSessions.remove(pkg)
         persistSession()
-        // The count goes back to zero on the surface without cancelling anything. One notification
-        // identity for the whole session: an update to the same id is not a new entry, while cancel
-        // and re-post is what made the chip blink and start again at every session. A live update is
-        // reused when it is still there; only when it is gone is a new one posted.
-        if (liveUpdatePosted) {
-            if (ReelLiveUpdate.update(service, 0) == ReelLiveUpdate.State.ABSENT) {
-                liveUpdatePosted = false
-                showCounterSurface()
-            }
-        } else {
-            showCounterSurface()
-        }
+        // A new session starts at zero on the same drawing: the overlay stays where it is and only
+        // the number changes, so nothing on screen blinks or moves when he opens the app again.
+        shortVideoRuns.reset(pkg)
+        runVideos[pkg] = 0
+        showCounterSurface()
         session("new session for $pkg")
     }
 
@@ -804,28 +958,14 @@ class ReelsCountTracker {
         }
         service.lastBackPressTimeStamp = SystemClock.uptimeMillis()
 
-        if (liveUpdatePosted) {
-            // Same count source as the overlay, on the system's own surface.
-            val updated = ReelLiveUpdate.update(service, sessionCount)
-            lastPostedCount = sessionCount
-            if (updated == ReelLiveUpdate.State.ABSENT) {
-                // The system dropped or the user dismissed it, so fall back to the overlay.
-                liveUpdatePosted = false
-                showCounterSurface()
-            }
-            return true
-        }
-
-        if (!ReelLiveUpdate.isLiveUpdatePlatform) {
-            postOverlayUpdate {
-                val shouldShow = shouldShowCounter()
-                if (shouldShow) {
-                    overlayManager.binding?.reelCounter?.apply {
-                        text = sessionCount.toString()
-                    }
+        postOverlayUpdate {
+            val shouldShow = shouldShowCounter()
+            if (shouldShow) {
+                overlayManager.binding?.reelCounter?.apply {
+                    text = sessionCount.toString()
                 }
-                overlayManager.setCounterVisible(shouldShow)
             }
+            overlayManager.setCounterVisible(shouldShow)
         }
         return true
     }
@@ -867,7 +1007,7 @@ class ReelsCountTracker {
         postOverlayUpdate { overlayManager.setCounterVisible(false) }
     }
 
-    /** Takes both surfaces down. Only a session that is over does this. */
+    /** Takes the drawing down. Only a session that is over does this. */
     private fun hideCounterSurface() {
         hideReelCounter()
         if (liveUpdatePosted) {

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The short-video pagers of known apps, as the accessibility service sees them. On these one
+     swipe is one video, and a swipe every ten seconds never looks like fast scrolling, so the
+     counter goes by the pager's own position (or by forward swipes where it reports none) instead
+     of by the page's text. Ported from DetoxDroid's table, GPL-3.
+
+     An id that starts with "id/" belongs to the app's own package. It is matched against the
+     scrolled view and, where that one has no id of its own, against its nearest ancestors: a
+     ViewPager2 scrolls an inner list that has none.
+
+     Everything here only adds to the detection. An app or a surface that is not listed is judged
+     by the structural gate like any other, and an id that no longer exists simply matches nothing,
+     so an old one can stay for older versions. -->
+<surfaces>
+    <app package="com.instagram.android"><shortVideos id="id/clips_viewer_view_pager" /></app>
+    <app package="com.myinsta.android"><shortVideos id="id/clips_viewer_view_pager" /></app>
+    <app package="com.google.android.youtube"><shortVideos id="id/reel_recycler" /></app>
+    <app package="app.revanced.android.youtube"><shortVideos id="id/reel_recycler" /></app>
+    <app package="app.morphe.android.youtube"><shortVideos id="id/reel_recycler" /></app>
+    <app package="com.zhiliaoapp.musically"><shortVideos id="id/view_pager_layout_wrapper" /></app>
+    <app package="com.ss.android.ugc.trill"><shortVideos id="id/view_pager_layout_wrapper" /></app>
+    <app package="com.snapchat.android"><shortVideos id="id/spotlight_container" /></app>
+</surfaces>
