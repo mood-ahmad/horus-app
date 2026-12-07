@@ -862,4 +862,20 @@
     <string name="urge_surf_stats_average">平均来说，你的冲动从 %1$s 降到了 %2$s。</string>
     <string name="urge_surf_stats_empty">这里还没有记录。撑过一次冲动后，结果会显示在这里。</string>
     <string name="urge_surf_stats_title">你的冲动</string>
+    <string name="urge_surf_continue_in">%d 秒后继续</string>
+    <string name="urge_surf_card_desc">熬过一次强烈的冲动</string>
+    <string name="urge_surf_struggling">我很难受</string>
+    <string name="urge_surf_repeated_blocks">你连续几次解锁了被拦截的应用。这可能是强烈的冲动。需要帮忙熬过去吗？</string>
+    <plurals name="urge_surf_stats_sessions">
+        <item quantity="other">你熬过了 %d 次冲动。</item>
+    </plurals>
+    <plurals name="urge_surf_stats_went_down">
+        <item quantity="other">%2$d 次中有 %1$d 次下降。</item>
+    </plurals>
+    <plurals name="urge_surf_result_down">
+        <item quantity="other">冲动下降了 %d 分。等一等，冲动会退去。</item>
+    </plurals>
+    <plurals name="urge_surf_result_usual_drop">
+        <item quantity="other">通常 3 分钟内冲动会下降 %d 分。</item>
+    </plurals>
 </resources>

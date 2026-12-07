@@ -1741,4 +1741,58 @@ Beachte, dass das Blockieren von Webseiten nur in unterstützten Browsern (wie C
     <string name="choose_ghost_apps">Apps auswählen</string>
     <string name="ghost_apps_empty">Noch keine Geister-Apps gefunden.</string>
     <string name="ghost_apps_remove">%1$s entfernen</string>
+    <string name="urge_surf">Verlangen aushalten</string>
+    <string name="urge_surf_auto_offer_note">Immer wieder am Sperrbildschirm vorbeizukommen ist ein Zeichen für starkes Verlangen. Nach 3 Entsperrungen in Folge bietet der Sperrbildschirm Hilfe an, auch wenn der Schalter oben aus ist. Ein Tippen auf Abbrechen setzt den Zähler zurück.</string>
+    <string name="urge_surf_choose_body">Wähle eine. Wenn die Zeit um ist, bewertest du das Verlangen erneut.</string>
+    <string name="urge_surf_choose_title">Halte 3 Minuten durch</string>
+    <string name="urge_surf_clear">Löschen</string>
+    <string name="urge_surf_clear_history">Verlauf löschen</string>
+    <string name="urge_surf_clear_history_confirm">Alle Ergebnisse löschen? Das lässt sich nicht rückgängig machen.</string>
+    <string name="urge_surf_close">Schließen</string>
+    <string name="urge_surf_continue">Weiter</string>
+    <string name="urge_surf_continue_in">Weiter in %d</string>
+    <string name="urge_surf_enable_auto_offer">Hilfe nach 3 Entsperrungen in Folge anbieten</string>
+    <string name="urge_surf_enable_button">„Ich kämpfe gerade“ auf Sperrbildschirmen zeigen</string>
+    <string name="urge_surf_go_home">Zum Startbildschirm</string>
+    <string name="urge_surf_intro">Verlangen ist wie eine Welle. Es steigt, erreicht seinen Höhepunkt und flaut wieder ab, meist innerhalb weniger Minuten. Aushalten hilft dir, es vorbeiziehen zu lassen. Du bewertest das Verlangen, denkst kurz darüber nach, spielst dann 3 Minuten ein ruhiges Puzzle oder bewegst dich. Danach bewertest du es erneut und siehst, wie weit es gesunken ist.</string>
+    <string name="urge_surf_move_desc">Kniebeugen, Treppen oder ein schneller Spaziergang.</string>
+    <string name="urge_surf_move_effort">Bewege dich so stark, dass du schneller atmest. Dehnen zählt nicht. Dein Handy vibriert, wenn die Zeit um ist.</string>
+    <string name="urge_surf_move_options">30 Kniebeugen\noder die Treppe rauf und runter\noder zügig spazieren</string>
+    <string name="urge_surf_move_title">Bewege dich</string>
+    <string name="urge_surf_puzzle_desc">Ziehe Blöcke auf das Feld. Kein Punktestand.</string>
+    <string name="urge_surf_puzzle_hint">Ziehe einen Block auf das Feld. Fülle eine Reihe oder Spalte, um sie zu leeren.</string>
+    <string name="urge_surf_puzzle_title">Spiele ein ruhiges Puzzle</string>
+    <string name="urge_surf_rate_after_body">Sei ehrlich. Jede Zahl ist in Ordnung.</string>
+    <string name="urge_surf_rate_after_title">Wie stark ist es jetzt?</string>
+    <string name="urge_surf_rate_before_body">Tippe eine Zahl an. 0 heißt gar nicht. 10 heißt, du denkst an nichts anderes.</string>
+    <string name="urge_surf_rate_before_title">Wie stark ist das Verlangen?</string>
+    <string name="urge_surf_rate_high">Sehr stark</string>
+    <string name="urge_surf_rate_low">Gar nicht</string>
+    <string name="urge_surf_rating_description">Bewerte %d</string>
+    <string name="urge_surf_reflect_body">Nimm dir einen Moment und denk wirklich darüber nach.</string>
+    <string name="urge_surf_result_same">Dein Verlangen blieb gleich, und du hast trotzdem nicht nachgegeben. Das zählt.</string>
+    <string name="urge_surf_result_scores">%1$d → %2$d</string>
+    <string name="urge_surf_result_up">Manche Verlangen brauchen länger. Du hast auch dieses ausgehalten, ohne nachzugeben.</string>
+    <string name="urge_surf_stats_average">Im Schnitt ging dein Verlangen von %1$s auf %2$s.</string>
+    <string name="urge_surf_stats_empty">Noch nichts hier. Deine Ergebnisse erscheinen hier, sobald du ein Verlangen ausgehalten hast.</string>
+    <string name="urge_surf_stats_title">Dein Verlangen</string>
+    <string name="urge_surf_card_desc">Ein starkes Verlangen aushalten</string>
+    <string name="urge_surf_struggling">Ich kämpfe gerade</string>
+    <string name="urge_surf_repeated_blocks">Du hast gesperrte Apps mehrmals hintereinander entsperrt. Das kann starkes Verlangen bedeuten. Soll ich dir helfen, es auszuhalten?</string>
+    <plurals name="urge_surf_stats_sessions">
+        <item quantity="one">Du hast %d Verlangen ausgehalten.</item>
+        <item quantity="other">Du hast %d Verlangen ausgehalten.</item>
+    </plurals>
+    <plurals name="urge_surf_stats_went_down">
+        <item quantity="one">Es ging %1$d von %2$d Malen zurück.</item>
+        <item quantity="other">Es ging %1$d von %2$d Malen zurück.</item>
+    </plurals>
+    <plurals name="urge_surf_result_down">
+        <item quantity="one">Dein Verlangen sank um %d Punkt. Verlangen flaut ab, wenn du wartest.</item>
+        <item quantity="other">Dein Verlangen sank um %d Punkte. Verlangen flaut ab, wenn du wartest.</item>
+    </plurals>
+    <plurals name="urge_surf_result_usual_drop">
+        <item quantity="one">Dein Verlangen sinkt in 3 Minuten meist um %d Punkt.</item>
+        <item quantity="other">Dein Verlangen sinkt in 3 Minuten meist um %d Punkte.</item>
+    </plurals>
 </resources>

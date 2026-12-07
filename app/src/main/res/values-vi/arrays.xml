@@ -1,0 +1,7 @@
+<resources>
+    <string-array name="urge_surf_reflect_prompts">
+        <item>Một giờ nữa bạn sẽ thấy việc này thế nào?</item>
+        <item>Bạn định làm gì thay vào đó?</item>
+        <item>Bạn sẽ nói gì với một người bạn đang cảm thấy như vậy?</item>
+    </string-array>
+</resources>

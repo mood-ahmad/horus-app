@@ -832,4 +832,66 @@
     <string name="choose_ghost_apps">Выбрать приложения</string>
     <string name="ghost_apps_empty">Приложения-призраки пока не найдены.</string>
     <string name="ghost_apps_remove">Убрать %1$s</string>
+    <string name="urge_surf">Переждать тягу</string>
+    <string name="urge_surf_auto_offer_note">Снова и снова проходить экран блокировки — признак сильной тяги. После 3 разблокировок подряд экран предлагает помощь, даже если переключатель выше выключен. Нажатие «Отмена» сбрасывает счёт.</string>
+    <string name="urge_surf_choose_body">Выберите одно. Когда время выйдет, вы снова оцените тягу.</string>
+    <string name="urge_surf_choose_title">Продержитесь 3 минуты</string>
+    <string name="urge_surf_clear">Удалить</string>
+    <string name="urge_surf_clear_history">Очистить историю</string>
+    <string name="urge_surf_clear_history_confirm">Удалить все результаты? Это нельзя отменить.</string>
+    <string name="urge_surf_close">Закрыть</string>
+    <string name="urge_surf_continue">Продолжить</string>
+    <string name="urge_surf_continue_in">Продолжить через %d</string>
+    <string name="urge_surf_enable_auto_offer">Предлагать помощь после 3 разблокировок подряд</string>
+    <string name="urge_surf_enable_button">Показывать «Мне тяжело» на экранах блокировки</string>
+    <string name="urge_surf_go_home">На главный экран</string>
+    <string name="urge_surf_intro">Тяга похожа на волну: она поднимается, достигает пика и спадает, обычно за несколько минут. Если её переждать, она проходит. Вы оцениваете тягу, немного думаете о ней, затем 3 минуты играете в спокойную головоломку или двигаетесь. Потом оцениваете снова и видите, насколько она упала.</string>
+    <string name="urge_surf_move_desc">Приседания, лестница или быстрая ходьба.</string>
+    <string name="urge_surf_move_effort">Двигайтесь так, чтобы дыхание участилось. Растяжка не считается. Телефон завибрирует, когда время выйдет.</string>
+    <string name="urge_surf_move_options">30 приседаний\nили пройдитесь вверх-вниз по лестнице\nили быстро прогуляйтесь</string>
+    <string name="urge_surf_move_title">Подвигайтесь</string>
+    <string name="urge_surf_puzzle_desc">Перетаскивайте блоки на поле. Без очков.</string>
+    <string name="urge_surf_puzzle_hint">Перетащите блок на поле. Заполните ряд или столбец, чтобы очистить его.</string>
+    <string name="urge_surf_puzzle_title">Спокойная головоломка</string>
+    <string name="urge_surf_rate_after_body">Будьте честны. Подойдёт любое число.</string>
+    <string name="urge_surf_rate_after_title">Насколько сильна сейчас?</string>
+    <string name="urge_surf_rate_before_body">Нажмите число. 0 — совсем нет. 10 — вы ни о чём другом не думаете.</string>
+    <string name="urge_surf_rate_before_title">Насколько сильна тяга?</string>
+    <string name="urge_surf_rate_high">Очень сильная</string>
+    <string name="urge_surf_rate_low">Совсем нет</string>
+    <string name="urge_surf_rating_description">Оценить %d</string>
+    <string name="urge_surf_reflect_body">Найдите минуту и правда подумайте об этом.</string>
+    <string name="urge_surf_result_same">Тяга осталась прежней, и вы всё равно не поддались. Это считается.</string>
+    <string name="urge_surf_result_scores">%1$d → %2$d</string>
+    <string name="urge_surf_result_up">Некоторым тягам нужно больше времени. Вы всё равно переждали эту и не поддались.</string>
+    <string name="urge_surf_stats_average">В среднем тяга снижалась с %1$s до %2$s.</string>
+    <string name="urge_surf_stats_empty">Здесь пока пусто. Результаты появятся, когда вы переждёте тягу.</string>
+    <string name="urge_surf_stats_title">Ваши тяги</string>
+    <string name="urge_surf_card_desc">Переждать сильную тягу</string>
+    <string name="urge_surf_struggling">Мне тяжело</string>
+    <string name="urge_surf_repeated_blocks">Вы несколько раз подряд разблокировали заблокированные приложения. Это может означать сильную тягу. Помочь её переждать?</string>
+    <plurals name="urge_surf_stats_sessions">
+        <item quantity="one">Вы переждали %d тягу.</item>
+        <item quantity="few">Вы переждали %d тяги.</item>
+        <item quantity="many">Вы переждали %d тяг.</item>
+        <item quantity="other">Вы переждали %d тяги.</item>
+    </plurals>
+    <plurals name="urge_surf_stats_went_down">
+        <item quantity="one">Снизилась %1$d раз из %2$d.</item>
+        <item quantity="few">Снизилась %1$d раза из %2$d.</item>
+        <item quantity="many">Снизилась %1$d раз из %2$d.</item>
+        <item quantity="other">Снизилась %1$d раза из %2$d.</item>
+    </plurals>
+    <plurals name="urge_surf_result_down">
+        <item quantity="one">Тяга снизилась на %d балл. Тяга спадает, если её переждать.</item>
+        <item quantity="few">Тяга снизилась на %d балла. Тяга спадает, если её переждать.</item>
+        <item quantity="many">Тяга снизилась на %d баллов. Тяга спадает, если её переждать.</item>
+        <item quantity="other">Тяга снизилась на %d балла. Тяга спадает, если её переждать.</item>
+    </plurals>
+    <plurals name="urge_surf_result_usual_drop">
+        <item quantity="one">Обычно тяга снижается на %d балл за 3 минуты.</item>
+        <item quantity="few">Обычно тяга снижается на %d балла за 3 минуты.</item>
+        <item quantity="many">Обычно тяга снижается на %d баллов за 3 минуты.</item>
+        <item quantity="other">Обычно тяга снижается на %d балла за 3 минуты.</item>
+    </plurals>
 </resources>

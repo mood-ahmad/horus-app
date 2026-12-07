@@ -1,0 +1,7 @@
+<resources>
+    <string-array name="urge_surf_reflect_prompts">
+        <item>¿Cómo te sentirás dentro de una hora?</item>
+        <item>¿Qué ibas a hacer en su lugar?</item>
+        <item>¿Qué le dirías a un amigo que siente lo mismo?</item>
+    </string-array>
+</resources>

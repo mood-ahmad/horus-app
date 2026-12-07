@@ -1706,4 +1706,54 @@
     <string name="choose_ghost_apps">Chọn ứng dụng</string>
     <string name="ghost_apps_empty">Chưa phát hiện ứng dụng ma nào.</string>
     <string name="ghost_apps_remove">Xóa %1$s</string>
+    <string name="urge_surf">Lướt qua cơn thèm</string>
+    <string name="urge_surf_auto_offer_note">Vượt qua màn hình chặn hết lần này đến lần khác là dấu hiệu của cơn thèm mạnh. Sau 3 lần mở liên tiếp, màn hình chặn sẽ đề nghị giúp đỡ kể cả khi công tắc ở trên đang tắt. Nhấn Hủy sẽ đếm lại từ đầu.</string>
+    <string name="urge_surf_choose_body">Chọn một. Khi hết giờ, bạn sẽ đánh giá lại cơn thèm.</string>
+    <string name="urge_surf_choose_title">Chịu đựng 3 phút</string>
+    <string name="urge_surf_clear">Xóa</string>
+    <string name="urge_surf_clear_history">Xóa lịch sử</string>
+    <string name="urge_surf_clear_history_confirm">Xóa tất cả kết quả? Không thể hoàn tác.</string>
+    <string name="urge_surf_close">Đóng</string>
+    <string name="urge_surf_continue">Tiếp tục</string>
+    <string name="urge_surf_continue_in">Tiếp tục sau %d</string>
+    <string name="urge_surf_enable_auto_offer">Đề nghị giúp đỡ sau 3 lần mở liên tiếp</string>
+    <string name="urge_surf_enable_button">Hiện «Tôi đang chật vật» trên màn hình chặn</string>
+    <string name="urge_surf_go_home">Về màn hình chính</string>
+    <string name="urge_surf_intro">Cơn thèm giống như một con sóng: dâng lên, đạt đỉnh rồi rút xuống, thường trong vài phút. Lướt qua nó giúp bạn chờ cho nó đi qua. Bạn đánh giá cơn thèm, nghĩ về nó một lát, rồi chơi 3 phút một trò xếp hình nhẹ nhàng hoặc vận động cơ thể. Sau đó đánh giá lại và xem nó giảm bao nhiêu.</string>
+    <string name="urge_surf_move_desc">Squat, cầu thang hoặc đi bộ nhanh.</string>
+    <string name="urge_surf_move_effort">Vận động đủ để thở nhanh hơn. Giãn cơ không tính. Điện thoại sẽ rung khi hết giờ.</string>
+    <string name="urge_surf_move_options">30 cái squat\nhoặc đi lên xuống cầu thang\nhoặc đi bộ nhanh</string>
+    <string name="urge_surf_move_title">Vận động cơ thể</string>
+    <string name="urge_surf_puzzle_desc">Kéo các khối vào bàn. Không tính điểm.</string>
+    <string name="urge_surf_puzzle_hint">Kéo một khối vào bàn. Lấp đầy một hàng hoặc một cột để xóa.</string>
+    <string name="urge_surf_puzzle_title">Chơi trò xếp hình nhẹ nhàng</string>
+    <string name="urge_surf_rate_after_body">Hãy trung thực. Số nào cũng được.</string>
+    <string name="urge_surf_rate_after_title">Bây giờ nó mạnh đến đâu?</string>
+    <string name="urge_surf_rate_before_body">Chạm một con số. 0 là không hề. 10 là bạn không nghĩ được gì khác.</string>
+    <string name="urge_surf_rate_before_title">Cơn thèm mạnh đến đâu?</string>
+    <string name="urge_surf_rate_high">Rất mạnh</string>
+    <string name="urge_surf_rate_low">Không hề</string>
+    <string name="urge_surf_rating_description">Đánh giá %d</string>
+    <string name="urge_surf_reflect_body">Dành một chút thời gian để thật sự nghĩ về nó.</string>
+    <string name="urge_surf_result_same">Cơn thèm vẫn vậy mà bạn vẫn không buông. Điều đó đáng ghi nhận.</string>
+    <string name="urge_surf_result_scores">%1$d → %2$d</string>
+    <string name="urge_surf_result_up">Có cơn thèm cần lâu hơn để lắng xuống. Bạn vẫn vượt qua mà không buông.</string>
+    <string name="urge_surf_stats_average">Trung bình cơn thèm của bạn giảm từ %1$s xuống %2$s.</string>
+    <string name="urge_surf_stats_empty">Chưa có gì ở đây. Kết quả sẽ hiện sau khi bạn vượt qua một cơn thèm.</string>
+    <string name="urge_surf_stats_title">Cơn thèm của bạn</string>
+    <string name="urge_surf_card_desc">Vượt qua cơn thèm mạnh</string>
+    <string name="urge_surf_struggling">Tôi đang chật vật</string>
+    <string name="urge_surf_repeated_blocks">Bạn đã mở ứng dụng bị chặn vài lần liên tiếp. Đó có thể là cơn thèm mạnh. Bạn có muốn được giúp vượt qua không?</string>
+    <plurals name="urge_surf_stats_sessions">
+        <item quantity="other">Bạn đã vượt qua %d cơn thèm.</item>
+    </plurals>
+    <plurals name="urge_surf_stats_went_down">
+        <item quantity="other">Giảm %1$d lần trong %2$d lần.</item>
+    </plurals>
+    <plurals name="urge_surf_result_down">
+        <item quantity="other">Cơn thèm giảm %d điểm. Chờ đợi thì cơn thèm sẽ lắng xuống.</item>
+    </plurals>
+    <plurals name="urge_surf_result_usual_drop">
+        <item quantity="other">Thường thì cơn thèm giảm %d điểm trong 3 phút.</item>
+    </plurals>
 </resources>

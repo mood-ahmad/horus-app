@@ -142,4 +142,58 @@
     <string name="choose_ghost_apps">Scegli app</string>
     <string name="ghost_apps_empty">Nessuna app fantasma rilevata finora.</string>
     <string name="ghost_apps_remove">Rimuovi %1$s</string>
+    <string name="urge_surf">Cavalcare la voglia</string>
+    <string name="urge_surf_auto_offer_note">Superare la schermata di blocco più e più volte è segno di una voglia forte. Dopo 3 sblocchi di fila la schermata offre aiuto, anche se l\'interruttore qui sopra è spento. Toccando Annulla il conteggio riparte.</string>
+    <string name="urge_surf_choose_body">Scegline una. Allo scadere del tempo valuterai di nuovo la voglia.</string>
+    <string name="urge_surf_choose_title">Resisti 3 minuti</string>
+    <string name="urge_surf_clear">Elimina</string>
+    <string name="urge_surf_clear_history">Cancella cronologia</string>
+    <string name="urge_surf_clear_history_confirm">Eliminare tutti i risultati? Non si può annullare.</string>
+    <string name="urge_surf_close">Chiudi</string>
+    <string name="urge_surf_continue">Continua</string>
+    <string name="urge_surf_continue_in">Continua tra %d</string>
+    <string name="urge_surf_enable_auto_offer">Offri aiuto dopo 3 sblocchi di fila</string>
+    <string name="urge_surf_enable_button">Mostra «Sto faticando» sulle schermate di blocco</string>
+    <string name="urge_surf_go_home">Vai alla schermata iniziale</string>
+    <string name="urge_surf_intro">Una voglia è come un\'onda: sale, raggiunge il picco e poi cala, di solito in pochi minuti. Cavalcarla ti aiuta ad aspettare che passi. Valuti la voglia, ci pensi un momento, poi giochi 3 minuti a un puzzle tranquillo o muovi il corpo. Poi la valuti di nuovo e vedi quanto è calata.</string>
+    <string name="urge_surf_move_desc">Squat, scale o una camminata veloce.</string>
+    <string name="urge_surf_move_effort">Muoviti abbastanza da respirare più veloce. Lo stretching non vale. Il telefono vibrerà allo scadere del tempo.</string>
+    <string name="urge_surf_move_options">30 squat\no sali e scendi le scale\no fai una camminata veloce</string>
+    <string name="urge_surf_move_title">Muovi il corpo</string>
+    <string name="urge_surf_puzzle_desc">Trascina i blocchi sulla griglia. Senza punteggio.</string>
+    <string name="urge_surf_puzzle_hint">Trascina un blocco sulla griglia. Completa una riga o una colonna per svuotarla.</string>
+    <string name="urge_surf_puzzle_title">Gioca a un puzzle tranquillo</string>
+    <string name="urge_surf_rate_after_body">Sii sincero. Va bene qualsiasi numero.</string>
+    <string name="urge_surf_rate_after_title">Quanto è forte adesso?</string>
+    <string name="urge_surf_rate_before_body">Tocca un numero. 0 significa per niente. 10 significa che non pensi ad altro.</string>
+    <string name="urge_surf_rate_before_title">Quanto è forte la voglia?</string>
+    <string name="urge_surf_rate_high">Molto forte</string>
+    <string name="urge_surf_rate_low">Per niente</string>
+    <string name="urge_surf_rating_description">Valuta %d</string>
+    <string name="urge_surf_reflect_body">Prenditi un momento per pensarci davvero.</string>
+    <string name="urge_surf_result_same">La voglia è rimasta uguale e tu non hai ceduto. Conta comunque.</string>
+    <string name="urge_surf_result_scores">%1$d → %2$d</string>
+    <string name="urge_surf_result_up">Alcune voglie impiegano più tempo a calare. Anche questa l\'hai cavalcata senza cedere.</string>
+    <string name="urge_surf_stats_average">In media la voglia è passata da %1$s a %2$s.</string>
+    <string name="urge_surf_stats_empty">Ancora niente qui. I risultati compariranno dopo che avrai cavalcato una voglia.</string>
+    <string name="urge_surf_stats_title">Le tue voglie</string>
+    <string name="urge_surf_card_desc">Cavalcare una voglia forte</string>
+    <string name="urge_surf_struggling">Sto faticando</string>
+    <string name="urge_surf_repeated_blocks">Hai sbloccato app bloccate più volte di fila. Può indicare una voglia forte. Vuoi aiuto per cavalcarla?</string>
+    <plurals name="urge_surf_stats_sessions">
+        <item quantity="one">Hai cavalcato %d voglia.</item>
+        <item quantity="other">Hai cavalcato %d voglie.</item>
+    </plurals>
+    <plurals name="urge_surf_stats_went_down">
+        <item quantity="one">È calata %1$d volta su %2$d.</item>
+        <item quantity="other">È calata %1$d volte su %2$d.</item>
+    </plurals>
+    <plurals name="urge_surf_result_down">
+        <item quantity="one">La voglia è calata di %d punto. Le voglie calano se aspetti.</item>
+        <item quantity="other">La voglia è calata di %d punti. Le voglie calano se aspetti.</item>
+    </plurals>
+    <plurals name="urge_surf_result_usual_drop">
+        <item quantity="one">Di solito le tue voglie calano di %d punto in 3 minuti.</item>
+        <item quantity="other">Di solito le tue voglie calano di %d punti in 3 minuti.</item>
+    </plurals>
 </resources>

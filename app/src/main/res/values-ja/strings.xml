@@ -826,4 +826,54 @@
     <string name="choose_ghost_apps">アプリを選択</string>
     <string name="ghost_apps_empty">ゴーストアプリはまだ見つかっていません。</string>
     <string name="ghost_apps_remove">%1$s を削除</string>
+    <string name="urge_surf">衝動サーフィン</string>
+    <string name="urge_surf_auto_offer_note">ブロック画面を何度も通り抜けるのは強い衝動のサインです。3回連続で解除すると、上のスイッチがオフでもブロック画面が助けを提案します。キャンセルを押すとカウントは最初からになります。</string>
+    <string name="urge_surf_choose_body">1つ選んでください。時間が来たら、もう一度衝動を評価します。</string>
+    <string name="urge_surf_choose_title">3分間やり過ごす</string>
+    <string name="urge_surf_clear">削除</string>
+    <string name="urge_surf_clear_history">履歴を消去</string>
+    <string name="urge_surf_clear_history_confirm">すべての結果を削除しますか？元に戻せません。</string>
+    <string name="urge_surf_close">閉じる</string>
+    <string name="urge_surf_continue">続ける</string>
+    <string name="urge_surf_continue_in">%d 秒後に続ける</string>
+    <string name="urge_surf_enable_auto_offer">3回連続で解除したら助けを提案する</string>
+    <string name="urge_surf_enable_button">ブロック画面に「つらい」を表示する</string>
+    <string name="urge_surf_go_home">ホーム画面へ</string>
+    <string name="urge_surf_intro">衝動は波のようなものです。上がり、頂点に達し、たいてい数分で引いていきます。衝動サーフィンは、それが過ぎるのを待つのを助けます。衝動を評価し、少し考えてから、3分間落ち着いたパズルをしたり体を動かしたりします。その後もう一度評価して、どれだけ下がったかを見ます。</string>
+    <string name="urge_surf_move_desc">スクワット、階段、速めの散歩。</string>
+    <string name="urge_surf_move_effort">息が速くなるくらい動いてください。ストレッチは数えません。時間が来るとスマホが振動します。</string>
+    <string name="urge_surf_move_options">スクワット30回\nまたは階段を上り下り\nまたは速めに散歩</string>
+    <string name="urge_surf_move_title">体を動かす</string>
+    <string name="urge_surf_puzzle_desc">ブロックを盤にドラッグ。スコアはありません。</string>
+    <string name="urge_surf_puzzle_hint">ブロックを盤にドラッグ。1行か1列を埋めると消えます。</string>
+    <string name="urge_surf_puzzle_title">落ち着いたパズルをする</string>
+    <string name="urge_surf_rate_after_body">正直に。どの数字でも大丈夫です。</string>
+    <string name="urge_surf_rate_after_title">今はどのくらい強いですか？</string>
+    <string name="urge_surf_rate_before_body">数字をタップ。0はまったくない、10はそれしか考えられない状態です。</string>
+    <string name="urge_surf_rate_before_title">衝動はどのくらい強いですか？</string>
+    <string name="urge_surf_rate_high">とても強い</string>
+    <string name="urge_surf_rate_low">まったくない</string>
+    <string name="urge_surf_rating_description">%d を評価</string>
+    <string name="urge_surf_reflect_body">少し立ち止まって、本当に考えてみてください。</string>
+    <string name="urge_surf_result_same">衝動は変わらなくても、それでも負けなかった。それは意味があります。</string>
+    <string name="urge_surf_result_scores">%1$d → %2$d</string>
+    <string name="urge_surf_result_up">衝動によっては引くのに時間がかかります。それでも今回は負けずにやり過ごせました。</string>
+    <string name="urge_surf_stats_average">平均すると、衝動は %1$s から %2$s に下がりました。</string>
+    <string name="urge_surf_stats_empty">まだ何もありません。衝動をやり過ごすと結果がここに表示されます。</string>
+    <string name="urge_surf_stats_title">あなたの衝動</string>
+    <string name="urge_surf_card_desc">強い衝動をやり過ごす</string>
+    <string name="urge_surf_struggling">つらい</string>
+    <string name="urge_surf_repeated_blocks">ブロック中のアプリを続けて何度か解除しました。強い衝動のサインかもしれません。やり過ごすのを手伝いましょうか？</string>
+    <plurals name="urge_surf_stats_sessions">
+        <item quantity="other">%d 回の衝動をやり過ごしました。</item>
+    </plurals>
+    <plurals name="urge_surf_stats_went_down">
+        <item quantity="other">%2$d 回中 %1$d 回下がりました。</item>
+    </plurals>
+    <plurals name="urge_surf_result_down">
+        <item quantity="other">衝動は %d ポイント下がりました。待てば衝動は引いていきます。</item>
+    </plurals>
+    <plurals name="urge_surf_result_usual_drop">
+        <item quantity="other">通常、3分で衝動は %d ポイント下がります。</item>
+    </plurals>
 </resources>

@@ -976,4 +976,54 @@
     <string name="choose_ghost_apps">Uygulama seç</string>
     <string name="ghost_apps_empty">Henüz hayalet uygulama bulunmadı.</string>
     <string name="ghost_apps_remove">%1$s kaldır</string>
+    <string name="urge_surf">Dürtüyü atlatmak</string>
+    <string name="urge_surf_auto_offer_note">Engel ekranını tekrar tekrar geçmek güçlü bir dürtünün işaretidir. Üst üste 3 kez açtıktan sonra, yukarıdaki düğme kapalı olsa da engel ekranı yardım önerir. İptal düğmesine dokunmak sayacı sıfırlar.</string>
+    <string name="urge_surf_choose_body">Birini seç. Süre bitince dürtüyü yeniden puanlayacaksın.</string>
+    <string name="urge_surf_choose_title">3 dakika dayan</string>
+    <string name="urge_surf_clear">Sil</string>
+    <string name="urge_surf_clear_history">Geçmişi temizle</string>
+    <string name="urge_surf_clear_history_confirm">Tüm sonuçların silinsin mi? Bu geri alınamaz.</string>
+    <string name="urge_surf_close">Kapat</string>
+    <string name="urge_surf_continue">Devam</string>
+    <string name="urge_surf_continue_in">%d sonra devam et</string>
+    <string name="urge_surf_enable_auto_offer">Üst üste 3 açıştan sonra yardım öner</string>
+    <string name="urge_surf_enable_button">Engel ekranlarında «Zorlanıyorum» göster</string>
+    <string name="urge_surf_go_home">Ana ekrana git</string>
+    <string name="urge_surf_intro">Dürtü bir dalga gibidir: yükselir, zirve yapar ve genelde birkaç dakika içinde çekilir. Onunla dalgalanmak geçmesini beklemeni sağlar. Dürtüyü puanlarsın, bir an üzerinde düşünürsün, sonra 3 dakika sakin bir bulmaca oynarsın ya da bedenini hareket ettirirsin. Sonra yeniden puanlar ve ne kadar düştüğünü görürsün.</string>
+    <string name="urge_surf_move_desc">Squat, merdiven ya da hızlı bir yürüyüş.</string>
+    <string name="urge_surf_move_effort">Nefesin hızlanacak kadar hareket et. Esneme sayılmaz. Süre bitince telefonun titrer.</string>
+    <string name="urge_surf_move_options">30 squat yap\nveya merdiven in çık\nveya hızlı bir yürüyüşe çık</string>
+    <string name="urge_surf_move_title">Bedenini hareket ettir</string>
+    <string name="urge_surf_puzzle_desc">Blokları tahtaya sürükle. Puan yok.</string>
+    <string name="urge_surf_puzzle_hint">Bir bloğu tahtaya sürükle. Bir satırı veya sütunu doldurup temizle.</string>
+    <string name="urge_surf_puzzle_title">Sakin bir bulmaca oyna</string>
+    <string name="urge_surf_rate_after_body">Dürüst ol. Her sayı olur.</string>
+    <string name="urge_surf_rate_after_title">Şimdi ne kadar güçlü?</string>
+    <string name="urge_surf_rate_before_body">Bir sayıya dokun. 0 hiç yok demek. 10 başka bir şey düşünemediğin anlamına gelir.</string>
+    <string name="urge_surf_rate_before_title">Dürtü ne kadar güçlü?</string>
+    <string name="urge_surf_rate_high">Çok güçlü</string>
+    <string name="urge_surf_rate_low">Hiç</string>
+    <string name="urge_surf_rating_description">%d puanla</string>
+    <string name="urge_surf_reflect_body">Gerçekten düşünmek için bir an ayır.</string>
+    <string name="urge_surf_result_same">Dürtü aynı kaldı ve sen yine de pes etmedin. Bu sayılır.</string>
+    <string name="urge_surf_result_scores">%1$d → %2$d</string>
+    <string name="urge_surf_result_up">Bazı dürtüler daha yavaş çekilir. Yine de pes etmeden bunu atlattın.</string>
+    <string name="urge_surf_stats_average">Ortalama olarak dürtün %1$s değerinden %2$s değerine indi.</string>
+    <string name="urge_surf_stats_empty">Burada henüz bir şey yok. Bir dürtüyü atlattıktan sonra sonuçların burada görünecek.</string>
+    <string name="urge_surf_stats_title">Dürtülerin</string>
+    <string name="urge_surf_card_desc">Güçlü bir dürtüyü atlat</string>
+    <string name="urge_surf_struggling">Zorlanıyorum</string>
+    <string name="urge_surf_repeated_blocks">Engellenen uygulamaları üst üste birkaç kez açtın. Bu güçlü bir dürtü olabilir. Atletmen için yardım ister misin?</string>
+    <plurals name="urge_surf_stats_sessions">
+        <item quantity="other">%d dürtü atlattın.</item>
+    </plurals>
+    <plurals name="urge_surf_stats_went_down">
+        <item quantity="other">%2$d seferin %1$d tanesinde düştü.</item>
+    </plurals>
+    <plurals name="urge_surf_result_down">
+        <item quantity="other">Dürtün %d puan düştü. Beklediğinde dürtüler çekilir.</item>
+    </plurals>
+    <plurals name="urge_surf_result_usual_drop">
+        <item quantity="other">Dürtülerin genelde 3 dakikada %d puan düşer.</item>
+    </plurals>
 </resources>

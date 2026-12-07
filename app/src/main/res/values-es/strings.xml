@@ -828,4 +828,58 @@
     <string name="choose_ghost_apps">Elegir apps</string>
     <string name="ghost_apps_empty">Todavía no se ha detectado ninguna app fantasma.</string>
     <string name="ghost_apps_remove">Quitar %1$s</string>
+    <string name="urge_surf">Surfear el impulso</string>
+    <string name="urge_surf_auto_offer_note">Pasar la pantalla de bloqueo una y otra vez es señal de un impulso fuerte. Tras 3 desbloqueos seguidos, la pantalla ofrece ayuda aunque el interruptor de arriba esté apagado. Tocar Cancelar reinicia la cuenta.</string>
+    <string name="urge_surf_choose_body">Elige una. Cuando acabe el tiempo, valorarás el impulso otra vez.</string>
+    <string name="urge_surf_choose_title">Aguanta 3 minutos</string>
+    <string name="urge_surf_clear">Borrar</string>
+    <string name="urge_surf_clear_history">Borrar historial</string>
+    <string name="urge_surf_clear_history_confirm">¿Borrar todos tus resultados? No se puede deshacer.</string>
+    <string name="urge_surf_close">Cerrar</string>
+    <string name="urge_surf_continue">Continuar</string>
+    <string name="urge_surf_continue_in">Continúa en %d</string>
+    <string name="urge_surf_enable_auto_offer">Ofrecer ayuda tras 3 desbloqueos seguidos</string>
+    <string name="urge_surf_enable_button">Mostrar «Lo estoy pasando mal» en las pantallas de bloqueo</string>
+    <string name="urge_surf_go_home">Ir a la pantalla de inicio</string>
+    <string name="urge_surf_intro">Un impulso es como una ola: sube, llega a su punto más alto y baja, normalmente en pocos minutos. Surfearlo te ayuda a esperar a que pase. Valoras el impulso, piensas un momento en él y luego juegas 3 minutos a un puzle tranquilo o mueves el cuerpo. Después lo valoras otra vez y ves cuánto ha bajado.</string>
+    <string name="urge_surf_move_desc">Sentadillas, escaleras o una caminata rápida.</string>
+    <string name="urge_surf_move_effort">Muévete lo bastante para respirar más rápido. Estirarse no cuenta. El teléfono vibrará cuando acabe el tiempo.</string>
+    <string name="urge_surf_move_options">30 sentadillas\no sube y baja las escaleras\no sal a caminar rápido</string>
+    <string name="urge_surf_move_title">Mueve el cuerpo</string>
+    <string name="urge_surf_puzzle_desc">Arrastra bloques al tablero. Sin puntos.</string>
+    <string name="urge_surf_puzzle_hint">Arrastra un bloque al tablero. Completa una fila o columna para borrarla.</string>
+    <string name="urge_surf_puzzle_title">Juega a un puzle tranquilo</string>
+    <string name="urge_surf_rate_after_body">Sé sincero. Cualquier número vale.</string>
+    <string name="urge_surf_rate_after_title">¿Qué fuerza tiene ahora?</string>
+    <string name="urge_surf_rate_before_body">Toca un número. 0 es nada. 10 es que no piensas en otra cosa.</string>
+    <string name="urge_surf_rate_before_title">¿Qué fuerza tiene el impulso?</string>
+    <string name="urge_surf_rate_high">Muy fuerte</string>
+    <string name="urge_surf_rate_low">Nada</string>
+    <string name="urge_surf_rating_description">Valora %d</string>
+    <string name="urge_surf_reflect_body">Tómate un momento para pensarlo de verdad.</string>
+    <string name="urge_surf_result_same">Tu impulso siguió igual y aun así no cediste. Eso cuenta.</string>
+    <string name="urge_surf_result_scores">%1$d → %2$d</string>
+    <string name="urge_surf_result_up">Algunos impulsos tardan más en bajar. Aun así aguantaste este sin ceder.</string>
+    <string name="urge_surf_stats_average">De media, tu impulso pasó de %1$s a %2$s.</string>
+    <string name="urge_surf_stats_empty">Aquí no hay nada aún. Tus resultados aparecerán cuando aguantes un impulso.</string>
+    <string name="urge_surf_stats_title">Tus impulsos</string>
+    <string name="urge_surf_card_desc">Aguantar un impulso fuerte</string>
+    <string name="urge_surf_struggling">Lo estoy pasando mal</string>
+    <string name="urge_surf_repeated_blocks">Has desbloqueado apps bloqueadas varias veces seguidas. Puede ser un impulso fuerte. ¿Quieres ayuda para aguantarlo?</string>
+    <plurals name="urge_surf_stats_sessions">
+        <item quantity="one">Aguantaste %d impulso.</item>
+        <item quantity="other">Aguantaste %d impulsos.</item>
+    </plurals>
+    <plurals name="urge_surf_stats_went_down">
+        <item quantity="one">Bajó %1$d vez de %2$d.</item>
+        <item quantity="other">Bajó %1$d veces de %2$d.</item>
+    </plurals>
+    <plurals name="urge_surf_result_down">
+        <item quantity="one">Tu impulso bajó %d punto. Los impulsos bajan cuando esperas.</item>
+        <item quantity="other">Tu impulso bajó %d puntos. Los impulsos bajan cuando esperas.</item>
+    </plurals>
+    <plurals name="urge_surf_result_usual_drop">
+        <item quantity="one">Tus impulsos suelen bajar %d punto en 3 minutos.</item>
+        <item quantity="other">Tus impulsos suelen bajar %d puntos en 3 minutos.</item>
+    </plurals>
 </resources>
