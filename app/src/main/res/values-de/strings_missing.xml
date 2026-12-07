@@ -106,6 +106,8 @@
     <string name="engine_btn_signaling_log">Signaling-Protokoll</string>
     <string name="engine_btn_launch_log">Startprotokoll</string>
     <string name="engine_btn_email_log">E-Mail-Protokoll</string>
+    <string name="engine_btn_live_updates">Live-Updates</string>
+    <string name="engine_btn_send_report">Bericht senden</string>
     <string name="engine_output_label">Ausgabe</string>
     <string name="engine_btn_copy">Kopieren</string>
     <string name="engine_btn_clear">Leeren</string>
