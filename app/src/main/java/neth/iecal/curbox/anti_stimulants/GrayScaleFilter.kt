@@ -19,6 +19,7 @@ import kotlinx.coroutines.launch
 import neth.iecal.curbox.blockers.BaseBlocker
 import neth.iecal.curbox.data.models.GrayscaleGroup
 import neth.iecal.curbox.data.models.TimeInterval
+import neth.iecal.curbox.trackers.GhostAppDetector
 import neth.iecal.curbox.services.BaseBlockingService
 import neth.iecal.curbox.utils.GrayscaleControl
 import neth.iecal.curbox.utils.getCurrentKeyboardPackageName
@@ -40,6 +41,9 @@ class GrayScaleFilter : BaseBlocker() {
 
     @Volatile
     private var grayscaleGroups: List<GrayscaleGroup> = emptyList()
+
+    @Volatile
+    private var ghostApps: Set<String> = emptySet()
 
     fun doGrayscaleCheck(event: AccessibilityEvent?) {
         if (event == null || (event.eventType and TARGET_EVENTS_MASK) == 0) return
@@ -87,6 +91,9 @@ class GrayScaleFilter : BaseBlocker() {
                 }
             }
 
+        // A ghost app's blip may turn the screen gray but never back to color.
+        if (!shouldGrayscale && currentPackageName in ghostApps) return
+
         if (shouldGrayscale) {
             Log.d("GrayScaleFilter", "Enabling monochrome for $currentPackageName")
             grayscaleControl.enableGrayscale(service)
@@ -118,6 +125,12 @@ class GrayScaleFilter : BaseBlocker() {
         settingsJob = CoroutineScope(Dispatchers.IO).launch {
             service.dataStoreManager.settings.collectLatest { settings ->
                 grayscaleGroups = settings.grayscaleGroups
+                ghostApps =
+                    GhostAppDetector
+                        .ignorableGhostApps(
+                            service,
+                            settings.ghostAppsConfig
+                        )
                 Log.d("GrayScaleFilter", "Grayscale Groups loaded: $grayscaleGroups")
                 
                 // Force a check for the current package to apply changes immediately

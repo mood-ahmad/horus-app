@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.map
 import neth.iecal.curbox.R
 import neth.iecal.curbox.data.models.AppGroup
 import neth.iecal.curbox.data.models.GatedSettingsField
+import neth.iecal.curbox.data.models.GhostAppsConfig
 import neth.iecal.curbox.data.models.KeywordBlocker
 import neth.iecal.curbox.data.models.ManualFocusGroup
 import neth.iecal.curbox.data.models.PendingSettingsChange
@@ -242,6 +243,7 @@ class DataStoreManager(private val context: Context) {
                 keywordBlockerConfig = current.keywordBlockerConfig,
                 isReelCounterOn = current.isReelCounterOn,
                 grayscaleGroups = current.grayscaleGroups,
+                ghostAppsConfig = current.ghostAppsConfig,
                 isAppUsageTrackingEnabled = current.isAppUsageTrackingEnabled,
                 isWebsiteUsageTrackingEnabled = current.isWebsiteUsageTrackingEnabled,
                 mindfulMessageConfig = current.mindfulMessageConfig,
@@ -658,6 +660,46 @@ class DataStoreManager(private val context: Context) {
     private fun applyPendingValue(settings: Settings, change: PendingSettingsChange): Settings? {
         val field = runCatching { GatedSettingsField.valueOf(change.field) }.getOrNull() ?: return null
         return withFieldValue(settings, field, change.newValueJson)
+    }
+
+    /**
+     * The apps the user keeps as ghost apps. Taking one off the list remembers that it was
+     * dismissed, so detection never quietly adds it back.
+     */
+    suspend fun updateGhostApps(ghostApps: List<String>) {
+        updateGated(GatedSettingsField.GHOST_APPS) { settings ->
+            val old = settings.ghostAppsConfig
+            val removed = old.ghostApps - ghostApps.toSet()
+            GhostAppsConfig(
+                ghostApps = ghostApps.distinct(),
+                dismissedApps = (old.dismissedApps - ghostApps.toSet() + removed).distinct()
+            )
+        }
+    }
+
+    suspend fun updateGhostAppsTipHidden(hidden: Boolean) {
+        settingsDataStore.updateData { it.copy(isGhostAppsTipHidden = hidden) }
+    }
+
+    // Skips the settings change delay on purpose: the service found it, the user did not ask.
+    suspend fun addDetectedGhostApp(packageName: String) = withContext(Dispatchers.Default) {
+        fun patch(config: GhostAppsConfig): GhostAppsConfig =
+            if (packageName in config.ghostApps || packageName in config.dismissedApps) config
+            else config.copy(ghostApps = config.ghostApps + packageName)
+        settingsDataStore.updateData { current ->
+            val delayConfig = current.settingsChangeDelayConfig2
+            val pendingChanges = delayConfig.pendingChanges.map { change ->
+                if (change.field != GatedSettingsField.GHOST_APPS.name) return@map change
+                val pending = runCatching {
+                    gson.fromJson(change.newValueJson, GhostAppsConfig::class.java)
+                }.getOrNull() ?: return@map change
+                change.copy(newValueJson = gson.toJson(patch(pending)))
+            }
+            current.copy(
+                ghostAppsConfig = patch(current.ghostAppsConfig),
+                settingsChangeDelayConfig2 = delayConfig.copy(pendingChanges = pendingChanges)
+            )
+        }
     }
 
     /** Opt in or out of suspending blocked apps during a focus session. Off unless asked for. */

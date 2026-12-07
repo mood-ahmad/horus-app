@@ -28,6 +28,7 @@ import neth.iecal.curbox.blockers.ReelBlocker
 import neth.iecal.curbox.blockers.ReelScriptRunner
 import neth.iecal.curbox.blockers.uihider.NodePicker
 import neth.iecal.curbox.blockers.uihider.UiHider
+import neth.iecal.curbox.trackers.GhostAppDetector
 import neth.iecal.curbox.trackers.AppUsageTracker
 import neth.iecal.curbox.trackers.ReelsCountTracker
 import neth.iecal.curbox.trackers.ReelUsageTracker
@@ -91,6 +92,9 @@ class AppBlockerService : BaseBlockingService() {
 
     private val appUsageTracker =
         AppUsageTracker()
+
+    private val ghostAppDetector =
+        GhostAppDetector()
 
     private val serviceScope =
         CoroutineScope(
@@ -1017,6 +1021,9 @@ class AppBlockerService : BaseBlockingService() {
                     )
             }
 
+            ghostAppDetector
+                .onEvent(event)
+
             appBlocker
                 .doAppBlockerCheck(
                     event
@@ -1303,6 +1310,13 @@ class AppBlockerService : BaseBlockingService() {
             )
         }
 
+        safeSetup("ghostAppDetector.setup") {
+        ghostAppDetector
+            .setup(
+                this
+            )
+        }
+
         safeSetup("appBlocker.setupAppBlocker") {
         appBlocker
             .setupAppBlocker(
@@ -1567,6 +1581,9 @@ class AppBlockerService : BaseBlockingService() {
                 .onDestroy()
 
             appUsageTracker
+                .onDestroy()
+
+            ghostAppDetector
                 .onDestroy()
 
             eventChannel.close()

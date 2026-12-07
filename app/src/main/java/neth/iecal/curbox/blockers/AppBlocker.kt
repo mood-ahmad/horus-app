@@ -23,6 +23,7 @@ import neth.iecal.curbox.data.models.AppBlockerWarningScreenConfig
 import neth.iecal.curbox.data.models.AppGroupConfig
 import neth.iecal.curbox.data.models.AppUsageConfig
 import neth.iecal.curbox.data.models.upgradeLegacyAppGroupConfigs
+import neth.iecal.curbox.trackers.GhostAppDetector
 import neth.iecal.curbox.services.BaseBlockingService
 import neth.iecal.curbox.ui.activity.WarningActivity
 import neth.iecal.curbox.utils.TimerNotification
@@ -106,6 +107,10 @@ class AppBlocker : BaseBlocker() {
     private val ignoredApps =
         mutableListOf("com.android.systemui")
 
+    // Apps whose blip must not count as leaving the app in use, loaded from settings.
+    @Volatile
+    private var ghostApps: Set<String> = emptySet()
+
     fun doAppBlockerCheck(
         event: AccessibilityEvent?
     ) {
@@ -135,6 +140,14 @@ class AppBlocker : BaseBlocker() {
         if (
             lastPackage == packageName ||
             ignoredApps.contains(packageName)
+        ) {
+            return
+        }
+
+        // A ghost app's blip does not end the app in use, unless the ghost is blocked itself.
+        if (
+            packageName in ghostApps &&
+            blockedAppsList[packageName] == null
         ) {
             return
         }
@@ -386,6 +399,13 @@ class AppBlocker : BaseBlocker() {
 
                     blockedAppsList.clear()
                     blockedAppsList.putAll(newBlockedAppsList)
+
+                    ghostApps =
+                        GhostAppDetector
+                            .ignorableGhostApps(
+                                service,
+                                settings.ghostAppsConfig
+                            )
 
                     Log.d(
                         "AppBlocker",

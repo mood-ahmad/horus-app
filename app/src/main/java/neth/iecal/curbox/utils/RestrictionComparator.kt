@@ -51,6 +51,8 @@ object RestrictionComparator {
                     grayscaleGroups(current.grayscaleGroups, proposed.grayscaleGroups)
                 GatedSettingsField.MINDFUL_MESSAGES ->
                     mindfulMessages(current.mindfulMessageConfig, proposed.mindfulMessageConfig)
+                GatedSettingsField.GHOST_APPS ->
+                    current.ghostAppsConfig.ghostApps.containsAll(proposed.ghostAppsConfig.ghostApps)
                 GatedSettingsField.UI_HIDER ->
                     uiHider(current.uiHiderConfig, proposed.uiHiderConfig)
                 GatedSettingsField.APP_USAGE_TRACKING ->

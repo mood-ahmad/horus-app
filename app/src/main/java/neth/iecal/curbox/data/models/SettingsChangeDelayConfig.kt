@@ -12,6 +12,7 @@ enum class GatedSettingsField {
     KEYWORD_BLOCKER,
     REEL_COUNTER,
     GRAYSCALE_GROUPS,
+    GHOST_APPS,
     MINDFUL_MESSAGES,
     UI_HIDER,
     APP_USAGE_TRACKING,

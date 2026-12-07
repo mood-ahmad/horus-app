@@ -40,5 +40,12 @@ data class Settings(
      * suspension outlives an uninstall and a reboot, and there is a report of it wedging per package
      * on a One UI build in his device family. Opt-in until that is proven on the phone it runs on.
      */
-    val suspendAppsInFocusMode: Boolean = false
+    val suspendAppsInFocusMode: Boolean = false,
+    /**
+     * Apps that flash a window for a split second and hand the screen straight back. The blocker
+     * and the grayscale skip them, so a blip does not read as leaving the app in use.
+     */
+    val ghostAppsConfig: GhostAppsConfig = GhostAppsConfig(),
+    /** Whether the tip that explains detected ghost apps has been dismissed. */
+    val isGhostAppsTipHidden: Boolean = false
 )
