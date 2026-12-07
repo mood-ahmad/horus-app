@@ -1794,4 +1794,197 @@
     <plurals name="scheduled_notifications_ping_body">
         <item quantity="other">%d thông báo đã chờ đến giờ này.</item>
     </plurals>
+    <!-- Nudges: friendly notifications when phone use looks like autopilot. -->
+    <string name="nudges_card_desc">Một lời nhắc nhẹ khi bạn ở trên điện thoại quá lâu</string>
+    <string name="nudges_intro">Horus nhận ra khi bạn rơi vào chế độ tự động: lướt lâu, xem nhiều reels, hay mở điện thoại hết lần này đến lần khác. Lúc đó nó gửi một thông báo ngắn và thân thiện để bạn tự chọn việc tiếp theo.</string>
+    <string name="nudges_enable">Gửi cho tôi lời nhắc</string>
+    <string name="nudges_intensity">TẦN SUẤT</string>
+    <string name="nudges_intensity_chill">Nhẹ nhàng</string>
+    <string name="nudges_intensity_balanced">Cân bằng</string>
+    <string name="nudges_intensity_strict">Nghiêm</string>
+    <string name="nudges_intensity_chill_desc">Chỉ lên tiếng khi thật sự đã nhiều. Khoảng 30 phút trong một ứng dụng hoặc 40 reels liên tiếp. Tối đa 5 lời nhắc mỗi ngày.</string>
+    <string name="nudges_intensity_balanced_desc">Nhắc sau khoảng 20 phút trong một ứng dụng hoặc 25 reels liên tiếp. Tối đa 8 lời nhắc mỗi ngày.</string>
+    <string name="nudges_intensity_strict_desc">Can thiệp sớm. Khoảng 12 phút trong một ứng dụng hoặc 15 reels liên tiếp. Tối đa 12 lời nhắc mỗi ngày.</string>
+    <string name="nudges_late_night">Nhắc trước giờ ngủ</string>
+    <string name="nudges_late_night_desc">Một lời nhắc dịu dàng khi bạn còn dùng điện thoại sau giờ ngủ.</string>
+    <string name="nudges_bedtime">Giờ ngủ: %1$s</string>
+    <string name="nudges_pick_bedtime">Bạn muốn ngủ lúc mấy giờ?</string>
+    <string name="nudges_preview">Cho tôi xem ví dụ</string>
+    <string name="nudges_preview_app">Instagram</string>
+    <string name="nudges_notifications_off">Thông báo của Horus đang tắt. Bật lên để nhận lời nhắc.</string>
+    <string name="nudges_how_it_works">Lời nhắc theo dõi ứng dụng mạng xã hội, video, trò chơi và tin tức, cùng các ứng dụng trong nhóm chặn của bạn. Trò chuyện và email không bao giờ được tính. Lời nhắc chờ một khoảng dừng tự nhiên, như lúc hết video, để không cắt ngang giữa cảnh. Đóng ứng dụng sau lời nhắc và Horus sẽ vui cùng bạn. Nếu một kiểu nhắc không bao giờ giúp được bạn, Horus sẽ gửi ít hơn.</string>
+    <string name="nudges_ignored_apps">Bỏ qua ứng dụng (%1$d)</string>
+    <string name="nudges_ignored_apps_0">Bỏ qua ứng dụng (0)</string>
+    <string name="nudges_ignored_apps_desc">Horus không bao giờ nhắc bạn trong những ứng dụng này. Phù hợp với ứng dụng bạn dùng để làm việc, học tập hay đọc.</string>
+    <string name="nudges_reason_title">Lý do của bạn</string>
+    <string name="nudges_reason_desc">Vì sao bạn muốn dùng điện thoại ít hơn? Khi bạn tiếp tục lướt, Horus sẽ nhắc bằng chính lời của bạn. Lời của bạn hiệu quả hơn lời của chúng tôi.</string>
+    <string name="nudges_reason_hint">Ví dụ: đọc nhiều sách hơn</string>
+    <string name="nudge_channel_name">Lời nhắc</string>
+    <string name="nudge_channel_desc">Những lời nhắc thân thiện khi bạn ở trên điện thoại đã lâu</string>
+    <string name="nudge_action_done">Xong rồi</string>
+    <string name="nudge_action_snooze">Thêm 5 phút</string>
+    <string name="nudge_action_snooze_reels">Thêm 5 reels</string>
+    <string name="nudge_action_help">Giúp tôi dừng lại</string>
+    <plurals name="nudge_break_seconds">
+        <item quantity="other">%d giây</item>
+    </plurals>
+    <plurals name="nudge_break_minutes">
+        <item quantity="other">%d phút</item>
+    </plurals>
+    <plurals name="nudge_break_hours">
+        <item quantity="other">khoảng %d giờ</item>
+    </plurals>
+    <string-array name="nudge_session_gentle">
+        <item>%2$d phút trên %1$s|Bạn còn thấy vui, hay chỉ đang lướt?</item>
+        <item>Hỏi nhanh|Bạn mở %1$s %2$d phút trước. Có đáng không?</item>
+        <item>Đã %2$d phút|Bạn mở %1$s để làm gì? Tìm được chưa?</item>
+        <item>Hít một hơi|%2$d phút trên %1$s. Bây giờ bạn thấy thế nào?</item>
+        <item>Một câu hỏi nhỏ|%1$s còn vui không, hay chỉ là dễ?</item>
+        <item>Vẫn ở đó chứ?|%2$d phút trên %1$s. Chớp mắt, vươn vai, rồi quyết định.</item>
+    </string-array>
+    <string-array name="nudge_session_playful">
+        <item>%2$d phút trên %1$s|Chừng bằng %5$s.</item>
+        <item>Vẫn trên %1$s|%2$d phút. Hôm nay bạn không muốn làm gì khác sao?</item>
+        <item>Được, %2$d phút|Bảng tin vẫn còn đó sau này. Tôi hứa.</item>
+        <item>Cái này hơi lâu rồi|%2$d phút. Đủ để %5$s. Bạn quyết định.</item>
+        <item>Nói thật đi|10 phút cuối trên %1$s có tốt hơn 10 phút đầu không?</item>
+    </string-array>
+    <string-array name="nudge_session_cheeky">
+        <item>%2$d phút trên %1$s|Thật lòng? Nó hết vui từ lâu rồi.</item>
+        <item>Được, hơi nhiều rồi|%2$d phút trên %1$s. Chừng bằng %5$s.</item>
+        <item>%2$d phút đã qua|Không lấy lại được. Những phút sau thì giữ được.</item>
+        <item>Lại là tôi|%2$d phút trên %1$s. Bạn ngừng lướt thì tôi ngừng hỏi.</item>
+        <item>Nói chuyện nghiêm túc|Có cả một đội ngũ ở %1$s làm việc để giữ bạn lại. Bạn chỉ cần một lần chạm để rời đi.</item>
+        <item>Chuyện lạ|%1$s được làm để bạn không bao giờ thấy nó kết thúc. Bạn quyết định khi nào kết thúc.</item>
+    </string-array>
+    <string-array name="nudge_reels">
+        <item>%2$d reels liên tiếp|Bạn kể được ba cái không?</item>
+        <item>%2$d reels rồi|Bảng tin không bao giờ hết. Bạn phải kết thúc nó.</item>
+        <item>%2$d reels|Lạ là chúng cứ hòa vào nhau, nhỉ?</item>
+        <item>Bạn đã xem %2$d reels|Bạn thấy dễ chịu hơn lúc bắt đầu chưa?</item>
+        <item>%2$d reels và tiếp tục|Một cái nữa luôn thành mười. Dừng ở cái này nhé?</item>
+    </string-array>
+    <string-array name="nudge_reels_again">
+        <item>Giờ %2$d reels|Mỗi cái đều được chọn để bạn lướt tiếp. Bạn vẫn có thể dừng.</item>
+        <item>Vẫn đang lướt?|%2$d reels. Đầu bạn mệt rồi, dù ngón tay chưa mệt.</item>
+        <item>%2$d reels|Cái hay nhất sẽ không đến. Không bao giờ đến.</item>
+        <item>Được, %2$d reels|Đặt xuống 2 phút và xem bạn thấy thế nào.</item>
+    </string-array>
+    <string-array name="nudge_reason">
+        <item>Còn nhớ vì sao không?|Bạn đã nói với tôi: «%5$s». %1$s có giúp được điều đó không?</item>
+        <item>Một ghi chú của bạn|«%5$s». Vẫn đúng chứ?</item>
+        <item>Bạn đã viết điều này|«%5$s». Có lẽ bây giờ là lúc.</item>
+        <item>Này, đây là lời của bạn|«%5$s». Đóng %1$s và đi làm đi?</item>
+    </string-array>
+    <string-array name="nudge_pickups">
+        <item>Lại đây nữa à?|%2$d lần mở khóa trong giờ này. Bạn mong tìm thấy gì?</item>
+        <item>%2$d lần mở khóa trong một giờ|Không có gì mới ở đó. Có lẽ úp mặt xuống một lúc.</item>
+        <item>Lần xem điện thoại thứ %2$d|Chán, hay đang chờ điều gì?</item>
+        <item>%2$d lần mở khóa giờ này|Thử để nó ở phòng khác một lúc.</item>
+        <item>Này bạn|Trước khi mở gì đó, bạn thật sự cần gì?</item>
+    </string-array>
+    <string-array name="nudge_bounce">
+        <item>Nhảy nhiều quá|%2$d ứng dụng trong vài phút. Đang tìm gì à?</item>
+        <item>Không có gì vừa ý?|Bạn vừa mở %2$d ứng dụng. Có thể là sự chán đang nói.</item>
+        <item>%2$d ứng dụng trong 10 phút|Có lẽ điện thoại không phải thứ bạn cần lúc này.</item>
+        <item>Bồn chồn à?|Đôi khi cái ngứa đó là muốn nghỉ, không phải muốn ứng dụng mới.</item>
+    </string-array>
+    <string-array name="nudge_over_usual">
+        <item>Một ngày bình thường|%3$s đến giờ, gần như mức thường ngày. Phần còn lại là thêm.</item>
+        <item>Hôm nay %3$s|Đó đã là mức thường ngày. Giữ phần còn lại nhẹ nhàng nhé?</item>
+        <item>Xong mức thường ngày|%3$s thời gian màn hình. Hơn nữa là thêm.</item>
+    </string-array>
+    <string-array name="nudge_way_over_usual">
+        <item>Hôm nay %3$s|Vượt xa mức thường ngày. Hôm nay khó khăn à?</item>
+        <item>Một ngày nặng với điện thoại|%3$s đến giờ. Có lẽ nên dừng lại.</item>
+        <item>Vượt xa mức thường|Hôm nay %3$s. Bạn thà làm gì hơn?</item>
+        <item>Một ngày dài với điện thoại|Đã %3$s. Mai có thể nhẹ hơn.</item>
+    </string-array>
+    <string-array name="nudge_bedtime_soon">
+        <item>%2$d phút nữa đến giờ ngủ|Đây là lúc tốt để tìm điểm dừng.</item>
+        <item>Nhắc nhẹ|Còn %2$d phút nữa là ngủ. Làm xong cái này rồi thư giãn nhé?</item>
+        <item>Sắp đến giờ ngủ|%2$d phút nữa điện thoại lên sạc. Đồng ý không?</item>
+    </string-array>
+    <string-array name="nudge_late_night">
+        <item>Đã %4$s|Giường đang gọi. Điện thoại lên sạc nhé?</item>
+        <item>Đã qua giờ ngủ|Mai bạn sẽ mệt. Hãy tử tế với bạn của ngày mai.</item>
+        <item>Đến lúc thư giãn|Tắt đèn, cất điện thoại. Phần còn lại chờ được.</item>
+        <item>Này, đã %4$s|Không gì ở đây đáng để mất giấc ngủ.</item>
+    </string-array>
+    <string-array name="nudge_very_late_night">
+        <item>Đã %4$s|Còn thức à? Cái này chờ đến sáng được.</item>
+        <item>Đi ngủ đi|Thật đấy. Mai bạn sẽ cảm ơn mình.</item>
+        <item>Đã %4$s rồi|Dù là gì, nó vẫn ở đây khi bạn tỉnh dậy.</item>
+        <item>Được rồi, muộn thật rồi|Điện thoại xuống. Nhắm mắt. Bạn làm được.</item>
+    </string-array>
+    <string-array name="nudge_snooze_over">
+        <item>Đã 5 phút|Đến lúc đóng %1$s, như bạn nói.</item>
+        <item>Hết giờ|Bạn xin thêm 5 phút. Sẵn sàng đóng %1$s chưa?</item>
+        <item>Hết 5 phút|Đóng %1$s là xong. Dễ mà.</item>
+    </string-array>
+    <string-array name="nudge_snooze_over_reels">
+        <item>Đã %2$d cái|Bạn nói thêm %2$d reels. Dừng ở đây nhé.</item>
+        <item>%2$d reels, xong|Đóng %1$s ngay và giữ lời.</item>
+        <item>Đến lúc giữ lời|%2$d reels, đúng như bạn nói. Sẵn sàng chưa?</item>
+    </string-array>
+    <string-array name="nudge_win_listened">
+        <item>TUYỆT!|Bạn thật sự đóng nó. Tôi rất tự hào về bạn lúc này.</item>
+        <item>Chà|Bạn nghe lời. Thật lòng tôi không nghĩ tới.</item>
+        <item>Đúng là người của tôi|Đi làm gì đó thật đi. Tôi ở đây.</item>
+        <item>Nhìn bạn kìa|Thấy chưa? Thế giới vẫn quay khi không có bảng tin.</item>
+        <item>Tự do!|Uống nước đi. Vươn vai. Nhìn ra cửa sổ.</item>
+        <item>Hay lắm.|Tôi đang lặng lẽ nhảy một điệu vui ở đây.</item>
+        <item>Bạn làm được rồi|Đóng lại là phần khó. Bạn vừa làm phần khó.</item>
+    </string-array>
+    <string-array name="nudge_win_progress">
+        <item>Hôm nay %2$d lần!|%2$d lần dừng tốt hôm nay. Bạn đang giỏi lên.</item>
+        <item>Lần dừng thứ %2$d|Mỗi lần làm lần sau dễ hơn.</item>
+        <item>Lại nữa!|Đây là lần thứ %2$d hôm nay bạn đặt nó xuống. Thích thật.</item>
+        <item>%2$d cho hôm nay|Bạn đang vào guồng. Tiếp tục nhé.</item>
+    </string-array>
+    <string-array name="nudge_win_milestone">
+        <item>%2$d lần dừng tốt!|Một thói quen đang hình thành. Rất tự hào về bạn.</item>
+        <item>Cột mốc: %2$d|%2$d lần bạn đóng ứng dụng đúng lúc cần.</item>
+        <item>Chà. %2$d.|%2$d lần dừng tốt từ khi quen nhau. Tất cả là bạn.</item>
+    </string-array>
+    <string-array name="nudge_win_kept_word">
+        <item>Người giữ lời|Bạn nói 5 và đúng 5. Nể thật.</item>
+        <item>Đúng giờ|Thật lòng? Ấn tượng đấy. Hầu hết mọi người xin thêm.</item>
+        <item>Xem ai giữ lời hứa|Tôi. Tôi đang nhìn bạn. Đầy tự hào.</item>
+    </string-array>
+    <string-array name="nudge_win_goodnight">
+        <item>Chúc ngủ ngon!|Giờ đến màn hình nữa nhé? Điện thoại xuống, nhắm mắt lại.</item>
+        <item>Đúng rồi. Ngủ đi.|Đặt lên sạc và đừng nhìn lại.</item>
+        <item>Tự hào về bạn|Ngủ ngon nhé. Tôi nói thật.</item>
+    </string-array>
+    <string-array name="nudge_win_comeback">
+        <item>Trở lại!|Dừng hai lần khó hơn một lần. Giỏi.</item>
+        <item>Đó|Trượt là bình thường. Quay lại mới là kỹ năng thật.</item>
+        <item>Được, tôi tha cho bạn|Làm thế mới đúng. Đi tận hưởng giờ nghỉ.</item>
+        <item>Chuộc lỗi!|Bạn đã đóng nó. Đó mới là điều quan trọng.</item>
+    </string-array>
+    <string-array name="nudge_relapse">
+        <item>Khônggg|Chúng ta đang làm tốt mà. %1$s? Thật à?</item>
+        <item>Khoan. Gì thế.|Bạn đóng một bảng tin và mở %1$s sau %3$s.</item>
+        <item>Tôi thấy rồi|Đã %1$s rồi à? Không sao. Đóng nó và coi như chưa có gì.</item>
+        <item>Thôi nào|Giờ nghỉ đó kéo dài %3$s. Tôi bấm giờ đấy.</item>
+        <item>Khônggg, không phải %1$s|Tôi không giận. Chỉ hơi buồn.</item>
+        <item>Khoan đã|Chúng ta nói là xong rồi mà. Đóng %1$s với tôi nhé?</item>
+    </string-array>
+    <string-array name="nudge_relapse_hop">
+        <item>Khéo thật|Chuyển sang %1$s vẫn tính đấy, bạn biết không?</item>
+        <item>Cố gắng đấy|%1$s cũng là bảng tin. Đóng với tôi nhé?</item>
+        <item>Hmm|Ứng dụng khác, cùng một kiểu lướt. Muốn dừng thật không?</item>
+    </string-array>
+    <string-array name="nudge_relapse_reason">
+        <item>Này, còn nhớ không?|Bạn đã nói với tôi: «%5$s». %1$s không đưa bạn tới đó.</item>
+        <item>Khoan|«%5$s». Đó là bạn nói. Đóng %1$s nhé?</item>
+        <item>Trước khi lướt|Bạn đã viết «%5$s». Vẫn còn muốn chứ?</item>
+    </string-array>
+    <string-array name="nudge_relapse_late_night">
+        <item>Khônggg, đã %4$s|Lại %1$s à? Giường ngay đó.</item>
+        <item>Này. Này.|Tôi vừa chúc ngủ ngon xong. Sao lại ở %1$s?</item>
+        <item>Bắt được rồi|%1$s lúc %4$s. Bạn của ngày mai sẽ rất mệt.</item>
+    </string-array>
+    <string name="nudges">Lời nhắc</string>
 </resources>

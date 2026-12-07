@@ -99,6 +99,9 @@ class AppBlockerService : BaseBlockingService() {
     private val sipStretch =
         neth.iecal.curbox.anti_stimulants.SipStretch()
 
+    private val nudges =
+        neth.iecal.curbox.anti_stimulants.Nudges()
+
     private val serviceScope =
         CoroutineScope(
             Dispatchers.Default +
@@ -1030,6 +1033,10 @@ class AppBlockerService : BaseBlockingService() {
             sipStretch
                 .onEvent(event)
 
+            neth.iecal.curbox.utils.FeatureFence.fence("nudges.onEvent") {
+                nudges.onEvent(event)
+            }
+
             appBlocker
                 .doAppBlockerCheck(
                     event
@@ -1330,6 +1337,13 @@ class AppBlockerService : BaseBlockingService() {
             )
         }
 
+        safeSetup("nudges.setup") {
+        nudges
+            .setup(
+                this
+            )
+        }
+
         safeSetup("appBlocker.setupAppBlocker") {
         appBlocker
             .setupAppBlocker(
@@ -1421,9 +1435,13 @@ class AppBlockerService : BaseBlockingService() {
         reelsCountTracker
             .setup(
                 this,
-                reelsOverlayManager,
-                reelUsageTracker::onReelCounted
-            )
+                reelsOverlayManager
+            ) { packageName ->
+                neth.iecal.curbox.utils.reelCountedCallback(
+                    count = reelUsageTracker::onReelCounted,
+                    nudge = nudges::onReelCounted,
+                )(packageName)
+            }
         }
 
         safeSetup("mindfulMessage.setup") {
@@ -1600,6 +1618,9 @@ class AppBlockerService : BaseBlockingService() {
                 .onDestroy()
 
             sipStretch
+                .onDestroy()
+
+            nudges
                 .onDestroy()
 
             eventChannel.close()

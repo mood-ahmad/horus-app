@@ -55,5 +55,7 @@ data class Settings(
     /** When the running break ends, in wall-clock millis. Zero when no break is running. */
     val sipStretchBreakEndsAtMs: Long = 0L,
     /** Notifications held and handed back together at the delivery times he picks. */
-    val scheduledNotificationsConfig: ScheduledNotificationsConfig = ScheduledNotificationsConfig()
+    val scheduledNotificationsConfig: ScheduledNotificationsConfig = ScheduledNotificationsConfig(),
+    /** Friendly nudges when phone use looks like autopilot. */
+    val nudgeConfig: NudgeConfig = NudgeConfig()
 )
