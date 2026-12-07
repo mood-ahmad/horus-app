@@ -14,8 +14,7 @@ container are structurally identical without an identifier. It stays open and it
 than in a table. What would close it: a capture of a feed video on a fold's inner screen, or of a reel
 whose player is not tappable.
 
-Verified means one of: a JVM test, an emulator instrumentation run on the API 26, 29, 33 and 35 matrix,
-or nothing yet. Items 3, 5, 9 and 11 carry UNPROVEN parts that are named in place.
+Items 3, 5, 9 and 11 carry UNPROVEN parts that are named in place.
 
 1. One swipe could count twice. The pager path counted the swipe and the app's own script counted the
    same page a moment later, and the two keys never collided, so YouTube could add two for one page.
