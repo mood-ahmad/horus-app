@@ -1,14 +1,12 @@
 package neth.iecal.curbox.blockers
 
-import android.annotation.SuppressLint
 import android.content.BroadcastReceiver
 import android.content.Context
-import android.content.Context.RECEIVER_EXPORTED
 import android.content.Intent
 import android.content.IntentFilter
-import android.os.Build
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityEvent
+import androidx.core.content.ContextCompat
 import com.google.gson.Gson
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -18,6 +16,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import neth.iecal.curbox.Constants
 import neth.iecal.curbox.R
+import neth.iecal.curbox.data.models.AppTimeConfig
 import neth.iecal.curbox.data.models.ReelBlocker
 import neth.iecal.curbox.data.models.ReelTimeConfig
 import neth.iecal.curbox.data.models.ReelCountConfig
@@ -27,6 +26,7 @@ import neth.iecal.curbox.hardcoded.ReelAppConfig
 import neth.iecal.curbox.services.BaseBlockingService
 import neth.iecal.curbox.ui.activity.WarningActivity
 import neth.iecal.curbox.utils.TimeTools
+import neth.iecal.curbox.utils.activeWindow
 import neth.iecal.curbox.utils.TimerNotification
 import java.util.Calendar
 import neth.iecal.curbox.data.models.effectiveBlockedPackages
@@ -125,21 +125,27 @@ class ReelBlocker : BaseBlocker() {
                 return
             }
 
-            val endAllowedMillis = getEndTimeInMillis()
-            if (endAllowedMillis == null) {
+            // The schedule holds the hours the blocker is on. Outside them reels are free; inside
+            // them a reel is blocked once a limit is used up, or at once when no limit is set.
+            val schedule = timeBAsedConfig ?: return
+            if (AppTimeConfig(schedule.isEveryday, schedule.everydayIntervals, schedule.dailyIntervals)
+                    .activeWindow() == null
+            ) return
+
+            val usageLimit = getDailyReelUsageLimit()
+            val countLimit = getDailyReelCountLimit()
+            if (usageLimit <= 0 && countLimit <= 0) {
                 showWarningScreen(viewId)
                 return
             }
 
-            val usageLimit = getDailyReelUsageLimit()
             if (usageLimit > 0 && getTodayReelUsageMillis() >= usageLimit * 60_000L) {
                 showWarningScreen(viewId)
                 return
             }
 
             ensureCountFlowForToday()
-            val limit = getDailyReelCountLimit()
-            if (limit != null && limit > 0 && currentDailyCount >= limit) {
+            if (countLimit > 0 && currentDailyCount >= countLimit) {
                 showWarningScreen(viewId)
             }
         }
@@ -150,7 +156,11 @@ class ReelBlocker : BaseBlocker() {
 
 
     fun applyCooldown(viewId: String, endTime: Long) {
-        notificationManager.startTimer(totalMillis = endTime - SystemClock.uptimeMillis(), timerId = viewId, title = service.getString(R.string.notification_remaining_usage_reels_lockdown))
+        val now = SystemClock.uptimeMillis()
+        // A time that has already passed is not a cooldown; handing it to the timer asks for a
+        // negative duration.
+        if (endTime <= now) return
+        notificationManager.startTimer(totalMillis = endTime - now, timerId = viewId, title = service.getString(R.string.notification_remaining_usage_reels_lockdown))
         cooldownViewIdsList[viewId] = endTime
     }
 
@@ -165,7 +175,8 @@ class ReelBlocker : BaseBlocker() {
 
         settingsJob = CoroutineScope(Dispatchers.IO).launch {
             service.dataStoreManager.settings.collectLatest { settings ->
-                val stored = settings.reelBlockerConfig.upgradeLegacyConfig()
+                val raw = settings.reelBlockerConfig
+                val stored = raw.upgradeLegacyConfig()
                 reelBlockerConfig = stored
                 if (installedPackages.isEmpty()) {
                     installedPackages = loadInstalledPackages()
@@ -181,8 +192,14 @@ class ReelBlocker : BaseBlocker() {
                 }
                 if (!blockedPackagesMigrationAttempted) {
                     blockedPackagesMigrationAttempted = true
-                    stored.migratedBlockedPackages(installedPackages)
-                        ?.let { service.dataStoreManager.updateReelBlockerConfig(it) }
+                    // One write carries both migrations: the blocked list, and the schedule's
+                    // meaning. Until it lands, every read converts the schedule again, which is
+                    // harmless but leaves the stored config saying something the blocker no longer
+                    // means.
+                    val migrated = stored.migratedBlockedPackages(installedPackages) ?: stored
+                    if (migrated != raw) {
+                        service.dataStoreManager.updateReelBlockerConfig(migrated)
+                    }
                 }
                 val config = stored.config
                 timeBAsedConfig = config?.schedule
@@ -228,17 +245,16 @@ class ReelBlocker : BaseBlocker() {
         }
     }
 
-    @SuppressLint("UnspecifiedRegisterReceiverFlag")
     fun setupReceivers(){
         val filter = IntentFilter().apply {
             addAction(INTENT_ACTION_REFRESH_REEL_BLOCKER)
             addAction(INTENT_ACTION_REFRESH_REEL_BLOCKER_COOLDOWN)
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            service.registerReceiver(refreshReceiver, filter, RECEIVER_EXPORTED)
-        } else {
-            service.registerReceiver(refreshReceiver, filter)
-        }
+        // Same app, different process: not exported is enough, and it stops any other app on the
+        // phone from refreshing the blocker or setting a cooldown.
+        ContextCompat.registerReceiver(
+            service, refreshReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED
+        )
     }
 
     fun removeReceivers(){
@@ -259,6 +275,7 @@ class ReelBlocker : BaseBlocker() {
                         "selected_time",
                         reelBlockerConfig.warningScreenConfig.timeInterval
                     )
+                    if (interval <= 0L) return
                     val currentUptime = SystemClock.uptimeMillis()
                     val endTime = if (interval > Long.MAX_VALUE - currentUptime) {
                         Long.MAX_VALUE
@@ -283,22 +300,17 @@ class ReelBlocker : BaseBlocker() {
         return true
     }
 
-    private fun getDailyReelCountLimit(): Int? {
-        val config = countBasedConfig ?: return null
-        if (config.isDailyUniform) {
-            return config.uniformLimit
-        } else {
-            val calendar = Calendar.getInstance()
-            val dayOfWeek = calendar.get(Calendar.DAY_OF_WEEK) - 1 // 0=Sunday, 1=Monday...
-            return config.dailyLimits[dayOfWeek]
-        }
+    /** Reels allowed today. Zero means no count limit is set. */
+    private fun getDailyReelCountLimit(): Int {
+        val config = countBasedConfig ?: return 0
+        val dayOfWeek = Calendar.getInstance().get(Calendar.DAY_OF_WEEK) - 1 // 0=Sunday
+        return config.limitFor(dayOfWeek)
     }
 
     private fun getDailyReelUsageLimit(): Long {
         val config = reelBlockerConfig.config?.usage ?: return 0
-        if (config.isDailyUniform) return config.uniformLimit
         val dayOfWeek = Calendar.getInstance().get(Calendar.DAY_OF_WEEK) - 1
-        return config.dailyLimits[dayOfWeek]
+        return config.limitFor(dayOfWeek)
     }
 
     private fun getTodayReelUsageMillis(): Long = runBlocking {
@@ -308,47 +320,5 @@ class ReelBlocker : BaseBlocker() {
             .sumOf { it.totalTime }
     }
 
-    /**
-     * @return null if reels is not currently allowed by time config, or the end time in uptimeMillis if allowed.
-     */
-    private fun getEndTimeInMillis(): Long? {
-
-        if(timeBAsedConfig==null) return null
-        val calendar = Calendar.getInstance()
-        val currentHour = calendar.get(Calendar.HOUR_OF_DAY)
-        val currentMinute = calendar.get(Calendar.MINUTE)
-        val currentMinutes = TimeTools.convertToMinutesFromMidnight(currentHour, currentMinute)
-
-        val dayOfWeek = calendar.get(Calendar.DAY_OF_WEEK) - 1 // 0=Sunday, 1=Monday...
-
-        val intervals = if (timeBAsedConfig!!.isEveryday) {
-            timeBAsedConfig!!.everydayIntervals
-        } else {
-            timeBAsedConfig!!.dailyIntervals[dayOfWeek] ?: emptyList()
-        }
-
-        intervals.forEach { interval ->
-            val startMinutes = TimeTools.convertToMinutesFromMidnight(interval.startHour, interval.startMinute)
-            val endMinutes = TimeTools.convertToMinutesFromMidnight(interval.endHour, interval.endMinute)
-
-            if (startMinutes <= endMinutes) {
-                if (currentMinutes in startMinutes until endMinutes) {
-                    val remainingMins = endMinutes - currentMinutes
-                    return SystemClock.uptimeMillis() + (remainingMins * 60 * 1000L)
-                }
-            } else {
-                // cross midnight
-                if (currentMinutes >= startMinutes || currentMinutes < endMinutes) {
-                    val remainingMins = if (currentMinutes >= startMinutes) {
-                        (1440 - currentMinutes) + endMinutes
-                    } else {
-                        endMinutes - currentMinutes
-                    }
-                    return SystemClock.uptimeMillis() + (remainingMins * 60 * 1000L)
-                }
-            }
-        }
-        return null
-    }
 
 }
