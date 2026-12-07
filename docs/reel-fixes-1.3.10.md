@@ -181,11 +181,17 @@ Known risks, in the words they deserve:
   feeds and miss some reels, and the first thing he would notice is a feed getting blocked. Requiring
   all three signals biases toward not counting rather than counting wrongly, which is the side to err
   on.
-- The discriminator assumes a feed item does not fill its list. Another project's own note on Facebook
-  Lite says that on short or wide screens a feed video can fill the whole feed list, which would put a
-  real non-reel at or near 1.00 and collide with the reel signature, and that project's own test encodes
-  a real non-reel on the Pixel 9 Pro Fold inner screen whose player fills its container at 1.000. Our
-  0.711 for the Lite home feed is one device.
+- RESOLVED, and it was the risk the other project was most worried about: a feed video that fills the
+  whole feed list on a short or wide screen, which size alone cannot refuse. The published capture
+  encodes that case on the Pixel 9 Pro Fold inner screen (FacebookLiteDetectionTest.kt line 82) and the
+  shape rule refuses it on the tappable row, not on size: StructuralRuleTest holds it as its own case.
+  What is left of the risk is a device where that row is not tappable at all, which no tree we hold
+  shows.
+- The flag that separates the two cases in the published capture is clickable, not long-clickable, and
+  the rule reads clickable only: the feed rows are `isClickable = true` (lines 80, 84, 87) while the
+  reel opened from the feed is `.copy(isLongClickable = true)` (line 68, "its player container is
+  long-clickable only"). Refusing on long-clickable would lose that reel, so StructuralRuleTest pins
+  both directions: a clickable wrapper is refused, a long-clickable one is counted.
 - A reel's own item may be tappable on some apps. Tapping a feed reel pauses it, so its wrapper can be
   clickable, and the tappable-wrapper condition would then refuse it. In the one reel tree that carries
   a wrapper the marker is longclick, not click, so the condition holds there; this is unverified
