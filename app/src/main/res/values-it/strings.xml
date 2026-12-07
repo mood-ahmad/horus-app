@@ -297,7 +297,7 @@
     <string name="analytics_under_minute">Meno di 1 min</string>
     <string name="analytics_used_on_days">Usata in %1$d giorni su %2$d</string>
     <string name="analytics_visited_on_days">Visitato in %1$d giorni su %2$d</string>
-    <string name="analytics_week_hint">Ogni quadrato è un'ora. Più scuro significa più tempo. Tocca per i dettagli.</string>
+    <string name="analytics_week_hint">Ogni quadrato è un\'ora. Più scuro significa più tempo. Tocca per i dettagli.</string>
     <string name="analytics_week_selected">%1$s verso le %2$s: circa %3$s in media</string>
     <string name="analytics_weekday_average">Media feriale</string>
     <string name="analytics_weekend_average">Media del fine settimana</string>
