@@ -44,17 +44,19 @@ object ReelTreeSnapshot {
 
     /**
      * Takes a tree for this app if its interval has passed: once every five minutes for an app that
-     * keeps one, every fifteen seconds for Facebook, which keeps the last six.
+     * keeps one, every fifteen seconds when the caller asks for it or the app is Facebook, which keeps
+     * the last six.
      */
     fun maybeCapture(
         context: Context,
         packageName: String,
         root: AccessibilityNodeInfo,
-        reason: String
+        reason: String,
+        eager: Boolean = false
     ) {
-        val eager = packageName in eagerPackages
-        val interval = if (eager) EAGER_INTERVAL_MS else INTERVAL_MS
-        val keep = if (eager) EAGER_KEEP else 1
+        val fast = eager || packageName in eagerPackages
+        val interval = if (fast) EAGER_INTERVAL_MS else INTERVAL_MS
+        val keep = if (fast) EAGER_KEEP else 1
         val now = System.currentTimeMillis()
         synchronized(this) {
             val previous = lastAt[packageName] ?: 0L

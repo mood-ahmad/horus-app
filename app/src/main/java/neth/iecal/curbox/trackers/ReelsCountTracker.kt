@@ -23,6 +23,7 @@ import neth.iecal.curbox.BuildConfig
 import neth.iecal.curbox.blockers.ReelChange
 import neth.iecal.curbox.blockers.ReelDetectionLog
 import neth.iecal.curbox.blockers.ReelIdentity
+import neth.iecal.curbox.blockers.ReelTreeSnapshot
 import neth.iecal.curbox.blockers.compareReelIdentity
 import neth.iecal.curbox.CrashLogger
 import neth.iecal.curbox.data.db.AppDatabase
@@ -406,6 +407,9 @@ class ReelsCountTracker {
                     decidedBy = verdict.decidedBy,
                     detail = "same author and text, no page index: this page cannot be told from the last one"
                 )
+                // This is the one path that needs the tree and never had one: the detector read the
+                // page fine, so no capture fired, and the page went uncounted with nothing to look at.
+                captureUnreadablePage(pkg)
             }
             return
         }
@@ -439,6 +443,29 @@ class ReelsCountTracker {
             decidedBy = verdict.decidedBy,
             detail = "index=$index author=$author"
         )
+    }
+
+    /**
+     * Takes a tree of the page the detector read but could not tell apart from the last one, so the
+     * report carries the ids that would settle it instead of a line saying it could not decide.
+     */
+    private fun captureUnreadablePage(pkg: String) {
+        try {
+            val root = service.rootInActiveWindow ?: return
+            try {
+                ReelTreeSnapshot.maybeCapture(
+                    service,
+                    pkg,
+                    root,
+                    reason = "cannot tell this page from the last one",
+                    eager = true
+                )
+            } finally {
+                @Suppress("DEPRECATION")
+                root.recycle()
+            }
+        } catch (_: Throwable) {
+        }
     }
 
     /** A quick swipe can pass a reel before it settles, but the pager still showed it. */

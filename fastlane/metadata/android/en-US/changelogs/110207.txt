@@ -1,0 +1,5 @@
+The device report is no longer cut to its last 60,000 characters. The verdict and the live update check are always kept whole, and every other section keeps its newest lines with a marker saying how many were dropped.
+
+The report says why the reel blocker is or is not acting: the master switch being off, a temporary disable, or a clock outside the stored hours, with the hours it compared.
+
+Facebook keeps the last few view trees, taken every fifteen seconds while it is open, instead of one taken at the first failure, which was always the feed. A page the counter could not tell apart from the one before it now keeps its own tree too, so the ids that would settle it are in the report.
