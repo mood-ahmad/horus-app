@@ -10,6 +10,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import android.provider.Settings
 import neth.iecal.curbox.R
+import neth.iecal.curbox.utils.DiagFile
 import android.app.Activity
 import android.net.Uri
 import android.os.Bundle
@@ -51,8 +52,17 @@ object ReelLiveUpdate {
     /** The permission a promoted notification needs, API 36. */
     private const val POST_PROMOTED_PERMISSION = "android.permission.POST_PROMOTED_NOTIFICATIONS"
 
-    /** Notification.FLAG_PROMOTED_ONGOING, which the system sets and the app never does. */
-    private const val FLAG_PROMOTED_ONGOING = 0x00000100
+    /**
+     * Notification.FLAG_PROMOTED_ONGOING, which the system sets and the app never does.
+     *
+     * 1 shl 18. It was written here as 0x100, which is FLAG_LOCAL_ONLY, so every check that used this
+     * constant read the wrong bit and answered "not promoted" whatever the system had set. [isPromoted]
+     * reads the real field on API 36 and is what the checks use; this value is only the fallback.
+     */
+    private const val FLAG_PROMOTED_ONGOING = 0x00040000
+
+    /** The record of the flag the system put on the notification it last took from us. */
+    private const val POSTED_FLAGS_RECORD = "promotion"
     const val NOTIFICATION_ID = 47201
     private const val CONTENT_INTENT_REQUEST = 47202
 
@@ -285,6 +295,7 @@ object ReelLiveUpdate {
             ensureChannel(nm)
             nm.notify(NOTIFICATION_ID, notification)
             recordPromotion(context)
+            recordPostedFlags(context, count)
             true
         } catch (t: Throwable) {
             Log.w(TAG, "not posted: " + t.javaClass.simpleName)
@@ -304,6 +315,7 @@ object ReelLiveUpdate {
             return State.ABSENT
         }
         recordPromotion(context)
+        recordPostedFlags(context, count)
         return state(context)
     }
 
@@ -442,7 +454,109 @@ object ReelLiveUpdate {
         val flag = Notification::class.java.getField("FLAG_PROMOTED_ONGOING").getInt(null)
         (notification.flags and flag) != 0
     } catch (_: Throwable) {
-        false
+        (notification.flags and FLAG_PROMOTED_ONGOING) != 0
+    }
+
+    /** A static boolean on an API 36 class, read reflectively so the app still compiles at 35. */
+    private fun readStaticFlag(className: String, method: String): String = try {
+        val value = Class.forName(className).getMethod(method).invoke(null) as? Boolean
+        value?.toString() ?: "not a boolean on this build"
+    } catch (t: Throwable) {
+        "not on this build (" + t.javaClass.simpleName + ")"
+    }
+
+    /**
+     * The build and the platform flags that decide which gate promotion goes through, as
+     * measurements.
+     *
+     * android.app.Flags.uiRichOngoing() is what picks the gate: on, the platform asks for the
+     * POST_PROMOTED_NOTIFICATIONS permission; off, it asks the notification preferences store, whose
+     * default is that same flag. Nothing here is a verdict on whether the counter is showing.
+     */
+    private fun deviceMeasurements(context: Context): String = buildString {
+        append("Build.VERSION.RELEASE: ").append(Build.VERSION.RELEASE).append('\n')
+        append("SDK_INT: ").append(Build.VERSION.SDK_INT).append('\n')
+        append("SDK_INT_FULL: ").append(
+            try {
+                Build.VERSION::class.java.getField("SDK_INT_FULL").get(null)
+            } catch (t: Throwable) {
+                "not on this build (" + t.javaClass.simpleName + ")"
+            }
+        ).append('\n')
+        append("Build.FINGERPRINT: ").append(Build.FINGERPRINT).append('\n')
+        val apiFlag = readStaticFlag("android.app.Flags", "apiRichOngoing")
+        val uiFlag = readStaticFlag("android.app.Flags", "uiRichOngoing")
+        append("Flags.apiRichOngoing: ").append(apiFlag).append('\n')
+        append("Flags.uiRichOngoing: ").append(uiFlag).append('\n')
+        append("promotion gate: ").append(
+            when (uiFlag) {
+                "true" -> "the POST_PROMOTED_NOTIFICATIONS permission decides it"
+                "false" -> "the notification preferences store decides it, and its default is " +
+                    "false on a build where uiRichOngoing is off"
+                else -> "unknown, the flag is not readable on this build"
+            }
+        ).append('\n')
+        append("canPostPromotedNotifications: ").append(canPostPromoted(context)).append('\n')
+        append("POST_PROMOTED_NOTIFICATIONS granted: ").append(
+            try {
+                context.checkSelfPermission(POST_PROMOTED_PERMISSION) ==
+                    android.content.pm.PackageManager.PERMISSION_GRANTED
+            } catch (_: Throwable) {
+                false
+            }
+        ).append('\n')
+        append("appop ").append(OPSTR_POST_PROMOTED).append(": ")
+            .append(postPromotedAppOp(context)).append('\n')
+        val record = DiagFile.latest(context, POSTED_FLAGS_RECORD)
+        append("last posted notification: ").append(
+            if (record == null) {
+                "nothing recorded yet"
+            } else {
+                "written by the " + record.first + " process " + record.second + "s ago: " + record.third
+            }
+        )
+    }
+
+    /**
+     * The flag the system put on the notification it just took from us, written down at post time.
+     *
+     * A report is usually taken after the session is over, when the counter has already been
+     * cancelled, so reading the posted notification at report time answers "not posted right now" and
+     * says nothing about promotion. This reads it right after the post instead and keeps the newest
+     * record, which is what the report prints.
+     */
+    private fun recordPostedFlags(context: Context, count: Int) {
+        readAndRecordPostedFlags(context, count, retry = true)
+    }
+
+    private fun readAndRecordPostedFlags(context: Context, count: Int, retry: Boolean) {
+        val nm = manager(context) ?: return
+        val notification = try {
+            nm.activeNotifications.firstOrNull { it.id == NOTIFICATION_ID }?.notification
+        } catch (_: Throwable) {
+            null
+        }
+        if (notification == null) {
+            if (retry) {
+                // The notification can land a moment after notify() returns.
+                try {
+                    android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                        readAndRecordPostedFlags(context, count, retry = false)
+                    }, 400L)
+                } catch (_: Throwable) {
+                }
+                return
+            }
+            DiagFile.write(context, POSTED_FLAGS_RECORD, "count=" + count + " not readable after the post")
+            return
+        }
+        DiagFile.write(
+            context,
+            POSTED_FLAGS_RECORD,
+            "count=" + count +
+                " promoted=" + (if (isPromoted(notification)) "yes" else "no") +
+                " flags=0x" + Integer.toHexString(notification.flags)
+        )
     }
 
     /** Notification.Builder.setShortCriticalText(), API 36: the few words a Live Update shows. */
@@ -547,6 +661,13 @@ object ReelLiveUpdate {
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val api36 = Build.VERSION.SDK_INT >= API_36
 
+        // 0. The build and the flag state behind all of this, printed as measurements. None of these
+        // is a PASS or a FAIL: they decide which gate the platform uses, and a report that carries
+        // them can name the gate instead of inferring it from one probe.
+        lines.add("--- build and flags ---")
+        deviceMeasurements(context).trimEnd().split('\n').forEach { lines.add(it) }
+        lines.add("--- requirements ---")
+
         // 1. The permission this feature needs, in our own package.
         val declared = try {
             val info = context.packageManager.getPackageInfo(
@@ -648,7 +769,7 @@ object ReelLiveUpdate {
         } catch (_: Throwable) {
             null
         }
-        val promoted = posted != null && posted.notification.flags and FLAG_PROMOTED_ONGOING != 0
+        val promoted = posted != null && isPromoted(posted.notification)
         line(
             "posted notification promoted",
             promoted,
@@ -783,7 +904,10 @@ object ReelLiveUpdate {
      * way to find out whether this phone promotes.
      */
     private fun requestPromotion(builder: Notification.Builder): Boolean {
-        // API 36.1 and up have the setter. 36.0 does not, and that is the phone this was tested on.
+        // The setter is in 36.0 as well as 36.1: Notification.Builder.setRequestPromotedOngoing only
+        // writes the EXTRA_REQUEST_PROMOTED_ONGOING boolean below, which is also what
+        // hasPromotableCharacteristics() reads, so the reflection and the fallback make the same
+        // request. Reflection stays because the method is not in the SDK stub at compileSdk 35.
         try {
             builder.javaClass
                 .getMethod("setRequestPromotedOngoing", java.lang.Boolean.TYPE)
@@ -820,10 +944,15 @@ object ReelLiveUpdate {
             .setSmallIcon(R.drawable.ic_stat_horus)
             .setContentTitle(text)
             .setContentText(context.getString(R.string.reel_live_update_title))
-            // No BigTextStyle. Its big text was the same sentence as the title, and a heads-up
-            // renders the big text as the second line, so the banner read the same sentence twice
-            // and the expanded row a third time. The two lines are now different: the count, and
-            // what it is counting.
+            // BigTextStyle has to be there: the platform's hasPromotableCharacteristics() requires
+            // one of BigText, Call, Metric or Progress, and a plain notification is refused. What
+            // was wrong before was the text, not the style: the big text repeated the title word
+            // for word, so the banner showed the same sentence twice. The two lines differ now (the
+            // count, then what it is counting), so the style is back and nothing repeats.
+            .setStyle(
+                NotificationCompat.BigTextStyle()
+                    .bigText(context.getString(R.string.reel_live_update_title))
+            )
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setShowWhen(false)
@@ -853,8 +982,12 @@ object ReelLiveUpdate {
             .setSmallIcon(R.drawable.ic_stat_horus)
             .setContentTitle(text)
             .setContentText(context.getString(R.string.reel_live_update_title))
-            // No BigTextStyle: see buildProbe. It repeated the title in the banner and in the
-            // expanded row.
+            // BigTextStyle is required for promotion; see buildProbe. Its big text is the body line,
+            // not the title, so the banner and the expanded row no longer say the same thing twice.
+            .setStyle(
+                Notification.BigTextStyle()
+                    .bigText(context.getString(R.string.reel_live_update_title))
+            )
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setShowWhen(false)
