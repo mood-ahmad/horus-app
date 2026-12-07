@@ -11,9 +11,13 @@ import android.view.ViewTreeObserver
 import android.view.WindowManager
 import android.view.WindowManager.LayoutParams
 import neth.iecal.curbox.data.models.ReelCounterOverlayConfig
+import neth.iecal.curbox.utils.MainThread
 import neth.iecal.curbox.databinding.OverlayUsageStatBinding
 
-class ReelsOverlayManager(private val context: Context) {
+class ReelsOverlayManager(
+    private val context: Context,
+    private val main: MainThread = MainThread.android()
+) {
 
     private var overlayView: View? = null
     var binding: OverlayUsageStatBinding? = null
@@ -25,7 +29,14 @@ class ReelsOverlayManager(private val context: Context) {
     @SuppressLint("InlinedApi")
     fun startDisplaying(config: ReelCounterOverlayConfig = ReelCounterOverlayConfig(), isVisible: Boolean = true) {
         if (overlayView != null || isOverlayVisible) return
+        // Building and adding the view happens on the main thread, always: addView builds a ViewRootImpl
+        // and its Handler, which throws from a worker thread.
+        main.run {
+            display(config, isVisible)
+        }
+    }
 
+    private fun display(config: ReelCounterOverlayConfig, isVisible: Boolean) {
         binding = OverlayUsageStatBinding.inflate(LayoutInflater.from(context))
         isOverlayVisible = true
         overlayView = binding?.root
@@ -71,7 +82,9 @@ class ReelsOverlayManager(private val context: Context) {
         }
 
         windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-        windowManager?.addView(overlayView, layoutParams)
+        main.run {
+            windowManager?.addView(overlayView, layoutParams)
+        }
 
         overlayView?.viewTreeObserver?.addOnGlobalLayoutListener(object :
             ViewTreeObserver.OnGlobalLayoutListener {
@@ -84,7 +97,9 @@ class ReelsOverlayManager(private val context: Context) {
                 layoutParams.y = ((screenHeight * config.positionY) - vh / 2f)
                     .toInt().coerceIn(0, (screenHeight - vh).coerceAtLeast(0))
                 try {
-                    windowManager?.updateViewLayout(overlayView, layoutParams)
+                    main.run {
+                        windowManager?.updateViewLayout(overlayView, layoutParams)
+                    }
                 } catch (_: Exception) {}
             }
         })
@@ -95,8 +110,16 @@ class ReelsOverlayManager(private val context: Context) {
     }
 
     fun removeOverlay() {
+        main.run {
+            hide()
+        }
+    }
+
+    private fun hide() {
         if (overlayView != null && windowManager != null) {
-            windowManager?.removeView(overlayView)
+            main.run {
+                windowManager?.removeView(overlayView)
+            }
             overlayView = null
             binding = null
             isOverlayVisible = false

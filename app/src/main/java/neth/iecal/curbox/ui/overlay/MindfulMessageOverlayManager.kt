@@ -18,10 +18,14 @@ import neth.iecal.curbox.anti_stimulants.MindfulMessageVariables
 import neth.iecal.curbox.data.db.AppDatabase
 import neth.iecal.curbox.data.models.AppGroup
 import neth.iecal.curbox.data.models.MindfulMessageConfig
+import neth.iecal.curbox.utils.MainThread
 import neth.iecal.curbox.utils.TimeTools
 import neth.iecal.curbox.utils.UsageStatsHelper
 
-class MindfulMessageOverlayManager(private val context: Context) {
+class MindfulMessageOverlayManager(
+    private val context: Context,
+    private val main: MainThread = MainThread.android()
+) {
 
     private var overlayView: View? = null
     var isOverlayVisible = false
@@ -47,6 +51,19 @@ class MindfulMessageOverlayManager(private val context: Context) {
         appGroups: List<AppGroup>
     ) {
         currentTemplate = config.messages
+        // The view is built and added on the main thread, always. addView builds a ViewRootImpl and its
+        // Handler, and that throws from a worker thread; this is called from a coroutine on
+        // Dispatchers.IO, so without the hop every session start crashed the app.
+        main.run {
+            show(pkgName, config, appGroups)
+        }
+    }
+
+    private fun show(
+        pkgName: String,
+        config: MindfulMessageConfig,
+        appGroups: List<AppGroup>
+    ) {
         if (!isOverlayVisible || overlayView == null) {
             setupView(config)
             startTicker(pkgName, config, appGroups)
@@ -100,7 +117,9 @@ class MindfulMessageOverlayManager(private val context: Context) {
         layoutParams = params
 
         windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-        windowManager?.addView(overlayView, params)
+        main.run {
+            windowManager?.addView(overlayView, params)
+        }
         isOverlayVisible = true
 
         overlayView?.viewTreeObserver?.addOnGlobalLayoutListener(object :
@@ -114,7 +133,9 @@ class MindfulMessageOverlayManager(private val context: Context) {
                 params.y = ((screenHeight * config.positionY) - vh / 2f)
                     .toInt().coerceIn(0, (screenHeight - vh).coerceAtLeast(0))
                 try {
-                    windowManager?.updateViewLayout(overlayView, params)
+                    main.run {
+                        windowManager?.updateViewLayout(overlayView, params)
+                    }
                 } catch (_: Exception) {}
             }
         })
@@ -191,9 +212,19 @@ class MindfulMessageOverlayManager(private val context: Context) {
 
     fun removeOverlay() {
         updateJob?.cancel()
+        // Same rule as the add: removeView from a worker thread throws, and there the overlay stays on
+        // screen instead of only failing once.
+        main.run {
+            hide()
+        }
+    }
+
+    private fun hide() {
         if (overlayView != null && windowManager != null) {
             try {
-                windowManager?.removeView(overlayView)
+                main.run {
+                    windowManager?.removeView(overlayView)
+                }
             } catch (_: Exception) {}
             overlayView = null
             isOverlayVisible = false
