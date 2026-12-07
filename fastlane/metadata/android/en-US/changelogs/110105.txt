@@ -1,0 +1,5 @@
+The counter now asks Android for a Live update in the way Android 16.0 understands. Before this it asked in a way only 16 QPR1 accepts, so on 16.0 the counter was never posted at all.
+
+If Android has posted the counter but not promoted it yet, the counter screen says exactly that instead of showing nothing.
+
+The counter follows the app you are in: it starts at zero for each app and ends when you leave the app.
