@@ -16,6 +16,7 @@ import neth.iecal.curbox.R
 import neth.iecal.curbox.data.models.AppGroup
 import neth.iecal.curbox.data.models.GatedSettingsField
 import neth.iecal.curbox.data.models.GhostAppsConfig
+import neth.iecal.curbox.data.models.NudgeConfig
 import neth.iecal.curbox.data.models.KeywordBlocker
 import neth.iecal.curbox.data.models.ManualFocusGroup
 import neth.iecal.curbox.data.models.PendingSettingsChange
@@ -719,6 +720,10 @@ class DataStoreManager(private val context: Context) {
 
     suspend fun updateScheduledNotificationsConfig(config: ScheduledNotificationsConfig) {
         settingsDataStore.updateData { it.copy(scheduledNotificationsConfig = config) }
+    }
+
+    suspend fun updateNudgeConfig(config: NudgeConfig) {
+        settingsDataStore.updateData { it.copy(nudgeConfig = config) }
     }
 
     /** Opt in or out of suspending blocked apps during a focus session. Off unless asked for. */
