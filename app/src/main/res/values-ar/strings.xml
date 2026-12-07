@@ -979,4 +979,25 @@
         <item>أدر رأسك برفق من جهة إلى أخرى.</item>
         <item>حرّك يديك ورسغيك.</item>
     </string-array>
+    <string name="scheduled_notifications">إشعارات مجدولة</string>
+    <string name="scheduled_notifications_card_desc">استقبل الإشعارات في أوقات محددة</string>
+    <string name="enable_scheduled_notifications">تفعيل الإشعارات المجدولة</string>
+    <string name="scheduled_notifications_intro">الإشعارات تشدّك إلى هاتفك طوال اليوم. مع هذا الخيار يحتفظ هورس بالإشعارات عند وصولها ويعطيك إياها مجتمعة في الأوقات التي تختارها. مثلًا في التاسعة صباحًا والواحدة ظهرًا والسادسة مساءً.</string>
+    <string name="scheduled_notifications_delivery_times">أوقات التسليم</string>
+    <string name="scheduled_notifications_add_time">أضف وقتًا</string>
+    <string name="scheduled_notifications_pick_time">اختر وقت التسليم</string>
+    <string name="scheduled_notifications_allowed_apps">تطبيقات يُسمح لها بالإشعار دائمًا</string>
+    <string name="scheduled_notifications_note">المكالمات والمنبهات والإشعارات المستمرة مثل الموسيقى والخرائط تمر دائمًا. قد يصدر الإشعار صوتًا قصيرًا قبل أن يحتفظ به هورس. إذا أوقفت هذا الخيار، فالإشعارات المحتجزة تعود في وقت التسليم التالي.</string>
+    <string name="scheduled_notifications_access_title">السماح بالوصول إلى الإشعارات</string>
+    <string name="scheduled_notifications_access_message">يحتاج هورس إلى الوصول إلى الإشعارات ليحتفظ بها حتى الأوقات التي تختارها. هورس لا يقرأها ولا يحفظها ولا يرسلها إلى أي مكان.</string>
+    <string name="scheduled_notifications_access_missing">الوصول إلى الإشعارات متوقف، لذا لا يتم احتجاز أي شيء.</string>
+    <string name="scheduled_notifications_allow_access">السماح بالوصول</string>
+    <string name="scheduled_notifications_ping_title">إشعاراتك وصلت</string>
+    <plurals name="scheduled_notifications_ping_body">
+        <item quantity="one">انتظر إشعار واحد هذا الوقت.</item>
+        <item quantity="two">انتظر إشعاران هذا الوقت.</item>
+        <item quantity="few">انتظرت %d إشعارات هذا الوقت.</item>
+        <item quantity="many">انتظر %d إشعارًا هذا الوقت.</item>
+        <item quantity="other">انتظر %d إشعار هذا الوقت.</item>
+    </plurals>
 </resources>

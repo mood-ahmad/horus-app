@@ -217,4 +217,22 @@
         <item>Gira la testa piano da un lato all\'altro.</item>
         <item>Scuoti mani e polsi.</item>
     </string-array>
+    <string name="scheduled_notifications">Notifiche programmate</string>
+    <string name="scheduled_notifications_card_desc">Ricevi notifiche a orari fissi</string>
+    <string name="enable_scheduled_notifications">Attiva notifiche programmate</string>
+    <string name="scheduled_notifications_intro">Le notifiche ti riportano al telefono tutto il giorno. Con questa opzione Horus le trattiene quando arrivano e te le restituisce insieme agli orari che scegli. Per esempio alle 9, alle 13 e alle 18.</string>
+    <string name="scheduled_notifications_delivery_times">ORARI DI CONSEGNA</string>
+    <string name="scheduled_notifications_add_time">Aggiungi un orario</string>
+    <string name="scheduled_notifications_pick_time">Scegli un orario di consegna</string>
+    <string name="scheduled_notifications_allowed_apps">APP CHE POSSONO SEMPRE NOTIFICARE</string>
+    <string name="scheduled_notifications_note">Chiamate, sveglie e notifiche in corso come musica o mappe passano sempre. Una notifica può suonare brevemente prima che Horus la trattenga. Se disattivi questa opzione, le notifiche già trattenute tornano comunque alla prossima consegna.</string>
+    <string name="scheduled_notifications_access_title">Consenti accesso alle notifiche</string>
+    <string name="scheduled_notifications_access_message">Horus ha bisogno dell\'accesso alle notifiche per trattenerle fino agli orari scelti. Horus non le legge, non le salva e non le invia da nessuna parte.</string>
+    <string name="scheduled_notifications_access_missing">L\'accesso alle notifiche è disattivato, quindi non viene trattenuto nulla.</string>
+    <string name="scheduled_notifications_allow_access">Consenti accesso</string>
+    <string name="scheduled_notifications_ping_title">Le tue notifiche sono qui</string>
+    <plurals name="scheduled_notifications_ping_body">
+        <item quantity="one">%d notifica ha aspettato questo orario.</item>
+        <item quantity="other">%d notifiche hanno aspettato questo orario.</item>
+    </plurals>
 </resources>

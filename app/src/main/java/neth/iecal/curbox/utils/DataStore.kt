@@ -21,6 +21,7 @@ import neth.iecal.curbox.data.models.ManualFocusGroup
 import neth.iecal.curbox.data.models.PendingSettingsChange
 import neth.iecal.curbox.data.models.PomodoroState
 import neth.iecal.curbox.data.models.mergeShortFormVideoGroup
+import neth.iecal.curbox.data.models.ScheduledNotificationsConfig
 import neth.iecal.curbox.data.models.Settings
 import neth.iecal.curbox.data.models.SipStretchConfig
 import neth.iecal.curbox.data.models.UrgeSurfConfig
@@ -714,6 +715,10 @@ class DataStoreManager(private val context: Context) {
 
     suspend fun updateSipStretchBreakEndsAt(endsAtMs: Long) {
         settingsDataStore.updateData { it.copy(sipStretchBreakEndsAtMs = endsAtMs) }
+    }
+
+    suspend fun updateScheduledNotificationsConfig(config: ScheduledNotificationsConfig) {
+        settingsDataStore.updateData { it.copy(scheduledNotificationsConfig = config) }
     }
 
     /** Opt in or out of suspending blocked apps during a focus session. Off unless asked for. */

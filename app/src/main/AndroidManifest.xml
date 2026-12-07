@@ -261,6 +261,19 @@
             </intent-filter>
         </activity>
 
+        <!-- Holds notifications for scheduled delivery. Runs beside the blocker so the main process
+             is not started for every notification. -->
+        <service
+            android:name=".services.ScheduledNotificationsService"
+            android:exported="true"
+            android:label="@string/scheduled_notifications"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
+            android:process=":app_blocker_service">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
         <activity
             android:name=".ui.activity.SipStretchBreakActivity"
             android:excludeFromRecents="true"

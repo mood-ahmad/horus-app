@@ -1777,4 +1777,21 @@
         <item>Từ từ quay đầu sang hai bên.</item>
         <item>Lắc tay và cổ tay.</item>
     </string-array>
+    <string name="scheduled_notifications">Thông báo theo lịch</string>
+    <string name="scheduled_notifications_card_desc">Nhận thông báo vào giờ đã đặt</string>
+    <string name="enable_scheduled_notifications">Bật thông báo theo lịch</string>
+    <string name="scheduled_notifications_intro">Thông báo kéo bạn về điện thoại cả ngày. Khi bật mục này, Horus giữ thông báo lại khi chúng đến và trả tất cả cùng lúc vào những giờ bạn chọn. Ví dụ 9 giờ sáng, 13 giờ và 18 giờ.</string>
+    <string name="scheduled_notifications_delivery_times">GIỜ NHẬN</string>
+    <string name="scheduled_notifications_add_time">Thêm giờ</string>
+    <string name="scheduled_notifications_pick_time">Chọn giờ nhận</string>
+    <string name="scheduled_notifications_allowed_apps">ỨNG DỤNG LUÔN ĐƯỢC THÔNG BÁO</string>
+    <string name="scheduled_notifications_note">Cuộc gọi, báo thức và thông báo đang chạy như nhạc hay bản đồ luôn đi qua. Một thông báo có thể kêu ngắn trước khi Horus giữ lại. Nếu bạn tắt mục này, thông báo đã giữ vẫn trở lại vào giờ nhận tiếp theo.</string>
+    <string name="scheduled_notifications_access_title">Cho phép truy cập thông báo</string>
+    <string name="scheduled_notifications_access_message">Horus cần quyền truy cập thông báo để giữ chúng đến giờ bạn chọn. Horus không đọc, không lưu và không gửi chúng đi đâu.</string>
+    <string name="scheduled_notifications_access_missing">Quyền truy cập thông báo đang tắt nên không có gì bị giữ lại.</string>
+    <string name="scheduled_notifications_allow_access">Cho phép truy cập</string>
+    <string name="scheduled_notifications_ping_title">Thông báo của bạn đã đến</string>
+    <plurals name="scheduled_notifications_ping_body">
+        <item quantity="other">%d thông báo đã chờ đến giờ này.</item>
+    </plurals>
 </resources>

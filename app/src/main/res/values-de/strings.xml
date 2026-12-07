@@ -1816,4 +1816,22 @@ Beachte, dass das Blockieren von Webseiten nur in unterstützten Browsern (wie C
         <item>Dreh den Kopf sanft von Seite zu Seite.</item>
         <item>Schüttle Hände und Handgelenke aus.</item>
     </string-array>
+    <string name="scheduled_notifications">Geplante Benachrichtigungen</string>
+    <string name="scheduled_notifications_card_desc">Benachrichtigungen zu festen Zeiten erhalten</string>
+    <string name="enable_scheduled_notifications">Geplante Benachrichtigungen aktivieren</string>
+    <string name="scheduled_notifications_intro">Benachrichtigungen ziehen dich den ganzen Tag zum Handy. Damit hält Horus sie zurück, wenn sie eintreffen, und gibt sie zusammen zu den Zeiten frei, die du wählst. Zum Beispiel um 9 Uhr morgens, 13 Uhr und 18 Uhr.</string>
+    <string name="scheduled_notifications_delivery_times">LIEFERZEITEN</string>
+    <string name="scheduled_notifications_add_time">Zeit hinzufügen</string>
+    <string name="scheduled_notifications_pick_time">Lieferzeit wählen</string>
+    <string name="scheduled_notifications_allowed_apps">APPS, DIE IMMER BENACHRICHTIGEN DÜRFEN</string>
+    <string name="scheduled_notifications_note">Anrufe, Wecker und laufende Benachrichtigungen wie Musik oder Karten kommen immer durch. Eine Benachrichtigung kann kurz tönen, bevor Horus sie zurückhält. Wenn du das ausschaltest, kommen zurückgehaltene Benachrichtigungen trotzdem zur nächsten Lieferzeit.</string>
+    <string name="scheduled_notifications_access_title">Benachrichtigungszugriff erlauben</string>
+    <string name="scheduled_notifications_access_message">Horus braucht Zugriff auf Benachrichtigungen, um sie bis zu den gewählten Zeiten zurückzuhalten. Horus liest, speichert oder sendet sie nicht.</string>
+    <string name="scheduled_notifications_access_missing">Der Benachrichtigungszugriff ist aus, es wird nichts zurückgehalten.</string>
+    <string name="scheduled_notifications_allow_access">Zugriff erlauben</string>
+    <string name="scheduled_notifications_ping_title">Deine Benachrichtigungen sind da</string>
+    <plurals name="scheduled_notifications_ping_body">
+        <item quantity="one">%d Benachrichtigung hat auf diese Zeit gewartet.</item>
+        <item quantity="other">%d Benachrichtigungen haben auf diese Zeit gewartet.</item>
+    </plurals>
 </resources>

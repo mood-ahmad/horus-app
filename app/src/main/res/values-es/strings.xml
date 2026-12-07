@@ -903,4 +903,22 @@
         <item>Gira la cabeza con suavidad de un lado a otro.</item>
         <item>Sacude las manos y las muñecas.</item>
     </string-array>
+    <string name="scheduled_notifications">Notificaciones programadas</string>
+    <string name="scheduled_notifications_card_desc">Recibe notificaciones a horas fijas</string>
+    <string name="enable_scheduled_notifications">Activar notificaciones programadas</string>
+    <string name="scheduled_notifications_intro">Las notificaciones te llevan al teléfono todo el día. Con esto activado, Horus las retiene cuando llegan y te las devuelve juntas a las horas que elijas. Por ejemplo, a las 9, a la 1 y a las 6.</string>
+    <string name="scheduled_notifications_delivery_times">HORAS DE ENTREGA</string>
+    <string name="scheduled_notifications_add_time">Añadir una hora</string>
+    <string name="scheduled_notifications_pick_time">Elige una hora de entrega</string>
+    <string name="scheduled_notifications_allowed_apps">APPS QUE SIEMPRE PUEDEN NOTIFICAR</string>
+    <string name="scheduled_notifications_note">Las llamadas, alarmas y notificaciones en curso como música o mapas siempre pasan. Una notificación puede sonar un momento antes de que Horus la retenga. Si lo desactivas, las notificaciones retenidas vuelven igualmente en la siguiente hora de entrega.</string>
+    <string name="scheduled_notifications_access_title">Permitir acceso a notificaciones</string>
+    <string name="scheduled_notifications_access_message">Horus necesita acceso a las notificaciones para retenerlas hasta las horas que elijas. Horus no las lee, ni las guarda, ni las envía a ningún sitio.</string>
+    <string name="scheduled_notifications_access_missing">El acceso a notificaciones está desactivado, así que no se retiene nada.</string>
+    <string name="scheduled_notifications_allow_access">Permitir acceso</string>
+    <string name="scheduled_notifications_ping_title">Tus notificaciones están aquí</string>
+    <plurals name="scheduled_notifications_ping_body">
+        <item quantity="one">%d notificación esperó a esta hora.</item>
+        <item quantity="other">%d notificaciones esperaron a esta hora.</item>
+    </plurals>
 </resources>

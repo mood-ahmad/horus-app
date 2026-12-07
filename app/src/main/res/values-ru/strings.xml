@@ -915,4 +915,24 @@
         <item>Плавно поверните голову в стороны.</item>
         <item>Встряхните кисти и запястья.</item>
     </string-array>
+    <string name="scheduled_notifications">Уведомления по расписанию</string>
+    <string name="scheduled_notifications_card_desc">Получайте уведомления в заданное время</string>
+    <string name="enable_scheduled_notifications">Включить уведомления по расписанию</string>
+    <string name="scheduled_notifications_intro">Уведомления весь день тянут вас к телефону. С этой функцией Horus придерживает их при поступлении и отдаёт все вместе в выбранное вами время. Например, в 9 утра, в 13 и в 18.</string>
+    <string name="scheduled_notifications_delivery_times">ВРЕМЯ ДОСТАВКИ</string>
+    <string name="scheduled_notifications_add_time">Добавить время</string>
+    <string name="scheduled_notifications_pick_time">Выберите время доставки</string>
+    <string name="scheduled_notifications_allowed_apps">ПРИЛОЖЕНИЯ, КОТОРЫМ МОЖНО ВСЕГДА</string>
+    <string name="scheduled_notifications_note">Звонки, будильники и текущие уведомления, например музыка или карты, проходят всегда. Уведомление может коротко прозвучать до того, как Horus его придержит. Если выключить эту функцию, уже придержанные уведомления всё равно вернутся в следующее время доставки.</string>
+    <string name="scheduled_notifications_access_title">Разрешить доступ к уведомлениям</string>
+    <string name="scheduled_notifications_access_message">Horus нужен доступ к уведомлениям, чтобы придерживать их до выбранного времени. Horus не читает, не сохраняет и никуда их не отправляет.</string>
+    <string name="scheduled_notifications_access_missing">Доступ к уведомлениям выключен, поэтому ничего не придерживается.</string>
+    <string name="scheduled_notifications_allow_access">Разрешить доступ</string>
+    <string name="scheduled_notifications_ping_title">Ваши уведомления здесь</string>
+    <plurals name="scheduled_notifications_ping_body">
+        <item quantity="one">%d уведомление ждало этого времени.</item>
+        <item quantity="few">%d уведомления ждали этого времени.</item>
+        <item quantity="many">%d уведомлений ждали этого времени.</item>
+        <item quantity="other">%d уведомления ждали этого времени.</item>
+    </plurals>
 </resources>

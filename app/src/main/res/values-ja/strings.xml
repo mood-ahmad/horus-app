@@ -897,4 +897,21 @@
         <item>首をゆっくり左右に動かしましょう。</item>
         <item>手と手首を振りましょう。</item>
     </string-array>
+    <string name="scheduled_notifications">スケジュール通知</string>
+    <string name="scheduled_notifications_card_desc">決まった時間に通知を受け取る</string>
+    <string name="enable_scheduled_notifications">スケジュール通知を有効にする</string>
+    <string name="scheduled_notifications_intro">通知は一日中あなたをスマホに呼び戻します。これをオンにすると、Horus は届いた通知を預かり、選んだ時間にまとめて返します。たとえば朝9時、13時、18時です。</string>
+    <string name="scheduled_notifications_delivery_times">配信時間</string>
+    <string name="scheduled_notifications_add_time">時間を追加</string>
+    <string name="scheduled_notifications_pick_time">配信時間を選ぶ</string>
+    <string name="scheduled_notifications_allowed_apps">常に通知できるアプリ</string>
+    <string name="scheduled_notifications_note">着信、アラーム、音楽やマップのような継続中の通知はいつでも通ります。通知は Horus が預かる前に短く鳴ることがあります。これをオフにしても、預かった通知は次の配信時間に戻ります。</string>
+    <string name="scheduled_notifications_access_title">通知へのアクセスを許可</string>
+    <string name="scheduled_notifications_access_message">Horus が選んだ時間まで通知を預かるには、通知へのアクセスが必要です。Horus は通知を読んだり、保存したり、どこかへ送ったりしません。</string>
+    <string name="scheduled_notifications_access_missing">通知へのアクセスがオフのため、何も預かっていません。</string>
+    <string name="scheduled_notifications_allow_access">アクセスを許可</string>
+    <string name="scheduled_notifications_ping_title">通知が届いています</string>
+    <plurals name="scheduled_notifications_ping_body">
+        <item quantity="other">%d件の通知がこの時間まで待っていました。</item>
+    </plurals>
 </resources>

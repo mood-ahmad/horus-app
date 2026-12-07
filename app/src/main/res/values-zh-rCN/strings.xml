@@ -899,4 +899,21 @@
         <item>轻轻左右转动头部。</item>
         <item>甩甩手和手腕。</item>
     </string-array>
+    <string name="scheduled_notifications">定时通知</string>
+    <string name="scheduled_notifications_card_desc">在固定时间接收通知</string>
+    <string name="enable_scheduled_notifications">开启定时通知</string>
+    <string name="scheduled_notifications_intro">通知整天把你拉回手机。开启后，Horus 会在通知到达时先收下，并在你选择的时间一起交还。例如上午9点、13点和18点。</string>
+    <string name="scheduled_notifications_delivery_times">送达时间</string>
+    <string name="scheduled_notifications_add_time">添加时间</string>
+    <string name="scheduled_notifications_pick_time">选择送达时间</string>
+    <string name="scheduled_notifications_allowed_apps">始终可以通知的应用</string>
+    <string name="scheduled_notifications_note">来电、闹钟以及音乐或地图等持续通知始终会通过。通知在被 Horus 收下前可能会短暂响一下。如果关闭此功能，已经收下的通知仍会在下一个送达时间回来。</string>
+    <string name="scheduled_notifications_access_title">允许通知使用权</string>
+    <string name="scheduled_notifications_access_message">Horus 需要通知使用权才能把通知留到你选择的时间。Horus 不会读取、保存或发送这些通知。</string>
+    <string name="scheduled_notifications_access_missing">通知使用权已关闭，因此没有收下任何通知。</string>
+    <string name="scheduled_notifications_allow_access">允许使用</string>
+    <string name="scheduled_notifications_ping_title">你的通知到了</string>
+    <plurals name="scheduled_notifications_ping_body">
+        <item quantity="other">%d 条通知等到了这个时间。</item>
+    </plurals>
 </resources>

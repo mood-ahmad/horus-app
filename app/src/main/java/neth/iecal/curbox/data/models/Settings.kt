@@ -53,5 +53,7 @@ data class Settings(
     /** Sip and stretch: a break after too long in the chosen apps. Off unless asked for. */
     val sipStretchConfig: SipStretchConfig = SipStretchConfig(),
     /** When the running break ends, in wall-clock millis. Zero when no break is running. */
-    val sipStretchBreakEndsAtMs: Long = 0L
+    val sipStretchBreakEndsAtMs: Long = 0L,
+    /** Notifications held and handed back together at the delivery times he picks. */
+    val scheduledNotificationsConfig: ScheduledNotificationsConfig = ScheduledNotificationsConfig()
 )
