@@ -23,7 +23,9 @@ import neth.iecal.curbox.blockers.ReelChange
 import neth.iecal.curbox.blockers.ReelDetectionLog
 import neth.iecal.curbox.blockers.ReelIdentity
 import neth.iecal.curbox.blockers.ReelTreeSnapshot
-import neth.iecal.curbox.blockers.SwipePathAgreement
+import neth.iecal.curbox.blockers.PageArrivalGate
+import neth.iecal.curbox.blockers.PagerMotion
+import neth.iecal.curbox.blockers.WindowAgreement
 import neth.iecal.curbox.blockers.compareReelIdentity
 import neth.iecal.curbox.CrashLogger
 import neth.iecal.curbox.data.db.AppDatabase
@@ -158,12 +160,14 @@ class ReelsCountTracker {
     private val runVideos = mutableMapOf<String, Int>()
 
     /**
-     * The page the swipe path counted last, per app. The app's own script reads the same page a
-     * moment later, and one page may only count once however many paths see it.
+     * One gate per app, so a page counts once whichever path saw it. See [PageArrivalGate]: a scroll
+     * opens an arrival and the first path to count closes it, with no timer in between.
      */
-    private val swipeCountedPages = mutableMapOf<String, SwipeCountedPage>()
+    private val arrivalGates = ConcurrentHashMap<String, PageArrivalGate>()
 
-    private data class SwipeCountedPage(val text: String, val at: Long)
+    /** The window the last event came from, so a count can check it belongs to the app it names. */
+    @Volatile
+    private var lastEventWindowId = -1
 
     /** See [POST_LEAVE_COOLDOWN_MS]. */
     private var leaveCooldownUntil = 0L
@@ -256,6 +260,11 @@ class ReelsCountTracker {
         if (event.eventType != AccessibilityEvent.TYPE_VIEW_SCROLLED) return false
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return false
         val pkg = event.packageName?.toString() ?: return false
+        lastEventWindowId = event.windowId
+        // A scroll is an arrival. This is the only place one opens, because the service calls this
+        // before the script path, so the pager's count and the script's count race for the same
+        // arrival instead of both landing.
+        if (watchedData.containsKey(pkg)) arrivalGate(pkg).onScroll()
         // An app whose script has no pager of its own is counted by the pager we know by view id.
         // Apps that do have one keep their own path, so one swipe is never counted twice.
         if (watchedData[pkg]?.pagerClassName == null) countKnownShortVideoPager(event, pkg)
@@ -276,6 +285,7 @@ class ReelsCountTracker {
     fun onEvent(event: AccessibilityEvent?, dynamicComparator: String?, position: Int? = null) {
         try {
             val pkg = event?.packageName?.toString() ?: return
+            lastEventWindowId = event.windowId
             if (ignored.contains(pkg)) return
             if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
                 noteWindowSignal(pkg, event)
@@ -483,52 +493,40 @@ class ReelsCountTracker {
         if (previous != null && verdict.change != ReelChange.NEW) {
             previous.text = currentText
             if (verdict.change == ReelChange.AMBIGUOUS) {
+                // No index and the same text: either a page the detector cannot name, or the same
+                // page read again. The arrival gate tells them apart, so a page he really watched
+                // counts once instead of never. Refusing it was the half of his complaint that said
+                // the count came out lower than what he watched.
+                session.current = reel
+                if (index != UNKNOWN_INDEX) session.seenIndices.add(index)
+                val counted = onReelCounted(pkg, "amb:$author")
                 ReelDetectionLog.recordCount(
                     packageName = pkg,
-                    counted = false,
+                    counted = counted,
                     decidedBy = verdict.decidedBy,
-                    detail = "same author and text, no page index: this page cannot be told from the last one"
+                    detail = if (counted) {
+                        "no page index and the text did not change: counted once for this scroll"
+                    } else {
+                        "same author and text, no page index: already counted for this scroll"
+                    }
                 )
-                // This is the one path that needs the tree and never had one: the detector read the
-                // page fine, so no capture fired, and the page went uncounted with nothing to look at.
-                captureUnreadablePage(pkg)
+                if (!counted) {
+                    // This is the one path that needs the tree and never had one: the detector read
+                    // the page fine, so no capture fired, and the page went uncounted with nothing
+                    // to look at.
+                    captureUnreadablePage(pkg)
+                }
             }
-            return
-        }
-
-        // Two paths see the same page: the pager we know by view id counts the swipe, and the app's
-        // own script reads the page a moment later. Only the first of them counts, and the page is
-        // still recorded here so the next page compares against it.
-        val swipeCounted = swipeCountedPages[pkg]
-        if (SwipePathAgreement.alreadyCountedBySwipe(
-                swipeText = swipeCounted?.text,
-                swipeAt = swipeCounted?.at,
-                pageText = currentText,
-                now = SystemClock.uptimeMillis()
-            )
-        ) {
-            session.current = reel
-            if (index != UNKNOWN_INDEX) session.seenIndices.add(index)
-            recentPagedReels.getOrPut(pkg) { ArrayDeque() }.let { recent ->
-                recent.addLast(reel)
-                if (recent.size > PAGED_REEL_HISTORY) recent.removeFirst()
-            }
-            trace("counted by the swipe path at $index: $author")
-            ReelDetectionLog.recordCount(
-                packageName = pkg,
-                counted = false,
-                decidedBy = verdict.decidedBy,
-                detail = "already counted by the swipe path: index=$index author=$author"
-            )
             return
         }
 
         session.current = reel
         // A quick swipe may have counted this page already while passing it.
+        // Nothing is counted between the two positions. fromIndex..toIndex is the visible range the
+        // pager reported, not the number of pages he passed, so counting the numbers in between added
+        // up to ten for one fling. The pager's own arrival counts the page it landed on, and no timer
+        // is used to guess how many pages he saw.
         val countedWhilePassing = index != UNKNOWN_INDEX && index in session.seenIndices
-        if (previous != null && previous.index != UNKNOWN_INDEX && index != UNKNOWN_INDEX) {
-            countPassedReels(pkg, session, previous.index, index)
-        }
         if (index != UNKNOWN_INDEX) session.seenIndices.add(index)
 
         val recent = recentPagedReels.getOrPut(pkg) { ArrayDeque() }
@@ -574,17 +572,6 @@ class ReelsCountTracker {
                 root.recycle()
             }
         } catch (_: Throwable) {
-        }
-    }
-
-    /** A quick swipe can pass a reel before it settles, but the pager still showed it. */
-    private fun countPassedReels(pkg: String, session: PagedSession, from: Int, to: Int) {
-        val passed = if (to > from) from + 1 until to else to + 1 until from
-        for (passedIndex in passed.take(MAX_SKIPPED_REELS)) {
-            if (session.seenIndices.add(passedIndex)) {
-                trace("passed reel at $passedIndex between $from and $to")
-                onReelCounted(pkg, "pos:$passedIndex")
-            }
         }
     }
 
@@ -822,15 +809,30 @@ class ReelsCountTracker {
         }
         if (surface == null) return
         if (!ScrollSurfaces.isShortVideoPager(service, pkg, surface)) return
+        // A horizontal scroll on a reel surface is a tab change, not a new video.
+        if (!PagerMotion.isVertical(event.scrollDeltaX, event.scrollDeltaY)) return
         val run = shortVideoRuns.onScrollEvent(pkg, surface, event.fromIndex, event.scrollDeltaY > 0)
         val before = if (run.fresh) 0 else (runVideos[pkg] ?: 0)
         runVideos[pkg] = run.videos
         if (run.videos <= before) return
         onReelCounted(pkg, "sv:$surface:${run.videos}")
-        // The page this count was for, so the app's own script can tell it from the next one.
-        lastDynamicText[pkg]?.takeIf { it.isNotBlank() }?.let {
-            swipeCountedPages[pkg] = SwipeCountedPage(it, SystemClock.uptimeMillis())
-        }
+    }
+
+    /** One gate per app, created on first use. */
+    private fun arrivalGate(pkg: String): PageArrivalGate =
+        arrivalGates.getOrPut(pkg) { PageArrivalGate() }
+
+    /**
+     * The window the app is drawing in, or -1 when the service cannot name one. A count is refused
+     * only when both this and the event's own window are known and they differ.
+     */
+    @Suppress("DEPRECATION")
+    private fun appWindowId(pkg: String): Int = try {
+        service.windows.firstOrNull {
+            it.id >= 0 && it.root?.packageName?.toString() == pkg
+        }?.id ?: -1
+    } catch (_: Throwable) {
+        -1
     }
 
     private fun beginSession(pkg: String) {
@@ -850,7 +852,7 @@ class ReelsCountTracker {
         // the number changes, so nothing on screen blinks or moves when he opens the app again.
         shortVideoRuns.reset(pkg)
         runVideos[pkg] = 0
-        swipeCountedPages.remove(pkg)
+        arrivalGate(pkg).reset()
         showCounterSurface()
         session("new session for $pkg")
     }
@@ -868,7 +870,7 @@ class ReelsCountTracker {
             sessionSeen.remove(pkg)
             lastDynamicText.remove(pkg)
             pagedSessions.remove(pkg)
-            swipeCountedPages.remove(pkg)
+            arrivalGates.remove(pkg)
             lastReelKey = ""
             sessionPkg = null
             sessionMissingSince = 0L
@@ -973,6 +975,33 @@ class ReelsCountTracker {
                 trace("already counted in this session: $reelKey")
                 return false
             }
+        }
+
+        // A count that came from a window the app is not drawing in is not a page he is looking at.
+        // It is checked before the arrival is claimed, so a refused count does not eat the arrival
+        // the page he really is looking at will need.
+        val appWindow = appWindowId(packageName)
+        if (!WindowAgreement.sameWindow(lastEventWindowId, appWindow)) {
+            ReelDetectionLog.recordCount(
+                packageName = packageName,
+                counted = false,
+                decidedBy = "window agreement",
+                detail = "count came from window $lastEventWindowId, the app is in window $appWindow"
+            )
+            return false
+        }
+        // One page counts once, whichever path saw it. A scroll opens an arrival and the first
+        // count closes it, so the pager's count and the script's count cannot both land. There is no
+        // timer here on purpose: an arrival ends because it was counted, not because it expired.
+        if (!arrivalGate(packageName).claim()) {
+            trace("already counted this arrival: $reelKey")
+            ReelDetectionLog.recordCount(
+                packageName = packageName,
+                counted = false,
+                decidedBy = "arrival",
+                detail = "this page was already counted for this scroll: $reelKey"
+            )
+            return false
         }
 
         val date = TimeTools.getCurrentDate()
