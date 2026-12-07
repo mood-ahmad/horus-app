@@ -18,7 +18,14 @@ import neth.iecal.curbox.trackers.ReelsCountTracker
 import neth.iecal.curbox.utils.DataStoreManager
 import neth.iecal.curbox.utils.DndHelper
 import neth.iecal.curbox.utils.TimeTools
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import neth.iecal.curbox.utils.privileged.PrivilegedBackend
+import neth.iecal.curbox.utils.privileged.PrivilegedRunner
+import kotlin.coroutines.resume
 
 /**
  * Turns an API command into a real change in Horus.
@@ -193,7 +200,64 @@ object CurboxApiCommands {
                 val count = (AppDatabase.getInstance(app).reelStatsDao().getCount(today) ?: 0).toString()
                 mapOf(CurboxApiContract.VAR_REELS to count)
             }
+
+            ApiState.DUMP_SETTINGS -> dumpSettings()
         }
+    }
+
+    /**
+     * Read only: the device's secure and global settings lists and what this build's
+     * `cmd notification` offers. This exists because an app cannot enumerate arbitrary Settings
+     * keys, while the privileged shell can read them. Nothing here writes, sets, grants or changes
+     * a value, and there is deliberately no general "run this shell line" command: the vocabulary
+     * stays a fixed list of named actions.
+     */
+    private suspend fun dumpSettings(): Map<String, String> {
+        val secure = shellRead("settings list secure")
+        val global = shellRead("settings list global")
+        val notificationHelp = shellRead("cmd notification help")
+        return mapOf(
+            CurboxApiContract.VAR_SETTINGS_SECURE to secure,
+            CurboxApiContract.VAR_SETTINGS_GLOBAL to global,
+            CurboxApiContract.VAR_NOTIFICATION_HELP to notificationHelp
+        )
+    }
+
+    /** Runs one read-only shell line through the privileged backend and returns its output. */
+    private suspend fun shellRead(command: String): String {
+        val output = withTimeoutOrNull(25_000L) {
+            withContext(Dispatchers.IO) {
+                suspendCancellableCoroutine { continuation ->
+                    val collected = StringBuilder()
+                    try {
+                        PrivilegedRunner.executeCommand(
+                            command,
+                            object : PrivilegedBackend.CommandResultListener {
+                                override fun onCommandResult(output: String, done: Boolean) {
+                                    collected.append(output)
+                                    if (done && continuation.isActive) {
+                                        continuation.resume(collected.toString())
+                                    }
+                                }
+
+                                override fun onCommandError(error: String) {
+                                    if (continuation.isActive) {
+                                        continuation.resume("ERROR: " + error)
+                                    }
+                                }
+                            },
+                            lineBundle = 500,
+                            timeoutMs = 20_000L
+                        )
+                    } catch (t: Throwable) {
+                        if (continuation.isActive) {
+                            continuation.resume("ERROR: " + t.javaClass.simpleName)
+                        }
+                    }
+                }
+            }
+        }
+        return output ?: "ERROR: the privileged shell did not answer"
     }
 
     /**

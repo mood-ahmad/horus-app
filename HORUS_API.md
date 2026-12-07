@@ -165,10 +165,15 @@ Returns a JSON object, or `null` when not allowed or the state is unknown.
 | `FOCUS_ACTIVE` | `active` ("true"/"false"), `focus_group`, `focus_remaining` (minutes) |
 | `SCREENTIME_TODAY` | `screentime` (minutes today) |
 | `REELS_TODAY` | `reels` (count today) |
+| `DUMP_SETTINGS` | `secure`, `global` (the device's `settings list` output), `notification_help` (what this build's `cmd notification` offers) |
 
 ```kotlin
 api?.query("SCREENTIME_TODAY") // {"screentime":"73"}
 ```
+
+`DUMP_SETTINGS` is read only. It reads the lists through the privileged shell, because an app
+cannot enumerate arbitrary Settings keys, and it never writes, sets or grants anything. If the
+privileged shell is not connected, each field comes back as an `ERROR:` line saying so.
 
 ## 7. Discover things: `list(kind)`
 

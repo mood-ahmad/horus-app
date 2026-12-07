@@ -9,7 +9,7 @@ package neth.iecal.curbox.api
  */
 object CurboxApiContract {
 
-    const val API_VERSION = 2
+    const val API_VERSION = 3
 
     // Argument keys placed in the Bundle passed to execute().
     const val ARG_TARGET = "target"
@@ -21,6 +21,11 @@ object CurboxApiContract {
     const val VAR_FOCUS_REMAINING = "focus_remaining"
     const val VAR_SCREENTIME = "screentime"
     const val VAR_REELS = "reels"
+
+    // Keys used in the JSON returned by DUMP_SETTINGS.
+    const val VAR_SETTINGS_SECURE = "secure"
+    const val VAR_SETTINGS_GLOBAL = "global"
+    const val VAR_NOTIFICATION_HELP = "notification_help"
 
     // Status strings returned by execute().
     const val STATUS_OK = "OK"
@@ -51,7 +56,14 @@ enum class ApiCommand {
 enum class ApiState {
     FOCUS_ACTIVE,
     SCREENTIME_TODAY,
-    REELS_TODAY;
+    REELS_TODAY,
+
+    /**
+     * Read only: the device's secure and global settings lists, plus what this build's
+     * `cmd notification` offers. Read through the privileged shell, because an app cannot enumerate
+     * arbitrary Settings keys. Nothing here writes or grants anything.
+     */
+    DUMP_SETTINGS;
 
     companion object {
         fun fromNameOrNull(name: String?): ApiState? = entries.firstOrNull { it.name == name }
