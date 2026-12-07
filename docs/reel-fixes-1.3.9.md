@@ -17,7 +17,8 @@ on purpose and there is something you have to do by hand now.
 3. The pill stayed invisible after a checkpoint hid it. Hiding wrote alpha 0 and left the window marked
    as up, so the show path returned early. The window being up and the pill being drawn are now two
    facts, and the show path restores the pill (ReelsOverlayManager.setCounterVisible,
-   ReelsCountTracker.showCounterSurface). Verified: code; the restore itself needs a device.
+   ReelsCountTracker.showCounterSurface). Verified: the state change is code, checked by reading it;
+   the restore appearing on screen is NOT verified and needs his phone.
 
 4. The counter was suppressed by a permission it never needed. A TYPE_ACCESSIBILITY_OVERLAY window
    belongs to the accessibility service, so Settings.canDrawOverlays was not required and the check only
@@ -26,9 +27,9 @@ on purpose and there is something you have to do by hand now.
 
 5. Snapchat Spotlight read its text from the Stories viewer. The comparator came from opera_viewer,
    which is not on screen in Spotlight, so every Spotlight page was dropped. It now reads
-   spotlight_container's own subtree (ReelAppConfig, snapchat entry). Verified: nothing yet. Where the
-   account and caption sit inside Spotlight is still a guess, and this reads the whole viewer rather
-   than a named child.
+   spotlight_container's own subtree (ReelAppConfig, snapchat entry). UNPROVEN: no tree from
+   Spotlight exists here, so where the account and caption sit inside it is a guess, and this reads the
+   whole viewer rather than a named child.
 
 6. A page the detector could not name was never counted. Two reels by one account with no caption
    produced the same text, the identity check answered AMBIGUOUS, and the page was dropped every time.
@@ -46,12 +47,12 @@ on purpose and there is something you have to do by hand now.
 9. Detection needed a name from one device. Every watched app now gets a second attempt with no name in
    it: its own detector runs first, and when that reads nothing the shape rule runs on the same tree
    (ReelScriptRunner.runStructural, ReelAppConfig.structuralScript). Verified: JVM tests against five
-   trees, StructuralRuleTest. Constraint: no app's own shape has been seen, so a rule may not fire on
-   your phone. That is what item 11 is for.
+   trees, StructuralRuleTest. UNPROVEN for every app: no app's own shape has been seen, so a rule may
+   not fire on his phone. That is what item 11 is for.
 
 10. A story could be counted as a reel. The shape rule refuses a fullscreen pager whose page draws a
     reply field, which a story has and a reel does not, so the marker needs no word and no name.
-    Verified: JVM tests, StructuralRuleTest. Constraint: the same as item 9.
+    Verified: JVM tests, StructuralRuleTest. UNPROVEN for every app, for the same reason as item 9.
 
 11. An app that stopped matching went quiet. Every session now counts the reads that produced a page
     and the reads that did not, and a session with reads and no page writes one line into the
