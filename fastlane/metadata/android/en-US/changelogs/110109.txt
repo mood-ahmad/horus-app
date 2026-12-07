@@ -17,3 +17,8 @@ and the last detector results. The bulk settings listings moved behind a long pr
 
 The counter screen's button now opens the per-app Live updates page, with the action Android 16
 actually defines, and the old LOW counter channel is removed so the phone has one counter channel.
+
+The heartbeat can no longer die quietly. Nothing is allowed to leave its loop, a loop that has stopped
+making attempts is restarted on the next start, and the device report now shows whether it is running,
+when it last tried, the code it got and the last error. The report also reads the Live updates
+experiment flags and whether the per-app settings page resolves on this phone.

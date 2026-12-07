@@ -39,7 +39,37 @@ object RelayHeartbeat {
     private const val STOP_WAIT_MS = 30_000L
     private const val MAX_HANDLED = 32
 
+    /** A loop that has made no attempt for this long is treated as dead and may be started again. */
+    private const val STALE_LOOP_MS = 10 * 60_000L
+
     private val started = AtomicBoolean(false)
+
+    /**
+     * What the last attempt did, for the device report. The heartbeat is the one thing whose silence
+     * is invisible: the phone looks fine, the relay says offline, and nothing on the phone says why.
+     */
+    @Volatile
+    private var lastAttemptAt = 0L
+
+    @Volatile
+    private var lastCode = 0
+
+    @Volatile
+    private var lastError = ""
+
+    @Volatile
+    private var beatsSent = 0L
+
+    /** One block for the diagnostics screen: whether the loop is running and what it last did. */
+    fun diagnostics(): String {
+        val age = if (lastAttemptAt == 0L) "never" else ((System.currentTimeMillis() - lastAttemptAt) / 1000) + "s ago"
+        return "heartbeat: enabled=" + isEnabled() +
+            " loop=" + (if (started.get()) "running" else "not started") +
+            " sent=" + beatsSent +
+            " last attempt=" + age +
+            " last code=" + (if (lastCode == 0) "none" else lastCode.toString()) +
+            " last error=" + (if (lastError.isEmpty()) "none" else lastError)
+    }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val wake = Channel<Unit>(Channel.CONFLATED)
     private val handled = LinkedHashSet<String>()
@@ -53,6 +83,15 @@ object RelayHeartbeat {
             return
         }
         if (!started.compareAndSet(false, true)) {
+            // The flag says a loop is running, but a loop that has not made an attempt for this long
+            // is gone: a coroutine that was cancelled or threw where nothing caught it leaves the flag
+            // behind. Releasing it here is what makes a later call able to begin the loop again.
+            val silentFor = System.currentTimeMillis() - lastAttemptAt
+            if (lastAttemptAt != 0L && silentFor > STALE_LOOP_MS) {
+                EventLogger.log("RELAY", "heartbeat was silent for " + (silentFor / 1000) + "s, restarting it")
+                started.set(false)
+                start(context)
+            }
             return
         }
 
@@ -71,19 +110,28 @@ object RelayHeartbeat {
             while (isActive) {
                 try {
                     beat(appContext)
+                    delay(MIN_GAP_MS)
+                    withTimeoutOrNull(TICK_MS - MIN_GAP_MS) {
+                        wake.receive()
+                    }
                 } catch (e: CancellationException) {
+                    // This coroutine is the only thing that heartbeats. If it is cancelled the loop is
+                    // gone, so the flag is released and the next start() can begin it again instead of
+                    // finding it already "started" and doing nothing.
+                    started.set(false)
                     throw e
                 } catch (t: Throwable) {
+                    // Nothing may leave this loop: a single uncaught throw here is a phone that never
+                    // heartbeats again, which is exactly how one goes missing on the relay.
+                    lastError = t.message ?: t.javaClass.simpleName
+                    lastAttemptAt = System.currentTimeMillis()
                     Log.w(TAG, "heartbeat failed", t)
                     EventLogger.log(
                         "RELAY",
                         "heartbeat failed: " +
                             (t.message ?: t.javaClass.simpleName)
                     )
-                }
-                delay(MIN_GAP_MS)
-                withTimeoutOrNull(TICK_MS - MIN_GAP_MS) {
-                    wake.receive()
+                    delay(MIN_GAP_MS)
                 }
             }
         }
@@ -322,6 +370,10 @@ object RelayHeartbeat {
                 (if (code in 200..299) conn.inputStream else conn.errorStream)
                     ?.bufferedReader()?.use { it.readText() }
                     ?: ""
+            lastAttemptAt = System.currentTimeMillis()
+            lastCode = code
+            lastError = if (code in 200..299) "" else text.take(160)
+            if (code in 200..299) beatsSent++ else Unit
             if (code !in 200..299) {
                 EventLogger.log("RELAY", "$path -> HTTP $code")
                 return PostResult(code, null)

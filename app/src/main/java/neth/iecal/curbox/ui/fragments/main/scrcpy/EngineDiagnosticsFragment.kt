@@ -386,6 +386,18 @@ class EngineDiagnosticsFragment : Fragment() {
                     cmd appops get ${requireContext().packageName} SYSTEM_ALERT_WINDOW 2>&1
 
                     echo ""
+                    echo "=== LIVE UPDATE FLAGS ==="
+                    echo -n "systemui/ui_rich_ongoing: "
+                    cmd device_config get systemui android.app.ui_rich_ongoing 2>&1
+                    echo -n "systemui/api_rich_ongoing: "
+                    cmd device_config get systemui android.app.api_rich_ongoing 2>&1
+                    echo -n "systemui/api_rich_ongoing_permission: "
+                    cmd device_config get systemui android.app.api_rich_ongoing_permission 2>&1
+                    echo "flags mentioning rich_ongoing:"
+                    cmd device_config list systemui 2>&1 | grep -i "rich_ongoing" | head -6
+                    echo -n "promoted notifications settings page: "
+                    cmd package resolve-activity --brief -a android.settings.APP_NOTIFICATION_PROMOTION_SETTINGS 2>&1 | tail -2
+                    echo ""
                     echo "=== NOTIFICATION (ours) ==="
                     dumpsys notification --noredact 2>&1 | grep -i -A8 "pkg=${requireContext().packageName}" | head -24
                     echo ""
@@ -869,6 +881,9 @@ class EngineDiagnosticsFragment : Fragment() {
             append("\n")
             append("package: ")
             append(context.packageName)
+            append("\n")
+            append("relay: ")
+            append(neth.iecal.curbox.remotecontrol.RelayHeartbeat.diagnostics())
             append("\n")
             append("\n=== LIVE UPDATE CHECK ===\n")
             append(neth.iecal.curbox.trackers.ReelLiveUpdate.promotionReport(context))
