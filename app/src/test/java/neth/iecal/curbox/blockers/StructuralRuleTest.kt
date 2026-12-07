@@ -125,7 +125,7 @@ class StructuralRuleTest {
         // does not have to be an EditText: a TikTok direct message has a text field with no
         // EditText node at all.
         val reply = node(
-            "android.widget.EditText", 0, 2100, width, 2250,
+            "android.widget.EditText", 0, 2180, width, 2320,
             text = "Send message", click = true
         )
         assertNull(
