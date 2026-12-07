@@ -165,6 +165,21 @@ class ReducersFragment : Fragment() {
             }
         }
 
+
+        val advancedHeader = view.findViewById<View>(R.id.advanced_header)
+        val advancedContent = view.findViewById<View>(R.id.advanced_content)
+        val advancedArrow = view.findViewById<ImageView>(R.id.advanced_arrow)
+        advancedHeader.setOnClickListener {
+            val isVisible = advancedContent.isVisible
+            TransitionManager.beginDelayedTransition(view.findViewById(R.id.reducers_root), AutoTransition())
+            advancedContent.isVisible = !isVisible
+            advancedArrow.animate().rotation(if (isVisible) 0f else 90f).start()
+        }
+
+        neth.iecal.curbox.ui.utils.LargeHeader.install(view, getString(R.string.reducers))
+        return view
+    }
+
     /**
      * Shows the identifiers a signed approval has to echo, with a copy button. Used when this build
      * cannot send mail, so the request can still reach the owner by another route.
@@ -188,19 +203,5 @@ class ReducersFragment : Fragment() {
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
-    }
-
-        val advancedHeader = view.findViewById<View>(R.id.advanced_header)
-        val advancedContent = view.findViewById<View>(R.id.advanced_content)
-        val advancedArrow = view.findViewById<ImageView>(R.id.advanced_arrow)
-        advancedHeader.setOnClickListener {
-            val isVisible = advancedContent.isVisible
-            TransitionManager.beginDelayedTransition(view.findViewById(R.id.reducers_root), AutoTransition())
-            advancedContent.isVisible = !isVisible
-            advancedArrow.animate().rotation(if (isVisible) 0f else 90f).start()
-        }
-
-        neth.iecal.curbox.ui.utils.LargeHeader.install(view, getString(R.string.reducers))
-        return view
     }
 }
