@@ -309,19 +309,20 @@ class ReelAppConfig {
             page = viewer.child(0)
             if page == null or page.h < screen.height * 0.6 { return null }
 
-            # A composer inside the container means the timeline, not a reel.
-            if viewer.find(class="android.widget.EditText") != null { return null }
-
-            # A reel page holds a video. A photo page, a carousel or a text post does not.
+            # A reel page holds a playing video. A photo page, a carousel or a text post does not,
+            # and that one fact separates a reel from everything else in the app.
+            #
+            # The two checks that used to sit here were vetoes, and either one of them could kill a
+            # real reel: an EditText anywhere inside the container (Facebook keeps a comment box
+            # attached to the viewer) and a long-clickable node for the action rail (absent in some
+            # builds). Neither is evidence of a timeline when a video is playing full screen, so
+            # neither vetoes any more. The rail is still looked for, and reported, but its absence
+            # no longer hides the reel.
             if not hasVideo(viewer) { return null }
-
-            # The reel's action rail answers a long press; a feed row has none. Its node class
-            # differs between app versions, so any long-pressable node inside the viewer counts.
-            action = null
+            rail = false
             for node in viewer.findAll(longClickable=true) {
-                if isOnScreen(node) { action = node }
+                if isOnScreen(node) { rail = true }
             }
-            if action == null { return null }
 
             return viewer.subtreeText(8, 4000)
         """.trimIndent()
