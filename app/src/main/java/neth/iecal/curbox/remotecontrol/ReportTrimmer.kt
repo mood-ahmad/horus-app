@@ -125,7 +125,11 @@ object ReportTrimmer {
                 sections.add(Section(title, lines, title.isEmpty() || title in KEEP_WHOLE))
             }
         }
-        for (line in report.split("\n")) {
+        val all = report.split("\n").toMutableList()
+        // The report ends with a newline, which is not a line of the last section: counting it would
+        // make every "showing the last N of M" marker one line too high.
+        if (all.isNotEmpty() && all.last().isEmpty()) all.removeAt(all.size - 1)
+        for (line in all) {
             if (HEADER.matches(line)) {
                 flush()
                 title = line.removePrefix("=== ").removeSuffix(" ===").trim()
