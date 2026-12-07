@@ -76,6 +76,17 @@ object ZipUtils {
                     while (entry != null) {
                         val outputFile = File(sharedPrefsDir, entry.name)
 
+                        // The zip is a file the user picked, not a trusted one. An entry named
+                        // ../.. would otherwise be written outside the preferences folder, so
+                        // only direct children of it are accepted.
+                        val prefsRoot = sharedPrefsDir.canonicalFile
+                        if (outputFile.canonicalFile.parentFile?.canonicalPath != prefsRoot.canonicalPath) {
+                            Log.w("BackupTools", "skipped a backup entry outside the prefs folder")
+                            zis.closeEntry()
+                            entry = zis.nextEntry
+                            continue
+                        }
+
                         Log.d("Unzipping", entry.name + " to ${outputFile.path}")
                         if (outputFile.exists()) {
                             outputFile.delete()
