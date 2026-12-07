@@ -1001,4 +1001,10 @@
         <item quantity="many">انتظر %d إشعارًا هذا الوقت.</item>
         <item quantity="other">انتظر %d إشعار هذا الوقت.</item>
     </plurals>
+
+    
+    <!-- The three strings that were still English in this locale. -->
+    <string name="scrcpy">عين Horus</string>
+    <string name="reel_live_update_needs_permission">يعرض أندرويد 16 العداد كتحديث مباشر. اسمح بالإشعارات والتحديثات المباشرة لـ Horus، وإلا سيعود العداد إلى الطبقة العائمة.</string>
+    <string name="reel_live_update_open_settings">فتح إعدادات الإشعارات</string>
 </resources>
