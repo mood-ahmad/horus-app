@@ -165,12 +165,6 @@ class ReelsCountTracker {
     var lastLeaveSource: String = "none"
         private set
 
-    /**
-     * True while the count lives in Android 16's promoted ongoing notification. The overlay and the
-     * notification are never both on screen: one surface per device, chosen in [showCounterSurface].
-     */
-    private var liveUpdatePosted = false
-
     // One counter per app, and every app open starts again from zero. The daily total is separate,
     // and that is what the counter screen shows.
     private var sessionPkg: String? = null
@@ -594,10 +588,6 @@ class ReelsCountTracker {
         // The system's Live update is cancelled, so our own drawing is the only surface. It is
         // drawn from the accessibility service, which is the one process that can put a window over
         // another app without a permission dialog of its own.
-        if (liveUpdatePosted) {
-            liveUpdatePosted = false
-            ReelLiveUpdate.cancel(service)
-        }
         if (!Settings.canDrawOverlays(service)) return
         if (overlayManager.isOverlayVisible) return
         postOverlayUpdate {
@@ -1010,10 +1000,6 @@ class ReelsCountTracker {
     /** Takes the drawing down. Only a session that is over does this. */
     private fun hideCounterSurface() {
         hideReelCounter()
-        if (liveUpdatePosted) {
-            liveUpdatePosted = false
-            ReelLiveUpdate.cancel(service)
-        }
     }
 
     private fun shouldShowCounter(): Boolean =

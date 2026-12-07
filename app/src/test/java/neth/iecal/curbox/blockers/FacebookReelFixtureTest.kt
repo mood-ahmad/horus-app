@@ -180,11 +180,11 @@ class FacebookReelFixtureTest {
 
     private val katana = "com.facebook.katana"
 
-    private fun fixtureText(): String =
-        javaClass.getResourceAsStream("/fixtures/facebook-katana-reel-20261207.txt")
+    private fun fixtureText(name: String = "facebook-katana-reel-20261207.txt"): String =
+        javaClass.getResourceAsStream("/fixtures/$name")
             ?.bufferedReader(Charsets.UTF_8)
             ?.use { it.readText() }
-            ?: throw AssertionError("the fixture is missing from the test resources")
+            ?: throw AssertionError("the fixture $name is missing from the test resources")
 
     /**
      * Parses one printed line: `Class id=... [l,t][r,b] desc="..." text="..." hidden`.
@@ -257,13 +257,44 @@ class FacebookReelFixtureTest {
     }
 
     @Test
-    fun aScreenWithoutTheShortsMarkerIsNotAReel() {
-        // The same screen with the shorts marker gone. That marker is the whole surface signal, so
-        // without it nothing may be counted.
+    fun theLabelledViewerAloneRecognisesHisReelWithoutTheShortsMarker() {
+        // The same screen with the shorts marker gone. The labelled viewer is the first path now, so
+        // the reel still has to be recognised: the marker was only ever the fallback signal, and a
+        // Facebook build that drops it must not blind the counter.
         val withoutMarker = fixtureText().lineSequence()
             .filterNot { it.contains("FbShortsComposerAttachmentComponentSpec_STICKER") }
             .joinToString("\n")
-        assertNull(run(parseTree(withoutMarker)))
+        val result = run(parseTree(withoutMarker))
+        assertNotNull("the labelled viewer path did not fire on his own reel screen", result)
+        val detection = reelDetectionFromScriptResult(result!!, comparisonResultCleanser = { it })
+        assertEquals(
+            "the author has to stay the first line on the labelled path too",
+            "ركشنات مصطفى",
+            detection.comparator.lines().first { it.isNotBlank() }
+        )
+    }
+
+    @Test
+    fun aReelScreenWithNeitherTheLabelNorTheMarkerIsNotAReel() {
+        // Both surface signals gone: no reel word on the viewer and no composer marker. Nothing may
+        // be counted on that screen, because nothing on it says this is a reel.
+        val bare = fixtureText().lineSequence()
+            .filterNot { it.contains("FbShortsComposerAttachmentComponentSpec_STICKER") }
+            .map { it.replace("desc=\"مقطع ريلز\"", "desc=\"مقطع فيديو\"") }
+            .joinToString("\n")
+        assertNull(run(parseTree(bare)))
+    }
+
+    @Test
+    fun aFullBleedFeedVideoIsNotAReel() {
+        // A feed video that fills the pager exactly the way a reel does, with the author and sound
+        // line on it and the word "ريلز" in a chip, and no reel label on the viewer itself. This is
+        // the false positive Scrolless shipped a fix for on 2026-12-06, and the reason proportions
+        // are a gate here and not the decision.
+        //
+        // Constructed, not captured: no feed-video dump of his exists yet. It encodes the rule, it
+        // does not prove what Facebook's feed looks like today.
+        assertNull(run(parseTree(fixtureText("facebook-katana-feed-video-synthetic.txt"))))
     }
 
     @Test

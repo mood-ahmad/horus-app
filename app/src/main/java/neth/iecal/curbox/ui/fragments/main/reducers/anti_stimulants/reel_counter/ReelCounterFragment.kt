@@ -16,7 +16,6 @@ import kotlinx.coroutines.launch
 import neth.iecal.curbox.utils.ViewUtils
 import neth.iecal.curbox.R
 import neth.iecal.curbox.data.models.ReelCounterOverlayConfig
-import neth.iecal.curbox.trackers.ReelLiveUpdate
 import neth.iecal.curbox.databinding.FragmentReelCounterBinding
 import neth.iecal.curbox.ui.overlay.OverlayDragHelper
 import neth.iecal.curbox.ui.views.ColorPickerDialog
@@ -87,28 +86,6 @@ class ReelCounterFragment : Fragment() {
         // Android 16 draws the counter as a Live update. When the system has not allowed that for
         // this app, name the missing condition and offer the page that grants it, instead of
         // falling back to the overlay without a word.
-        binding.btnOpenLiveUpdateSettings.setOnClickListener {
-            val context = requireContext()
-            val reason = ReelLiveUpdate.reason(context)
-            when {
-                reason == ReelLiveUpdate.Reason.NOTIFICATIONS_OFF ->
-                    ReelLiveUpdate.openNotificationSettings(context)
-                // One UI keeps Live notifications off for apps until a developer option is set, so
-                // that is the page that changes the answer there.
-                reason == ReelLiveUpdate.Reason.LIVE_UPDATES_NOT_ALLOWED &&
-                    ReelLiveUpdate.isSamsung() -> {
-                    // The per-app switch is the page that decides this, on every phone that carries
-                    // it. One UI's developer option is only the fallback for a build without it.
-                    if (ReelLiveUpdate.hasPromotionSettingsPage(context)) {
-                        ReelLiveUpdate.openPromotionSettings(context)
-                    } else if (!ReelLiveUpdate.openDeveloperSettings(context)) {
-                        ReelLiveUpdate.openPromotionSettings(context)
-                    }
-                }
-                else -> ReelLiveUpdate.openPromotionSettings(context)
-            }
-        }
-        refreshLiveUpdateNotice()
         requestNotificationPermissionOnce()
 
         binding.switchReelCheckpoints.setOnCheckedChangeListener { _, isChecked ->
@@ -289,61 +266,6 @@ class ReelCounterFragment : Fragment() {
     private val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) {
-        refreshLiveUpdateNotice()
-    }
-
-    /** Says which of the two conditions is missing, and what to do about that one. */
-    private fun refreshLiveUpdateNotice() {
-        val context = context ?: return
-        val reason = ReelLiveUpdate.reason(context)
-        if (Build.VERSION.SDK_INT < 36 || reason == ReelLiveUpdate.Reason.AVAILABLE) {
-            binding.liveUpdateNotice.visibility = View.GONE
-            return
-        }
-        binding.liveUpdateNotice.visibility = View.VISIBLE
-        binding.btnOpenLiveUpdateSettings.visibility = View.VISIBLE
-        when (reason) {
-            ReelLiveUpdate.Reason.NOTIFICATIONS_OFF -> {
-                binding.tvLiveUpdateNotice.text = getString(R.string.reel_live_update_notifications_off)
-                binding.btnOpenLiveUpdateSettings.setText(R.string.reel_live_update_open_notification_settings)
-            }
-            ReelLiveUpdate.Reason.LIVE_UPDATES_NOT_ALLOWED -> {
-                // Posted, but the system has not promoted it. On Samsung that is a One UI default
-                // rather than anything this app can ask for, so the notice names the switch that
-                // changes it and the button opens that page. Everywhere else the plain statement is
-                // right: promotion comes from the notification itself, and the app already asks.
-                if (ReelLiveUpdate.isSamsung()) {
-                    binding.tvLiveUpdateNotice.text =
-                        getString(R.string.reel_live_update_samsung_not_promoted)
-                    if (ReelLiveUpdate.hasDeveloperSettingsPage(context)) {
-                        binding.btnOpenLiveUpdateSettings.setText(R.string.reel_live_update_open_developer_settings)
-                    } else {
-                        binding.btnOpenLiveUpdateSettings.visibility = View.GONE
-                    }
-                } else {
-                    binding.tvLiveUpdateNotice.text =
-                        getString(R.string.reel_live_update_not_promoted)
-                    if (ReelLiveUpdate.hasPromotionSettingsPage(context)) {
-                        binding.btnOpenLiveUpdateSettings.setText(R.string.reel_live_update_open_live_update_settings)
-                    } else {
-                        binding.btnOpenLiveUpdateSettings.visibility = View.GONE
-                    }
-                }
-            }
-            else -> {
-                binding.tvLiveUpdateNotice.text = getString(
-                    R.string.reel_live_update_unavailable,
-                    ReelLiveUpdate.blockReason(context)
-                )
-                binding.btnOpenLiveUpdateSettings.visibility = View.GONE
-            }
-        }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        // Coming back from the system page is the usual way the answer changes.
-        refreshLiveUpdateNotice()
     }
 
     private fun showPositionDragOverlay() {

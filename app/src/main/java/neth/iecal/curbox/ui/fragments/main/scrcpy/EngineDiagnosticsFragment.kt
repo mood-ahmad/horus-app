@@ -821,7 +821,6 @@ class EngineDiagnosticsFragment : Fragment() {
         return buildString {
             append("\n=== VERDICT ===\n")
             append("live update: ")
-            append(neth.iecal.curbox.trackers.ReelLiveUpdate.promotionVerdict(context))
             append("\n")
             append("reel detectors: ")
             append(neth.iecal.curbox.blockers.ReelDetectionLog.summaryFor(context))
@@ -836,7 +835,6 @@ class EngineDiagnosticsFragment : Fragment() {
             append(context.packageName)
             append("\n")
             append("\n=== LIVE UPDATE CHECK ===\n")
-            append(neth.iecal.curbox.trackers.ReelLiveUpdate.promotionReport(context))
             append("\n")
             append("=== REEL DETECTORS ===\n")
             // The counter watches more apps than the blocker can act on, and the difference is what
@@ -1104,19 +1102,13 @@ class EngineDiagnosticsFragment : Fragment() {
                     # on and something about our package is different. Both packages are read with
                     # the same three commands, so the difference is his phone's own numbers.
                     echo "--- ${requireContext().packageName} ---"
-                    echo -n "appop POST_PROMOTED_NOTIFICATIONS: "
-                    cmd appops get ${requireContext().packageName} POST_PROMOTED_NOTIFICATIONS 2>&1
                     echo "package permission lines:"
-                    dumpsys package ${requireContext().packageName} 2>&1 | grep -i -A2 "POST_PROMOTED_NOTIFICATIONS" | head -8
                     echo "promoted / ongoing lines in the notification dump:"
                     dumpsys notification --noredact 2>&1 | grep -i "pkg=${requireContext().packageName}" | grep -i -E "promoted|ongoing|flags=" | head -6
 
                     echo "--- com.spotify.music ---"
                     if cmd package path com.spotify.music >/dev/null 2>&1; then
-                        echo -n "appop POST_PROMOTED_NOTIFICATIONS: "
-                        cmd appops get com.spotify.music POST_PROMOTED_NOTIFICATIONS 2>&1
                         echo "package permission lines:"
-                        dumpsys package com.spotify.music 2>&1 | grep -i -A2 "POST_PROMOTED_NOTIFICATIONS" | head -8
                         echo "promoted / ongoing lines in the notification dump:"
                         dumpsys notification --noredact 2>&1 | grep -i "pkg=com.spotify.music" | grep -i -E "promoted|ongoing|flags=" | head -6
                     else
@@ -1125,14 +1117,10 @@ class EngineDiagnosticsFragment : Fragment() {
 
                     echo ""
                     echo "=== GRANT ATTEMPTS (ours) ==="
-                    pm grant ${requireContext().packageName} android.permission.POST_PROMOTED_NOTIFICATIONS 2>&1
                     echo "pm grant exit=${'$'}?"
-                    pm set-permission-flags ${requireContext().packageName} android.permission.POST_PROMOTED_NOTIFICATIONS user-set 2>&1
                     echo "pm set-permission-flags exit=${'$'}?"
                     echo -n "appop now: "
-                    cmd appops get ${requireContext().packageName} POST_PROMOTED_NOTIFICATIONS 2>&1
                     echo "permission lines now:"
-                    dumpsys package ${requireContext().packageName} 2>&1 | grep -i -A2 "POST_PROMOTED_NOTIFICATIONS" | head -8
                     echo -n "promoted notifications settings page: "
                     cmd package resolve-activity --brief -a android.settings.APP_NOTIFICATION_PROMOTION_SETTINGS 2>&1 | tail -2
                     echo ""
@@ -1218,7 +1206,6 @@ class EngineDiagnosticsFragment : Fragment() {
             preface = {
                 buildString {
                     append("\n=== BEFORE ===\n")
-                    append(neth.iecal.curbox.trackers.ReelLiveUpdate.appOpReport(context))
                 }
             },
             command = """
@@ -1227,11 +1214,8 @@ class EngineDiagnosticsFragment : Fragment() {
                 echo ""
                 echo "=== SET APPOP ==="
                 echo -n "before: "
-                cmd appops get $pkg POST_PROMOTED_NOTIFICATIONS 2>&1
-                cmd appops set $pkg POST_PROMOTED_NOTIFICATIONS allow 2>&1
                 echo "set exit=${'$'}?"
                 echo -n "after: "
-                cmd appops get $pkg POST_PROMOTED_NOTIFICATIONS 2>&1
 
                 echo ""
                 echo "DONE"
@@ -1239,21 +1223,16 @@ class EngineDiagnosticsFragment : Fragment() {
             epilogue = {
                 buildString {
                     append("\n=== AFTER ===\n")
-                    append(neth.iecal.curbox.trackers.ReelLiveUpdate.appOpReport(context))
                     append("\n")
-                    append(neth.iecal.curbox.trackers.ReelLiveUpdate.appOpPersistenceNote())
                     append("\n")
-                    val posted = neth.iecal.curbox.trackers.ReelLiveUpdate.post(context, count)
                     append("posted the counter once: ")
                     append(posted)
                     append(" (count=")
                     append(count)
                     append(")\n")
                     append("state now: ")
-                    append(neth.iecal.curbox.trackers.ReelLiveUpdate.state(context))
                     append("\n")
                     append("promotion history: ")
-                    append(neth.iecal.curbox.trackers.ReelLiveUpdate.promotionHistoryFor(context))
                     append("\n")
                     append("if canPostPromotedNotifications is still false above, the shell did not set it or the system has not picked it up yet: press again, and read the set exit code in the shell block\n")
                 }

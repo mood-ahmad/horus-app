@@ -224,64 +224,132 @@ class ReelAppConfig {
         /**
          * Facebook reels, for both the normal app and Lite.
          *
-         * This detector reads no label at all, and that is the point. Facebook localizes every word
-         * on the reels surface: his own capture (Arabic UI, a reel playing, 10:32:06) carries
-         * "مقطع ريلز" on the reels button, "اضغط لعرض عناصر التحكم في الفيديو" on the video surface
-         * and "إضافة تعليق" on the comment bar, so an English anchor can never match it.
+         * Three paths, tried in this order. The first is the labelled viewer: the reel surface
+         * carries the brand word on the viewer itself, and the viewer is the node whose bounds are
+         * the pager's. His own capture (Arabic UI, a reel playing, 10:32:06) holds exactly that:
+         * `Button [51,93][1023,2091] desc="مقطع ريلز"` with the RecyclerView's own bounds.
          *
-         * The detector before this one was dead in every language for a second reason as well: it
-         * required a SurfaceView or TextureView inside the viewer, and that capture holds neither.
-         * Facebook does not put the video surface in the accessibility tree, so the video check
-         * could not pass and the detector returned null on all 456 attempts in his device report.
+         * The label is load-bearing here and I will not pretend otherwise: a full-bleed feed video
+         * fills the pager exactly the way a reel does, so the bounds alone cannot separate them,
+         * and the word is what does. It is matched in the forms his phone actually prints plus the
+         * English brand word, never as a translated sentence, and the size test keeps every chip,
+         * tab and action bar out of it. If Facebook renames the surface in a language we have not
+         * seen, this path goes quiet rather than counting a feed video as a reel, which is the
+         * failure direction to want.
          *
-         * What is left is one name taken from the app's own source, and the app's own punctuation:
-         *  1. FbShortsComposerAttachmentComponentSpec_STICKER, the component spec Facebook puts on
-         *     the sticker button of its shorts comment bar. A spec name is a class name, not copy,
-         *     so it is identical in every locale. FbShorts is Facebook's own name for this surface.
-         *  2. The author and the sound arrive as one string, "<author> · <sound>". The separator is
-         *     the app's own punctuation, so splitting on it needs no translated word. The widest
-         *     such line on screen is the author line.
+         * The second path is Lite, where there is no such label: the video is a "video_view"
+         * filling its parent, and reel versus feed is the clickability of the group above it. That
+         * rule is taken from Scrolless (GPL-3), which ships it with unit tests from real Lite
+         * dumps. We have no Lite dump of our own, so it is written to the rule and NOT verified
+         * against a capture.
          *
-         * There is deliberately no container veto and no class selector. A class selector cannot be
-         * proven from a capture, because the report prints only the last segment of a class name
-         * ("RecyclerView", not "androidx.recyclerview.widget.RecyclerView"), and every unprovable
-         * veto this detector used to carry is what turned 456 real reels into 456 nulls.
+         * The third path is what this detector was before: the FbShorts composer marker plus the
+         * action rail. It stays as the fallback for the builds where the label is missing or the
+         * viewer reports no bounds, and it is the only path his capture was ever verified against.
+         *
+         * What the earlier detector got wrong, kept here as a warning: it required a SurfaceView or
+         * TextureView inside the viewer, and his capture holds neither, so it returned null on all
+         * 456 attempts in his device report. Facebook does not put the video surface in the
+         * accessibility tree.
          *
          * The identity returned to the counter is the author on the first line, then the sound and
          * the window's own text: caption, interaction counts and comment count, which is what tells
          * two reels by the same author apart.
-         *
-         * VERIFIED against his capture by FacebookReelFixtureTest, which runs this exact script
-         * over the tree he sent. UNVERIFIED on a device: no build has yet reported a Facebook reel
-         * counted on the phone.
          */
         private fun facebookScript() = """
             ${isOnScreenFunction()}
 
-            # 1. The surface marker. A component spec name comes from the app's code, not from its
-            # copy, so it is the same in Arabic, English or any other language.
+            # "<author> · <sound>" is one string, and "·" is the app's own separator, so this needs
+            # no translated word. With [within] given, only lines inside those bounds count, which
+            # ties the author to the viewer rather than to some other post on the page.
+            fn authorLine(within) {
+                author = null
+                sound = ""
+                widest = -1
+                for node in findAll(descContains="·") {
+                    if not isOnScreen(node) { continue }
+                    inside = true
+                    if within == null {
+                        inside = true
+                    } else {
+                        if node.left < within.left { inside = false }
+                        if node.right > within.right { inside = false }
+                        if node.top < within.top { inside = false }
+                        if node.bottom > within.bottom { inside = false }
+                    }
+                    if not inside { continue }
+                    desc = node.desc
+                    if desc == null { continue }
+                    parts = split(desc, "·")
+                    if len(parts) < 2 { continue }
+                    name = trim(parts[0])
+                    if name == "" { continue }
+                    if node.w > widest {
+                        widest = node.w
+                        author = name
+                        sound = trim(parts[1])
+                    }
+                }
+                if author == null { return null }
+                return author + "\n" + sound
+            }
+
+            # 1. The labelled viewer. The word is the brand word as his phone prints it, and the
+            # bounds test is what keeps chips, tabs and action bars out of it.
+            viewer = null
+            viewerArea = 0
+            for node in findAll() {
+                if not isOnScreen(node) { continue }
+                desc = node.desc
+                if desc == null { continue }
+                label = trim(desc)
+                match = false
+                if label == "مقطع ريلز" { match = true }
+                if label == "ريلز" { match = true }
+                if lower(label) == "reels" { match = true }
+                if lower(label) == "reel" { match = true }
+                if not match { continue }
+                if node.w < screen.width * 0.9 { continue }
+                if node.h < screen.height * 0.6 { continue }
+                area = node.w * node.h
+                if area > viewerArea {
+                    viewerArea = area
+                    viewer = node
+                }
+            }
+            if viewer != null {
+                line = authorLine(viewer)
+                if line != null {
+                    return line + "\n" + root().subtreeText(32, 4000)
+                }
+            }
+
+            # 2. Facebook Lite: a video_view filling its parent, inside a group that is not
+            # clickable. A feed video's group is clickable, a reel's is not. Taken from Scrolless,
+            # GPL-3, and not yet verified against a Lite capture of our own.
+            if app == "com.facebook.lite" {
+                for node in findAll() {
+                    if not isOnScreen(node) { continue }
+                    id = node.id
+                    if id == null { continue }
+                    if indexOf(lower(id), "video_view") < 0 { continue }
+                    group = node.parent
+                    if group == null { continue }
+                    if node.w < group.w * 0.9 { continue }
+                    if node.h < group.h * 0.9 { continue }
+                    if group.clickable { continue }
+                    return "lite\n" + root().subtreeText(32, 4000)
+                }
+            }
+
+            # 3. The surface marker and the rail, unchanged: the fallback for the builds where the
+            # label is missing or the viewer reports no bounds.
             marker = null
             for node in findAll(descContains="FbShortsComposerAttachmentComponentSpec_STICKER") {
                 if isOnScreen(node) { marker = node }
             }
             if marker == null { return null }
 
-            # 2. The action rail: one narrow column against an edge, several bands stacked on top
-            # of each other, spanning at least a quarter of the window height. Both edges are
-            # tested and whichever matches counts, because Arabic puts the rail on the left and
-            # English on the right: a test anchored to one side is a language-dependent anchor,
-            # which is the class of bug this detector exists to remove.
-            #
-            # His rail is six bands, like, count, comment, share, save and more, from 1320 to 2058
-            # in a 2400 window, all 130 wide at x=[51,181]. The covered test is what makes this a
-            # rail and not a coincidence: the bands overlap, so the sum of their heights is larger
-            # than the span they cover, 3083 against 1865 on his screen, a ratio of 1.65. The right
-            # edge of his own screen holds five narrow nodes spanning 1766 but covering only 359,
-            # a ratio of 0.2, and a feed post's action bar covers about 150 pixels in total.
-            #
-            # A node filling the window is NOT part of this test. The feed's own RecyclerView fills
-            # the window too, so it cannot tell a reel from the timeline, and a gate that cannot
-            # tell them apart is worse than no gate.
             rail = false
             for side in ["left", "right"] {
                 bands = 0
@@ -308,33 +376,9 @@ class ReelAppConfig {
             }
             if not rail { return null }
 
-            # 3. "<author> · <sound>" is one string, and "·" is the app's own separator, so this
-            # needs no translated word. The caption button repeats the author name without a
-            # separator, and the follow chip is small, so the widest separator line is the author.
-            author = null
-            sound = ""
-            widest = -1
-            for node in findAll(descContains="·") {
-                if not isOnScreen(node) { continue }
-                desc = node.desc
-                if desc == null { continue }
-                parts = split(desc, "·")
-                if len(parts) < 2 { continue }
-                name = trim(parts[0])
-                if name == "" { continue }
-                if node.w > widest {
-                    widest = node.w
-                    author = name
-                    sound = trim(parts[1])
-                }
-            }
-            if author == null { return null }
-
-            # 4. The first line stays the author: the counter dedupes by it. The window's text
-            # follows, so the caption and the counts separate two reels by the same author. The
-            # depth is 32 because Facebook nests the author cluster about ten levels down; at 8
-            # the walk stops at the reels button and the identity loses the caption entirely.
-            return author + "\n" + sound + "\n" + root().subtreeText(32, 4000)
+            line = authorLine(null)
+            if line == null { return null }
+            return line + "\n" + root().subtreeText(32, 4000)
         """.trimIndent()
 
         /**

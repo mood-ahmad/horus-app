@@ -1,6 +1,5 @@
 package neth.iecal.curbox.utils
 
-import neth.iecal.curbox.trackers.ReelLiveUpdate
 
 import android.app.NotificationManager
 import android.content.Context
@@ -77,8 +76,6 @@ object DeviceFacts {
         out.add("build: " + (Build.DISPLAY ?: "unknown"))
         out.add("fingerprint: " + (Build.FINGERPRINT ?: "unknown"))
         out.add("promoted notifications allowed: " + canPostPromoted(context))
-        out.add("notification promotable: " + ReelLiveUpdate.hasPromotableCharacteristics(context, 1))
-        out.add("promoted state: " + ReelLiveUpdate.state(context).name)
         return out
     }
 

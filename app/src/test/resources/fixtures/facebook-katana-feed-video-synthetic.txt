@@ -1,0 +1,15 @@
+FrameLayout id=- [0,0][1080,2400]
+FrameLayout id=com.facebook.katana:id/(name removed) [0,0][1080,2400]
+ViewGroup id=- [0,0][1080,2400]
+RecyclerView id=com.facebook.katana:id/(name removed) [0,0][1080,2400]
+ViewGroup id=- [0,0][1080,2400]
+ViewGroup id=- [0,0][1080,2400]
+FrameLayout id=- [0,0][1080,2400] desc="اضغط لعرض عناصر التحكم في الفيديو"
+ViewGroup id=- [0,0][1080,2400]
+Button id=- [0,0][1080,2400] desc="مقاطع فيديو"
+Button id=- [600,1200][1000,1290] desc="أحمد علي · المقطع الصوتي الأصلي"
+Button id=- [893,1876][991,1973] desc="عرض مقاطع ريلز من صفحة ما"
+ViewGroup id=- [0,2200][1080,2400]
+Button id=- [40,2250][140,2350] desc="أعجبني"
+Button id=- [200,2250][300,2350] desc="تعليق"
+Button id=- [360,2250][460,2350] desc="مشاركة"
