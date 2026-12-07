@@ -282,9 +282,6 @@
     <string name="focus_card_theme_photo">Foto</string>
     <string name="focus_card_theme_polaroid">Polaroid</string>
     <string name="focus_card_unit_focused">concentrato</string>
-    <string name="focus_duration_hours_minutes_short">%1$d h %2$d min</string>
-    <string name="focus_duration_hours_short">%1$d h</string>
-    <string name="focus_duration_minutes_short">%1$d min</string>
     <string name="focus_saved_card_delete_message">Verrà rimossa da Horus. Le copie nella tua galleria restano.</string>
     <string name="focus_saved_card_delete_title">Eliminare questa scheda?</string>
     <string name="focus_saved_cards">Schede salvate</string>

@@ -982,9 +982,6 @@
     <string name="focus_card_theme_photo">Фото</string>
     <string name="focus_card_theme_polaroid">Полароид</string>
     <string name="focus_card_unit_focused">в фокусе</string>
-    <string name="focus_duration_hours_minutes_short">%1$d ч %2$d мин</string>
-    <string name="focus_duration_hours_short">%1$d ч</string>
-    <string name="focus_duration_minutes_short">%1$d мин</string>
     <string name="focus_saved_card_delete_message">Она будет удалена из Horus. Копии в галерее останутся.</string>
     <string name="focus_saved_card_delete_title">Удалить эту карточку?</string>
     <string name="focus_saved_cards">Сохранённые карточки</string>

@@ -963,9 +963,6 @@
     <string name="focus_card_theme_photo">照片</string>
     <string name="focus_card_theme_polaroid">拍立得</string>
     <string name="focus_card_unit_focused">专注</string>
-    <string name="focus_duration_hours_minutes_short">%1$d 小时 %2$d 分钟</string>
-    <string name="focus_duration_hours_short">%1$d 小时</string>
-    <string name="focus_duration_minutes_short">%1$d 分钟</string>
     <string name="focus_saved_card_delete_message">它将从 Horus 中删除。相册中的副本会保留。</string>
     <string name="focus_saved_card_delete_title">删除这张卡片？</string>
     <string name="focus_saved_cards">已保存卡片</string>

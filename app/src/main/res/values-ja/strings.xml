@@ -961,9 +961,6 @@
     <string name="focus_card_theme_photo">写真</string>
     <string name="focus_card_theme_polaroid">ポラロイド</string>
     <string name="focus_card_unit_focused">集中</string>
-    <string name="focus_duration_hours_minutes_short">%1$d時間%2$d分</string>
-    <string name="focus_duration_hours_short">%1$d時間</string>
-    <string name="focus_duration_minutes_short">%1$d分</string>
     <string name="focus_saved_card_delete_message">Horus から削除されます。ギャラリーのコピーは残ります。</string>
     <string name="focus_saved_card_delete_title">このカードを削除しますか？</string>
     <string name="focus_saved_cards">保存したカード</string>
