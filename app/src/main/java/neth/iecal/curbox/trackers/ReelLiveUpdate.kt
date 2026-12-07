@@ -42,7 +42,11 @@ object ReelLiveUpdate {
     val isLiveUpdatePlatform: Boolean
         get() = Build.VERSION.SDK_INT >= API_36
 
-    const val CHANNEL_ID = "reel_live_update"
+    // A new id on purpose: a channel's importance is fixed once it exists on a phone, and the old
+    // channel was created at LOW. Promotion surfaces at the top of the shade and on the lock screen,
+    // which a LOW channel does not get, so this is a fresh channel at DEFAULT rather than an update
+    // that could not take effect.
+    const val CHANNEL_ID = "reel_live_update_v2"
     const val NOTIFICATION_ID = 47201
     private const val CONTENT_INTENT_REQUEST = 47202
 
@@ -401,11 +405,11 @@ object ReelLiveUpdate {
     private fun ensureChannel(nm: NotificationManager) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         if (nm.getNotificationChannel(CHANNEL_ID) != null) return
-        // IMPORTANCE_MIN is explicitly disqualified from promotion, so LOW and not MIN.
+        // IMPORTANCE_MIN and LOW are both disqualified from promotion, so this is DEFAULT.
         val channel = NotificationChannel(
             CHANNEL_ID,
             "Reel counter",
-            NotificationManager.IMPORTANCE_LOW
+            NotificationManager.IMPORTANCE_DEFAULT
         ).apply {
             description = "Shows today's reel count on the system surface"
             setShowBadge(false)
