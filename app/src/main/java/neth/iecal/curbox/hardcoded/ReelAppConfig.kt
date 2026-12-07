@@ -525,12 +525,15 @@ class ReelAppConfig {
                 scriptSource = """
                     ${isOnScreenFunction()}
 
+                    # spotlight_container is the Spotlight viewer itself. The text used to be read
+                    # from opera_viewer, which is the Stories viewer: on Spotlight that node is not
+                    # there, the read came back empty, and every Spotlight page was dropped. Reading
+                    # the viewer's own subtree is the only part of the tree we know is present.
+                    # UNVERIFIED: no capture from a phone has shown where the account and caption sit
+                    # inside Spotlight, so this reads the whole viewer rather than a named child.
                     viewer = find(id="com.snapchat.android:id/spotlight_container")
                     if not isOnScreen(viewer) { return null }
-
-                    comparator = find(id="com.snapchat.android:id/opera_viewer")
-                    if comparator == null { return "" }
-                    return comparator.subtreeText(32, 20000)
+                    return viewer.subtreeText(32, 20000)
                 """.trimIndent(),
                 eventType = AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED,
             ),
