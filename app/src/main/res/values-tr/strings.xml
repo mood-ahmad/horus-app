@@ -1061,7 +1061,7 @@
     <string name="scheduled_notifications_allowed_apps">HER ZAMAN BİLDİREBİLECEK UYGULAMALAR</string>
     <string name="scheduled_notifications_note">Aramalar, alarmlar ve müzik ya da haritalar gibi sürmekte olan bildirimler her zaman geçer. Bir bildirim, Horus tutmadan önce kısa bir ses çıkarabilir. Bunu kapatırsan tutulan bildirimler yine bir sonraki teslim saatinde geri gelir.</string>
     <string name="scheduled_notifications_access_title">Bildirim erişimine izin ver</string>
-    <string name="scheduled_notifications_access_message">Horus'un bildirimleri seçtiğin saatlere kadar tutması için bildirim erişimine ihtiyacı var. Horus bildirimleri okumaz, kaydetmez ve hiçbir yere göndermez.</string>
+    <string name="scheduled_notifications_access_message">Horus\'un bildirimleri seçtiğin saatlere kadar tutması için bildirim erişimine ihtiyacı var. Horus bildirimleri okumaz, kaydetmez ve hiçbir yere göndermez.</string>
     <string name="scheduled_notifications_access_missing">Bildirim erişimi kapalı, bu yüzden hiçbir şey tutulmuyor.</string>
     <string name="scheduled_notifications_allow_access">Erişime izin ver</string>
     <string name="scheduled_notifications_ping_title">Bildirimlerin burada</string>
