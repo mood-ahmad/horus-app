@@ -95,6 +95,47 @@ object ReelLiveUpdate {
         DEMOTED
     }
 
+    // ---- Promotion history, for the device report ----
+    // The current state only says what is on screen now. These say what the system did every time we
+    // asked, which separates "refused every time" from "worked once and then stopped".
+
+    @Volatile
+    private var promotionAttempts = 0
+
+    @Volatile
+    private var promotionHits = 0
+
+    @Volatile
+    private var lastPromotedAt = 0L
+
+    @Volatile
+    private var lastNotPromotedAt = 0L
+
+    /** One line for the device report: how often we asked, and how often the system promoted it. */
+    fun promotionHistory(): String =
+        "asked=" + promotionAttempts +
+            " promoted=" + promotionHits +
+            " last promoted=" + ago(lastPromotedAt) +
+            " last not promoted=" + ago(lastNotPromotedAt)
+
+    private fun ago(at: Long): String =
+        if (at == 0L) "never" else ((System.currentTimeMillis() - at) / 1000).toString() + "s ago"
+
+    /**
+     * Records what the system did with the notification we just posted. The read happens right after
+     * the post, so a promotion the system applies a moment later is caught on the next attempt rather
+     * than being lost.
+     */
+    private fun recordPromotion(context: Context) {
+        promotionAttempts++
+        if (state(context) == State.PROMOTED) {
+            promotionHits++
+            lastPromotedAt = System.currentTimeMillis()
+        } else {
+            lastNotPromotedAt = System.currentTimeMillis()
+        }
+    }
+
     fun manager(context: Context): NotificationManager? =
         context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
 
@@ -217,6 +258,7 @@ object ReelLiveUpdate {
         return try {
             ensureChannel(nm)
             nm.notify(NOTIFICATION_ID, notification)
+            recordPromotion(context)
             true
         } catch (t: Throwable) {
             Log.w(TAG, "not posted: " + t.javaClass.simpleName)
@@ -235,6 +277,7 @@ object ReelLiveUpdate {
         } catch (_: Throwable) {
             return State.ABSENT
         }
+        recordPromotion(context)
         return state(context)
     }
 

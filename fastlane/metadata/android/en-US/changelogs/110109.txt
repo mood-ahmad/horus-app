@@ -22,3 +22,7 @@ The heartbeat can no longer die quietly. Nothing is allowed to leave its loop, a
 making attempts is restarted on the next start, and the device report now shows whether it is running,
 when it last tried, the code it got and the last error. The report also reads the Live updates
 experiment flags and whether the per-app settings page resolves on this phone.
+
+The report also keeps a promotion history: how many times the counter asked to be promoted since the
+app started, how many of those came back promoted, and when the last promoted and last unpromoted
+posts were.
