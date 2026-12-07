@@ -128,6 +128,9 @@ class ReelsCountTracker {
     /** elapsedRealtime when the reel screen stopped matching; 0 while it still matches. */
     private var sessionMissingSince = 0L
 
+    /** The count the system surface is showing, so an unchanged number is never re-posted. */
+    private var lastPostedCount = -1
+
     /** Last counted reel key, so a restarted service can resume without counting it again. */
     private var lastReelKey = ""
 
@@ -225,7 +228,7 @@ class ReelsCountTracker {
                             // one already on screen is not counted again.
                             if (sessionMissingSince == 0L) {
                                 sessionMissingSince = SystemClock.elapsedRealtime()
-                                trace("reel screen lost inside the app, session kept")
+                                session("reel screen lost inside the app, session kept")
                             }
                             hideReelCounter()
                         }
@@ -241,7 +244,7 @@ class ReelsCountTracker {
                     val gap = SystemClock.elapsedRealtime() - sessionMissingSince
                     sessionMissingSince = 0L
                     if (gap > SESSION_GRACE_MS) {
-                        trace("reel screen gone for ${gap}ms, new session")
+                        session("reel screen gone for ${gap}ms, new session")
                         pagedSessions.remove(pkg)
                         beginSession(pkg)
                     }
@@ -484,6 +487,16 @@ class ReelsCountTracker {
         if (BuildConfig.DEBUG) Log.i(TRACE_TAG, message)
     }
 
+    /**
+     * A session event that has to reach the report, not only the debug log: a counter that drops to
+     * zero mid-scroll is either a dead process or a session ended and begun again, and only these
+     * lines tell the two apart on his phone, where the app is not a debug build.
+     */
+    private fun session(message: String) {
+        if (BuildConfig.DEBUG) Log.i(TRACE_TAG, message)
+        neth.iecal.curbox.blockers.ReelDetectionLog.noteSession(message)
+    }
+
     private fun isDifferentReel(first: PagedReel, second: PagedReel): Boolean {
         // Positions restart in every pager, so they only compare within one session.
         if (first.sessionStartedAt == second.sessionStartedAt &&
@@ -513,7 +526,16 @@ class ReelsCountTracker {
             liveUpdatePosted = false
         }
         if (!liveUpdatePosted && ReelLiveUpdate.canUse(service)) {
-            liveUpdatePosted = ReelLiveUpdate.post(service, getSessionCount())
+            val count = getSessionCount()
+            val onScreen = ReelLiveUpdate.state(service) != ReelLiveUpdate.State.ABSENT
+            if (onScreen && count == lastPostedCount) {
+                // The surface already shows this number. Posting it again would be a second alert
+                // for a count he has already seen, which is exactly what the recording shows.
+                liveUpdatePosted = true
+            } else {
+                liveUpdatePosted = ReelLiveUpdate.post(service, count)
+                if (liveUpdatePosted) lastPostedCount = count
+            }
         }
         if (liveUpdatePosted) {
             if (overlayManager.isOverlayVisible) {
@@ -559,14 +581,14 @@ class ReelsCountTracker {
         lastDynamicText.remove(pkg)
         pagedSessions.remove(pkg)
         persistSession()
-        // A new session always puts the count on the system surface from zero, with a fresh post.
-        // Updating whatever was left over was not enough: after a session ended, the system can keep
-        // the entry without promoting it, and nothing asked for it again, so the chip never came back
-        // for the next visit to the app.
+        // The count goes back to zero on the surface, but the notification is UPDATED, never
+        // cancelled and posted again. Cancelling is what made every new session a second heads-up
+        // for a number he had already seen: a fresh post alerts again, an update to the same id with
+        // setOnlyAlertOnce does not. The promotion request is in every build of the notification, so
+        // an entry the system kept unpromoted still asks for it again on the update.
         liveUpdatePosted = false
-        ReelLiveUpdate.cancel(service)
         showCounterSurface()
-        trace("new session for $pkg")
+        session("new session for $pkg")
     }
 
     /**
@@ -577,7 +599,7 @@ class ReelsCountTracker {
     private fun endSession() {
         val pkg = sessionPkg
         if (pkg != null) {
-            trace("session ended for $pkg at ${sessionCounts[pkg] ?: 0}")
+            session("session ended for $pkg at ${sessionCounts[pkg] ?: 0}")
             sessionCounts[pkg] = 0
             sessionSeen.remove(pkg)
             lastDynamicText.remove(pkg)
@@ -671,7 +693,7 @@ class ReelsCountTracker {
             lastDynamicText[pkg] = restored.lastReel.removePrefix("text:")
         }
 
-        trace("resumed session for $pkg at ${restored.count}")
+        session("resumed session for $pkg at ${restored.count}")
     }
 
     /**
@@ -713,7 +735,9 @@ class ReelsCountTracker {
 
         if (liveUpdatePosted) {
             // Same count source as the overlay, on the system's own surface.
-            if (ReelLiveUpdate.update(service, sessionCount) == ReelLiveUpdate.State.ABSENT) {
+            val updated = ReelLiveUpdate.update(service, sessionCount)
+            lastPostedCount = sessionCount
+            if (updated == ReelLiveUpdate.State.ABSENT) {
                 // The system dropped or the user dismissed it, so fall back to the overlay.
                 liveUpdatePosted = false
                 showCounterSurface()

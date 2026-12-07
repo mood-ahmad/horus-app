@@ -474,6 +474,27 @@ object ReelLiveUpdate {
      * NotificationManager.canPostPromotedNotifications() for exactly this; below 36 there is nothing
      * to ask, so the answer is a plain string for the diagnostics rather than a boolean that hides
      * why it is unknown.
+     *
+     * WHAT THIS ACTUALLY READS, from the Android 16 source, so nobody has to guess again.
+     * NotificationManager.canPostPromotedNotifications() is a binder call into
+     * NotificationManagerService.canBePromoted(pkg), which reads two things and nothing else:
+     *   1. the aconfig flag android.app.api_rich_ongoing, which returns false when it is off, and
+     *   2. checkPostPromotedNotificationPermission(pkg, uid), which is the PERMISSION GRANT of
+     *      POST_PROMOTED_NOTIFICATIONS when android.app.ui_rich_ongoing is on, and a stored
+     *      per-package preference in the notification policy file when it is off.
+     * The app-op android:post_promoted_notifications is not what this method reads. The OS writes
+     * both together when the user flips the Live updates switch in Settings
+     * (setCanBePromoted -> setUidMode + updatePermissionFlags with FLAG_PERMISSION_USER_SET), so an
+     * app-op set on its own from a shell leaves the permission ungranted, and that is the state
+     * this phone reports: app-op allowed, permission not granted.
+     *
+     * That is not the whole answer, and it is not treated as one. Another app on the same phone has
+     * Live updates, so the platform feature is on and something about this package is different.
+     * The device report's shell block now reads our package and com.spotify.music side by side
+     * (app-op, the granted=/flags= line, the promoted lines in the notification dump), prints the
+     * device_config values for both flag namespaces, and attempts `pm grant` and
+     * `pm set-permission-flags`, printing each exit code. The next dump settles it with his phone's
+     * own numbers.
      */
     fun canPostPromoted(context: Context): String = try {
         if (Build.VERSION.SDK_INT < API_36) {

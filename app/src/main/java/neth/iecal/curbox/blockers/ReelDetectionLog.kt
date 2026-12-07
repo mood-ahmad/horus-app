@@ -55,6 +55,14 @@ object ReelDetectionLog {
      * was invisible before this: the counter said nothing about what decided.
      */
     private val countDecisions = ArrayDeque<String>()
+
+    /**
+     * Session start, end and resume lines, kept apart from the count decisions so a burst of them
+     * cannot push the decisions out of the report. A counter that resets to zero while he scrolls
+     * one app is either the process dying or the session being ended and begun again, and these
+     * lines say which.
+     */
+    private val sessionEvents = ArrayDeque<String>()
     private var countDecisionsTotal = 0
     private var countedTotal = 0
     private var notCountedTotal = 0
@@ -63,6 +71,7 @@ object ReelDetectionLog {
 
     /** Counting decisions kept. Older ones are dropped and the report says how many. */
     private const val MAX_COUNT_DECISIONS = 60
+    private const val MAX_SESSION_EVENTS = 24
 
     /** How often the record is written for the report in the other process. */
     private const val PUBLISH_INTERVAL_MS = 2_000L
@@ -239,6 +248,14 @@ object ReelDetectionLog {
         publish()
     }
 
+    /** One session event: begun, ended, resumed, or the reel screen lost and found again. */
+    @Synchronized
+    fun noteSession(message: String) {
+        sessionEvents.addLast(clock.format(Date()) + " " + message)
+        while (sessionEvents.size > MAX_SESSION_EVENTS) sessionEvents.removeFirst()
+        publish()
+    }
+
     /**
      * Writes the whole record to a file for the report, at most every couple of seconds: the service
      * process is the only writer, the diagnostics screen is in another process and can read nothing
@@ -341,6 +358,17 @@ object ReelDetectionLog {
                 append(line)
                 append('\n')
             }
+        }
+
+        append("\nsession events: ")
+        if (sessionEvents.isEmpty()) {
+            append("none recorded")
+        }
+        append("\n")
+        for (line in sessionEvents) {
+            append("  ")
+            append(line)
+            append('\n')
         }
 
         append("\ncount decisions: ")

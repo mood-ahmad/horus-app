@@ -1,0 +1,7 @@
+Facebook reels are read without reading any word. The detector looks for a name from Facebook's own code, splits the author from the sound on the app's own separator, and takes the caption and counts from the page. The old one waited for a video surface that Facebook never puts in the tree, which is why it never fired once in 456 tries.
+
+Every detector is now checked at build time against a rule: no anchor may be a translated word. A test fails the build if one comes back.
+
+The counter stops re-posting itself. A new session updates the same notification instead of cancelling it and posting a fresh one, so a count he has already seen no longer arrives as a second alert. The report keeps the last session events: when a session began, ended or resumed, which is what tells a dead process from a session that restarted.
+
+The device report now compares our package with a working one on the same phone: the Live updates app-op, the permission grant, the promoted state, the platform's own flag values, and the result of attempting the grant. It also prints the shell's exact words when the grant is refused.

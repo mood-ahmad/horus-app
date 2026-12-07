@@ -20,6 +20,7 @@ object Builtins {
 
     private const val MAX_RANGE = 100_000
     private const val MAX_REGEX_LENGTH = 16_384
+    private const val MAX_SPLIT_PARTS = 256
     private const val REGEX_CHARS_PER_OPERATION = 16
 
     fun tryCall(
@@ -47,6 +48,11 @@ object Builtins {
         }
         "str" -> Values.stringify(arg(name, args, 0))
         "lower" -> stringArg(name, args, 0).lowercase()
+        "trim" -> stringArg(name, args, 0).trim()
+        "split" -> split(stringArg(name, args, 0), stringArg(name, args, 1))
+        "indexOf" -> stringArg(name, args, 0)
+            .indexOf(stringArg(name, args, 1)).toDouble()
+        "substring" -> substring(name, args)
         "containsIgnoreCase" -> stringArg(name, args, 0).contains(
             stringArg(name, args, 1),
             ignoreCase = true
@@ -63,6 +69,40 @@ object Builtins {
         else -> UNKNOWN
     }
 
+
+    /**
+     * `split(text, separator)`: the parts of [text] around every [separator].
+     *
+     * The script language has no string library, and a separator the app itself puts in a label is
+     * the one way to read a compound string without matching a translated word: a Facebook reel's
+     * author and sound arrive as "<author> · <sound>". An empty separator returns the whole
+     * text, and the part count is capped so a pathological input cannot build a huge list.
+     */
+    private fun split(text: String, separator: String): List<Any?> {
+        if (separator.isEmpty()) return listOf(text)
+        val out = ArrayList<Any?>()
+        var start = 0
+        while (out.size < MAX_SPLIT_PARTS) {
+            val at = text.indexOf(separator, start)
+            if (at < 0) break
+            out.add(text.substring(start, at))
+            start = at + separator.length
+        }
+        out.add(text.substring(start))
+        return out
+    }
+
+    /** `substring(text, start[, end])`: a slice by character position, [end] exclusive. */
+    private fun substring(name: String, args: List<Any?>): String {
+        val text = stringArg(name, args, 0)
+        val start = Values.asInt(arg(name, args, 1), 0).coerceIn(0, text.length)
+        val end = if (args.size >= 3) {
+            Values.asInt(arg(name, args, 2), 0).coerceIn(start, text.length)
+        } else {
+            text.length
+        }
+        return text.substring(start, end)
+    }
 
     private fun matchesRegex(
         args: List<Any?>,

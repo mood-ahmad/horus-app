@@ -1075,17 +1075,64 @@ class EngineDiagnosticsFragment : Fragment() {
                     cmd appops get ${requireContext().packageName} SYSTEM_ALERT_WINDOW 2>&1
 
                     echo ""
-                    echo "=== LIVE UPDATE FLAGS ==="
-                    echo -n "systemui/ui_rich_ongoing: "
-                    cmd device_config get systemui android.app.ui_rich_ongoing 2>&1
-                    echo -n "systemui/api_rich_ongoing: "
+                    echo "=== LIVE UPDATE PLATFORM ==="
+                    echo -n "sdk: "
+                    getprop ro.build.version.sdk 2>&1
+                    echo -n "model: "
+                    getprop ro.product.model 2>&1
+                    echo -n "fingerprint: "
+                    getprop ro.build.fingerprint 2>&1
+                    echo -n "device_config systemui android.app.api_rich_ongoing: "
                     cmd device_config get systemui android.app.api_rich_ongoing 2>&1
-                    echo -n "systemui/api_rich_ongoing_permission: "
+                    echo -n "device_config systemui android.app.ui_rich_ongoing: "
+                    cmd device_config get systemui android.app.ui_rich_ongoing 2>&1
+                    echo -n "device_config systemui android.app.api_rich_ongoing_permission: "
                     cmd device_config get systemui android.app.api_rich_ongoing_permission 2>&1
-                    echo "flags mentioning rich_ongoing:"
+                    echo -n "device_config notification api_rich_ongoing: "
+                    cmd device_config get notification api_rich_ongoing 2>&1
+                    echo -n "device_config notification ui_rich_ongoing: "
+                    cmd device_config get notification ui_rich_ongoing 2>&1
+                    echo -n "device_config notification api_rich_ongoing_permission: "
+                    cmd device_config get notification api_rich_ongoing_permission 2>&1
+                    echo "device_config keys mentioning rich_ongoing:"
                     cmd device_config list systemui 2>&1 | grep -i "rich_ongoing" | head -6
+                    cmd device_config list notification 2>&1 | grep -i "rich_ongoing" | head -6
+
+                    echo ""
+                    echo "=== PROMOTED: OURS AGAINST A WORKING APP ==="
+                    # He has Live updates on this phone from another app, so the platform feature is
+                    # on and something about our package is different. Both packages are read with
+                    # the same three commands, so the difference is his phone's own numbers.
+                    echo "--- ${requireContext().packageName} ---"
                     echo -n "appop POST_PROMOTED_NOTIFICATIONS: "
                     cmd appops get ${requireContext().packageName} POST_PROMOTED_NOTIFICATIONS 2>&1
+                    echo "package permission lines:"
+                    dumpsys package ${requireContext().packageName} 2>&1 | grep -i -A2 "POST_PROMOTED_NOTIFICATIONS" | head -8
+                    echo "promoted / ongoing lines in the notification dump:"
+                    dumpsys notification --noredact 2>&1 | grep -i "pkg=${requireContext().packageName}" | grep -i -E "promoted|ongoing|flags=" | head -6
+
+                    echo "--- com.spotify.music ---"
+                    if cmd package path com.spotify.music >/dev/null 2>&1; then
+                        echo -n "appop POST_PROMOTED_NOTIFICATIONS: "
+                        cmd appops get com.spotify.music POST_PROMOTED_NOTIFICATIONS 2>&1
+                        echo "package permission lines:"
+                        dumpsys package com.spotify.music 2>&1 | grep -i -A2 "POST_PROMOTED_NOTIFICATIONS" | head -8
+                        echo "promoted / ongoing lines in the notification dump:"
+                        dumpsys notification --noredact 2>&1 | grep -i "pkg=com.spotify.music" | grep -i -E "promoted|ongoing|flags=" | head -6
+                    else
+                        echo "not installed on this phone, so there is nothing to compare against"
+                    fi
+
+                    echo ""
+                    echo "=== GRANT ATTEMPTS (ours) ==="
+                    pm grant ${requireContext().packageName} android.permission.POST_PROMOTED_NOTIFICATIONS 2>&1
+                    echo "pm grant exit=${'$'}?"
+                    pm set-permission-flags ${requireContext().packageName} android.permission.POST_PROMOTED_NOTIFICATIONS user-set 2>&1
+                    echo "pm set-permission-flags exit=${'$'}?"
+                    echo -n "appop now: "
+                    cmd appops get ${requireContext().packageName} POST_PROMOTED_NOTIFICATIONS 2>&1
+                    echo "permission lines now:"
+                    dumpsys package ${requireContext().packageName} 2>&1 | grep -i -A2 "POST_PROMOTED_NOTIFICATIONS" | head -8
                     echo -n "promoted notifications settings page: "
                     cmd package resolve-activity --brief -a android.settings.APP_NOTIFICATION_PROMOTION_SETTINGS 2>&1 | tail -2
                     echo ""
