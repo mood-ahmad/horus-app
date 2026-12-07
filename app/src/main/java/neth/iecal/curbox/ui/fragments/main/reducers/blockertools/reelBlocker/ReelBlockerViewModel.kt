@@ -48,8 +48,10 @@ class ReelBlockerViewModel(application: Application) : AndroidViewModel(applicat
 
 
     private fun requestReelBlockerRefresh() {
+        // The receiver is not exported, so the broadcast is addressed to this app: an implicit
+        // broadcast would be refused, and lint says so too.
         val intent = Intent(neth.iecal.curbox.blockers.ReelBlocker.INTENT_ACTION_REFRESH_REEL_BLOCKER)
-        application.sendBroadcast(intent)
+        application.sendBroadcast(intent.setPackage(application.packageName))
     }
     private fun updateConfig(newConfig: ReelBlocker) {
         viewModelScope.launch {

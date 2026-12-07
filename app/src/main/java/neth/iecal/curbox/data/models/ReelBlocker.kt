@@ -218,8 +218,13 @@ fun ReelBlocker.legacyBlockedPackages(installed: Set<String>): Set<String> {
  * the migration until it has been written back, so an install that was blocking every app keeps
  * blocking every app.
  */
-fun ReelBlocker.effectiveBlockedPackages(installed: Set<String>): Set<String> =
-    blockedPackages?.toSet() ?: legacyBlockedPackages(installed)
+fun ReelBlocker.effectiveBlockedPackages(installed: Set<String>): Set<String> {
+    val stored = blockedPackages ?: return legacyBlockedPackages(installed)
+    // A list saved by a build that still had a detector for an app this one no longer has must not
+    // keep the app in the blocker: nothing would ever detect it there, and the selection would
+    // disagree with the detectors.
+    return stored.filterTo(LinkedHashSet()) { it in ReelAppConfig.reelData.keys }
+}
 
 /**
  * This config with the migration written in, or null when there is nothing to migrate.

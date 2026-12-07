@@ -1,6 +1,8 @@
 package neth.iecal.curbox.blockers
 
+import android.content.Context
 import android.view.accessibility.AccessibilityNodeInfo
+import neth.iecal.curbox.utils.DiagFile
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -11,6 +13,11 @@ import java.util.Locale
  *
  * A walk is not free, so it is bounded three ways: one capture per app per interval, a node cap and
  * a line cap. The output says when it was cut, so a short tree is never mistaken for a small screen.
+ *
+ * The capture happens in the accessibility service's process and the report is built in the app's
+ * process, so each capture is also written to a file both processes read. Keeping it in memory only
+ * is why a report could say "none captured" while a detector had failed dozens of times in the other
+ * process.
  */
 object ReelTreeSnapshot {
 
@@ -27,7 +34,7 @@ object ReelTreeSnapshot {
 
     /** Takes a tree for this app if one has not been taken in the last five minutes. */
     @Synchronized
-    fun maybeCapture(packageName: String, root: AccessibilityNodeInfo) {
+    fun maybeCapture(context: Context, packageName: String, root: AccessibilityNodeInfo) {
         val now = System.currentTimeMillis()
         val previous = lastAt[packageName] ?: 0L
         if (now - previous < INTERVAL_MS) return
@@ -42,6 +49,7 @@ object ReelTreeSnapshot {
             val oldest = snapshots.keys.first()
             snapshots.remove(oldest)
         }
+        DiagFile.write(context, "trees", text())
     }
 
     @Synchronized
@@ -50,19 +58,44 @@ object ReelTreeSnapshot {
         lastAt.clear()
     }
 
+    /** The record as one piece of text: every captured tree, with the time it was taken. */
     @Synchronized
-    fun report(): String {
-        if (snapshots.isEmpty()) {
+    fun text(): String = formatTrees(
+        snapshots.map { (pkg, snap) -> Triple(pkg, snap.at, snap.body) }
+    )
+
+    /**
+     * What the report shows: the snapshot written by either process, with its writer and age, so a
+     * stale or empty record can never be mistaken for a screen with nothing in it.
+     */
+    fun reportFor(context: Context): String = formatReport(DiagFile.latest(context, "trees"))
+
+    /** The same, from this process's memory only. Used when no snapshot has been written yet. */
+    @Synchronized
+    fun report(): String = formatReport(Triple(DiagFile.processTag(), 0L, text()))
+
+    /** Pure, so the shape of what the report says can be tested off the device. */
+    fun formatReport(snapshot: Triple<String, Long, String>?): String {
+        if (snapshot == null) {
+            return "none captured yet: a tree is taken the first time a detector finds nothing for an app\n"
+        }
+        val (process, ageSeconds, body) = snapshot
+        return "snapshot: " + process + " process, " + ageSeconds + "s ago\n" + body
+    }
+
+    /** Pure, so the shape of the published record can be tested off the device. */
+    fun formatTrees(entries: List<Triple<String, Long, String>>): String {
+        if (entries.isEmpty()) {
             return "none captured: a tree is taken the first time a detector finds nothing for an app\n"
         }
         val clock = SimpleDateFormat("HH:mm:ss", Locale.US)
         return buildString {
-            for ((pkg, snap) in snapshots) {
+            for ((pkg, at, body) in entries) {
                 append(pkg)
                 append(" at ")
-                append(clock.format(Date(snap.at)))
+                append(clock.format(Date(at)))
                 append(":\n")
-                append(snap.body)
+                append(body)
                 append('\n')
             }
         }

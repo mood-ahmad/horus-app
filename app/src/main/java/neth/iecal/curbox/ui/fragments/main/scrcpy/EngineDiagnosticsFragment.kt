@@ -868,7 +868,7 @@ class EngineDiagnosticsFragment : Fragment() {
      */
     private fun viewTreeReport(): String = buildString {
         append("\n=== VIEW TREES ===\n")
-        append(neth.iecal.curbox.blockers.ReelTreeSnapshot.report())
+        append(neth.iecal.curbox.blockers.ReelTreeSnapshot.reportFor(requireContext().applicationContext))
     }
 
     private fun appendGeneralEventLog(

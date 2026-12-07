@@ -100,20 +100,9 @@ class ReelScriptRunner {
     /** Returns reel screen details, including an empty comparator while its content loads. */
     fun detect(event: AccessibilityEvent): ReelDetection? {
         val startedNs = System.nanoTime()
-        val packageName = event.packageName?.toString()
-        if (packageName == null) {
-            ReelDetectionLog.record(
-                packageName = "(no package)",
-                reason = "no-package",
-                eventType = event.eventType,
-                position = null,
-                text = null,
-                eventText = eventText(event),
-                elapsedMs = 0,
-                nodes = 0
-            )
-            return null
-        }
+        // Window-changed events carry no package at all and there are hundreds of them: they are not
+        // an attempt, so nothing is recorded and no detector runs.
+        val packageName = event.packageName?.toString() ?: return null
 
         // Every other app on the phone lands here, so nothing is recorded for it: the log is about
         // the eleven apps this build ships a detector for.
@@ -194,7 +183,7 @@ class ReelScriptRunner {
                     error = if (raw == null) null else "returned " + raw.javaClass.simpleName,
                     overOld = overOldLimits(budget, elapsedMs(startedNs))
                 )
-                ReelTreeSnapshot.maybeCapture(packageName, root)
+                ReelTreeSnapshot.maybeCapture(service, packageName, root)
                 null
             } else {
                 val detection = reelDetectionFromScriptResult(
@@ -215,7 +204,7 @@ class ReelScriptRunner {
                     overOld = overOldLimits(budget, elapsedMs(startedNs))
                 )
                 if (reason != "text") {
-                    ReelTreeSnapshot.maybeCapture(packageName, root)
+                    ReelTreeSnapshot.maybeCapture(service, packageName, root)
                 }
                 detection
             }
@@ -235,7 +224,7 @@ class ReelScriptRunner {
                 error = message,
                 overOld = overOldLimits(budget, elapsedMs(startedNs))
             )
-            ReelTreeSnapshot.maybeCapture(packageName, root)
+            ReelTreeSnapshot.maybeCapture(service, packageName, root)
             null
         } finally {
             runtime.finish()
