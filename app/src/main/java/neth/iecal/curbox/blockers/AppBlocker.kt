@@ -198,6 +198,16 @@ class AppBlocker : BaseBlocker() {
                 }
 
                 if (isGroupInCooldown(entry.groupId, now)) {
+                    // This group blocks again once its unlock ends, so the countdown must not
+                    // outlast it even if another group still has usage left.
+                    val cooldownEnd = cooldownGroupsList[entry.groupId]
+
+                    if (cooldownEnd != null &&
+                        entry.config.schedule.activeWindow(now) != null
+                    ) {
+                        minRemaining = minOf(minRemaining, cooldownEnd - now)
+                    }
+
                     continue
                 }
 
