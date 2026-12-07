@@ -241,44 +241,52 @@ class ReelAppConfig {
                     node.bottom > 0 and node.top < screen.height
             }
 
-            # A viewer pager: full width, at least 0.6 of the height (a low floor on purpose), and
-            # starting at the top of the app's content instead of below a bar.
-            fn isViewerPager(node) {
-                if not onScreen(node) { return false }
-                if node.w < screen.width * 0.95 { return false }
-                if node.h < screen.height * 0.6 { return false }
-                if node.top > screen.height * 0.08 { return false }
-                return true
+            # The simple class name, so a package rename or a subclass package does not matter.
+            fn classEndsWith(node, name) {
+                c = node.class
+                if c == null { return false }
+                if len(c) < len(name) { return false }
+                return substring(c, len(c) - len(name), len(c)) == name
             }
 
-            # The deepest node that fills its own parent, walking down from the pager. That is the
-            # player, not the page container above it: the container is the same size as the pager and
-            # the player inside it is the thing that is or is not clickable.
-            fn playerIn(pager) {
-                current = pager
+            fn isScrolling(node) {
+                if classEndsWith(node, "ViewPager2") { return true }
+                if classEndsWith(node, "ViewPager") { return true }
+                if classEndsWith(node, "RecyclerView") { return true }
+                return false
+            }
+
+            # A child that fills this node on both axes: the surface advances one whole item at a time.
+            fn fillingChild(node) {
+                for child in node.children() {
+                    if child == null or not child.visible { continue }
+                    if child.w < node.w * 0.9 { continue }
+                    if child.h < node.h * 0.9 { continue }
+                    return child
+                }
+                return null
+            }
+
+            # The deepest node reached by stepping into a child that fills its parent.
+            fn deepestFilling(node) {
+                current = node
                 while true {
-                    deeper = null
-                    for child in current.children() {
-                        if child == null or not child.visible { continue }
-                        if child.w < current.w * 0.85 or child.h < current.h * 0.85 { continue }
-                        deeper = child
-                    }
-                    if deeper == null { break }
-                    current = deeper
+                    next = fillingChild(current)
+                    if next == null { break }
+                    current = next
                 }
                 return current
             }
 
-            # A reply bar: a clickable bar low on the screen whose text reads like a reply, or a text
-            # field there. A story has one under the video, and a TikTok direct message has one and is
-            # not a reel either.
+            # A reply affordance: a clickable bar low on the screen whose text reads like a reply, or a
+            # text field there. A comment box is not one: it says comment, not reply or message.
             fn readsLikeReply(node) {
                 if not onScreen(node) { return false }
                 if not node.clickable { return false }
-                if node.top < screen.height * 0.9 { return false }
                 if node.w < screen.width * 0.4 { return false }
                 if node.h > screen.height * 0.12 { return false }
-                if node.class == "android.widget.EditText" { return true }
+                if classEndsWith(node, "EditText") { return true }
+                if classEndsWith(node, "AutoCompleteTextView") { return true }
                 words = node.text
                 if words == null { words = node.desc }
                 if words == null { return false }
@@ -293,20 +301,15 @@ class ReelAppConfig {
                 if containsIgnoreCase(words, "antworten") { return true }
                 if containsIgnoreCase(words, "envoyer") { return true }
                 if containsIgnoreCase(words, "rispondi") { return true }
-                if containsIgnoreCase(words, "comentar") { return true }
-                if containsIgnoreCase(words, "comment") { return true }
-                if containsIgnoreCase(words, "رسالة") { return true }
-                if containsIgnoreCase(words, "إرسال") { return true }
-                if containsIgnoreCase(words, "رد") { return true }
-                if containsIgnoreCase(words, "اكتب") { return true }
-                if containsIgnoreCase(words, "تعليق") { return true }
+                if containsIgnoreCase(words, "\u0631\u0633\u0627\u0644\u0629") { return true }
+                if containsIgnoreCase(words, "\u0625\u0631\u0633\u0627\u0644") { return true }
+                if containsIgnoreCase(words, "\u0631\u062f") { return true }
+                if containsIgnoreCase(words, "\u0627\u0643\u062a\u0628") { return true }
                 return false
             }
 
-            # A story's progress row: at least two thin, wide-ish bars at the same height near the
-            # top of the screen. A reel has one progress bar at the bottom, not a row of segments at
-            # the top.
-            fn hasStoryProgress() {
+            # A story's progress row: at least two thin, wide-ish bars at the same height near the top.
+            fn hasProgressRow() {
                 firstTop = -1
                 segments = 0
                 for node in findAll() {
@@ -322,38 +325,42 @@ class ReelAppConfig {
                 return false
             }
 
-            pager = null
-            for node in findAll(class="androidx.viewpager2.widget.ViewPager2") {
-                if isViewerPager(node) { pager = node }
+            # The player: the deepest node under a scrolling container whose items fill it. A list
+            # whose items are shorter than the list is a feed, and a pager that only holds another
+            # list is a tab pager, so neither is a viewer.
+            player = null
+            for node in findAll() {
+                if not onScreen(node) { continue }
+                if not isScrolling(node) { continue }
+                if node.h < screen.height * 0.3 { continue }
+                deep = deepestFilling(node)
+                if deep == null { continue }
+                if deep == node { continue }
+                if isScrolling(deep) { continue }
+                if deep.h < screen.height * 0.3 { continue }
+                player = deep
             }
-            if pager == null {
-                for node in findAll(class="androidx.viewpager.widget.ViewPager") {
-                    if isViewerPager(node) { pager = node }
-                }
-            }
-            if pager == null {
-                for node in findAll(class="androidx.recyclerview.widget.RecyclerView") {
-                    if isViewerPager(node) { pager = node }
-                }
-            }
-            if pager == null { return null }
+            if player == null { return null }
 
-            # One item at a time: the item fills the pager that holds it. A list whose items are
-            # shorter than the list is a feed, and a two-up grid is not a viewer.
-            first = pager.child(0)
-            if first == null or first.h < pager.h * 0.9 { return null }
-
-            player = playerIn(pager)
-            if player.h < screen.height * 0.6 { return null }
-            # A feed video sits inside a clickable row; a player in a viewer is not clickable itself.
-            if player.clickable { return null }
-
+            # A direct message: a reply bar under the player rather than over it. A shared reel keeps
+            # its reply bar on top of the video, so it still counts.
             for node in findAll(clickable=true) {
-                if readsLikeReply(node) { return null }
+                if not readsLikeReply(node) { continue }
+                if node.top < player.bottom { continue }
+                return null
             }
-            if hasStoryProgress() { return null }
 
-            return pager.subtreeText(8, 4000)
+            # A story: a reply affordance and a progress row at the top. A shared reel has the reply
+            # bar without the progress row, so both are required.
+            story = false
+            for node in findAll(clickable=true) {
+                if not readsLikeReply(node) { continue }
+                if node.top < screen.height * 0.85 { continue }
+                story = true
+            }
+            if story and hasProgressRow() { return null }
+
+            return player.subtreeText(8, 4000)
         """.trimIndent()
 
         /**

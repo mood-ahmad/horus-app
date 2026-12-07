@@ -47,36 +47,46 @@ that app has been seen here, so the rule is a guess about what it draws.
    today's total. Both now show today's total, and the checkpoint rule decides on that same number
    (ReelsCountTracker). Verified: code.
 
-9. Detection needed a name from one device. Every watched app now gets a second attempt with no name and
-   no id in it: its own detector runs first, and when that reads nothing the shape rule runs on the same
-   tree (ReelScriptRunner.runStructural, ReelAppConfig.structuralScript). Ids are corroboration, never a
-   requirement, because an id-only rule breaks on the version nobody has seen: three projects use three
-   different Instagram Reels ids and three different YouTube Shorts ids. Verified: JVM tests,
-   StructuralRuleTest and ReelTreeFixtureTest. UNPROVEN for every app whose tree has not been seen, which
-   is what item 11 is for.
+9. Detection needed a name from one device. Every watched app now gets a second attempt with no name
+   and no id in it: its own detector runs first, and when that reads nothing the shape rule runs on the
+   same tree (ReelScriptRunner.runStructural, ReelAppConfig.structuralScript). Ids are corroboration,
+   never a requirement, because an id-only rule breaks on the version nobody has seen: three projects
+   use three different Instagram Reels ids and three different YouTube Shorts ids. Verified: JVM tests,
+   StructuralRuleTest, and his own reel as the reference case. UNPROVEN for every app whose tree has not
+   been seen, which is what item 11 is for.
 
-10. A story could be counted as a reel, and a message could too. The marker used to be an EditText under
-    the video, which was both too narrow and too broad: a real TikTok direct message has a reply field
-    with no EditText node in the tree at all, and a story shows a progress row across the top whether or
-    not a text field is present. Now a reply bar is any clickable bar in the bottom tenth of the screen
-    whose text reads like a reply, a story progress row is a row of thin segments across the top, and
-    either one refuses the page (ReelAppConfig.structuralScript). Verified: JVM tests,
-    StructuralRuleTest, on a TikTok direct message, a story with a reply bar, a story with only a
-    progress row, and a reel with a clickable caption that must still count. UNPROVEN against real
-    stories and real direct messages: the trees that shaped it are not in the repo.
+10. Size was tried and it does not discriminate. The rule used to be height cuts, and they were never a
+    discriminator: Mohamad's own Facebook reel measures 0.833 of the screen tall and 0.90 wide, while a
+    real Instagram home feed measures 0.842 tall and 1.00 wide, so the reel is the shorter and narrower
+    of the two, and any size gate that admits one admits the other. The 0.85 and 0.95 floors would have
+    rejected his own reel. What separates them is the item against its own scrolling container: his reel
+    fills its list at 1.000, the Instagram post fills its list at 0.706, a Lite feed video fills its list
+    at 0.71. So the rule is now: find the player, and require it to fill its nearest scrolling ancestor
+    at 0.9. Nothing above that ancestor is consulted, the screen is only a sanity floor, and a story or
+    a single video, which has no scrolling ancestor at all, is refused. Verified: JVM tests,
+    StructuralRuleTest, including his own capture.
 
-11. An app that stopped matching went quiet. Every session now counts the reads that produced a page and
+11. A story, a shared reel and a direct message are three different things. A reply bar alone is not a
+    veto: a real reel opened from a direct message carries one over the video and is still a reel, and
+    its reply bar's class is AutoCompleteTextView, not EditText, so an exact-class test would miss it.
+    Now a story is a reply affordance together with a progress row of thin segments across the top, and
+    a direct message is a reply bar that sits under the player rather than over it
+    (ReelAppConfig.structuralScript). Verified: JVM tests, StructuralRuleTest, on a story, a shared reel
+    with a reply bar over it, and a direct message. UNPROVEN against real stories and real direct
+    messages: no such tree exists here.
+
+12. An app that stopped matching went quiet. Every session now counts the reads that produced a page and
     the reads that did not, and a session with reads and no page writes one line into the diagnostics:
     NO RULE FIRED for <package>: N reads, 0 produced a page this session
     (ReelDetectionLog.noteNoRuleFired). Verified: code.
 
-12. Proof that does not depend on one phone. The unit suite proves the rules against trees, a workflow
+13. Proof that does not depend on one phone. The unit suite proves the rules against trees, a workflow
     job runs the instrumentation suite on an emulator matrix, and a fixture directory holds captured or
     reconstructed trees whose names carry the verdict (device-matrix, ReelTreeFixtureTest). Verified: the
     matrix itself, on API 26, 29, 33 and 35. Constraint: it proves this app's behaviour on those Android
     versions, not that Instagram or Snapchat draw the shapes the rules expect.
 
-13. Background activity starts. Two places opened a system screen from the background with startActivity:
+14. Background activity starts. Two places opened a system screen from the background with startActivity:
     Samsung's App info page for the unrestricted battery step, and Android's device-admin activation
     screen when the shell refuses to activate it. Android refuses that for this app on every version that
     matters, and where it does not refuse it, it throws into a catch that says nothing. Both are removed
@@ -85,7 +95,7 @@ that app has been seen here, so the rule is a guess about what it draws.
 
 ## Found by the matrix
 
-14. The counter crashed on Android 8.0 and 8.1. ReelsOverlayManager wrote layoutInDisplayCutoutMode, an
+15. The counter crashed on Android 8.0 and 8.1. ReelsOverlayManager wrote layoutInDisplayCutoutMode, an
     API 28 field, with no version guard, on a minSdk of 26. On 8.0 the write threw NoSuchFieldError before
     addView was ever reached, so the pill never appeared there. The throw is an Error, and the guard that
     makes overlay failures survivable catches Exception (ReelsCountTracker.postOverlayUpdate), so nothing
@@ -96,27 +106,57 @@ that app has been seen here, so the rule is a guess about what it draws.
 
 ## Changed by the trees other projects hold
 
-15. The height floor was a knife edge, and it measured the wrong node. A real Facebook Lite reel measures
-    0.88 of the screen from the Reels tab, 0.93 from the feed and 0.85 on a fold's inner screen, while the
-    same phone's home feed list measures 0.83, so a 0.85 floor sits inside that spread. The rule also
-    tested the pager's first child, which is a page container, when the player inside it is the node that
-    is or is not clickable. Now the pager only has to be 0.6 of the screen tall, it must start at the top
-    of the app's content, its first child must fill it, and the player is the deepest node that fills its
-    own parent and is not clickable (ReelAppConfig.structuralScript). Verified: JVM tests,
-    StructuralRuleTest, on reconstructions of a Lite reel, the "More videos" list, a feed below an app
-    bar, and a two-up list. UNPROVEN against the real trees: they are evidence outside the repo until the
-    licence check clears them for fixtures, and the "More videos" refusal rests on that list's item being
-    a direct child of the list rather than a page container.
+16. The rule was rebuilt on the relationship between the player and its scrolling container. The old
+    rule used height cuts, then a low height floor with structural conditions, and neither held: the
+    cuts sit inside the spread of real devices and the wrong node was measured. The rule now finds the
+    player and requires it to fill its nearest scrolling ancestor at 0.9, with the screen used only as a
+    sanity floor. The fractions measured on the twelve trees: his own reel 1.000 of its list, Lite Reels
+    tab 0.909, Lite Fold inner 1.000, Lite feed reel 1.000, Lite "More videos" 1.000, Lite home feed
+    0.71, Lite profile video 0.29, Instagram home post 0.706. The threshold of 0.9 sits 0.009 above the
+    lowest reel in the set and 0.19 above the highest feed, and the lowest reel is a derived tree, so it
+    is still a knife edge and it is named as one (ReelAppConfig.structuralScript). Verified: JVM tests,
+    StructuralRuleTest, including his own capture as the reference case. UNPROVEN on the two TikTok
+    trees, which carry no class attribute.
 
-16. Facebook Lite's rule was another project's rule written into our source. Removed. Lite runs the app's
+17. Facebook Lite's rule was another project's rule written into our source. Removed. Lite runs the app's
     own paths and then the shape rule like every other app, and only the citation stays (ReelAppConfig).
     Verified: code, and the Lite fixtures in the shape rule's directory.
 
-17. A story, a direct message and a feed are three different surfaces and the rule treated two of them as
-    one. See item 10 for the marker. The third, a TikTok direct message, is now an exclusion surface in
-    its own right: it is a full-screen player with a reply bar under it, and it is not a reel
-    (ReelAppConfig.structuralScript, StructuralRuleTest.aTikTokDirectMessageVideoIsNotAReel).
-    Verified: JVM tests. UNPROVEN against the real tree.
+
+
+## What the evidence is worth
+
+Of the twelve trees this rule was checked against, exactly one is a complete real capture we own: the
+Facebook reel, Mohamad's own phone, katana, 1080x2400, Arabic UI, no app or Android version recorded
+(REAL-OURS). One is a real third-party capture: the Instagram home feed, from astraedus/nudge GPL-3.0 at
+commit 4374d37a, Instagram 447.0.0.55.81 on a Pixel 3, Android 12, converted with its text scrubbed by
+the source (REAL-THIRD-PARTY). Six are derived, not captured: the Facebook Lite trees, whose classes and
+height fractions are another project's measurements applied to a declared 1080x2400 reference, so the
+ratios are real and the coordinates are invented (DERIVED). Four are converted real dumps but
+incomplete: the TikTok trees carry no class attribute at all, so a rule that finds a scrolling container
+by class cannot be evaluated on them (CONVERTED-INCOMPLETE). There is no Instagram Reels or Story tree
+anywhere we could find, in any of the projects checked.
+
+Known risks, in the words they deserve:
+
+- The discriminator assumes a feed item does not fill its list. Another project's own note on Facebook
+  Lite says that on short or wide screens a feed video can fill the whole feed list, which would put a
+  real non-reel at or near 1.00 and collide with the reel signature. Our 0.71 for the Lite home feed is
+  one device.
+- The Facebook Lite "More videos" list, opened from a landscape video, fills its list at 1.000 and is
+  counted. It is the one tree in the set the rule gets wrong, and it is a real surface: a list of videos
+  is structurally a viewer.
+- TikTok For You is UNPROVEN as a shape rule, because the only TikTok trees carry no class. It is not a
+  regression: the shape rule is a second attempt that runs only after the named-id path has failed, and
+  TikTok, Instagram, YouTube and Facebook all have ids. An unproven shape rule costs those apps nothing.
+  It matters only for the apps whose ids never fire, which is the nine this work set out to fix.
+- Instagram Reels is a rule with no witness. Nine projects were checked and none has committed a Reels
+  tree. What backs the Instagram path is another project's tested ids at sdk 28, 35 and 37, not a tree,
+  and it is documented as an inference rather than a proof.
+
+The reference case is his own reel: one RecyclerView [51,93][1023,2091] with eight visible children, six
+at exactly the list's bounds (1.000), one at 0.865 and one at 0.162. It is the only real reel signature
+we hold, and it is the one the rule must never lose.
 
 ## Provenance
 
