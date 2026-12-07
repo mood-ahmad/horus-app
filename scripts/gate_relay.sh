@@ -59,6 +59,21 @@ else
   FAILED=1
 fi
 
+# Worker version 27 validates the bodies: an empty body on an event route must be refused with a
+# 400 that says what is missing, not stored. A route that stores an empty entry is the bug that made
+# the first version of this gate report 200 on all four.
+for path in /api/device/removal-request /api/device/alert /api/device/ready /api/device/links; do
+  out="$(probe "$path" "${HORUS_RELAY_KEY}")"
+  code="$(printf '%s' "$out" | cut -f2)"
+  body="$(printf '%s' "$out" | cut -f3-)"
+  if [ "$code" = "400" ]; then
+    echo "PASS relay ${path} rejects an empty body - HTTP ${code} ${body}" | tee -a /tmp/gate_relay.txt
+  else
+    echo "FAIL relay ${path} accepted an empty body - HTTP ${code} ${body}" | tee -a /tmp/gate_relay.txt
+    FAILED=1
+  fi
+done
+
 # A wrong key must be refused, otherwise the routes are open to anyone.
 wrong="$(probe /api/device/alert definitely-not-the-key)"
 wrong_code="$(printf '%s' "$wrong" | cut -f2)"
