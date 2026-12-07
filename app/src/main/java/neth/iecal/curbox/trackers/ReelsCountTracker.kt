@@ -643,7 +643,10 @@ class ReelsCountTracker {
         }
         postOverlayUpdate {
             if (!overlayManager.isOverlayVisible) {
-                overlayManager.reelsScrolledThisSession = getSessionCount()
+                // The drawing shows the day's total, which is the number the counter screen shows.
+                // It used to show the count for this open, so the pill and the screen disagreed
+                // whenever he had watched anything earlier that day.
+                overlayManager.reelsScrolledThisSession = getTodayCount()
                 overlayManager.startDisplaying(overlayConfig, shouldShowCounter())
             }
         }
@@ -1045,7 +1048,8 @@ class ReelsCountTracker {
         if (reelKey != null) lastReelKey = reelKey
         persistSession()
         reelCountedCallback(packageName)
-        overlayManager.reelsScrolledThisSession = sessionCount
+        // The same number the screen shows: today's total, not this open's tally.
+        overlayManager.reelsScrolledThisSession = todayCount
 
         // The day's total is what the counter screen reads back, so it is written whichever surface
         // is drawing the count. Skipping it while the Live update was posted is why the screen fell
@@ -1061,7 +1065,7 @@ class ReelsCountTracker {
             val shouldShow = shouldShowCounter()
             if (shouldShow) {
                 overlayManager.binding?.reelCounter?.apply {
-                    text = sessionCount.toString()
+                    text = todayCount.toString()
                 }
             }
             overlayManager.setCounterVisible(shouldShow)
@@ -1112,7 +1116,7 @@ class ReelsCountTracker {
     }
 
     private fun shouldShowCounter(): Boolean =
-        isOnDisplayCounter && overlayConfig.shouldShowAtCount(getSessionCount())
+        isOnDisplayCounter && overlayConfig.shouldShowAtCount(getTodayCount())
 
     private fun postOverlayUpdate(block: () -> Unit) {
         mainHandler.post {
