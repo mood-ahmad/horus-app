@@ -24,6 +24,7 @@ import neth.iecal.curbox.blockers.ReelChange
 import neth.iecal.curbox.blockers.ReelDetectionLog
 import neth.iecal.curbox.blockers.ReelIdentity
 import neth.iecal.curbox.blockers.ReelTreeSnapshot
+import neth.iecal.curbox.blockers.SwipePathAgreement
 import neth.iecal.curbox.blockers.compareReelIdentity
 import neth.iecal.curbox.CrashLogger
 import neth.iecal.curbox.data.db.AppDatabase
@@ -156,6 +157,14 @@ class ReelsCountTracker {
     /** One run of swipes per app: on a pager we know by id, one swipe is one video. */
     private val shortVideoRuns = ShortVideoRuns()
     private val runVideos = mutableMapOf<String, Int>()
+
+    /**
+     * The page the swipe path counted last, per app. The app's own script reads the same page a
+     * moment later, and one page may only count once however many paths see it.
+     */
+    private val swipeCountedPages = mutableMapOf<String, SwipeCountedPage>()
+
+    private data class SwipeCountedPage(val text: String, val at: Long)
 
     /** See [POST_LEAVE_COOLDOWN_MS]. */
     private var leaveCooldownUntil = 0L
@@ -488,6 +497,33 @@ class ReelsCountTracker {
             return
         }
 
+        // Two paths see the same page: the pager we know by view id counts the swipe, and the app's
+        // own script reads the page a moment later. Only the first of them counts, and the page is
+        // still recorded here so the next page compares against it.
+        val swipeCounted = swipeCountedPages[pkg]
+        if (SwipePathAgreement.alreadyCountedBySwipe(
+                swipeText = swipeCounted?.text,
+                swipeAt = swipeCounted?.at,
+                pageText = currentText,
+                now = SystemClock.uptimeMillis()
+            )
+        ) {
+            session.current = reel
+            if (index != UNKNOWN_INDEX) session.seenIndices.add(index)
+            recentPagedReels.getOrPut(pkg) { ArrayDeque() }.let { recent ->
+                recent.addLast(reel)
+                if (recent.size > PAGED_REEL_HISTORY) recent.removeFirst()
+            }
+            trace("counted by the swipe path at $index: $author")
+            ReelDetectionLog.recordCount(
+                packageName = pkg,
+                counted = false,
+                decidedBy = verdict.decidedBy,
+                detail = "already counted by the swipe path: index=$index author=$author"
+            )
+            return
+        }
+
         session.current = reel
         // A quick swipe may have counted this page already while passing it.
         val countedWhilePassing = index != UNKNOWN_INDEX && index in session.seenIndices
@@ -783,6 +819,10 @@ class ReelsCountTracker {
         runVideos[pkg] = run.videos
         if (run.videos <= before) return
         onReelCounted(pkg, "sv:$surface:${run.videos}")
+        // The page this count was for, so the app's own script can tell it from the next one.
+        lastDynamicText[pkg]?.takeIf { it.isNotBlank() }?.let {
+            swipeCountedPages[pkg] = SwipeCountedPage(it, SystemClock.uptimeMillis())
+        }
     }
 
     private fun beginSession(pkg: String) {
@@ -802,6 +842,7 @@ class ReelsCountTracker {
         // the number changes, so nothing on screen blinks or moves when he opens the app again.
         shortVideoRuns.reset(pkg)
         runVideos[pkg] = 0
+        swipeCountedPages.remove(pkg)
         showCounterSurface()
         session("new session for $pkg")
     }
@@ -819,6 +860,7 @@ class ReelsCountTracker {
             sessionSeen.remove(pkg)
             lastDynamicText.remove(pkg)
             pagedSessions.remove(pkg)
+            swipeCountedPages.remove(pkg)
             lastReelKey = ""
             sessionPkg = null
             sessionMissingSince = 0L
