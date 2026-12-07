@@ -352,6 +352,7 @@ class EngineDiagnosticsFragment : Fragment() {
             runDiagnostic(
                 label =
                     "Settings dump",
+                includeReelDetections = true,
                 command = """
                     set +e
 
@@ -796,6 +797,25 @@ class EngineDiagnosticsFragment : Fragment() {
         )
     }
 
+    /**
+     * The reel detectors, read from this build: which apps have one, and what each attempt on this
+     * phone returned. A detector that finds nothing returns null, which looks exactly like a
+     * detector that never ran, so this is the block that names the app that is not answering.
+     * Read only: nothing here changes what the app does.
+     */
+    private fun reelDetectionReport(): String = buildString {
+        append("\n=== REEL DETECTORS ===\n")
+        append("supported apps: ")
+        append(
+            neth.iecal.curbox.hardcoded.ReelAppConfig.reelData.keys
+                .sorted()
+                .joinToString(", ")
+        )
+        append("\n\nlast attempts, newest last:\n")
+        append(neth.iecal.curbox.blockers.ReelDetectionLog.report())
+        append("\n")
+    }
+
     private fun appendGeneralEventLog(
         runGeneration: Long
     ) {
@@ -830,7 +850,8 @@ class EngineDiagnosticsFragment : Fragment() {
     private fun runDiagnostic(
         label: String,
         command: String,
-        includeGeneralEvents: Boolean = false
+        includeGeneralEvents: Boolean = false,
+        includeReelDetections: Boolean = false
     ) {
         if (isRunning) {
             showAlreadyRunningToast()
@@ -880,6 +901,13 @@ class EngineDiagnosticsFragment : Fragment() {
                     if (done) {
                         if (includeGeneralEvents) {
                             appendGeneralEventLog(
+                                runGeneration
+                            )
+                        }
+
+                        if (includeReelDetections) {
+                            appendOutput(
+                                reelDetectionReport(),
                                 runGeneration
                             )
                         }

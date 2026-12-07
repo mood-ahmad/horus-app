@@ -84,7 +84,13 @@ class ReelScriptRunner {
     fun detect(event: AccessibilityEvent): ReelDetection? {
         val packageName = event.packageName?.toString() ?: return null
         val data = reelData[packageName] ?: return null
-        val program = programs[packageName] ?: return null
+        val program = programs[packageName]
+        if (program == null) {
+            // A script that did not compile looks exactly like a detector that found nothing, so the
+            // attempt is recorded as a missing script instead.
+            ReelDetectionLog.record(packageName, scriptCompiled = false, detection = null)
+            return null
+        }
         val root = service.rootInActiveWindow ?: return null
         val budget = Budget()
         val runtime = UiHiderRuntime(
@@ -109,11 +115,16 @@ class ReelScriptRunner {
         )
 
         return try {
-            val result = Interpreter(runtime, budget).run(program) as? String ?: return null
-            reelDetectionFromScriptResult(result, data.comparisonResultCleanser, data.positionMarker)
+            val result = Interpreter(runtime, budget).run(program) as? String
+            val detection = result?.let {
+                reelDetectionFromScriptResult(it, data.comparisonResultCleanser, data.positionMarker)
+            }
+            ReelDetectionLog.record(packageName, scriptCompiled = true, detection = detection)
+            detection
         } catch (error: ScriptError) {
             Log.w(TAG, "Runtime error in reel detector for $packageName: ${error.message}")
             crashLogger.logNonFatalError(error)
+            ReelDetectionLog.record(packageName, scriptCompiled = true, detection = null)
             null
         } finally {
             runtime.finish()
