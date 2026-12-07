@@ -359,13 +359,10 @@ class EngineDiagnosticsFragment : Fragment() {
             runDeviceReport(upload = true)
         }
 
-        // Sets the app-op the system's own promotion check reads, through the shell this app already
-        // has, then reads it back and proves the result on the same screen. Nothing is assumed: the
-        // before and after are printed, and the counter is posted once so the next line is the
-        // system's answer about the chip.
-        binding.btnLiveUpdates.setOnClickListener {
-            enableLiveUpdates()
-        }
+        // The Live update is cancelled, so its promotion action goes with it. The button stays in the
+        // layout but is never shown: nothing on this screen may offer a surface the app no longer
+        // posts.
+        binding.btnLiveUpdates.visibility = View.GONE
 
         // The bulk settings listings, kept as their own action so the report above stays readable.
         binding.btnEventLog.setOnLongClickListener {
@@ -1192,54 +1189,6 @@ class EngineDiagnosticsFragment : Fragment() {
      * posted once and the promotion history line printed. A shell that is missing or refuses is
      * reported in place of the result, not as a crash.
      */
-    private fun enableLiveUpdates() {
-        if (isRunning) {
-            showAlreadyRunningToast()
-            return
-        }
-        val context = requireContext()
-        val pkg = context.packageName
-        val count = neth.iecal.curbox.blockers.ReelDetectionLog.sessionCountFor(context)
-        runDiagnostic(
-            label =
-                "Live updates appop",
-            preface = {
-                buildString {
-                    append("\n=== BEFORE ===\n")
-                }
-            },
-            command = """
-                set +e
-
-                echo ""
-                echo "=== SET APPOP ==="
-                echo -n "before: "
-                echo "set exit=${'$'}?"
-                echo -n "after: "
-
-                echo ""
-                echo "DONE"
-            """.trimIndent(),
-            epilogue = {
-                buildString {
-                    append("\n=== AFTER ===\n")
-                    append("\n")
-                    append("\n")
-                    append("posted the counter once: ")
-                    append(posted)
-                    append(" (count=")
-                    append(count)
-                    append(")\n")
-                    append("state now: ")
-                    append("\n")
-                    append("promotion history: ")
-                    append("\n")
-                    append("if canPostPromotedNotifications is still false above, the shell did not set it or the system has not picked it up yet: press again, and read the set exit code in the shell block\n")
-                }
-            }
-        )
-    }
-
     private fun showAlreadyRunningToast() {
         Toast.makeText(
             requireContext(),
