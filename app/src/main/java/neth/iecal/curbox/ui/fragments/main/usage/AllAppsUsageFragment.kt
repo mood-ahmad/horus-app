@@ -494,7 +494,7 @@ class AllAppsUsageFragment : Fragment() {
 
             lifecycleScope.launch(Dispatchers.IO) {
                 val sb = StringBuilder()
-                val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+                val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT)
 
                 val header =
                     "Date,App Name,Package Name,Category,Duration (ms),Duration (mins),Is System App,Install Date,Last Update,Sessions\n"

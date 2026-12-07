@@ -33,7 +33,10 @@ class SetupShortcutViewModel(application: Application) : AndroidViewModel(applic
                 if (it.id == groupId) it.copy(isActive = isActive) else it
             }
             dataStoreManager.updateAppGroups(updatedGroups)
-            getApplication<Application>().sendBroadcast(Intent(AppBlocker.INTENT_ACTION_REFRESH_APP_BLOCKER))
+            getApplication<Application>().sendBroadcast(
+                Intent(AppBlocker.INTENT_ACTION_REFRESH_APP_BLOCKER)
+                    .setPackage(getApplication<Application>().packageName)
+            )
         }
     }
 
@@ -44,7 +47,10 @@ class SetupShortcutViewModel(application: Application) : AndroidViewModel(applic
                 if (it.groupId == groupId) it.copy(isActive = isActive) else it
             }
             dataStoreManager.updateGrayscaleGroups(updatedGroups)
-            getApplication<Application>().sendBroadcast(Intent("neth.iecal.curbox.ACTION_REFRESH_GRAYSCALE"))
+            getApplication<Application>().sendBroadcast(
+                Intent("neth.iecal.curbox.ACTION_REFRESH_GRAYSCALE")
+                    .setPackage(getApplication<Application>().packageName)
+            )
         }
     }
 }

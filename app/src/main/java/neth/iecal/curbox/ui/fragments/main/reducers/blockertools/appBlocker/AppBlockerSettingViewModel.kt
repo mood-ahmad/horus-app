@@ -78,6 +78,7 @@ class AppBlockerSettingViewModel(application: Application) : AndroidViewModel(ap
 
     private fun requestAppBlockerRefresh() {
         val intent = Intent(AppBlocker.INTENT_ACTION_REFRESH_APP_BLOCKER)
+            .setPackage(application.packageName)
         application.sendBroadcast(intent)
     }
 

@@ -375,6 +375,7 @@ class WarningActivity : AppCompatActivity() {
                 }
 
                 val broadcastIntent = Intent(MindfulMessage.ADD_NEW_INTENT)
+                    .setPackage(packageName)
                 broadcastIntent.putExtra("package_name", pkg)
                 broadcastIntent.putExtra("intent_text", intentText)
                 broadcastIntent.putExtra("duration_ms", time)
