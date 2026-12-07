@@ -23,6 +23,7 @@ object RelayNotifier {
     private const val TIMEOUT_MS = 15_000
 
     const val PATH_ALERT = "/api/device/alert"
+    const val PATH_READY = "/api/device/ready"
 
     @Volatile
     private var appContext: Context? = null
@@ -101,6 +102,31 @@ object RelayNotifier {
                 true
             }
             is Result.Failed -> fail(stage = "RELAY_ALERT", reason = result.reason)
+        }
+    }
+
+    /**
+     * Tells the owner remote control came up. The access URLs are deliberately not part of this
+     * message; they go only when he asks for them.
+     */
+    suspend fun sendReadyStatus(
+        networkType: String
+    ): Boolean {
+        val context = appContext
+            ?: return fail(stage = "RELAY_READY", reason = "no application context yet")
+        val body = JSONObject()
+            .put("deviceId", ProtectionRemoval.deviceId(context))
+            .put("deviceName", DeviceIdentity.getName())
+            .put("kind", "ready")
+            .put("networkType", networkType)
+            .put("at", System.currentTimeMillis())
+
+        return when (val result = post(PATH_READY, body)) {
+            is Result.Sent -> {
+                EventLogger.logStage(stage = "RELAY_READY", status = "OK")
+                true
+            }
+            is Result.Failed -> fail(stage = "RELAY_READY", reason = result.reason)
         }
     }
 

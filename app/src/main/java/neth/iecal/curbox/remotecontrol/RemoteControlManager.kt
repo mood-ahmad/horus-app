@@ -126,6 +126,7 @@ object RemoteControlManager {
 
     fun init(context: Context) {
         appContextForLimits = context.applicationContext
+        RelayNotifier.init(context.applicationContext)
         synchronized(lifecycleLock) {
             if (bridge == null) {
                 bridge =
@@ -2629,7 +2630,7 @@ object RemoteControlManager {
 
                 scope.launch {
                     try {
-                        val sent = EmailSender.sendReadyStatus(
+                        val sent = RelayNotifier.sendReadyStatus(
                             networkType = networkType
                         )
                         EventLogger.log(
