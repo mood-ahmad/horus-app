@@ -1053,4 +1053,5 @@
     <string name="share_horus_message">Uso Horus per riprendere il controllo del mio tempo sullo schermo. È gratis, provalo: https://github.com/mood-ahmad/horus-app#readme</string>
     <string name="engine_btn_live_updates">Aggiornamenti live</string>
     <string name="engine_btn_send_report">Invia rapporto</string>
+    <string name="app_group_short_form_video">TikTok and Likee</string>
 </resources>

@@ -226,4 +226,5 @@
     </plurals>
     <string name="engine_btn_live_updates">Canlı güncellemeler</string>
     <string name="engine_btn_send_report">Raporu gönder</string>
+    <string name="app_group_short_form_video">TikTok and Likee</string>
 </resources>

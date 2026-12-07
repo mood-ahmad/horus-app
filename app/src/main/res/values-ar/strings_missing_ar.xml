@@ -268,4 +268,5 @@
     </plurals>
     <string name="engine_btn_live_updates">التحديثات المباشرة</string>
     <string name="engine_btn_send_report">إرسال التقرير</string>
+    <string name="app_group_short_form_video">تيك توك ولايكي</string>
 </resources>

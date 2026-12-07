@@ -25,5 +25,11 @@ data class Settings(
     val nextWebsiteRecheckTime: Long = 0L,
     val serviceProtectionConfig: ServiceProtectionConfig = ServiceProtectionConfig(),
     val antiUninstallConfig2: AntiUninstallConfig = AntiUninstallConfig(),
-    val settingsChangeDelayConfig2: SettingsChangeDelayConfig = SettingsChangeDelayConfig()
+    val settingsChangeDelayConfig2: SettingsChangeDelayConfig = SettingsChangeDelayConfig(),
+    /**
+     * True once the TikTok and Likee group has been put in [blockedAppGroups], or found already
+     * there. It is what keeps the group from coming back after he deletes it: the migration adds it
+     * once, and after that the group is his to keep, change or remove.
+     */
+    val shortFormVideoGroupAdded: Boolean = false
 )

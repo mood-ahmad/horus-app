@@ -373,4 +373,5 @@
     <string name="accessibility_permission_app_blocker">Este recurso precisa da permissão «Exibir sobre outros apps» para funcionar. Ative-a primeiro e depois ative este. Se algo parar de funcionar, reinicie o app.\n\nAo ativar, o Horus pode fazer isto por você:\n1. Bloquear apps\n2. Bloquear conteúdo de vídeos curtos\n3. Bloquear sites e palavras-chave\n4. Modo Foco\n5. Ocultar partes da tela de um app que distraem você\n6. Ver quanto tempo você passa em cada app\n7. Contar quantos vídeos curtos você rola e mostrar a contagem em uma sobreposição flutuante\n8. Ver quais sites você visita e por quanto tempo\n\nO Horus precisa de acesso de acessibilidade para ver em qual app, site ou tela você está, para bloquear como você configurou e guardar suas estatísticas de uso. Sem isso, nada disso funciona.\n\nO Horus nunca compartilha nada sem a sua permissão.\n\n</string>
     <string name="engine_btn_live_updates">Atualizações ao vivo</string>
     <string name="engine_btn_send_report">Enviar relatório</string>
+    <string name="app_group_short_form_video">TikTok and Likee</string>
 </resources>

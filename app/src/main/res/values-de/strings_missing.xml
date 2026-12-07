@@ -220,4 +220,5 @@
     </plurals>
     <string name="engine_btn_live_updates">Live-Updates</string>
     <string name="engine_btn_send_report">Bericht senden</string>
+    <string name="app_group_short_form_video">TikTok and Likee</string>
 </resources>

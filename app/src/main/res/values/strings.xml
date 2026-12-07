@@ -1851,4 +1851,5 @@
     <string name="reel_live_update_unavailable">Live updates are unavailable: %1$s</string>
     <string name="reel_live_update_samsung_not_promoted">The counter is posted as a notification and it still counts, but Samsung keeps Live updates off for every app until you turn on Developer options &gt; Live notifications for all apps. After that the counter moves to the status bar.</string>
     <string name="reel_live_update_open_developer_settings">Open Developer options</string>
+    <string name="app_group_short_form_video">TikTok and Likee</string>
 </resources>

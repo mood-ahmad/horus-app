@@ -19,6 +19,7 @@ import neth.iecal.curbox.data.models.KeywordBlocker
 import neth.iecal.curbox.data.models.ManualFocusGroup
 import neth.iecal.curbox.data.models.PendingSettingsChange
 import neth.iecal.curbox.data.models.PomodoroState
+import neth.iecal.curbox.data.models.mergeShortFormVideoGroup
 import neth.iecal.curbox.data.models.Settings
 import neth.iecal.curbox.data.models.SettingsChangeDelayConfig
 import neth.iecal.curbox.data.models.SettingsChangeDelayPrefs
@@ -115,6 +116,30 @@ private class ScheduledUsageConfigMigration(
     }.getOrNull()
 }
 
+/**
+ * Puts the TikTok and Likee whole-app block in place, once.
+ *
+ * It is an ordinary group in `blockedAppGroups`, so it shows up in the app-blocker screen with the
+ * rest, and he can switch it off, rename it or change its hours there. The flag on [Settings] stops
+ * it from being added again after he deletes it.
+ */
+private class ShortFormVideoGroupMigration(
+    private val context: Context
+) : DataMigration<Settings> {
+    override suspend fun shouldMigrate(currentData: Settings): Boolean =
+        !currentData.shortFormVideoGroupAdded
+
+    override suspend fun migrate(currentData: Settings): Settings = currentData.copy(
+        blockedAppGroups = mergeShortFormVideoGroup(
+            currentData.blockedAppGroups,
+            context.getString(R.string.app_group_short_form_video)
+        ),
+        shortFormVideoGroupAdded = true
+    )
+
+    override suspend fun cleanUp() = Unit
+}
+
 class DataStoreManager(private val context: Context) {
     private val gson = Gson()
 
@@ -135,7 +160,10 @@ class DataStoreManager(private val context: Context) {
                         type = Settings::class.java,
                         defaultValue = Settings()
                     ),
-                    migrations = listOf(ScheduledUsageConfigMigration(gson)),
+                    migrations = listOf(
+                        ScheduledUsageConfigMigration(gson),
+                        ShortFormVideoGroupMigration(context.applicationContext)
+                    ),
                     produceFile = { File(context.applicationContext.filesDir, "datastore/settings.json") }
                 ).also { INSTANCE = it }
             }

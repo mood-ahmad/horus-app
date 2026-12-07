@@ -232,4 +232,5 @@
     </plurals>
     <string name="engine_btn_live_updates">Cập nhật trực tiếp</string>
     <string name="engine_btn_send_report">Gửi báo cáo</string>
+    <string name="app_group_short_form_video">TikTok and Likee</string>
 </resources>

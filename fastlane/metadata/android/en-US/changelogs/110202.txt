@@ -1,0 +1,5 @@
+Reel blocking now runs on the schedule's own hours: reels are free outside them, and blocked inside them once a limit is used up, or straight away when no limit is set. A config saved by an older build is converted once, so nothing he set is lost.
+
+The counter tells two reels apart by the page's position first and its text second, so two reels from the same account with no caption now count as two. When it cannot tell them apart it says so in the diagnostics report instead of quietly not counting.
+
+TikTok and Likee get a whole-app block: an ordinary group in the app blocker, blocked on open, all day, visible and switchable like any other group.
