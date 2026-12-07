@@ -994,6 +994,7 @@
     <string name="scheduled_notifications_allow_access">السماح بالوصول</string>
     <string name="scheduled_notifications_ping_title">إشعاراتك وصلت</string>
     <plurals name="scheduled_notifications_ping_body">
+        <item quantity="zero">لم ينتظر أي إشعار هذا الوقت.</item>
         <item quantity="one">انتظر إشعار واحد هذا الوقت.</item>
         <item quantity="two">انتظر إشعاران هذا الوقت.</item>
         <item quantity="few">انتظرت %d إشعارات هذا الوقت.</item>
