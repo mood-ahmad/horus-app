@@ -40,6 +40,8 @@ object SettingsChangeDelayUtils {
                 GatedSettingsField.KEYWORD_BLOCKER -> R.string.change_delay_field_keyword_blocker
                 GatedSettingsField.REEL_COUNTER -> R.string.change_delay_field_reel_counter
                 GatedSettingsField.GRAYSCALE_GROUPS -> R.string.change_delay_field_grayscale
+                // Same words as the card that owns the list, so there is one name for it.
+                GatedSettingsField.GHOST_APPS -> R.string.ghost_apps_tip_title
                 GatedSettingsField.MINDFUL_MESSAGES -> R.string.change_delay_field_mindful_messages
                 GatedSettingsField.UI_HIDER -> R.string.change_delay_field_ui_hider
                 GatedSettingsField.APP_USAGE_TRACKING -> R.string.app_usage_tracking

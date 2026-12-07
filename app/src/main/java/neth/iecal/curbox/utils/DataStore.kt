@@ -757,6 +757,12 @@ class DataStoreManager(private val context: Context) {
                 GatedSettingsField.UI_HIDER -> settings.copy(
                     uiHiderConfig = gson.fromJson(valueJson, neth.iecal.curbox.data.models.UiHiderConfig::class.java)
                 )
+                GatedSettingsField.GHOST_APPS -> settings.copy(
+                    ghostAppsConfig = gson.fromJson(
+                        valueJson,
+                        GhostAppsConfig::class.java
+                    )
+                )
                 GatedSettingsField.APP_USAGE_TRACKING -> settings.copy(
                     isAppUsageTrackingEnabled = gson.fromJson(valueJson, Boolean::class.java)
                 )
@@ -784,6 +790,7 @@ class DataStoreManager(private val context: Context) {
                 GatedSettingsField.KEYWORD_BLOCKER -> settings.keywordBlockerConfig
                 GatedSettingsField.REEL_COUNTER -> settings.isReelCounterOn
                 GatedSettingsField.GRAYSCALE_GROUPS -> settings.grayscaleGroups
+                GatedSettingsField.GHOST_APPS -> settings.ghostAppsConfig
                 GatedSettingsField.MINDFUL_MESSAGES -> settings.mindfulMessageConfig
                 GatedSettingsField.UI_HIDER -> settings.uiHiderConfig
                 GatedSettingsField.APP_USAGE_TRACKING -> settings.isAppUsageTrackingEnabled
