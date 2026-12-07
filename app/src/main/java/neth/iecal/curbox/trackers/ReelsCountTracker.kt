@@ -393,7 +393,10 @@ class ReelsCountTracker {
             return
         }
         trace("new reel at $index after ${previous?.index}: $author")
-        onReelCounted(pkg, "pos:$index")
+        // The index alone is not enough to name a reel: a pager can report one row for every page,
+        // and then a new reel would reuse the key of the last one and be refused as already seen.
+        // The reel's own text is part of the key, so a new page at a repeated index still counts.
+        onReelCounted(pkg, "pos:$index:$author")
     }
 
     /** A quick swipe can pass a reel before it settles, but the pager still showed it. */
@@ -415,12 +418,15 @@ class ReelsCountTracker {
     private fun isDifferentReel(first: PagedReel, second: PagedReel): Boolean {
         // Positions restart in every pager, so they only compare within one session.
         if (first.sessionStartedAt == second.sessionStartedAt &&
-            first.index != UNKNOWN_INDEX && second.index != UNKNOWN_INDEX
+            first.index != UNKNOWN_INDEX && second.index != UNKNOWN_INDEX &&
+            first.index != second.index
         ) {
-            return first.index != second.index
+            return true
         }
-        // Without a position the reel's own text decides. Comparing the author alone counted two
-        // different reels by the same account as one, which is a missed increment.
+        // Equal indices do not mean the same reel: some pagers report the same row on every page,
+        // which made the counter stand still while the reel screen was open. The text decides here.
+        // Without a position the reel's own text decides too.
+        // Comparing the author alone counted two different reels by the same account as one.
         if (first.text == second.text) return false
         if (first.text.isEmpty() || second.text.isEmpty()) return true
         return isSubstantialTextChange(first.text, second.text)
