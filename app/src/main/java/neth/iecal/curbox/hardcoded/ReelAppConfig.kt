@@ -101,18 +101,18 @@ class ReelAppConfig {
             page = findFullPage(viewer)
             if page == null { return "" }
 
-            # The first line must stay the author because the counter dedupes by it.
-            channel = page.find(descContains="Go to channel")
-            author = "?"
-            if channel != null and channel.desc != null { author = channel.desc }
-
-            # Scroll events carry no item index, but YouTube stores the reel row on each page.
+            # The first line has to identify the reel, because the counter dedupes by it. It used to
+            # be the channel name read from the English description "Go to channel", so on any other
+            # language it was "?" on every page and every reel looked like the same one. The row the
+            # app stores on each page does the job in every language, and it is what the position
+            # marker already carries.
             row = page.rowIndex
             content = page.find(id="$packageName:id/reel_player_page_content")
             if content == null { content = page }
             text = content.subtreeText(32, 20000)
-            if row == null { return author + "\n" + text }
-            return "$REEL_POSITION_MARKER" + str(row) + "\n" + author + "\n" + text
+            if row == null { return "?" + "\n" + text }
+            key = str(row)
+            return "$REEL_POSITION_MARKER" + key + "\n" + key + "\n" + text
         """.trimIndent()
 
         /**
