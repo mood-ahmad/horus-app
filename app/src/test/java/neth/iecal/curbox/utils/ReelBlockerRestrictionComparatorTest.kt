@@ -17,7 +17,9 @@ import org.junit.Test
 class ReelBlockerRestrictionComparatorTest {
 
     private val instagram = "com.instagram.android"
-    private val tiktok = "com.zhiliaoapp.musically"
+    // YouTube stands in for "a second supported app" now that TikTok and Likee are no longer reel
+    // apps: they are blocked as whole apps instead, so they must not appear in this set at all.
+    private val tiktok = "com.google.android.youtube"
 
     @Test
     fun oldStoredConfigHasNoBlockedList() {
