@@ -125,6 +125,21 @@ jobs:
           test -s "$TARGET/cloudflared"
           echo "PASS: runtime staged"
 
+      # Every shipped reel detector is a script, and a typo in one silently disables detection for
+      # that app: the script fails to compile, the detector returns nothing, and nothing on the
+      # phone says why. This parses every detector before the APK is built.
+      - name: Check every shipped detector parses
+        env:
+          BUILD_NUMBER: ${{ github.event.inputs.build_number }}
+          HORUS_RELAY_KEY: ${{ secrets.HORUS_RELAY_KEY }}
+          HORUS_RELAY_URL: ${{ secrets.HORUS_RELAY_URL }}
+        run: |
+          set -euo pipefail
+          if [ -n "${BUILD_NUMBER:-}" ]; then
+            export GITHUB_RUN_NUMBER="$BUILD_NUMBER"
+          fi
+          ./gradlew testOssReleaseUnitTest --tests "neth.iecal.curbox.blockers.uihider.script.ScriptLanguageTest"
+
       - name: Build Oss Release APK
         env:
           BUILD_NUMBER: ${{ github.event.inputs.build_number }}
