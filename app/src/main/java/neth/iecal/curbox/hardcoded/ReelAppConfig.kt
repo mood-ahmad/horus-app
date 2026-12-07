@@ -161,10 +161,24 @@ class ReelAppConfig {
 
             ${idCheckLines(positiveIds, negativeIds, positiveNeedsFullScreen, negativeFirst)}
 
-            feed = find(class="androidx.viewpager2.widget.ViewPager2")
-            if feed == null { feed = find(class="androidx.recyclerview.widget.RecyclerView") }
-            if not isOnScreen(feed) { return null }
-            if feed.w < screen.width * 0.95 or feed.h < screen.height * 0.85 { return null }
+            # These apps keep their timeline attached behind the video viewer, so the first pager
+            # in the tree is the feed and the old first-match rule never found the viewer. Scan
+            # every container and keep the last one that fills the screen, the innermost and
+            # frontmost one.
+            feed = null
+            for node in findAll(class="androidx.viewpager2.widget.ViewPager2") {
+                if isOnScreen(node) and node.w >= screen.width * 0.95 and node.h >= screen.height * 0.85 {
+                    feed = node
+                }
+            }
+            if feed == null {
+                for node in findAll(class="androidx.recyclerview.widget.RecyclerView") {
+                    if isOnScreen(node) and node.w >= screen.width * 0.95 and node.h >= screen.height * 0.85 {
+                        feed = node
+                    }
+                }
+            }
+            if feed == null { return null }
 
             first = feed.child(0)
             if first == null or first.h < screen.height * 0.8 { return null }
