@@ -130,7 +130,11 @@ class ReelsOverlayManager(
                 // status bar: nothing may land under the clock or the notch.
                 y = (screenHeight * config.positionY).toInt().coerceAtLeast(topInset())
             }
-            layoutInDisplayCutoutMode = LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            // The field is API 28 and the app runs on 26. Writing it unguarded threw
+            // NoSuchFieldError before addView on 8.0 and 8.1, so the counter never appeared there.
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                layoutInDisplayCutoutMode = LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
         }
 
         windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
