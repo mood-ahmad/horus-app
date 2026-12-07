@@ -283,21 +283,10 @@ class ReelAppConfig {
                 return false
             }
 
-            # The app's own label, which only exists while Facebook itself runs in English. The tab
-            # bar carries the same label on every screen, so this needs a playing video surface too;
-            # otherwise the home feed would read as a reel and count on its own text changes.
-            reel = find(desc="Reels tab details")
-            if isOnScreen(reel) {
-                playing = false
-                for node in findAll(class="android.view.SurfaceView") {
-                    if isOnScreen(node) { playing = true }
-                }
-                if playing {
-                    comparator = reel.parent()
-                    if comparator == null { return "" }
-                    return comparator.subtreeText(16, 4000)
-                }
-            }
+            # No label is read here. The old branch matched the English description "Reels tab
+            # details", so it could only ever fire while Facebook ran in English, and it returned a
+            # different text root than the path below. Detection is now the same shape for every
+            # language: the container, the page inside it, a playing video, and the action rail.
 
             ${inlineCheck}${idCheck}
             # The feed stays attached behind the reel viewer in both variants, so the first
@@ -426,7 +415,22 @@ class ReelAppConfig {
             ),
 
             "com.facebook.katana" to ReelAppData(
-                scriptSource = facebookScript("com.facebook.katana"),
+                scriptSource = facebookScript(
+                    "com.facebook.katana",
+                    reelIds = listOf(
+                        "video_view",
+                        "reels_screen",
+                        "reels_player",
+                        "video_player_reels",
+                        "watch_screen"
+                    ),
+                    inlineControlIds = listOf(
+                        "video_player_controls",
+                        "inline_progress_bar_layout",
+                        "video_play_icon",
+                        "inline_progress_bar"
+                    )
+                ),
                 eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
                     AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
             ),
