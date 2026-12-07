@@ -1896,4 +1896,23 @@
     <string name="urge_surf_stats_average">On average your craving went from %1$s to %2$s.</string>
     <string name="urge_surf_stats_empty">Nothing here yet. Your results will show up here after you ride out a craving.</string>
     <string name="urge_surf_stats_title">Your cravings</string>
+    <string name="urge_surf_card_desc">Ride out a strong craving</string>
+    <string name="urge_surf_struggling">I\'m struggling</string>
+    <string name="urge_surf_repeated_blocks">You unlocked blocked apps a few times in a row. That can mean a strong craving. Want help riding it out?</string>
+    <plurals name="urge_surf_stats_sessions">
+        <item quantity="one">You rode out %d craving.</item>
+        <item quantity="other">You rode out %d cravings.</item>
+    </plurals>
+    <plurals name="urge_surf_stats_went_down">
+        <item quantity="one">It went down %1$d time out of %2$d.</item>
+        <item quantity="other">It went down %1$d times out of %2$d.</item>
+    </plurals>
+    <plurals name="urge_surf_result_down">
+        <item quantity="one">Your craving went down by %d point. Cravings fade when you wait them out.</item>
+        <item quantity="other">Your craving went down by %d points. Cravings fade when you wait them out.</item>
+    </plurals>
+    <plurals name="urge_surf_result_usual_drop">
+        <item quantity="one">Your cravings usually drop by %d point in 3 minutes.</item>
+        <item quantity="other">Your cravings usually drop by %d points in 3 minutes.</item>
+    </plurals>
 </resources>
