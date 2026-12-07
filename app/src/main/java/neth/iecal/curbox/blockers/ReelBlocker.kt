@@ -55,6 +55,24 @@ class ReelBlocker : BaseBlocker() {
             return snap.third.trim() + " (" + snap.first + " process, " + snap.second + "s ago)"
         }
 
+        /**
+         * Why the blocker is or is not acting, as the report can see it. "active=false" alone cannot be
+         * read: the master switch, a temporary disable and hours the clock is outside all look the
+         * same, and they are fixed in three different places.
+         */
+        @Volatile
+        var lastGateSummary: String = "not resolved yet"
+            private set
+
+        fun gateFor(context: Context): String {
+            val snap = neth.iecal.curbox.utils.DiagFile.latest(context, "gate")
+                ?: return lastGateSummary
+            return snap.third.trim() + " (" + snap.first + " process, " + snap.second + "s ago)"
+        }
+
+        /** How often the gate is re-written while events keep coming. */
+        private const val GATE_REFRESH_MS = 60_000L
+
         private const val TARGET_EVENTS_MASK = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED or
                 AccessibilityEvent.TYPE_VIEW_SCROLLED or
                 AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED or
@@ -80,6 +98,7 @@ class ReelBlocker : BaseBlocker() {
     
     private val cooldownViewIdsList = mutableMapOf<String, Long>()
     private var lastEventTimeStamp = 0L
+    private var lastGateAt = 0L
 
     private lateinit var notificationManager: TimerNotification
 
@@ -105,6 +124,10 @@ class ReelBlocker : BaseBlocker() {
                 service.startActivity(dialogIntent)
             }
         }
+        // The report has to say why nothing happened, so the gate is written before any of the early
+        // returns below, and again whenever the clock crosses into or out of the active hours.
+        publishGate(force = false)
+
         if (event == null || (event.eventType and TARGET_EVENTS_MASK) == 0) return
 
         if (!reelBlockerConfig.isActive ) {
@@ -204,6 +227,7 @@ class ReelBlocker : BaseBlocker() {
                 val config = stored.config
                 timeBAsedConfig = config?.schedule
                 countBasedConfig = config?.reelCount
+                publishGate(force = true)
             }
         }
 
@@ -298,6 +322,40 @@ class ReelBlocker : BaseBlocker() {
             return false
         }
         return true
+    }
+
+    /**
+     * Writes the reason the blocker is or is not acting, so the report can print it.
+     *
+     * Recomputed on every settings change and, at most once a minute, while events come in: "outside
+     * its active hours" depends on the clock, not only on what he saved, so a value written once at
+     * setup would go stale and mislead exactly when it matters.
+     */
+    private fun publishGate(force: Boolean) {
+        if (!::service.isInitialized) return
+        val now = System.currentTimeMillis()
+        if (!force && now - lastGateAt < GATE_REFRESH_MS) return
+        lastGateAt = now
+        val stored = reelBlockerConfig
+        val schedule = timeBAsedConfig
+        val window = schedule?.let {
+            AppTimeConfig(it.isEveryday, it.everydayIntervals, it.dailyIntervals).activeWindow(now)
+        }
+        val text = describeReelGate(
+            isActive = stored.isActive,
+            temporarilyDisabledUntilMs = stored.temporarilyDisabledUntilMs,
+            nowMs = now,
+            scheduleLabel = describeSchedule(schedule),
+            windowStartMs = window?.startMs,
+            windowEndMs = window?.endMs,
+            countLimit = getDailyReelCountLimit(),
+            usageLimitMinutes = getDailyReelUsageLimit()
+        )
+        lastGateSummary = text
+        try {
+            neth.iecal.curbox.utils.DiagFile.write(service, "gate", text + "\n")
+        } catch (_: Throwable) {
+        }
     }
 
     /** Reels allowed today. Zero means no count limit is set. */

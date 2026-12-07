@@ -1,0 +1,3 @@
+The device report now says why the reel blocker is or is not acting: the master switch being off, a temporary disable, or a clock outside the stored hours, with the hours it compared. "active=false" on its own could not be read.
+
+Facebook keeps the last few view trees now, taken every fifteen seconds while it is open, instead of one taken at the first failure, which was always the feed.

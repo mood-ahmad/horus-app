@@ -14,11 +14,44 @@ class ReelTreeSnapshotFormatTest {
     @Test
     fun aCapturedTreeIsInThePublishedRecord() {
         val record = ReelTreeSnapshot.formatTrees(
-            listOf(Triple("com.facebook.katana", 1_700_000_000_000L, "  ViewGroup\n    RecyclerView"))
+            listOf(
+                ReelTreeSnapshot.Entry(
+                    "com.facebook.katana",
+                    1_700_000_000_000L,
+                    "detector returned null",
+                    "  ViewGroup\n    RecyclerView"
+                )
+            )
         )
 
         assertTrue(record, record.contains("com.facebook.katana at "))
         assertTrue(record, record.contains("RecyclerView"))
+        assertTrue(record, record.contains("detector returned null"))
+    }
+
+    @Test
+    fun everyKeptTreeForAnAppReachesTheRecord() {
+        // Facebook keeps the last few because its first failure on a visit is always the feed. If the
+        // record only carried the newest, the reel he played would be missing from the report again.
+        val record = ReelTreeSnapshot.formatTrees(
+            listOf(
+                ReelTreeSnapshot.Entry(
+                    "com.facebook.katana",
+                    1_700_000_000_000L,
+                    "detector returned null",
+                    "  RecyclerView id=android:id/list"
+                ),
+                ReelTreeSnapshot.Entry(
+                    "com.facebook.katana",
+                    1_700_000_030_000L,
+                    "detector returned null",
+                    "  FrameLayout id=com.facebook.katana:id/reels_viewer"
+                )
+            )
+        )
+
+        assertTrue(record, record.contains("android:id/list"))
+        assertTrue(record, record.contains("reels_viewer"))
     }
 
     @Test

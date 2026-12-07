@@ -183,7 +183,12 @@ class ReelScriptRunner {
                     error = if (raw == null) null else "returned " + raw.javaClass.simpleName,
                     overOld = overOldLimits(budget, elapsedMs(startedNs))
                 )
-                ReelTreeSnapshot.maybeCapture(service, packageName, root)
+                ReelTreeSnapshot.maybeCapture(
+                    service,
+                    packageName,
+                    root,
+                    reason = "detector returned null"
+                )
                 null
             } else {
                 val detection = reelDetectionFromScriptResult(
@@ -204,7 +209,12 @@ class ReelScriptRunner {
                     overOld = overOldLimits(budget, elapsedMs(startedNs))
                 )
                 if (reason != "text") {
-                    ReelTreeSnapshot.maybeCapture(service, packageName, root)
+                    ReelTreeSnapshot.maybeCapture(
+                        service,
+                        packageName,
+                        root,
+                        reason = "detector returned a blank comparator"
+                    )
                 }
                 detection
             }
@@ -224,7 +234,12 @@ class ReelScriptRunner {
                 error = message,
                 overOld = overOldLimits(budget, elapsedMs(startedNs))
             )
-            ReelTreeSnapshot.maybeCapture(service, packageName, root)
+            ReelTreeSnapshot.maybeCapture(
+                service,
+                packageName,
+                root,
+                reason = "detector error: " + message
+            )
             null
         } finally {
             runtime.finish()

@@ -829,6 +829,9 @@ class EngineDiagnosticsFragment : Fragment() {
             append("reel blocker selection: ")
             append(neth.iecal.curbox.blockers.ReelBlocker.selectionFor(context))
             append("\n")
+            append("reel blocker gate: ")
+            append(neth.iecal.curbox.blockers.ReelBlocker.gateFor(context))
+            append("\n")
             append("package: ")
             append(context.packageName)
             append("\n")
@@ -836,7 +839,17 @@ class EngineDiagnosticsFragment : Fragment() {
             append(neth.iecal.curbox.trackers.ReelLiveUpdate.promotionReport(context))
             append("\n")
             append("=== REEL DETECTORS ===\n")
-            append("supported apps: ")
+            // The counter watches more apps than the blocker can act on, and the difference is what
+            // his report has to show: an app in the watched list that never answers is a detector
+            // problem, an app missing from it is one this build cannot read at all.
+            append("watched apps (counter): ")
+            append(
+                neth.iecal.curbox.hardcoded.ReelAppConfig.watchedData.keys
+                    .sorted()
+                    .joinToString(", ")
+            )
+            append("\n")
+            append("blockable apps (blocker): ")
             append(
                 neth.iecal.curbox.hardcoded.ReelAppConfig.reelData.keys
                     .sorted()

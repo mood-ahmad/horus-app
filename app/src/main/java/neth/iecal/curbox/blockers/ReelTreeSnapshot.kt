@@ -11,13 +11,17 @@ import java.util.Locale
  * The view tree of the screen a detector could not read, kept per app so a report can carry the real
  * ids and classes instead of a guess about them.
  *
- * A walk is not free, so it is bounded three ways: one capture per app per interval, a node cap and
- * a line cap. The output says when it was cut, so a short tree is never mistaken for a small screen.
+ * A walk is not free, so it is bounded: an interval per app, a node cap and a line cap. The output says
+ * when it was cut, so a short tree is never mistaken for a small screen.
  *
  * The capture happens in the accessibility service's process and the report is built in the app's
- * process, so each capture is also written to a file both processes read. Keeping it in memory only
- * is why a report could say "none captured" while a detector had failed dozens of times in the other
- * process.
+ * process, so each capture is also written to a file both processes read.
+ *
+ * Facebook needs a different cadence from every other app. Its first failure on every visit is the
+ * feed, which holds no reel to find, so one capture taken at the first failure is always the wrong
+ * screen. It takes a fresh tree every fifteen seconds instead, keeps the last few, and stamps each
+ * with the detector's own reason, so a report taken after he played a reel carries the reel's tree as
+ * well as the feed's.
  */
 object ReelTreeSnapshot {
 
@@ -27,29 +31,50 @@ object ReelTreeSnapshot {
     private const val INTERVAL_MS = 5 * 60_000L
     private const val MAX_APPS = 4
 
-    private class Snapshot(val at: Long, val body: String)
+    /** Facebook: a fresh tree at most this often, and the last few kept rather than the newest one. */
+    private const val EAGER_INTERVAL_MS = 15_000L
+    private const val EAGER_KEEP = 6
+    private val eagerPackages = setOf("com.facebook.katana", "com.facebook.lite")
 
-    private val snapshots = LinkedHashMap<String, Snapshot>()
+    /** One captured tree, with the moment and the reason it was taken. */
+    data class Entry(val packageName: String, val at: Long, val reason: String, val body: String)
+
+    private val snapshots = LinkedHashMap<String, ArrayDeque<Entry>>()
     private val lastAt = HashMap<String, Long>()
 
-    /** Takes a tree for this app if one has not been taken in the last five minutes. */
-    @Synchronized
-    fun maybeCapture(context: Context, packageName: String, root: AccessibilityNodeInfo) {
+    /**
+     * Takes a tree for this app if its interval has passed: once every five minutes for an app that
+     * keeps one, every fifteen seconds for Facebook, which keeps the last six.
+     */
+    fun maybeCapture(
+        context: Context,
+        packageName: String,
+        root: AccessibilityNodeInfo,
+        reason: String
+    ) {
+        val eager = packageName in eagerPackages
+        val interval = if (eager) EAGER_INTERVAL_MS else INTERVAL_MS
+        val keep = if (eager) EAGER_KEEP else 1
         val now = System.currentTimeMillis()
-        val previous = lastAt[packageName] ?: 0L
-        if (now - previous < INTERVAL_MS) return
-        lastAt[packageName] = now
+        synchronized(this) {
+            val previous = lastAt[packageName] ?: 0L
+            if (now - previous < interval) return
+            lastAt[packageName] = now
+        }
         val body = try {
             walk(root)
         } catch (_: Throwable) {
             "(the tree could not be read)"
         }
-        snapshots[packageName] = Snapshot(now, body)
-        while (snapshots.size > MAX_APPS) {
-            val oldest = snapshots.keys.first()
-            snapshots.remove(oldest)
+        synchronized(this) {
+            val kept = snapshots.getOrPut(packageName) { ArrayDeque() }
+            kept.addLast(Entry(packageName, now, reason, body))
+            while (kept.size > keep) kept.removeFirst()
+            while (snapshots.size > MAX_APPS) {
+                snapshots.remove(snapshots.keys.first())
+            }
+            DiagFile.write(context, "trees", text())
         }
-        DiagFile.write(context, "trees", text())
     }
 
     @Synchronized
@@ -58,11 +83,9 @@ object ReelTreeSnapshot {
         lastAt.clear()
     }
 
-    /** The record as one piece of text: every captured tree, with the time it was taken. */
+    /** The record as one piece of text: every kept tree, with the time and reason it was taken. */
     @Synchronized
-    fun text(): String = formatTrees(
-        snapshots.map { (pkg, snap) -> Triple(pkg, snap.at, snap.body) }
-    )
+    fun text(): String = formatTrees(snapshots.values.flatten())
 
     /**
      * What the report shows: the snapshot written by either process, with its writer and age, so a
@@ -84,18 +107,20 @@ object ReelTreeSnapshot {
     }
 
     /** Pure, so the shape of the published record can be tested off the device. */
-    fun formatTrees(entries: List<Triple<String, Long, String>>): String {
+    fun formatTrees(entries: List<Entry>): String {
         if (entries.isEmpty()) {
             return "none captured: a tree is taken the first time a detector finds nothing for an app\n"
         }
         val clock = SimpleDateFormat("HH:mm:ss", Locale.US)
         return buildString {
-            for ((pkg, at, body) in entries) {
-                append(pkg)
+            for (entry in entries) {
+                append(entry.packageName)
                 append(" at ")
-                append(clock.format(Date(at)))
-                append(":\n")
-                append(body)
+                append(clock.format(Date(entry.at)))
+                append(" (")
+                append(entry.reason)
+                append("):\n")
+                append(entry.body)
                 append('\n')
             }
         }
