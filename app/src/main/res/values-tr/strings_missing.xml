@@ -106,8 +106,6 @@
     <string name="engine_btn_signaling_log">Signaling günlüğü</string>
     <string name="engine_btn_launch_log">Başlatma günlüğü</string>
     <string name="engine_btn_email_log">E-posta günlüğü</string>
-    <string name="engine_btn_live_updates">Canlı güncellemeler</string>
-    <string name="engine_btn_send_report">Raporu gönder</string>
     <string name="engine_output_label">Çıktı</string>
     <string name="engine_btn_copy">Kopyala</string>
     <string name="engine_btn_clear">Temizle</string>
@@ -226,4 +224,6 @@
         <item quantity="one">%1$d saniye sonra tekrar dene</item>
         <item quantity="other">%1$d saniye sonra tekrar dene</item>
     </plurals>
+    <string name="engine_btn_live_updates">Canlı güncellemeler</string>
+    <string name="engine_btn_send_report">Raporu gönder</string>
 </resources>

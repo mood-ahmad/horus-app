@@ -106,8 +106,6 @@
     <string name="engine_btn_signaling_log">Registro di Signaling</string>
     <string name="engine_btn_launch_log">Registro di avvio</string>
     <string name="engine_btn_email_log">Registro email</string>
-    <string name="engine_btn_live_updates">Aggiornamenti live</string>
-    <string name="engine_btn_send_report">Invia rapporto</string>
     <string name="engine_output_label">Output</string>
     <string name="engine_btn_copy">Copia</string>
     <string name="engine_btn_clear">Cancella</string>
@@ -1053,4 +1051,6 @@
     </plurals>
     <string name="accessibility_permission_app_blocker">Questa funzione richiede l\'autorizzazione «Mostra sopra le altre app» per funzionare. Attivala prima, poi attiva questa. Se qualcosa smette di funzionare, riavvia l\'app.\n\nAttivandola, Horus può fare queste cose per te:\n1. Bloccare le app\n2. Bloccare i contenuti video brevi\n3. Bloccare siti web e parole chiave\n4. Modalità Focus\n5. Nascondere le parti della schermata di un\'app che ti distraggono\n6. Vedere quanto tempo passi in ogni app\n7. Contare quanti contenuti brevi scorri e mostrare il conteggio in una sovrapposizione mobile\n8. Vedere quali siti web visiti e per quanto tempo\n\nHorus ha bisogno dell\'accesso all\'accessibilità per vedere in quale app, sito web o schermata ti trovi, così da bloccarlo come hai impostato e tenere le statistiche di utilizzo. Senza questo, niente di tutto ciò può funzionare.\n\nHorus non condivide mai nulla senza il tuo permesso.\n\n</string>
     <string name="share_horus_message">Uso Horus per riprendere il controllo del mio tempo sullo schermo. È gratis, provalo: https://github.com/mood-ahmad/horus-app#readme</string>
+    <string name="engine_btn_live_updates">Aggiornamenti live</string>
+    <string name="engine_btn_send_report">Invia rapporto</string>
 </resources>

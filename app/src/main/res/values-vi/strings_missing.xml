@@ -106,8 +106,6 @@
     <string name="engine_btn_signaling_log">Nhật ký Signaling</string>
     <string name="engine_btn_launch_log">Nhật ký khởi chạy</string>
     <string name="engine_btn_email_log">Nhật ký email</string>
-    <string name="engine_btn_live_updates">Cập nhật trực tiếp</string>
-    <string name="engine_btn_send_report">Gửi báo cáo</string>
     <string name="engine_output_label">Kết quả</string>
     <string name="engine_btn_copy">Sao chép</string>
     <string name="engine_btn_clear">Xóa</string>
@@ -232,4 +230,6 @@
     <plurals name="warning_math_retry_in">
         <item quantity="other">Thử lại sau %1$d giây</item>
     </plurals>
+    <string name="engine_btn_live_updates">Cập nhật trực tiếp</string>
+    <string name="engine_btn_send_report">Gửi báo cáo</string>
 </resources>

@@ -106,8 +106,6 @@
     <string name="engine_btn_signaling_log">Registro de Signaling</string>
     <string name="engine_btn_launch_log">Registro de inicio</string>
     <string name="engine_btn_email_log">Registro de correo</string>
-    <string name="engine_btn_live_updates">Actualizaciones en vivo</string>
-    <string name="engine_btn_send_report">Enviar informe</string>
     <string name="engine_output_label">Salida</string>
     <string name="engine_btn_copy">Copiar</string>
     <string name="engine_btn_clear">Borrar</string>
@@ -373,4 +371,6 @@
         <item quantity="other">Tiempo de enfoque requerido: %1$d minutos</item>
     </plurals>
     <string name="accessibility_permission_app_blocker">Esta función necesita el permiso «Mostrar sobre otras apps» para funcionar. Actívalo primero y luego activa esta. Si algo deja de funcionar, reinicia la app.\n\nAl activarlo, Horus puede hacer esto por ti:\n1. Bloquear apps\n2. Bloquear contenido de formato corto\n3. Bloquear sitios web y palabras clave\n4. Modo Enfoque\n5. Ocultar partes de la pantalla de una app que te distraen\n6. Ver cuánto tiempo pasas en cada app\n7. Contar cuánto contenido de formato corto desplazas y mostrar el recuento en una superposición flotante\n8. Ver qué sitios web visitas y durante cuánto tiempo\n\nHorus necesita acceso de accesibilidad para ver en qué app, sitio web o pantalla estás, y así bloquearlo como lo configuraste y guardar tus estadísticas de uso. Sin esto, nada de eso puede funcionar.\n\nHorus nunca comparte nada sin tu permiso.\n\n</string>
+    <string name="engine_btn_live_updates">Actualizaciones en vivo</string>
+    <string name="engine_btn_send_report">Enviar informe</string>
 </resources>
