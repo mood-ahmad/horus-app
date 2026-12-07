@@ -242,11 +242,15 @@ class ReelAppConfig {
          * language we have not seen, this path goes quiet rather than counting a feed video as a
          * reel, which is the failure direction to want.
          *
-         * The second path is Lite, where there is no such label: the video is a "video_view"
-         * filling its parent, and reel versus feed is the clickability of the group above it. That
-         * rule is taken from Scrolless (GPL-3), which ships it with unit tests from real Lite
-         * dumps. We have no Lite dump of our own, so it is written to the rule and NOT verified
-         * against a capture.
+         * The second path is Lite, where there is no such label. It used to be a single generic
+         * rule from Scrolless (GPL-3): a "video_view" filling its parent inside a group that is not
+         * clickable. Their own documentation says that id also covers the home feed, so the rule
+         * could not tell a reel from a feed video and counted feed videos as reels. It now runs on
+         * published id lists: positive on the dedicated viewers (reels_screen, reels_player,
+         * video_player_reels, watch_screen) and negative on the feed's own signals (feed_list,
+         * composer, home_tab, stories, stories_tray, story), with the generic rule kept only as a
+         * last resort behind those. We have no Lite capture of our own, so it is written to the
+         * published rule and NOT verified against a screen.
          *
          * The third path is what this detector was before: the FbShorts composer marker plus the
          * action rail. It stays as the fallback for the builds where the label is missing or the
@@ -330,21 +334,77 @@ class ReelAppConfig {
                 }
             }
 
-            # 2. Facebook Lite: a video_view filling its parent, inside a group that is not
-            # clickable. A feed video's group is clickable, a reel's is not. Taken from Scrolless,
-            # GPL-3, and not yet verified against a Lite capture of our own.
+            # 2. Facebook Lite. This used to be one generic rule taken from Scrolless: a
+            # "video_view" filling its parent inside a group that is not clickable. That rule cannot
+            # tell a reel from a feed video, and Scrolless's own documentation says their id covers
+            # the home feed as well as Reels, so Lite users were having feed videos counted as reels.
+            #
+            # The published id lists replace it. The ids come from shell-ninja/Blocker-App,
+            # AccessibilityService.kt at 859a09a (v1.0.7.2): the dedicated Lite viewers are
+            # reels_screen, reels_player, video_player_reels and watch_screen, and the feed's own
+            # signals are feed_list, composer, home_tab, stories, stories_tray and story. A feed
+            # signal on screen means this is not the reel viewer, whatever else matches.
+            #
+            # What is evidence-backed: the two id lists and the reels-versus-feed split. What is
+            # inference: that a feed signal and a reels id are never on screen at the same moment,
+            # and the structural wrapping of video_view kept below as a last resort. What still
+            # needs his phone: whether any of these ids exist in the Lite build he has. There is no
+            # Lite capture of ours, so nothing here is verified against a screen.
             if app == "com.facebook.lite" {
+                feed = false
+                reelNode = null
+                reelArea = 0
+                videoNode = null
                 for node in findAll() {
                     if not isOnScreen(node) { continue }
                     id = node.id
                     if id == null { continue }
-                    if indexOf(lower(id), "video_view") < 0 { continue }
-                    group = node.parent
-                    if group == null { continue }
-                    if node.w < group.w * 0.9 { continue }
-                    if node.h < group.h * 0.9 { continue }
-                    if group.clickable { continue }
-                    return "lite\n" + root().subtreeText(32, 4000)
+                    name = lower(id)
+                    if indexOf(name, "feed_list") >= 0 { feed = true }
+                    if indexOf(name, "composer") >= 0 { feed = true }
+                    if indexOf(name, "home_tab") >= 0 { feed = true }
+                    if indexOf(name, "stories") >= 0 { feed = true }
+                    if indexOf(name, "story") >= 0 { feed = true }
+                    positive = false
+                    if indexOf(name, "reels_screen") >= 0 { positive = true }
+                    if indexOf(name, "reels_player") >= 0 { positive = true }
+                    if indexOf(name, "video_player_reels") >= 0 { positive = true }
+                    if indexOf(name, "watch_screen") >= 0 { positive = true }
+                    if positive {
+                        # The viewer has to be the page, not a thumbnail of one.
+                        if node.w >= screen.width * 0.6 {
+                            if node.h >= screen.height * 0.6 {
+                                area = node.w * node.h
+                                if area > reelArea {
+                                    reelArea = area
+                                    reelNode = node
+                                }
+                            }
+                        }
+                    }
+                    if indexOf(name, "video_view") >= 0 {
+                        group = node.parent
+                        if group != null {
+                            # The video fills its parent, and the parent is the page: full-bleed on
+                            # both axes. A feed video inside a feed card is not.
+                            if not group.clickable {
+                                if node.w >= group.w * 0.9 and node.h >= group.h * 0.9 {
+                                    if group.w >= screen.width * 0.9 and group.h >= screen.height * 0.9 {
+                                        videoNode = node
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                if not feed {
+                    if reelNode != null {
+                        return "lite\n" + root().subtreeText(32, 4000)
+                    }
+                    # Last resort, and the one path here that could still count a feed video.
+                    if videoNode != null {
+                        return "lite\n" + root().subtreeText(32, 4000)
+                    }
                 }
             }
 

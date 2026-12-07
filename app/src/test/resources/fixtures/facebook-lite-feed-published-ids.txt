@@ -1,0 +1,14 @@
+# CONSTRUCTED, NOT CAPTURED.
+#
+# The hard case for the Lite rule, built from the same published list: FB_NEWSFEED_IDS names
+# feed_list, composer, home_tab, stories, stories_tray and story as the feed's own signals, and the
+# source explicitly warns that a feed video can fill its container the way a reel does.
+#
+# So this is the shape that used to count as a reel: the feed is on screen, and inside it a video
+# fills a full-screen group that is not clickable. Nothing here says "reel", and feed_list says the
+# opposite, so the detector must return nothing.
+FrameLayout [0,0][1080,2400]
+FrameLayout id=com.facebook.lite:id/feed_list [0,0][1080,2400]
+FrameLayout [0,0][1080,2400]
+ImageView id=com.facebook.lite:id/video_view [0,0][1080,2400]
+TextView [60,1900][900,1960] desc="some author · some sound"

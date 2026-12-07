@@ -1,0 +1,15 @@
+# CONSTRUCTED, NOT CAPTURED.
+#
+# Built from the published Facebook Lite id lists in shell-ninja/Blocker-App,
+# AccessibilityService.kt at commit 859a09a (v1.0.7.2): FB_VIDEO_REELS_PLAYER_IDS names
+# reels_screen, reels_player, video_player_reels and watch_screen as the dedicated Lite viewers.
+# No Lite tree has ever been captured from his phone, so this file encodes the published rule and
+# nothing else: it does not prove what Lite draws today.
+#
+# Shape: the Reels viewer as a full-screen node, with the video filling it inside a group that is
+# not clickable.
+FrameLayout [0,0][1080,2400]
+FrameLayout id=com.facebook.lite:id/reels_screen [0,0][1080,2400]
+FrameLayout [0,0][1080,2400]
+ImageView id=com.facebook.lite:id/video_view [0,0][1080,2400]
+TextView [60,1900][900,1960] desc="ركشنات مصطفى · المقطع الصوتي الأصلي"
