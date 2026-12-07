@@ -264,6 +264,20 @@ class StructuralRuleTest {
     }
 
     @Test
+    fun aFeedVideoThatFillsItsListIsNotAReelWhenItsRowIsTappable() {
+        // The case another project refuses because size alone would match it: a feed video that fills
+        // the whole feed list on a fold's inner screen. Structure refuses it, not size: the player's
+        // own row is tappable, and nothing tappable may sit between the player and its list.
+        val pager = chain(
+            node("androidx.recyclerview.widget.RecyclerView", 0, 0, width, 1920),
+            node("android.view.ViewGroup", 0, 0, width, 1920),
+            node("android.view.ViewGroup", 0, 0, width, 1920, click = true),
+            node("android.widget.FrameLayout", 0, 0, width, 1920, id = "com.facebook.lite:id/video_view")
+        )
+        assertNull("a feed video that fills its list is still a feed when its row is tappable", run(tree(pager)))
+    }
+
+    @Test
     fun aThumbnailIsNotAPlayer() {
         // The sanity floor: a small video in a tall list is not a viewer, however it is nested.
         val item = node("android.view.ViewGroup", 0, 0, width, 300)
