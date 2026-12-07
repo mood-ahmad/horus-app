@@ -63,7 +63,7 @@ class NodePicker : BaseBlocker(), NodePickerOverlay.Listener {
             addAction(ACTION_STOP)
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            service.registerReceiver(receiver, filter, RECEIVER_EXPORTED)
+            service.registerReceiver(receiver, filter, RECEIVER_NOT_EXPORTED)
         } else {
             service.registerReceiver(receiver, filter)
         }

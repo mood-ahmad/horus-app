@@ -306,7 +306,7 @@ class FocusModeBlocker : BaseBlocker() {
             addAction(INTENT_ACTION_UNSUSPEND_ALL)
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            service.registerReceiver(refreshReceiver, filter, RECEIVER_EXPORTED)
+            service.registerReceiver(refreshReceiver, filter, RECEIVER_NOT_EXPORTED)
         } else {
             service.registerReceiver(refreshReceiver, filter)
         }

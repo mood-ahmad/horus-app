@@ -102,6 +102,7 @@ class FocusViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun requestFocusBlockerRefresh() {
         val intent = Intent(FocusModeBlocker.INTENT_ACTION_REFRESH_FOCUS_MODE)
+            .setPackage(application.packageName)
         application.sendBroadcast(intent)
     }
 

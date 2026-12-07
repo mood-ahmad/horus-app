@@ -98,7 +98,7 @@ class UiHider : BaseBlocker() {
     fun setupReceivers() {
         val filter = IntentFilter(INTENT_ACTION_REFRESH_UI_HIDER)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            service.registerReceiver(refreshReceiver, filter, RECEIVER_EXPORTED)
+            service.registerReceiver(refreshReceiver, filter, RECEIVER_NOT_EXPORTED)
         } else {
             service.registerReceiver(refreshReceiver, filter)
         }
