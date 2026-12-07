@@ -182,6 +182,13 @@ class ReelAppConfig {
                 }
             }
             if feed == null {
+                for node in findAll(class="androidx.viewpager.widget.ViewPager") {
+                    if isOnScreen(node) and node.w >= screen.width * 0.95 and node.h >= screen.height * 0.85 {
+                        feed = node
+                    }
+                }
+            }
+            if feed == null {
                 for node in findAll(class="androidx.recyclerview.widget.RecyclerView") {
                     if isOnScreen(node) and node.w >= screen.width * 0.95 and node.h >= screen.height * 0.85 {
                         feed = node
@@ -190,15 +197,37 @@ class ReelAppConfig {
             }
             if feed == null { return null }
 
+            # One item at a time means the item is as tall as the pager that holds it. A timeline
+            # post sits in a list with a header and buttons above and below it, so it is shorter than
+            # its own list and fails this. Measuring against the pager rather than the screen is what
+            # makes the rule the same on every phone size.
             first = feed.child(0)
-            if first == null or first.h < screen.height * 0.8 { return null }
+            if first == null or first.h < feed.h * 0.9 { return null }
+            if first.h < screen.height * 0.8 { return null }
 
+            # A story has a reply field under the video and a reel does not, which is the one marker
+            # that separates the two without reading a name or a word.
             editor = find(class="android.widget.EditText")
             if editor != null and isOnScreen(editor) { return null }
 
             return feed.subtreeText(8, 4000)
         """.trimIndent()
         }
+
+        /**
+         * The shape rule on its own, with no name anywhere in it.
+         *
+         * Every watched app gets this as its second attempt: the app's own detector runs first,
+         * because an id that exists is more precise than any shape, and when it reads nothing this
+         * runs on the same tree. That is what makes the ids corroboration instead of a requirement,
+         * and it is why an app whose ids moved in an update can still count.
+         */
+        fun structuralScript(): String = feedScript(
+            packageName = "",
+            idNamespace = null,
+            positiveIds = emptyList(),
+            negativeIds = emptyList()
+        )
 
         /**
          * Builds the id checks that run before the structural rule. A positive id marks a

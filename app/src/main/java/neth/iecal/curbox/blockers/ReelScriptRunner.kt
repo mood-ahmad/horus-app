@@ -81,6 +81,9 @@ class ReelScriptRunner {
     private lateinit var service: BaseBlockingService
     private lateinit var crashLogger: CrashLogger
     private var programs: Map<String, List<Stmt>> = emptyMap()
+
+    /** The shape rule, compiled once, run only when an app's own detector reads nothing. */
+    private var structural: List<Stmt>? = null
     private val scriptErrors = HashMap<String, String>()
     private var screen: Map<String, Any?> = emptyMap()
 
@@ -111,6 +114,15 @@ class ReelScriptRunner {
         // is, an answer that arrives later replaces the list for the next detection and a failure
         // changes nothing.
         FacebookSignature.refresh(service) { updated -> fbLabels = updated }
+        structural = try {
+            Parser.parse(ReelAppConfig.structuralScript())
+        } catch (error: ScriptError) {
+            // A shape rule that does not compile must not take the app's own detector down with it:
+            // it is the fallback, and without it every app keeps the behaviour it had.
+            Log.w(TAG, "Compile error in the structural fallback: " + (error.message ?: "parse error"))
+            crashLogger.logNonFatalError(error)
+            null
+        }
         programs = buildMap {
             for ((packageName, data) in watchedData) {
                 try {
@@ -222,7 +234,10 @@ class ReelScriptRunner {
                     root,
                     reason = "detector returned null"
                 )
-                null
+                // The app's own detector read nothing. The shape rule gets one attempt on the same
+                // tree before the page is written off, which is what keeps a detector whose ids moved
+                // in an app update from counting nothing at all.
+                runStructural(packageName, data, event, runtime, startedNs)
             } else {
                 val detection = reelDetectionFromScriptResult(
                     result,
@@ -280,6 +295,66 @@ class ReelScriptRunner {
             @Suppress("DEPRECATION")
             root.recycle()
         }
+    }
+
+    /**
+     * Runs the shape rule on the tree the app's own detector just read.
+     *
+     * It runs only on the null path, so a page the app's detector understood costs nothing extra.
+     * The budget is fresh: the first program's spend must not decide whether the fallback is allowed
+     * to look.
+     */
+    private fun runStructural(
+        packageName: String,
+        data: ReelAppData,
+        event: AccessibilityEvent,
+        runtime: UiHiderRuntime,
+        startedNs: Long
+    ): ReelDetection? {
+        val program = structural ?: return null
+        val budget = Budget(
+            maxOps = REEL_MAX_OPS,
+            maxNodes = REEL_MAX_NODES,
+            timeBudgetMs = REEL_TIME_BUDGET_MS
+        )
+        val raw = try {
+            Interpreter(runtime, budget).run(program)
+        } catch (error: ScriptError) {
+            ReelDetectionLog.record(
+                packageName = packageName,
+                reason = "structural-error",
+                eventType = event.eventType,
+                position = null,
+                text = null,
+                eventText = eventText(event),
+                elapsedMs = elapsedMs(startedNs),
+                nodes = budget.nodesVisited(),
+                error = error.message ?: "script error"
+            )
+            return null
+        }
+        val result = raw as? String ?: return null
+        val detection = reelDetectionFromScriptResult(
+            result,
+            data.comparisonResultCleanser,
+            data.positionMarker
+        )
+        if (detection.comparator.isBlank()) return null
+        // "structural" in the report is what tells a person reading it that no name was needed for
+        // this page, which is the whole point of the fallback.
+        ReelDetectionLog.record(
+            packageName = packageName,
+            reason = "structural",
+            eventType = event.eventType,
+            position = detection.position,
+            rowIndex = detection.rowIndex,
+            text = detection.comparator,
+            eventText = eventText(event),
+            elapsedMs = elapsedMs(startedNs),
+            nodes = budget.nodesVisited(),
+            overOld = overOldLimits(budget, elapsedMs(startedNs))
+        )
+        return detection
     }
 
     /**
