@@ -957,4 +957,5 @@
         <item quantity="many">عادة تنزل رغبتك %d نقطة في ٣ دقائق.</item>
         <item quantity="other">عادة تنزل رغبتك %d نقطة في ٣ دقائق.</item>
     </plurals>
+    <string name="urge_surf_card_desc">تجاوز رغبة شديدة</string>
 </resources>

@@ -1,36 +1,70 @@
 package neth.iecal.curbox.data.db
 
-import androidx.room.ColumnInfo
-import androidx.room.Database
-import androidx.room.Entity
-import androidx.room.PrimaryKey
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.lang.reflect.Modifier
 
 /**
- * What this proves and what it does not.
+ * Holds the craving-session migration and the entity the code writes through against each other.
  *
  * A real migration can only be run against SQLite, which needs an instrumented device, and this
- * project runs every test on the JVM with no emulator step. So this holds the two things that can
- * drift apart on a desk instead of on his phone: the table the migration creates and the entity the
- * code writes through. If a field is added to one and not the other, this fails here rather than
+ * project runs every test on the JVM with no emulator step. So this reads the two declarations that
+ * can drift apart on a desk instead of on his phone: the table the migration creates and the entity
+ * Room reads and writes. If a field is added to one and not the other, this fails here rather than
  * with a crash on the first insert after an update.
+ *
+ * Room's own annotations are not readable at runtime: they are kept in the class file for the
+ * annotation processor but are not retained for reflection, so asking the compiled class for
+ * `@Entity` or `@PrimaryKey` returns nothing and proves nothing. The declarations are therefore read
+ * as source, which is what the migration has to agree with anyway.
  */
 class CravingSessionsMigrationTest {
 
     private val sql: String = AppDatabase.CRAVING_SESSIONS_TABLE_SQL
 
+    private fun source(path: String): String {
+        val file = java.io.File(path)
+        // A unit test runs with the app module as its working directory. When it does not, the file
+        // check below is skipped rather than passed: an absent file must never read as agreement.
+        if (!file.isFile) return ""
+        return file.readText()
+    }
+
+    private val entitySource: String
+        get() = source("src/main/java/neth/iecal/curbox/data/db/CravingSessionEntity.kt")
+
+    private val databaseSource: String
+        get() = source("src/main/java/neth/iecal/curbox/data/db/AppDatabase.kt")
+
+    /** The columns the migration creates, in declaration order, name to full line. */
+    private val declaredColumns: Map<String, String>
+        get() = sql.substringAfter('(').substringBeforeLast(')')
+            .split(',')
+            .map { it.trim() }
+            .filter { it.startsWith("`") }
+            .associate { line -> line.substringAfter('`').substringBefore('`') to line }
+
     @Test
     fun theDatabaseIsAtTheVersionTheMigrationEndsOn() {
-        val version = AppDatabase::class.java.getAnnotation(Database::class.java).version
-        assertEquals("the craving table arrives with version 11", 11, version)
+        val text = databaseSource
+        assertTrue("AppDatabase.kt has to be readable for this check to mean anything", text.isNotEmpty())
+        assertTrue(
+            "the craving table arrives with version 11",
+            Regex("""version\s*=\s*11\s*,""").containsMatchIn(text)
+        )
+        assertTrue(
+            "and the migration has to start at 10",
+            Regex("""Migration\(\s*10\s*,\s*11\s*\)""").containsMatchIn(text)
+        )
     }
 
     @Test
     fun theMigrationCreatesTheTableTheEntityNames() {
-        val table = CravingSessionEntity::class.java.getAnnotation(Entity::class.java).tableName
+        val text = entitySource
+        assertTrue("CravingSessionEntity.kt has to be readable for this check to mean anything", text.isNotEmpty())
+        val table = Regex("""@Entity\(\s*tableName\s*=\s*"([^"]+)"""")
+            .find(text)?.groupValues?.get(1)
+        assertTrue("the entity has to declare its table name", table != null)
         assertTrue(
             "the migration has to create the table the entity reads: $table",
             sql.contains("CREATE TABLE IF NOT EXISTS `$table`")
@@ -39,43 +73,44 @@ class CravingSessionsMigrationTest {
 
     @Test
     fun everyColumnOfTheEntityIsInTheMigration() {
-        val columns = sql.substringAfter('(').substringBeforeLast(')')
-            .split(',')
-            .map { it.trim() }
-            .filter { it.startsWith("`") }
-        val declared = columns.associate { line ->
-            val name = line.substringAfter('`').substringBefore('`')
-            name to line
-        }
+        val text = entitySource
+        assertTrue("CravingSessionEntity.kt has to be readable for this check to mean anything", text.isNotEmpty())
+        val body = text.substringAfter('(').substringBefore(") {")
 
+        // `val name: Type` for each constructor property, skipping the companion's constants.
         val expected = LinkedHashMap<String, String>()
-        for (field in CravingSessionEntity::class.java.declaredFields) {
-            if (Modifier.isStatic(field.modifiers)) continue
-            val column = field.getAnnotation(ColumnInfo::class.java)?.name ?: field.name
-            expected[column] = when (field.type) {
-                Int::class.javaPrimitiveType, Long::class.javaPrimitiveType -> "INTEGER"
-                String::class.java -> "TEXT"
-                else -> error("a craving column of type ${field.type} needs a case here")
+        for (match in Regex("""^\s*val\s+(\w+)\s*:\s*([\w<>?]+)""", RegexOption.MULTILINE).findAll(body)) {
+            val column = match.groupValues[1]
+            expected[column] = when (match.groupValues[2]) {
+                "Int", "Long" -> "INTEGER"
+                "String" -> "TEXT"
+                else -> error("a craving column of type ${match.groupValues[2]} needs a case here")
             }
         }
+        assertTrue("the entity has to declare at least one column", expected.isNotEmpty())
 
         assertEquals(
             "the migration and the entity have to carry the same columns",
             expected.keys.sorted(),
-            declared.keys.sorted()
+            declaredColumns.keys.sorted()
         )
         expected.forEach { (column, type) ->
             assertTrue(
-                "column $column should be $type in the migration, got: ${declared[column]}",
-                declared.getValue(column).contains(type)
+                "column $column should be $type in the migration, got: ${declaredColumns[column]}",
+                declaredColumns.getValue(column).contains(type)
             )
         }
     }
 
     @Test
     fun theIdIsTheAutoGeneratedPrimaryKey() {
-        val idField = CravingSessionEntity::class.java.getDeclaredField("id")
-        assertTrue("the id is the primary key", idField.isAnnotationPresent(PrimaryKey::class.java))
+        val text = entitySource
+        assertTrue("CravingSessionEntity.kt has to be readable for this check to mean anything", text.isNotEmpty())
+        assertTrue(
+            "the id is the auto-generated primary key",
+            Regex("""@PrimaryKey\(\s*autoGenerate\s*=\s*true\s*\)\s*val\s+id\s*:\s*Int""")
+                .containsMatchIn(text)
+        )
         assertTrue(
             "the migration has to auto-generate the id it inserts without",
             sql.contains("`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL")
@@ -87,11 +122,8 @@ class CravingSessionsMigrationTest {
         // Room refuses to open a database whose stored version is older than the class unless a
         // migration path exists; with fallbackToDestructiveMigration that refusal would silently
         // empty the database instead.
-        val source = java.io.File(
-            "src/main/java/neth/iecal/curbox/data/db/AppDatabase.kt"
-        )
-        if (!source.exists()) return
-        val text = source.readText()
+        val text = databaseSource
+        assertTrue("AppDatabase.kt has to be readable for this check to mean anything", text.isNotEmpty())
         assertTrue(
             "MIGRATION_10_11 has to be handed to addMigrations",
             text.contains("addMigrations(") && text.contains("MIGRATION_10_11)")
