@@ -456,10 +456,9 @@ object ReelLiveUpdate {
             .setOnlyAlertOnce(true)
             .setShowWhen(false)
             .setPriority(NotificationCompat.PRIORITY_LOW)
-            // Android 16 only promotes a notification that asks to be colorized. Without this,
-            // Notification.hasPromotableCharacteristics() is false and the system never sets
-            // FLAG_PROMOTED_ONGOING, whatever else the notification looks like.
-            .setColorized(true)
+            // No setColorized here. The Live update requirements list says a promotable
+            // notification must NOT be colorized, and the build that added it is the build where
+            // the counter stopped showing as a Live update and became an ordinary notification.
         try {
             setRequestPromoted(builder, true)
             setShortCriticalText(builder, count.toString())
@@ -488,10 +487,8 @@ object ReelLiveUpdate {
             .setOnlyAlertOnce(true)
             .setShowWhen(false)
             .setDefaults(0)
-            // Android 16 only promotes a notification that asks to be colorized. Without this,
-            // Notification.hasPromotableCharacteristics() is false and the system never sets
-            // FLAG_PROMOTED_ONGOING, whatever else the notification looks like.
-            .setColorized(true)
+            // No setColorized. See buildProbe: the requirements say a promotable notification must
+            // not be colorized, and adding it is what turned the Live update into a plain one.
         if (Build.VERSION.SDK_INT >= API_36) {
             // Asking is all the app can do; whether it is promoted is the system's decision on a
             // qualifying notification, so a build that cannot ask still posts the counter.
