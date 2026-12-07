@@ -10,7 +10,10 @@ class ReelScriptRunnerTest {
 
     @Test
     fun regularComparatorHasNoDmInboxFlag() {
-        val detection = reelDetectionFromScriptResult("author caption") { it }
+        val detection = reelDetectionFromScriptResult(
+            "author caption",
+            comparisonResultCleanser = { it }
+        )
 
         assertEquals("author caption", detection.comparator)
         assertFalse(detection.isInstagramReelOpenedFromDmInbox)
@@ -19,8 +22,9 @@ class ReelScriptRunnerTest {
     @Test
     fun dmInboxMarkerIsRemovedBeforeComparatorIsConsumed() {
         val detection = reelDetectionFromScriptResult(
-            "${INSTAGRAM_DM_REEL_MARKER}author caption"
-        ) { it.uppercase() }
+            "${INSTAGRAM_DM_REEL_MARKER}author caption",
+            comparisonResultCleanser = { it.uppercase() }
+        )
 
         assertEquals("AUTHOR CAPTION", detection.comparator)
         assertTrue(detection.isInstagramReelOpenedFromDmInbox)
