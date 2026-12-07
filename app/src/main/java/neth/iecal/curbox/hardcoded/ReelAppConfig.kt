@@ -222,12 +222,20 @@ class ReelAppConfig {
         private fun facebookScript() = """
             ${isOnScreenFunction()}
 
-            # The app's own label, which only exists while Facebook itself runs in English.
+            # The app's own label, which only exists while Facebook itself runs in English. The tab
+            # bar carries the same label on every screen, so this needs a playing video surface too;
+            # otherwise the home feed would read as a reel and count on its own text changes.
             reel = find(desc="Reels tab details")
             if isOnScreen(reel) {
-                comparator = reel.parent()
-                if comparator == null { return "" }
-                return comparator.subtreeText(16, 4000)
+                playing = false
+                for node in findAll(class="android.view.SurfaceView") {
+                    if isOnScreen(node) { playing = true }
+                }
+                if playing {
+                    comparator = reel.parent()
+                    if comparator == null { return "" }
+                    return comparator.subtreeText(16, 4000)
+                }
             }
 
             fn fillsScreen(node) {

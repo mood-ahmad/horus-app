@@ -32,6 +32,13 @@ object ReelLiveUpdate {
     /** Android 16. Everything below the guards in this file does not exist on older releases. */
     private const val API_36 = 36
 
+    /**
+     * Android 16 and up, where the count lives in a Live update and never in the overlay: one
+     * surface per phone, so a device that cannot promote shows no counter rather than a second one.
+     */
+    val isLiveUpdatePlatform: Boolean
+        get() = Build.VERSION.SDK_INT >= API_36
+
     const val CHANNEL_ID = "reel_live_update"
     const val NOTIFICATION_ID = 47201
 

@@ -870,4 +870,6 @@
     <string name="guidance_connect_step1">افتح خيارات المطوّر وأوقف Wireless debugging ثم شغّله مرة أخرى.</string>
     <string name="guidance_connect_step2">أبقِ الهاتف على شبكة Wi-Fi نفسها.</string>
     <string name="guidance_connect_step3">ارجع إلى حورس واضغط إعادة الاتصال. لا حاجة إلى الاقتران مرة أخرى.</string>
+    <string name="reel_live_update_title">عداد الريلز</string>
+    <string name="reel_live_update_text">%1$d ريل في الجلسة دي</string>
 </resources>

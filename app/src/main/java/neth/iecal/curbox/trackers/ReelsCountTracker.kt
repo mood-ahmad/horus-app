@@ -30,6 +30,7 @@ import neth.iecal.curbox.services.BaseBlockingService
 import neth.iecal.curbox.ui.overlay.ReelsOverlayManager
 import neth.iecal.curbox.utils.TimeTools
 import java.util.concurrent.ConcurrentHashMap
+import android.view.inputmethod.InputMethodManager
 
 
 
@@ -197,14 +198,22 @@ class ReelsCountTracker {
 
             if (data != null) {
                 if (dynamicComparator == null) {
-                    lastDynamicText.remove(pkg)
                     if (sessionPkg == pkg) {
-                        // Keep the session: an ad or a sheet is not the app being reopened.
-                        if (sessionMissingSince == 0L) {
-                            sessionMissingSince = SystemClock.elapsedRealtime()
-                            trace("reel screen lost, session kept for grace")
+                        val foreground = foregroundPackage()
+                        if (foreground != null && foreground != pkg && !isInputMethod(foreground)) {
+                            // He left the app, so this session is over. Not after a grace period:
+                            // coming back has to start again from zero.
+                            endSession()
+                        } else {
+                            // An ad, the comments sheet or a half-loaded page inside the app. The
+                            // session and the last reel stay, so the next reel still counts and the
+                            // one already on screen is not counted again.
+                            if (sessionMissingSince == 0L) {
+                                sessionMissingSince = SystemClock.elapsedRealtime()
+                                trace("reel screen lost inside the app, session kept")
+                            }
+                            hideReelCounter()
                         }
-                        hideReelCounter()
                     }
                     return
                 }
@@ -228,7 +237,18 @@ class ReelsCountTracker {
                 when {
                     // The detector reads its own position, so wait for it instead of guessing from text.
                     data.positionMarker != null -> {
-                        if (position != null) checkForScriptPositionProgression(pkg, position, dynamicComparator)
+                        if (position != null) {
+                            checkForScriptPositionProgression(pkg, position, dynamicComparator)
+                        } else {
+                            // The page carried no row, which some builds do. Counting nothing there
+                            // would make the app look like it never fires, so use the reel's text.
+                            checkForReelProgression(
+                                pkg,
+                                dynamicComparator,
+                                data.deduplicateComparators,
+                                data.initialComparator
+                            )
+                        }
                     }
                     data.pagerClassName != null -> checkForPagedReelProgression(pkg, dynamicComparator)
                     else -> checkForReelProgression(
@@ -239,12 +259,14 @@ class ReelsCountTracker {
                     )
                 }
             } else {
-                if (overlayManager.isOverlayVisible) {
-                    postOverlayUpdate { overlayManager.removeOverlay() }
-                }
-                if (liveUpdatePosted) {
-                    liveUpdatePosted = false
-                    ReelLiveUpdate.cancel(service)
+                // A package that is not a supported app came to the front. Only a foreground change
+                // counts as leaving: other event types from other packages, such as an input method
+                // while he types a comment, must not end the session or take the counter away.
+                if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+                    endSession()
+                    if (overlayManager.isOverlayVisible) {
+                        postOverlayUpdate { overlayManager.removeOverlay() }
+                    }
                 }
                 return
             }
@@ -272,7 +294,9 @@ class ReelsCountTracker {
         if (currentText != previousText) {
             val isSubstantialChange = isSubstantialTextChange(currentText, previousText)
 
-            if (previousText.isNotEmpty() && isSubstantialChange) {
+            // An empty previous text is the first reel of a session, and it counts like any other.
+            // Repeats inside one session are stopped by the session's own seen set, not by this.
+            if (isSubstantialChange) {
                 if (!deduplicateComparators) {
                     onReelCounted(pkg, "text:" + currentText)
                 } else {
@@ -414,6 +438,15 @@ class ReelsCountTracker {
             }
             return
         }
+        if (ReelLiveUpdate.isLiveUpdatePlatform) {
+            // Android 16 and up has one surface only. When the Live update is not allowed, the
+            // counter screen says which condition is missing; drawing the old overlay here would
+            // put two counters on one phone.
+            if (overlayManager.isOverlayVisible) {
+                postOverlayUpdate { overlayManager.removeOverlay() }
+            }
+            return
+        }
         if (Settings.canDrawOverlays(service) && !overlayManager.isOverlayVisible) {
             postOverlayUpdate {
                 if (!overlayManager.isOverlayVisible) {
@@ -435,8 +468,62 @@ class ReelsCountTracker {
         sessionSeen[pkg] = mutableSetOf()
         sessionMissingSince = 0L
         lastReelKey = ""
+        // Every open starts from zero, so nothing from the last visit to this app may decide what
+        // counts as "already seen" now.
+        lastDynamicText.remove(pkg)
+        pagedSessions.remove(pkg)
         persistSession()
+        if (liveUpdatePosted) {
+            // The notification stands for the session of the app that is open, so it must not keep
+            // the count of the app he just left.
+            if (ReelLiveUpdate.update(service, 0) == ReelLiveUpdate.State.ABSENT) {
+                liveUpdatePosted = false
+            }
+        }
         trace("new session for $pkg")
+    }
+
+    /**
+     * Ends the session for the app he left: the count for that app is gone, the next open starts at
+     * zero, and both surfaces come down. This is the only place that cancels the Live update, so an
+     * ad or a comments sheet inside the app never takes it away mid-session.
+     */
+    private fun endSession() {
+        val pkg = sessionPkg
+        if (pkg != null) {
+            trace("session ended for $pkg at ${sessionCounts[pkg] ?: 0}")
+            sessionCounts[pkg] = 0
+            sessionSeen.remove(pkg)
+            lastDynamicText.remove(pkg)
+            pagedSessions.remove(pkg)
+            lastReelKey = ""
+            sessionPkg = null
+            sessionMissingSince = 0L
+            clearPersistedSession()
+        }
+        hideCounterSurface()
+    }
+
+    /** The package of the window in front, or null when the service cannot read one. */
+    private fun foregroundPackage(): String? = try {
+        service.rootInActiveWindow?.packageName?.toString()
+    } catch (_: Throwable) {
+        null
+    }
+
+    /** An input method window is not him leaving the app, so it never ends a session. */
+    private fun isInputMethod(pkg: String): Boolean = try {
+        val imm = service.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+        imm?.enabledInputMethodList?.any { it.packageName == pkg } == true
+    } catch (_: Throwable) {
+        false
+    }
+
+    private fun clearPersistedSession() {
+        try {
+            sessionPrefs.edit().clear().apply()
+        } catch (_: Throwable) {
+        }
     }
 
     /**
@@ -538,14 +625,16 @@ class ReelsCountTracker {
             return
         }
 
-        postOverlayUpdate {
-            val shouldShow = shouldShowCounter()
-            if (shouldShow) {
-                overlayManager.binding?.reelCounter?.apply {
-                    text = sessionCount.toString()
+        if (!ReelLiveUpdate.isLiveUpdatePlatform) {
+            postOverlayUpdate {
+                val shouldShow = shouldShowCounter()
+                if (shouldShow) {
+                    overlayManager.binding?.reelCounter?.apply {
+                        text = sessionCount.toString()
+                    }
                 }
+                overlayManager.setCounterVisible(shouldShow)
             }
-            overlayManager.setCounterVisible(shouldShow)
         }
 
         scope.launch {
@@ -589,8 +678,14 @@ class ReelsCountTracker {
         try { service.unregisterReceiver(refreshReceiver) } catch (_: Exception) {}
     }
 
+    /** Hides the floating counter. The session and its Live update stay. */
     private fun hideReelCounter() {
         postOverlayUpdate { overlayManager.setCounterVisible(false) }
+    }
+
+    /** Takes both surfaces down. Only a session that is over does this. */
+    private fun hideCounterSurface() {
+        hideReelCounter()
         if (liveUpdatePosted) {
             liveUpdatePosted = false
             ReelLiveUpdate.cancel(service)

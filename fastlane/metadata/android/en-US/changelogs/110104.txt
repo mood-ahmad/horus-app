@@ -1,0 +1,7 @@
+The app list for short videos is now the apps you choose: checked means blocked, and anything you leave unchecked is left alone. The screen says so when nothing is selected, and when blocking is off.
+
+The counter belongs to the app you are watching in. Every app starts at zero, the count ends when you leave the app, and it starts again next time.
+
+On Android 16 the counter is a Live update and nothing else. If Android has not allowed that, the counter screen says which part is missing and opens the page that grants it.
+
+Fixed: Facebook's reel check could match the tab bar on any screen. Fixed: YouTube reels that carry no row number were not counted at all.

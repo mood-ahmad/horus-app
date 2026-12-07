@@ -1835,7 +1835,7 @@
     <string name="guidance_connect_step2">Keep the phone on the same Wi-Fi network.</string>
     <string name="guidance_connect_step3">Come back to Horus and tap Retry connection. You do not need to pair again.</string>
     <string name="reel_live_update_title">Reel counter</string>
-    <string name="reel_live_update_text">%1$d reels today</string>
+    <string name="reel_live_update_text">%1$d reels this session</string>
     <string name="reel_live_update_needs_permission">Android 16 shows the counter as a Live update. Allow notifications and Live updates for Horus, or the counter falls back to the overlay.</string>
     <string name="reel_live_update_open_settings">Open notification settings</string>
     <string name="reel_live_update_notifications_off">Android 16 shows the counter as a Live update, and notifications are turned off for Horus. Turn them on and the counter moves out of the overlay.</string>
