@@ -253,6 +253,22 @@ object ReelDetectionLog {
         publish()
     }
 
+    /**
+     * The app was in front, its events arrived, and no page was ever read in that session.
+     *
+     * This is the line that makes a rule going stale loud instead of silent. It says only what was
+     * seen, not why: a session spent on the home feed reads the same as a detector whose ids moved,
+     * and a person reading the report can tell them apart. It is written once per session, never per
+     * event, so it cannot become noise on the event thread.
+     */
+    @Synchronized
+    fun noteNoRuleFired(packageName: String, reads: Int, pages: Int) {
+        noteSession(
+            "NO RULE FIRED for " + packageName + ": " + reads + " reads, " + pages +
+                " produced a page this session"
+        )
+    }
+
     /** One session event: begun, ended, resumed, or the reel screen lost and found again. */
     @Synchronized
     fun noteSession(message: String) {

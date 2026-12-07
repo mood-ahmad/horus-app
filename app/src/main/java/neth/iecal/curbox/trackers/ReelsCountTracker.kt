@@ -81,6 +81,9 @@ class ReelsCountTracker {
         private const val PAGER_SETTLE_MS = 150L
         private const val PAGED_REEL_HISTORY = 50
         private const val MAX_SKIPPED_REELS = 10
+
+        /** Below this many reads a session is a glance, not a detector that failed. */
+        private const val NO_RULE_MIN_READS = 10
         private const val TRACE_TAG = "ReelsCountTracker"
 
         /**
@@ -168,6 +171,14 @@ class ReelsCountTracker {
     /** The window the last event came from, so a count can check it belongs to the app it names. */
     @Volatile
     private var lastEventWindowId = -1
+
+    /**
+     * What the detector answered for this app in this session: reads that produced a page, and reads
+     * that did not. A session with reads and no page is the shape of a rule that stopped matching,
+     * and it is reported once when the session ends.
+     */
+    private val sessionPages = mutableMapOf<String, Int>()
+    private val sessionReads = mutableMapOf<String, Int>()
 
     /** See [POST_LEAVE_COOLDOWN_MS]. */
     private var leaveCooldownUntil = 0L
@@ -300,6 +311,10 @@ class ReelsCountTracker {
             if (sessionPkg == null && SystemClock.elapsedRealtime() < leaveCooldownUntil) return
 
             if (data != null) {
+                sessionReads[pkg] = (sessionReads[pkg] ?: 0) + 1
+                if (dynamicComparator != null && dynamicComparator.isNotBlank()) {
+                    sessionPages[pkg] = (sessionPages[pkg] ?: 0) + 1
+                }
                 if (dynamicComparator == null) {
                     if (sessionPkg == pkg) {
                         val foreground = confirmedForeground()
@@ -836,6 +851,8 @@ class ReelsCountTracker {
     }
 
     private fun beginSession(pkg: String) {
+        sessionReads[pkg] = 0
+        sessionPages[pkg] = 0
         sessionPkg = pkg
         sessionCounts[pkg] = 0
         sessionSeen[pkg] = mutableSetOf()
@@ -865,6 +882,14 @@ class ReelsCountTracker {
     private fun endSession() {
         val pkg = sessionPkg
         if (pkg != null) {
+            // A rule that stopped matching looks exactly like this: events arrived, nothing was read.
+            // It is recorded once per session, so an app breaking after an update is loud in the
+            // report instead of silently counting nothing.
+            val reads = sessionReads[pkg] ?: 0
+            val pages = sessionPages[pkg] ?: 0
+            if (reads >= NO_RULE_MIN_READS && pages == 0) {
+                ReelDetectionLog.noteNoRuleFired(pkg, reads, pages)
+            }
             session("session ended for $pkg at ${sessionCounts[pkg] ?: 0}")
             sessionCounts[pkg] = 0
             sessionSeen.remove(pkg)
