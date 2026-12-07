@@ -40,6 +40,7 @@ class StructuralRuleTest {
         desc: String? = null,
         visible: Boolean = true,
         click: Boolean = false,
+        longClick: Boolean = false,
         id: String? = null
     ) = FakeNode(
         className = className,
@@ -51,7 +52,8 @@ class StructuralRuleTest {
         top = top,
         right = right,
         bottom = bottom,
-        clicked = click
+        clicked = click,
+        longClicked = longClick
     )
 
     private fun tree(vararg nodes: FakeNode): FakeNode {
@@ -275,6 +277,21 @@ class StructuralRuleTest {
             node("android.widget.FrameLayout", 0, 0, width, 1920, id = "com.facebook.lite:id/video_view")
         )
         assertNull("a feed video that fills its list is still a feed when its row is tappable", run(tree(pager)))
+    }
+
+    @Test
+    fun aLongClickableWrapperDoesNotRefuseAReel() {
+        // The published Lite capture separates its reel from its feed cases exactly here: the reel
+        // opened from the feed has a player container that is long-clickable only, while the feed rows
+        // are clickable. Refusing on long-clickable would lose that reel, so this test holds the rule
+        // to clickable only. It fails if anyone makes the wrapper condition read longClickable.
+        val pager = chain(
+            node("androidx.recyclerview.widget.RecyclerView", 0, 0, width, 2232),
+            node("android.view.ViewGroup", 0, 0, width, 2232),
+            node("android.view.ViewGroup", 0, 0, width, 1920, longClick = true),
+            node("android.widget.FrameLayout", 0, 0, width, 1920, id = "com.facebook.lite:id/video_view")
+        )
+        assertNotNull("a long-clickable wrapper is a reel opened from the feed, not a feed row", run(tree(pager)))
     }
 
     @Test
