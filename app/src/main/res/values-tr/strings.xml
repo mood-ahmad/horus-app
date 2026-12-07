@@ -1041,6 +1041,16 @@
     <string name="sip_stretch_break_title">Mola zamanı</string>
     <string name="sip_stretch_break_body">Süre bitince uygulamaların yeniden açılacak.</string>
     <string name="sip_stretch_go_home">Ana ekrana git</string>
+    <string-array name="sip_stretch_tips">
+        <item>Bir bardak su iç.</item>
+        <item>Ayağa kalk ve yukarı uzan.</item>
+        <item>Omuzlarını beş kez geriye çevir.</item>
+        <item>Pencereden uzağa bak.</item>
+        <item>Odada kısa bir tur at.</item>
+        <item>Yavaşça nefes al ve tamamen ver.</item>
+        <item>Başını yavaşça iki yana çevir.</item>
+        <item>Ellerini ve bileklerini silkele.</item>
+    </string-array>
     <string name="scheduled_notifications">Zamanlanmış bildirimler</string>
     <string name="scheduled_notifications_card_desc">Bildirimleri belirli saatlerde al</string>
     <string name="enable_scheduled_notifications">Zamanlanmış bildirimleri aç</string>
@@ -1265,167 +1275,4 @@
     <string name="analytics_section_reels">Kısa videolar</string>
     <string name="analytics_section_websites">Web siteleri</string>
     <string name="analytics_section_week">Haftan</string>
-    <string-array name="sip_stretch_tips">
-        <item>Bir bardak su iç.</item>
-        <item>Ayağa kalk ve yukarı uzan.</item>
-        <item>Omuzlarını beş kez geriye çevir.</item>
-        <item>Pencereden uzağa bak.</item>
-        <item>Odada kısa bir tur at.</item>
-        <item>Yavaşça nefes al ve tamamen ver.</item>
-        <item>Başını yavaşça iki yana çevir.</item>
-        <item>Ellerini ve bileklerini silkele.</item>
-    </string-array>
-    <!-- Nudges: friendly notifications when phone use looks like autopilot. -->
-    <string-array name="nudge_session_gentle">
-        <item>%1$s üzerinde %2$d dakika|Hâlâ keyif alıyor musun, yoksa sadece kaydırıyor musun?</item>
-        <item>Hızlı bir kontrol|%1$s uygulamasını %2$d dakika önce açtın. Değdi mi?</item>
-        <item>%2$d dakikadır içindesin|%1$s uygulamasını ne için açtın? Buldun mu?</item>
-        <item>Bir nefes al|%1$s üzerinde %2$d dakika. Şu an nasıl hissediyorsun?</item>
-        <item>Küçük bir soru|%1$s hâlâ eğlenceli mi, yoksa sadece kolay mı?</item>
-        <item>Orada mısın?|%1$s üzerinde %2$d dakika. Gözlerini kırp, gerin, sonra karar ver.</item>
-    </string-array>
-    <string-array name="nudge_session_playful">
-        <item>%1$s üzerinde %2$d dakika|Neredeyse %5$s kadar.</item>
-        <item>Hâlâ %1$s|%2$d dakika. Bugün başka bir şey yapmak istemiyor muydun?</item>
-        <item>Tamam, %2$d dakika|Akış sonra da orada olacak. Söz.</item>
-        <item>Bu biraz uzuyor|%2$d dakika. %5$s için yeter. Karar senin.</item>
-        <item>Dürüst ol|%1$s uygulamasının son 10 dakikası ilk 10 dakikasından iyi mi?</item>
-    </string-array>
-    <string-array name="nudge_session_cheeky">
-        <item>%1$s üzerinde %2$d dakika|Dürüst olmak gerekirse eğlenceli olmayı çoktan bıraktı.</item>
-        <item>Tamam, bu çok|%1$s üzerinde %2$d dakika. Neredeyse %5$s kadar.</item>
-        <item>%2$d dakika gitti|Geri gelmezler. Sonrakileri tutabilirsin.</item>
-        <item>Yine ben|%1$s üzerinde %2$d dakika. Sen kaydırmayı bırakınca ben de sormayı bırakırım.</item>
-        <item>Ciddi konuşalım|%1$s üzerinde seni burada tutmak için çalışan koca bir ekip var. Çıkmak için tek bir dokunuş yeter.</item>
-        <item>İlginç bilgi|%1$s hiç bitmemiş gibi hissettirmek için tasarlandı. Ne zaman biteceğine sen karar verirsin.</item>
-    </string-array>
-    <string-array name="nudge_reels">
-        <item>Arka arkaya %2$d reels|Üçünü sayabilir misin?</item>
-        <item>%2$d reels oldu|Akış hiç bitmez. Bitirmesi gereken sensin.</item>
-        <item>%2$d reels|Hepsinin birbirine karışması ne tuhaf, değil mi?</item>
-        <item>%2$d reels izledin|Başladığından daha iyi hissediyor musun?</item>
-        <item>%2$d reels ve devam|«Bir tane daha» her zaman ona dönüşür. Bunda duruyor musun?</item>
-    </string-array>
-    <string-array name="nudge_reels_again">
-        <item>Şimdi %2$d reels|Her biri seni kaydırmaya devam ettirmek için seçilmiş. Yine de durabilirsin.</item>
-        <item>Hâlâ kaydırıyor musun?|%2$d reels. Başparmağın yorulmasa da beynin yoruldu.</item>
-        <item>%2$d reels|En iyisi gelmeyecek. Hiç gelmez.</item>
-        <item>Tamam, %2$d reels|2 dakika bırak ve nasıl hissettiğine bak.</item>
-    </string-array>
-    <string-array name="nudge_reason">
-        <item>Nedenini hatırlıyor musun?|Bana şöyle demiştin: «%5$s». %1$s buna yardımcı oluyor mu?</item>
-        <item>Senden bir not|«%5$s». Hâlâ doğru mu?</item>
-        <item>Bunu sen yazdın|«%5$s». Belki şimdi iyi bir zaman.</item>
-        <item>Hey, bunlar senin sözlerin|«%5$s». %1$s uygulamasını kapatıp gidip yapalım mı?</item>
-    </string-array>
-    <string-array name="nudge_pickups">
-        <item>Yine burada mısın?|Bu saatte %2$d kilit açma. Ne bulmayı umuyorsun?</item>
-        <item>Bir saatte %2$d kilit açma|Orada yeni bir şey yok. Belki biraz yüzü aşağı koy.</item>
-        <item>Telefon kontrolü %2$d|Can sıkıntısı mı, bir şey mi bekliyorsun?</item>
-        <item>Bu saatte %2$d kilit açma|Bir süre başka odada bırakmayı dene.</item>
-        <item>Hey, sen|Bir şey açmadan önce gerçekten neye ihtiyacın var?</item>
-    </string-array>
-    <string-array name="nudge_bounce">
-        <item>Çok zıplıyorsun|Birkaç dakikada %2$d uygulama açtın. Bir şey mi arıyorsun?</item>
-        <item>Hiçbiri içine sinmiyor mu?|Az önce %2$d uygulama açtın. Bu can sıkıntısı konuşuyor olabilir.</item>
-        <item>10 dakikada %2$d uygulama|Belki şu an ihtiyacın telefon değil.</item>
-        <item>Huzursuz musun?|Bazen o kaşıntı yeni bir uygulama değil, mola ister.</item>
-    </string-array>
-    <string-array name="nudge_over_usual">
-        <item>Normal bir gün|Şu ana kadar %3$s, neredeyse her zamanki gibi. Gerisi fazlası.</item>
-        <item>Bugün %3$s|Bu zaten her zamanki miktarın. Gerisini hafif tutalım mı?</item>
-        <item>Normal günlük tamam|%3$s ekran süresi. Fazlası bonus.</item>
-    </string-array>
-    <string-array name="nudge_way_over_usual">
-        <item>Bugün %3$s|Bu her zamankinin çok üstünde. Zor bir gün mü?</item>
-        <item>Telefonda ağır bir gün|Şu ana kadar %3$s. Belki kapatma vakti.</item>
-        <item>Her zamankinin çok üstünde|Bugün %3$s. Bunun yerine ne yapmayı tercih ederdin?</item>
-        <item>Telefonda uzun bir gün|Zaten %3$s. Yarın daha hafif olabilir.</item>
-    </string-array>
-    <string-array name="nudge_bedtime_soon">
-        <item>Uykuya %2$d dakika|Durup bırakmak için iyi bir zaman.</item>
-        <item>Hatırlatma|Yatmaya %2$d dakika. Bunu bitirip yavaşlayalım mı?</item>
-        <item>Neredeyse uyku vakti|%2$d dakika sonra telefon şarja. Anlaştık mı?</item>
-    </string-array>
-    <string-array name="nudge_late_night">
-        <item>Saat %4$s|Yatak çağırıyor. Telefon şarja?</item>
-        <item>Uyku vaktini geçtin|Yarın yorgun olacaksın. Yarınki sana iyi davran.</item>
-        <item>Yavaşlama vakti|Işıklar kapansın, telefon uzakta. Gerisi bekleyebilir.</item>
-        <item>Hey, saat %4$s|Buradaki hiçbir şey uykunu kaybetmeye değmez.</item>
-    </string-array>
-    <string-array name="nudge_very_late_night">
-        <item>Saat %4$s|Hâlâ ayakta mısın? Bu sabaha kadar bekleyebilir.</item>
-        <item>Uyu artık|Cidden. Yarın kendine teşekkür edeceksin.</item>
-        <item>Saat %4$s oldu|Her neyse, sen uyandığında hâlâ burada olacak.</item>
-        <item>Tamam, gerçekten geç|Telefon aşağı. Gözler kapalı. Yapabilirsin.</item>
-    </string-array>
-    <string-array name="nudge_snooze_over">
-        <item>5 dakika doldu|Dediğin gibi %1$s uygulamasını kapatma vakti.</item>
-        <item>Süre bitti|5 dakika daha istedin. %1$s uygulamasını kapatmaya hazır mısın?</item>
-        <item>5 dakika bitti|%1$s uygulamasını kapat ve bitsin. Kolay.</item>
-    </string-array>
-    <string-array name="nudge_snooze_over_reels">
-        <item>%2$d taneydi|%2$d reels daha demiştin. Burada duruyorsun.</item>
-        <item>%2$d reels, tamam|Şimdi %1$s uygulamasını kapat ve sözünü tut.</item>
-        <item>Söz vakti|Dediğin gibi %2$d reels. Hazır mısın?</item>
-    </string-array>
-    <string-array name="nudge_win_listened">
-        <item>EVET!|Gerçekten kapattın. Şu an seninle gurur duyuyorum.</item>
-        <item>Vay be|Dinledin. Dürüst olmak gerekirse beklemiyordum.</item>
-        <item>İşte benim insanım|Git gerçek bir şey yap. Ben buradayım.</item>
-        <item>Kendine bak|Gördün mü? Akış olmadan da dünya dönmeye devam etti.</item>
-        <item>Özgürlük!|Su iç. Gerin. Pencereden dışarı bak.</item>
-        <item>Güzel.|Burada sessizce küçük bir sevinç dansı yapıyorum.</item>
-        <item>Başardın|Kapatmak işin zor kısmı. Zor kısmı az önce yaptın.</item>
-    </string-array>
-    <string-array name="nudge_win_progress">
-        <item>Bugün %2$d oldu!|Bugün %2$d güzel duruş. Bu işte iyi oluyorsun.</item>
-        <item>%2$d. duruş|Her biri sonrakini kolaylaştırıyor.</item>
-        <item>Yine!|Bugün %2$d. kez bıraktın. Sevdim.</item>
-        <item>Bugün için %2$d|İyi gidiyorsun. Devam et.</item>
-    </string-array>
-    <string-array name="nudge_win_milestone">
-        <item>%2$d güzel duruş!|Bir alışkanlık oluşuyor. Seninle gerçekten gurur duyuyorum.</item>
-        <item>Kilometre taşı: %2$d|Önemli olduğunda %2$d kez uygulamayı kapattın.</item>
-        <item>Vay. %2$d.|Tanıştığımızdan beri %2$d güzel duruş. Hepsi senin eserin.</item>
-    </string-array>
-    <string-array name="nudge_win_kept_word">
-        <item>Sözünün eri|5 dedin ve 5 oldu. Saygı.</item>
-        <item>Tam zamanında|Dürüst olmak gerekirse etkileyici. Çoğu insan daha fazlasını ister.</item>
-        <item>Sözünü tutan kim|Ben. Sana bakıyorum. Gururla.</item>
-    </string-array>
-    <string-array name="nudge_win_goodnight">
-        <item>İyi geceler!|Şimdi ekran da, tamam mı? Telefon aşağı, gözler kapalı.</item>
-        <item>Evet. Uyu.|Şarja koy ve arkana bakma.</item>
-        <item>Seninle gurur duyuyorum|İyi uyu. Ciddiyim.</item>
-    </string-array>
-    <string-array name="nudge_win_comeback">
-        <item>Geri dönüş!|İki kez durmak bir kez durmaktan zor. Güzel.</item>
-        <item>İşte böyle|Kaymak normal. Geri dönmek asıl beceri.</item>
-        <item>Tamam, affettim|Böyle yapılır. Molanın tadını çıkar.</item>
-        <item>Kurtarma!|Kapattın. Önemli olan bu.</item>
-    </string-array>
-    <string-array name="nudge_relapse">
-        <item>Olmaz|Çok iyi gidiyorduk. %1$s? Cidden mi?</item>
-        <item>Dur. Ne.|Bir akışı kapatıp %3$s sonra %1$s uygulamasını açtın.</item>
-        <item>Gördüm|%1$s mi? Sorun değil. Kapat ve olmamış gibi yapalım.</item>
-        <item>Hadi ama|O mola %3$s sürdü. Ben ölçtüm.</item>
-        <item>Olmaz, %1$s olmasın|Kızmadım. Sadece biraz üzgünüm.</item>
-        <item>Dur|Bitirdiğimizi söylemiştik. %1$s uygulamasını benimle kapatır mısın?</item>
-    </string-array>
-    <string-array name="nudge_relapse_hop">
-        <item>Kurnaz|%1$s uygulamasına geçmek de sayılır, biliyorsun.</item>
-        <item>İyi deneme|%1$s de bir akış. Benimle kapatır mısın?</item>
-        <item>Hmm|Başka uygulama, aynı kaydırma. Gerçekten durmak istiyor musun?</item>
-    </string-array>
-    <string-array name="nudge_relapse_reason">
-        <item>Hey, hatırlıyor musun?|Bana demiştin: «%5$s». %1$s seni oraya götürmez.</item>
-        <item>Dur|«%5$s». Bunu sen söyledin. %1$s uygulamasını kapatır mısın?</item>
-        <item>Kaydırmadan önce|«%5$s» yazmıştın. Hâlâ istiyor musun?</item>
-    </string-array>
-    <string-array name="nudge_relapse_late_night">
-        <item>Olmaz, saat %4$s|Yine %1$s mi? Yatağın hemen orada.</item>
-        <item>Hey. Hey.|Daha yeni iyi geceler dedim. Neden %1$s üzerindeyiz?</item>
-        <item>Yakaladım|Saat %4$s uygulama %1$s. Yarınki sen çok yorgun olacak.</item>
-    </string-array>
 </resources>
