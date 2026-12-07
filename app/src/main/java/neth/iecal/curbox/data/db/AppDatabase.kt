@@ -50,18 +50,25 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
-        private val MIGRATION_10_11 = object : Migration(10, 11) {
-            override fun migrate(database: SupportSQLiteDatabase) {
-                database.execSQL(
-                    """CREATE TABLE IF NOT EXISTS `craving_sessions` (
+        /**
+         * The craving sessions table as the migration creates it.
+         *
+         * It lives here rather than inside the migration so a test can hold it against the entity:
+         * a column that drifts between the two is a crash on the first insert after an update, and
+         * it is invisible until someone upgrades.
+         */
+        internal const val CRAVING_SESSIONS_TABLE_SQL = """CREATE TABLE IF NOT EXISTS `craving_sessions` (
                         `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
                         `timestamp` INTEGER NOT NULL,
                         `packageName` TEXT NOT NULL,
                         `ratingBefore` INTEGER NOT NULL,
                         `ratingAfter` INTEGER NOT NULL,
                         `activity` TEXT NOT NULL
-                    )""".trimIndent()
-                )
+                    )"""
+
+        private val MIGRATION_10_11 = object : Migration(10, 11) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL(CRAVING_SESSIONS_TABLE_SQL)
             }
         }
 
