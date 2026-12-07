@@ -7,12 +7,13 @@ import neth.iecal.curbox.BuildConfig
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.UUID
 
 /**
- * The relay key this install uses.
+ * The relay key this install uses, and the device id it is issued to.
  *
  * The key compiled into the build is shared by every copy of the app, so anyone who unzips the APK
- * holds it. The relay can hand this install its own key instead: one enroll call, authenticated with
+ * holds it. The relay hands this install its own key instead: one enroll call, authenticated with
  * the compiled key, and every later call carries the per-install key. The compiled key stays the
  * fallback so a relay that cannot enroll yet, or a phone that has not reached it, behaves exactly as
  * it does today.
@@ -20,13 +21,32 @@ import java.net.URL
  * The stored key lives in this app's private preferences: it survives an app update and is gone on a
  * data clear, which is the lifetime a device credential should have. It is never written to the event
  * log, never shown, and never sent anywhere except the relay it belongs to.
+ *
+ * The key is bound to one device id, and the relay checks that the id in a request body is the id the
+ * key was issued to. [deviceId] is therefore the single id every route uses, not just the one enroll
+ * sends: it is the id the relay already knows this phone by, derived from the Android ID so it
+ * survives a reinstall, and kept in the same preferences the heartbeat has always used.
  */
 object RelayCredentials {
 
     private const val PREFS = "relay_credentials"
     private const val KEY_STORED = "device_key"
+    private const val KEY_ENROLL_BLOCKED_UNTIL = "enroll_blocked_until"
     private const val PATH_ENROLL = "/api/device/enroll"
     private const val TIMEOUT_MS = 15_000
+
+    /** The heartbeat's own storage, so an install keeps the id the relay already knows it by. */
+    private const val DEVICE_PREFS = "horus_relay"
+    private const val KEY_DEVICE_ID = "device_id"
+
+    /** After a plain network failure, wait this long before asking the relay again. */
+    private const val RETRY_AFTER_FAILURE_MS = 60_000L
+
+    /** A device waiting for the owner to approve it should not ask on every launch. */
+    private const val RETRY_WHILE_PENDING_MS = 5 * 60_000L
+
+    /** A closed enrollment stays closed; there is nothing to gain by asking again soon. */
+    private const val RETRY_WHEN_CLOSED_MS = 6 * 60 * 60_000L
 
     @Volatile
     private var cached: String? = null
@@ -39,6 +59,30 @@ object RelayCredentials {
         BuildConfig.RELAY_DEVICE_KEY
     } catch (_: Throwable) {
         ""
+    }
+
+    /**
+     * The id this phone is known by on the relay, and the id its key is issued to. Derived from the
+     * Android ID so a reinstall keeps the same device rather than registering a new one.
+     */
+    fun deviceId(context: Context): String {
+        val prefs = context.applicationContext.getSharedPreferences(DEVICE_PREFS, Context.MODE_PRIVATE)
+        prefs.getString(KEY_DEVICE_ID, null)?.takeIf { it.isNotBlank() }?.let { return it }
+        val androidId = try {
+            android.provider.Settings.Secure.getString(
+                context.contentResolver,
+                android.provider.Settings.Secure.ANDROID_ID
+            )
+        } catch (_: Throwable) {
+            null
+        }
+        val created = if (!androidId.isNullOrBlank()) {
+            UUID.nameUUIDFromBytes(("horus-device:" + androidId).toByteArray(Charsets.UTF_8)).toString()
+        } else {
+            UUID.randomUUID().toString()
+        }
+        prefs.edit().putString(KEY_DEVICE_ID, created).apply()
+        return created
     }
 
     /** This install's own key, or null when it has not enrolled yet. */
@@ -90,12 +134,32 @@ object RelayCredentials {
         }
     }
 
+    private fun blockedUntil(context: Context): Long = try {
+        context.applicationContext
+            .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getLong(KEY_ENROLL_BLOCKED_UNTIL, 0L)
+    } catch (_: Throwable) {
+        0L
+    }
+
+    private fun blockFor(context: Context, millis: Long) {
+        try {
+            context.applicationContext
+                .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit()
+                .putLong(KEY_ENROLL_BLOCKED_UNTIL, System.currentTimeMillis() + millis)
+                .apply()
+        } catch (_: Throwable) {
+        }
+    }
+
     /**
      * Enrolls this install if it has no key of its own yet. Never throws, never blocks anything: a
      * failure just means the compiled key keeps being used.
      */
     suspend fun enrollIfNeeded(context: Context): Boolean {
         if (hasOwnKey(context)) return true
+        if (System.currentTimeMillis() < blockedUntil(context)) return false
         return enroll(context)
     }
 
@@ -117,6 +181,7 @@ object RelayCredentials {
             return@withContext false
         }
 
+        val id = deviceId(context)
         var conn: HttpURLConnection? = null
         try {
             conn = URL(base + PATH_ENROLL).openConnection() as HttpURLConnection
@@ -126,28 +191,85 @@ object RelayCredentials {
             conn.doOutput = true
             conn.setRequestProperty("Content-Type", "application/json")
             conn.setRequestProperty("Authorization", "Bearer " + bearer)
-            val body = JSONObject().put("deviceId", ProtectionRemoval.deviceId(context))
-            conn.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+            conn.outputStream.use {
+                it.write(JSONObject().put("deviceId", id).toString().toByteArray(Charsets.UTF_8))
+            }
 
             val code = conn.responseCode
             if (code !in 200..299) {
-                EventLogger.log("RELAY", PATH_ENROLL + " -> HTTP " + code)
+                val text = try {
+                    conn.errorStream?.bufferedReader()?.use { it.readText() } ?: ""
+                } catch (_: Throwable) {
+                    ""
+                }
+                val reason = try {
+                    JSONObject(text).optString("error", "")
+                } catch (_: Throwable) {
+                    ""
+                }
+                when {
+                    code == 403 && reason.contains("closed", ignoreCase = true) -> {
+                        blockFor(context, RETRY_WHEN_CLOSED_MS)
+                        EventLogger.log("RELAY", "enroll closed by the relay: " + reason)
+                    }
+                    // Pending owner approval: the device exists, the owner has not allowed it yet.
+                    code == 403 -> {
+                        blockFor(context, RETRY_WHILE_PENDING_MS)
+                        EventLogger.log("RELAY", "enroll waiting for the owner: " + reason)
+                    }
+                    code == 429 -> {
+                        val waitSec = try {
+                            JSONObject(text).optInt("retryAfterSec", 60)
+                        } catch (_: Throwable) {
+                            60
+                        }
+                        blockFor(context, waitSec.coerceIn(5, 86_400) * 1000L)
+                        EventLogger.log("RELAY", "enroll rate limited, retry after " + waitSec + "s")
+                    }
+                    code == 401 -> {
+                        blockFor(context, RETRY_AFTER_FAILURE_MS)
+                        EventLogger.log("RELAY", PATH_ENROLL + " -> HTTP 401")
+                    }
+                    else -> {
+                        blockFor(context, RETRY_AFTER_FAILURE_MS)
+                        EventLogger.log("RELAY", PATH_ENROLL + " -> HTTP " + code)
+                    }
+                }
                 return@withContext false
             }
+
             val text = conn.inputStream.bufferedReader().use { it.readText() }
-            val key = try {
-                JSONObject(text).optString("key", "")
+            val reply = try {
+                JSONObject(text)
             } catch (_: Throwable) {
-                ""
+                JSONObject()
             }
+            val key = reply.optString("key", "")
             if (key.isEmpty()) {
+                blockFor(context, RETRY_AFTER_FAILURE_MS)
                 EventLogger.log("RELAY", "enroll returned no key")
                 return@withContext false
             }
+            // The key belongs to the id that was asked for. A different id in the reply would mean
+            // the relay answered about another device, and that key must not be stored.
+            val answeredFor = reply.optString("deviceId", "")
+            if (answeredFor.isNotEmpty() && answeredFor != id) {
+                blockFor(context, RETRY_AFTER_FAILURE_MS)
+                EventLogger.log("RELAY", "enroll answered for another device id, not stored")
+                return@withContext false
+            }
             save(context, key)
-            EventLogger.log("RELAY", "enrolled this install, using its own key from now on")
+            EventLogger.log(
+                "RELAY",
+                if (reply.optBoolean("issued", true)) {
+                    "enrolled this install, using its own key from now on"
+                } else {
+                    "enroll returned this install's existing key"
+                }
+            )
             true
         } catch (t: Throwable) {
+            blockFor(context, RETRY_AFTER_FAILURE_MS)
             EventLogger.log("RELAY", "enroll failed: " + t.javaClass.simpleName)
             false
         } finally {

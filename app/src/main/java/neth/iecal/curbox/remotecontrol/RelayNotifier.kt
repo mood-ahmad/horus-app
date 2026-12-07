@@ -26,6 +26,12 @@ object RelayNotifier {
     const val PATH_READY = "/api/device/ready"
     const val PATH_LINKS = "/api/device/links"
 
+    /** The relay refused the key and wants this device to enroll again. */
+    private const val REASON_ENROLL = "HTTP 401 enroll"
+
+    /** The relay refused the key without asking for enrollment. */
+    private const val REASON_UNAUTHORIZED = "HTTP 401"
+
     @Volatile
     private var appContext: Context? = null
 
@@ -55,12 +61,24 @@ object RelayNotifier {
      */
     suspend fun post(path: String, body: JSONObject): Result {
         val first = postOnce(path, body)
-        if (first !is Result.Failed || first.reason != "HTTP 401") return first
+        if (first !is Result.Failed) return first
 
         val context = appContext ?: return first
         if (!RelayCredentials.hasOwnKey(context)) return first
-        EventLogger.log("RELAY", "stored key refused, enrolling again")
-        if (!RelayCredentials.reenroll(context)) return first
+        when (first.reason) {
+            // The relay said this device should enroll: it no longer knows the stored key.
+            REASON_ENROLL -> {
+                EventLogger.log("RELAY", "stored key refused, enrolling again")
+                if (!RelayCredentials.reenroll(context)) return first
+            }
+            // A refusal that does not ask for enrollment: the compiled key is still accepted while
+            // the relay's migration flag is on, so the message is not lost to a stale key.
+            REASON_UNAUTHORIZED -> {
+                EventLogger.log("RELAY", "stored key refused, falling back to the compiled key")
+                RelayCredentials.clear(context)
+            }
+            else -> return first
+        }
         return postOnce(path, body)
     }
 
@@ -86,7 +104,7 @@ object RelayNotifier {
             when {
                 code in 200..299 -> Result.Sent
                 code == 404 -> Result.Failed("the relay has no $path route yet (HTTP 404)")
-                code == 401 -> Result.Failed("HTTP 401")
+                code == 401 -> Result.Failed(if (asksToEnroll(conn)) REASON_ENROLL else REASON_UNAUTHORIZED)
                 else -> Result.Failed("the relay refused it (HTTP $code)")
             }
         } catch (t: Throwable) {
@@ -96,6 +114,17 @@ object RelayNotifier {
         } finally {
             conn?.disconnect()
         }
+    }
+
+    /**
+     * Reads the 401 body, which says whether the relay wants this device to enroll again. A body
+     * that cannot be read is treated as a plain refusal, so the compiled key is tried instead.
+     */
+    private fun asksToEnroll(conn: HttpURLConnection): Boolean = try {
+        val text = conn.errorStream?.bufferedReader()?.use { it.readText() } ?: ""
+        JSONObject(text).optBoolean("enroll", false)
+    } catch (_: Throwable) {
+        false
     }
 
     /**

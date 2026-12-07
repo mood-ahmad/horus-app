@@ -126,18 +126,17 @@ object ProtectionRemoval {
     // ---- Per-install state -------------------------------------------------
 
     private const val PREFS = "protection_removal"
-    private const val KEY_DEVICE_ID = "device_id"
     private const val KEY_REQUEST_ID = "pending_request_id"
     private const val KEY_ISSUED_AT = "pending_issued_at"
 
-    /** Random per-install ID, stable until the app data is cleared. */
-    fun deviceId(context: Context): String {
-        val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        prefs.getString(KEY_DEVICE_ID, null)?.let { return it }
-        val id = UUID.randomUUID().toString().replace("-", "")
-        prefs.edit().putString(KEY_DEVICE_ID, id).commit()
-        return id
-    }
+    /**
+     * The id the relay knows this phone by. It used to be a random per-install id kept here, which
+     * meant the heartbeat and the owner's messages carried two different ids for one phone. The key
+     * this install enrolls is issued to one id and the relay checks the body against it, so there is
+     * one id now: the one the heartbeat has always sent, derived from the Android ID so a reinstall
+     * keeps the same device.
+     */
+    fun deviceId(context: Context): String = RelayCredentials.deviceId(context)
 
     fun shortId(deviceId: String): String = deviceId.takeLast(6)
 

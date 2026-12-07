@@ -32,7 +32,6 @@ object RelayHeartbeat {
 
     private const val TAG = "RelayHeartbeat"
     private const val PREFS = "horus_relay"
-    private const val KEY_DEVICE_ID = "device_id"
     private const val TICK_MS = 30_000L
     private const val MIN_GAP_MS = 2_000L
     private const val HTTP_TIMEOUT_MS = 10_000
@@ -105,35 +104,7 @@ object RelayHeartbeat {
         return created
     }
 
-    private fun deviceId(context: Context): String {
-        val prefs =
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val existing = prefs.getString(KEY_DEVICE_ID, null)
-        if (!existing.isNullOrBlank()) {
-            return existing
-        }
-        // Derive the id from the Android ID so it survives a reinstall
-        // (same signing key), instead of registering the phone again.
-        val androidId =
-            try {
-                android.provider.Settings.Secure.getString(
-                    context.contentResolver,
-                    android.provider.Settings.Secure.ANDROID_ID
-                )
-            } catch (_: Throwable) {
-                null
-            }
-        val created =
-            if (!androidId.isNullOrBlank()) {
-                UUID.nameUUIDFromBytes(
-                    ("horus-device:" + androidId).toByteArray(Charsets.UTF_8)
-                ).toString()
-            } else {
-                UUID.randomUUID().toString()
-            }
-        prefs.edit().putString(KEY_DEVICE_ID, created).apply()
-        return created
-    }
+    private fun deviceId(context: Context): String = RelayCredentials.deviceId(context)
 
     private fun engineName(state: RemoteControlState): String =
         when (state) {
@@ -144,7 +115,7 @@ object RelayHeartbeat {
             is RemoteControlState.Error -> "stopped"
         }
 
-    private fun beat(context: Context) {
+    private suspend fun beat(context: Context) {
         // Pick up a changed quick-tunnel URL. When it changes, the state
         // update wakes the loop and an immediate heartbeat carries it.
         RemoteControlManager.refreshLivePublicUrl()
@@ -155,6 +126,9 @@ object RelayHeartbeat {
         val body =
             JSONObject()
                 .put("id", id)
+                // The key is issued to this id, and the relay checks that a request comes from the
+                // device it was issued to. Both fields carry the same value.
+                .put("deviceId", id)
                 .put("name", DeviceIdentity.getName())
                 .put("version", BuildConfig.VERSION_NAME)
                 .put("engine", engineName(state))
@@ -280,6 +254,7 @@ object RelayHeartbeat {
                 "/api/device/ack",
                 JSONObject()
                     .put("id", id)
+                    .put("deviceId", id)
                     .put("commandId", commandId)
                     .put("ok", ok)
                     .put("note", note.take(120))
@@ -305,11 +280,28 @@ object RelayHeartbeat {
         return condition()
     }
 
-    private fun post(
+    private suspend fun post(
         context: Context,
         path: String,
         body: JSONObject
     ): JSONObject? {
+        val first = postOnce(context, path, body)
+        if (first.code != 401) return first.reply
+        // A refused key is not a dead route: enroll once and send the same request again, so a
+        // rotated key does not cost a beat or an acknowledgement.
+        if (!RelayCredentials.hasOwnKey(context)) return null
+        EventLogger.log("RELAY", "stored key refused on $path, enrolling again")
+        if (!RelayCredentials.reenroll(context)) return null
+        return postOnce(context, path, body).reply
+    }
+
+    private class PostResult(val code: Int, val reply: JSONObject?)
+
+    private fun postOnce(
+        context: Context,
+        path: String,
+        body: JSONObject
+    ): PostResult {
         val base = BuildConfig.RELAY_URL.trimEnd('/')
         val conn = URL(base + path).openConnection() as HttpURLConnection
         try {
@@ -332,9 +324,9 @@ object RelayHeartbeat {
                     ?: ""
             if (code !in 200..299) {
                 EventLogger.log("RELAY", "$path -> HTTP $code")
-                return null
+                return PostResult(code, null)
             }
-            return JSONObject(text)
+            return PostResult(code, JSONObject(text))
         } finally {
             conn.disconnect()
         }
