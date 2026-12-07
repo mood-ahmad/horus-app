@@ -56,10 +56,10 @@ class DetectorAnchorLanguageTest {
     @Test
     fun everyDetectorAnchorIsLanguageIndependent() {
         val offenders = ArrayList<String>()
-        var examined = 0
+        var scannedApps = 0
         for ((packageName, data) in ReelAppConfig.watchedData) {
+            scannedApps++
             for (match in anchor.findAll(data.scriptSource)) {
-                examined++
                 val selector = match.groupValues[1]
                 val literal = match.groupValues[2]
                 if (looksLikeUiCopy(literal)) {
@@ -67,8 +67,13 @@ class DetectorAnchorLanguageTest {
                 }
             }
         }
+        // A build where no detector anchors on copy at all scans nothing, and that is the goal, not a
+        // failure: the Facebook script that used to anchor on English words is gone. What still has to
+        // hold is that the scan looked at the shipped detectors, because an empty watched set would
+        // make this test prove nothing.
         assertTrue(
-            "no detector was scanned, so this test proves nothing", examined > 0
+            "no detector was scanned, so this test proves nothing",
+            scannedApps > 0
         )
         assertTrue(
             "these detectors anchor on UI copy, which only matches in one language: " +

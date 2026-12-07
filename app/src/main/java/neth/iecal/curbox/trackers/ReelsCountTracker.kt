@@ -69,6 +69,18 @@ class ReelsCountTracker {
         /** How long a session can be restored after the accessibility service was recreated. */
         private const val SESSION_RESUME_MS = 60_000L
 
+        /**
+         * How long a leave has to hold before a session ends.
+         *
+         * A session end cancels the Live update, so a false end is visible as a chip that vanishes
+         * and a count that goes back to zero. The two ways one used to fire on a single sample were a
+         * watched app's event with no detector result while one foreground read named another
+         * package, and any foreign window-state change, which covers a screenshot preview, an input
+         * method and a notification popup. None of those is proof he left, so the leave is confirmed
+         * after this long and dropped if the app is back in front by then.
+         */
+        private const val LEAVE_CONFIRM_MS = 5_000L
+
         private const val SESSION_PREFS = "reel_counter_session"
         private const val KEY_PKG = "pkg"
         private const val KEY_COUNT = "count"
@@ -127,6 +139,10 @@ class ReelsCountTracker {
 
     /** elapsedRealtime when the reel screen stopped matching; 0 while it still matches. */
     private var sessionMissingSince = 0L
+
+    /** elapsedRealtime when something else came to the front, and the session it threatens. */
+    private var pendingLeaveSince = 0L
+    private var pendingLeavePkg: String? = null
 
     /** The count the system surface is showing, so an unchanged number is never re-posted. */
     private var lastPostedCount = -1
@@ -217,11 +233,11 @@ class ReelsCountTracker {
                         val foreground = foregroundPackage()
                         if (foreground != null && foreground != pkg &&
                             foreground != service.packageName && !isInputMethod(foreground)) {
-                            // He left the app, so this session is over. Not after a grace period:
-                            // coming back has to start again from zero. Our own app does not count as
-                            // leaving: tapping the counter opens it, and that must not touch the
-                            // session.
-                            endSession()
+                            // One foreground read is not enough to end a session. This read is taken in
+                            // the background worker, after the event, so it can name the launcher, a
+                            // screenshot preview or a notification popup that is gone by the time
+                            // anyone looks. Confirm the leave before throwing the session away.
+                            confirmLeave(foreground)
                         } else {
                             // An ad, the comments sheet or a half-loaded page inside the app. The
                             // session and the last reel stay, so the next reel still counts and the
@@ -281,10 +297,11 @@ class ReelsCountTracker {
                 // counts as leaving: other event types from other packages, such as an input method
                 // while he types a comment, must not end the session or take the counter away.
                 if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
-                    endSession()
-                    if (overlayManager.isOverlayVisible) {
-                        postOverlayUpdate { overlayManager.removeOverlay() }
-                    }
+                    // Not every foreign window is a leave: a screenshot preview, an input method and a
+                    // notification popup all raise one, and each of them used to end the session and
+                    // cancel the Live update on the spot. Confirm first, and keep the session when the
+                    // window is gone again by the time the check runs.
+                    confirmLeave(pkg)
                 }
                 return
             }
@@ -570,24 +587,73 @@ class ReelsCountTracker {
         neth.iecal.curbox.blockers.ReelDetectionLog.noteSessionCount(it)
     }
 
+    /**
+     * A session ends when the app is really gone, not the first time something else draws a window.
+     *
+     * The leave is recorded once and confirmed after [LEAVE_CONFIRM_MS]. If the watched app is back in
+     * front at that point the leave did not hold and nothing happens; if something else is still in
+     * front, the session ends, which is also the only thing that cancels the Live update. A foreground
+     * read that cannot be taken keeps the session: a stale count for a moment is cheaper than throwing
+     * away a session he is still in.
+     */
+    private fun confirmLeave(foreignPkg: String) {
+        val pkg = sessionPkg ?: return
+        if (foreignPkg == pkg || foreignPkg == service.packageName) return
+        if (pendingLeaveSince != 0L) return
+        pendingLeaveSince = SystemClock.elapsedRealtime()
+        pendingLeavePkg = pkg
+        session("something else came to the front ($foreignPkg), checking whether he left")
+        mainHandler.postDelayed(leaveCheck, LEAVE_CONFIRM_MS)
+    }
+
+    private val leaveCheck = Runnable { recheckLeave() }
+
+    private fun recheckLeave() {
+        val pkg = pendingLeavePkg
+        pendingLeaveSince = 0L
+        pendingLeavePkg = null
+        if (pkg == null || sessionPkg != pkg) return
+        val now = foregroundPackage()
+        if (now == null) {
+            session("foreground unreadable at the leave check, session kept")
+            return
+        }
+        if (now == pkg || now == service.packageName || isInputMethod(now)) {
+            session("leave did not hold ($now), session kept")
+            return
+        }
+        session("left $pkg for $now, session over")
+        endSession()
+        if (overlayManager.isOverlayVisible) {
+            postOverlayUpdate { overlayManager.removeOverlay() }
+        }
+    }
+
     private fun beginSession(pkg: String) {
         sessionPkg = pkg
         sessionCounts[pkg] = 0
         sessionSeen[pkg] = mutableSetOf()
         sessionMissingSince = 0L
+        pendingLeaveSince = 0L
+        pendingLeavePkg = null
         lastReelKey = ""
         // Every open starts from zero, so nothing from the last visit to this app may decide what
         // counts as "already seen" now.
         lastDynamicText.remove(pkg)
         pagedSessions.remove(pkg)
         persistSession()
-        // The count goes back to zero on the surface, but the notification is UPDATED, never
-        // cancelled and posted again. Cancelling is what made every new session a second heads-up
-        // for a number he had already seen: a fresh post alerts again, an update to the same id with
-        // setOnlyAlertOnce does not. The promotion request is in every build of the notification, so
-        // an entry the system kept unpromoted still asks for it again on the update.
-        liveUpdatePosted = false
-        showCounterSurface()
+        // The count goes back to zero on the surface without cancelling anything. One notification
+        // identity for the whole session: an update to the same id is not a new entry, while cancel
+        // and re-post is what made the chip blink and start again at every session. A live update is
+        // reused when it is still there; only when it is gone is a new one posted.
+        if (liveUpdatePosted) {
+            if (ReelLiveUpdate.update(service, 0) == ReelLiveUpdate.State.ABSENT) {
+                liveUpdatePosted = false
+                showCounterSurface()
+            }
+        } else {
+            showCounterSurface()
+        }
         session("new session for $pkg")
     }
 
