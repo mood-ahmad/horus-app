@@ -151,12 +151,9 @@ object RelayHeartbeat {
         if (!isEnabled()) {
             return "not sent: this build has no relay url or device key"
         }
-        val text = if (report.length <= MAX_REPORT_CHARS) {
-            report
-        } else {
-            "report truncated: showing the last " + MAX_REPORT_CHARS + " of " +
-                report.length + " characters\n" + report.takeLast(MAX_REPORT_CHARS)
-        }
+        // Sections are capped, not the document: cutting the last 60,000 characters threw away the
+        // verdict at the top and kept the noisiest part of the dump.
+        val text = ReportTrimmer.trim(report, MAX_REPORT_CHARS)
         val payload = JSONObject()
             .put("deviceId", deviceId(context))
             .put("report", text)
