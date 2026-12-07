@@ -367,6 +367,14 @@ class EngineDiagnosticsFragment : Fragment() {
                     cmd notification help 2>&1
 
                     echo ""
+                    echo "=== OUR POSTED NOTIFICATION ==="
+                    dumpsys notification --noredact 2>&1 | grep -i -A60 "dev.mhmdahmd.horus" | head -240
+
+                    echo ""
+                    echo "=== OUR CHANNEL ==="
+                    dumpsys notification --noredact 2>&1 | grep -i -A12 "reel_live_update" | head -80
+
+                    echo ""
                     echo "DONE"
                 """.trimIndent()
             )

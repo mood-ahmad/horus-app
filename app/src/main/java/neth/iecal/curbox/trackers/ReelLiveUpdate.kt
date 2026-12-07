@@ -456,6 +456,10 @@ object ReelLiveUpdate {
             .setOnlyAlertOnce(true)
             .setShowWhen(false)
             .setPriority(NotificationCompat.PRIORITY_LOW)
+            // Android 16 only promotes a notification that asks to be colorized. Without this,
+            // Notification.hasPromotableCharacteristics() is false and the system never sets
+            // FLAG_PROMOTED_ONGOING, whatever else the notification looks like.
+            .setColorized(true)
         try {
             setRequestPromoted(builder, true)
             setShortCriticalText(builder, count.toString())
@@ -484,6 +488,10 @@ object ReelLiveUpdate {
             .setOnlyAlertOnce(true)
             .setShowWhen(false)
             .setDefaults(0)
+            // Android 16 only promotes a notification that asks to be colorized. Without this,
+            // Notification.hasPromotableCharacteristics() is false and the system never sets
+            // FLAG_PROMOTED_ONGOING, whatever else the notification looks like.
+            .setColorized(true)
         if (Build.VERSION.SDK_INT >= API_36) {
             // Asking is all the app can do; whether it is promoted is the system's decision on a
             // qualifying notification, so a build that cannot ask still posts the counter.

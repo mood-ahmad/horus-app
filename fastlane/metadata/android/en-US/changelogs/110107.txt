@@ -1,9 +1,11 @@
-The counter now works on Facebook, in both the normal app and Lite, and the reel blocker fires there again too.
+The counter now actually gets promoted to a Live update. Android 16 only promotes a notification that asks to be colorized, and ours never did, so the system refused it on every phone.
+
+The counter works on Facebook, in both the normal app and Lite, and the reel blocker fires there again too.
 
 Blocking was dead on every app once the Live update started showing: the day's count stopped being written, and the count is what the blocker checks. It is written again.
 
 Leaving a reel app and coming back puts the counter back from zero, and tapping the counter no longer resets it.
 
-On Samsung, when Android has not turned the counter into a Live update, the counter screen now says why and opens the Developer options page that changes it. Other phones keep the standard wording.
+On Samsung, when the counter is posted but not promoted, the counter screen now says so and opens the Developer options page. Other phones keep the standard wording.
 
-New read-only API state, DUMP_SETTINGS, for reading the device's secure and global settings through the privileged shell.
+New read-only Settings dump button on the engine diagnostics screen, and a read-only DUMP_SETTINGS API state.
