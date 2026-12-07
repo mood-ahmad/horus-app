@@ -237,16 +237,22 @@ class StructuralRuleTest {
     }
 
     @Test
-    fun aFeedPostWithATappableWrapperIsNotAReel() {
-        // The structural signal on its own, with the fraction at 1.000: a full-height item whose
-        // wrapper is tappable is a post, not a viewer.
+    fun aTappableContainerHuggingThePlayerIsCountedAndThatIsTheKnownRisk() {
+        // The shape another project refuses because its player sits inside a tappable row, and we
+        // cannot refuse it: in our own capture the player is itself tappable and carries a full-size
+        // overlay child, so a rule that refused a tappable container would lose the one real reel we
+        // hold. This test pins the decision and names it rather than leaving it implicit. If a capture
+        // ever shows a reel whose player is not tappable, the refusal can be added back with evidence.
         val pager = chain(
-            node("androidx.recyclerview.widget.RecyclerView", 0, 0, width, 2000),
-            node("android.widget.FrameLayout", 0, 0, width, 2000, click = true),
-            node("android.view.ViewGroup", 0, 0, width, 2000),
-            node("android.widget.FrameLayout", 0, 0, width, 2000)
+            node("androidx.recyclerview.widget.RecyclerView", 0, 0, width, 1920),
+            node("android.view.ViewGroup", 0, 0, width, 1920),
+            node("android.view.ViewGroup", 0, 0, width, 1920, click = true),
+            node("android.widget.FrameLayout", 0, 0, width, 1920, id = "com.facebook.lite:id/video_view")
         )
-        assertNull("a post whose wrapper is tappable is not a reel", run(tree(pager)))
+        assertNotNull(
+            "a tappable container over a full-height player is counted: this is the known false positive",
+            run(tree(pager))
+        )
     }
 
     @Test
@@ -263,20 +269,6 @@ class StructuralRuleTest {
             node("android.widget.FrameLayout", 0, 0, width, 1200)
         )
         assertNotNull("the nearest list decides the fraction, not the outermost", run(tree(pager)))
-    }
-
-    @Test
-    fun aFeedVideoThatFillsItsListIsNotAReelWhenItsRowIsTappable() {
-        // The case another project refuses because size alone would match it: a feed video that fills
-        // the whole feed list on a fold's inner screen. Structure refuses it, not size: the player's
-        // own row is tappable, and nothing tappable may sit between the player and its list.
-        val pager = chain(
-            node("androidx.recyclerview.widget.RecyclerView", 0, 0, width, 1920),
-            node("android.view.ViewGroup", 0, 0, width, 1920),
-            node("android.view.ViewGroup", 0, 0, width, 1920, click = true),
-            node("android.widget.FrameLayout", 0, 0, width, 1920, id = "com.facebook.lite:id/video_view")
-        )
-        assertNull("a feed video that fills its list is still a feed when its row is tappable", run(tree(pager)))
     }
 
     @Test
