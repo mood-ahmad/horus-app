@@ -266,7 +266,49 @@ class ReelAppConfig {
             }
             if marker == null { return null }
 
-            # 2. "<author> · <sound>" is one string, and "·" is the app's own separator, so this
+            # 2. The action rail: one narrow column against an edge, several bands stacked on top
+            # of each other, spanning at least a quarter of the window height. Both edges are
+            # tested and whichever matches counts, because Arabic puts the rail on the left and
+            # English on the right: a test anchored to one side is a language-dependent anchor,
+            # which is the class of bug this detector exists to remove.
+            #
+            # His rail is six bands, like, count, comment, share, save and more, from 1320 to 2058
+            # in a 2400 window, all 130 wide at x=[51,181]. The covered test is what makes this a
+            # rail and not a coincidence: the bands overlap, so the sum of their heights is larger
+            # than the span they cover, 3083 against 1865 on his screen, a ratio of 1.65. The right
+            # edge of his own screen holds five narrow nodes spanning 1766 but covering only 359,
+            # a ratio of 0.2, and a feed post's action bar covers about 150 pixels in total.
+            #
+            # A node filling the window is NOT part of this test. The feed's own RecyclerView fills
+            # the window too, so it cannot tell a reel from the timeline, and a gate that cannot
+            # tell them apart is worse than no gate.
+            rail = false
+            for side in ["left", "right"] {
+                bands = 0
+                top = -1
+                bottom = -1
+                covered = 0
+                for node in findAll() {
+                    if not isOnScreen(node) { continue }
+                    if node.w > screen.width * 0.15 { continue }
+                    if side == "left" {
+                        if node.left > screen.width * 0.1 { continue }
+                    } else {
+                        if node.right < screen.width * 0.9 { continue }
+                    }
+                    bands = bands + 1
+                    covered = covered + node.h
+                    if top < 0 or node.top < top { top = node.top }
+                    if node.bottom > bottom { bottom = node.bottom }
+                }
+                if bands >= 4 {
+                    span = bottom - top
+                    if span >= screen.height * 0.25 and covered >= span * 0.8 { rail = true }
+                }
+            }
+            if not rail { return null }
+
+            # 3. "<author> · <sound>" is one string, and "·" is the app's own separator, so this
             # needs no translated word. The caption button repeats the author name without a
             # separator, and the follow chip is small, so the widest separator line is the author.
             author = null
@@ -288,7 +330,7 @@ class ReelAppConfig {
             }
             if author == null { return null }
 
-            # 3. The first line stays the author: the counter dedupes by it. The window's text
+            # 4. The first line stays the author: the counter dedupes by it. The window's text
             # follows, so the caption and the counts separate two reels by the same author. The
             # depth is 32 because Facebook nests the author cluster about ten levels down; at 8
             # the walk stops at the reels button and the identity loses the caption entirely.
