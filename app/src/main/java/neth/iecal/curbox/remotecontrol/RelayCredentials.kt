@@ -249,7 +249,7 @@ object RelayCredentials {
 
         val id = deviceId(context)
         var conn: HttpURLConnection? = null
-        try {
+        return try {
             conn = URL(base + PATH_ENROLL).openConnection() as HttpURLConnection
             conn.requestMethod = "POST"
             conn.connectTimeout = TIMEOUT_MS
