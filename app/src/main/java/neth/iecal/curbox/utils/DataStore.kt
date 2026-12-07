@@ -682,7 +682,7 @@ class DataStoreManager(private val context: Context) {
     }
 
     // Skips the settings change delay on purpose: the service found it, the user did not ask.
-    suspend fun addDetectedGhostApp(packageName: String) = withContext(Dispatchers.Default) {
+    suspend fun addDetectedGhostApp(packageName: String) {
         fun patch(config: GhostAppsConfig): GhostAppsConfig =
             if (packageName in config.ghostApps || packageName in config.dismissedApps) config
             else config.copy(ghostApps = config.ghostApps + packageName)
