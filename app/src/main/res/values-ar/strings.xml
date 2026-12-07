@@ -923,4 +923,38 @@
     <string name="urge_surf_stats_average">في المتوسط نزلت رغبتك من %1$s إلى %2$s.</string>
     <string name="urge_surf_stats_empty">لا شيء هنا بعد. ستظهر نتائجك بعد أن تتجاوز رغبة.</string>
     <string name="urge_surf_stats_title">رغباتك</string>
+    <string name="urge_surf_struggling">أنا أعاني</string>
+    <string name="urge_surf_repeated_blocks">فتحت تطبيقات محجوبة عدة مرات متتالية. قد يعني هذا رغبة قوية. تريد مساعدة على تجاوزها؟</string>
+    <plurals name="urge_surf_stats_sessions">
+        <item quantity="zero">لم تتجاوز أي رغبة بعد.</item>
+        <item quantity="one">تجاوزت رغبة واحدة.</item>
+        <item quantity="two">تجاوزت رغبتين.</item>
+        <item quantity="few">تجاوزت %d رغبات.</item>
+        <item quantity="many">تجاوزت %d رغبة.</item>
+        <item quantity="other">تجاوزت %d رغبة.</item>
+    </plurals>
+    <plurals name="urge_surf_stats_went_down">
+        <item quantity="zero">لم تنخفض ولا مرة من %2$d.</item>
+        <item quantity="one">انخفضت مرة واحدة من %2$d.</item>
+        <item quantity="two">انخفضت مرتين من %2$d.</item>
+        <item quantity="few">انخفضت %1$d مرات من %2$d.</item>
+        <item quantity="many">انخفضت %1$d مرة من %2$d.</item>
+        <item quantity="other">انخفضت %1$d مرة من %2$d.</item>
+    </plurals>
+    <plurals name="urge_surf_result_down">
+        <item quantity="zero">لم تتغير رغبتك. الرغبة تخفت إذا انتظرتها.</item>
+        <item quantity="one">نزلت رغبتك نقطة واحدة. الرغبة تخفت إذا انتظرتها.</item>
+        <item quantity="two">نزلت رغبتك نقطتين. الرغبة تخفت إذا انتظرتها.</item>
+        <item quantity="few">نزلت رغبتك %d نقاط. الرغبة تخفت إذا انتظرتها.</item>
+        <item quantity="many">نزلت رغبتك %d نقطة. الرغبة تخفت إذا انتظرتها.</item>
+        <item quantity="other">نزلت رغبتك %d نقطة. الرغبة تخفت إذا انتظرتها.</item>
+    </plurals>
+    <plurals name="urge_surf_result_usual_drop">
+        <item quantity="zero">عادة لا تتغير رغبتك في ٣ دقائق.</item>
+        <item quantity="one">عادة تنزل رغبتك نقطة واحدة في ٣ دقائق.</item>
+        <item quantity="two">عادة تنزل رغبتك نقطتين في ٣ دقائق.</item>
+        <item quantity="few">عادة تنزل رغبتك %d نقاط في ٣ دقائق.</item>
+        <item quantity="many">عادة تنزل رغبتك %d نقطة في ٣ دقائق.</item>
+        <item quantity="other">عادة تنزل رغبتك %d نقطة في ٣ دقائق.</item>
+    </plurals>
 </resources>
