@@ -394,6 +394,26 @@ object ReelLiveUpdate {
         }
     }
 
+    /**
+     * Whether the user has allowed promoted notifications for this app. API 36 has
+     * NotificationManager.canPostPromotedNotifications() for exactly this; below 36 there is nothing
+     * to ask, so the answer is a plain string for the diagnostics rather than a boolean that hides
+     * why it is unknown.
+     */
+    fun canPostPromoted(context: Context): String = try {
+        if (Build.VERSION.SDK_INT < API_36) {
+            "no (API " + Build.VERSION.SDK_INT + ", needs 36)"
+        } else {
+            val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val value = nm.javaClass
+                .getMethod("canPostPromotedNotifications")
+                .invoke(nm) as Boolean
+            value.toString()
+        }
+    } catch (t: Throwable) {
+        "unknown (" + t.javaClass.simpleName + ")"
+    }
+
     /** Notification.hasPromotableCharacteristics(), API 36. */
     private fun hasPromotableCharacteristics(notification: Notification): Boolean = try {
         notification.javaClass.getMethod("hasPromotableCharacteristics")
