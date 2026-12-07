@@ -15,6 +15,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -67,6 +68,16 @@ class FocusModeBlocker : BaseBlocker() {
 
     @Volatile private var currentlySuspendedPackages = setOf<String>()
 
+    /**
+     * Whether the user has opted in to suspending blocked apps during a focus session.
+     *
+     * Off unless they turn it on. A suspension survives an uninstall and a reboot, and the only way
+     * to be sure it is recoverable on his phone is to leave it off until it has been seen to release
+     * there. Whatever is in the record is still released either way: the flag gates suspending, never
+     * releasing.
+     */
+    @Volatile private var suspendAppsEnabled = false
+
     @Volatile private var isDndRequested = false
 
     private var settingsJob: Job? = null
@@ -83,11 +94,30 @@ class FocusModeBlocker : BaseBlocker() {
             )
         }
 
+        if (!suspendAppsEnabled) {
+            // Not opted in: nothing new is suspended, and anything the record still holds falls into
+            // toUnsuspend below, so a session started before the setting was turned off cleans up.
+            newSuspendedPackages.clear()
+        }
+
         val toSuspend = newSuspendedPackages - currentlySuspendedPackages
         val toUnsuspend = currentlySuspendedPackages - newSuspendedPackages
 
         if (toSuspend.isNotEmpty()) {
             AppSuspendHelper.suspendApps(serviceContext, toSuspend.toList())
+            // A suspension the phone did not take is released rather than remembered as done, so the
+            // app is never left greyed out on the strength of a command that did not land.
+            val attempted = toSuspend.toList()
+            blockerScope.launchSafely {
+                delay(1000)
+                val notSuspended = attempted.filterNot {
+                    AppSuspendHelper.isPackageSuspended(serviceContext, it)
+                }
+                if (notSuspended.isNotEmpty()) {
+                    AppSuspendHelper.unsuspendApps(serviceContext, notSuspended)
+                    Log.w("FocusModeBlocker", "suspension did not take, released: ${notSuspended.size}")
+                }
+            }
         }
         if (toUnsuspend.isNotEmpty()) {
             AppSuspendHelper.unsuspendApps(serviceContext, toUnsuspend.toList())
@@ -323,6 +353,7 @@ class FocusModeBlocker : BaseBlocker() {
         settingsJob?.cancel()
         settingsJob = blockerScope.launchSafely {
             service.dataStoreManager.settings.collectLatest { settings ->
+                suspendAppsEnabled = settings.suspendAppsInFocusMode
                 applySettings(settings)
             }
         }

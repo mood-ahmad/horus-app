@@ -660,6 +660,11 @@ class DataStoreManager(private val context: Context) {
         return withFieldValue(settings, field, change.newValueJson)
     }
 
+    /** Opt in or out of suspending blocked apps during a focus session. Off unless asked for. */
+    suspend fun setSuspendAppsInFocusMode(enabled: Boolean) {
+        settingsDataStore.updateData { it.copy(suspendAppsInFocusMode = enabled) }
+    }
+
     private fun overlayPendingChanges(settings: Settings): Settings {
         var displayed = settings
         settings.settingsChangeDelayConfig2.pendingChanges.forEach { change ->

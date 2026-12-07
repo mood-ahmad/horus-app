@@ -31,5 +31,14 @@ data class Settings(
      * there. It is what keeps the group from coming back after he deletes it: the migration adds it
      * once, and after that the group is his to keep, change or remove.
      */
-    val shortFormVideoGroupAdded: Boolean = false
+    val shortFormVideoGroupAdded: Boolean = false,
+    /**
+     * Whether a focus session may suspend the apps it blocks, so Android refuses to open them even
+     * with the accessibility service off.
+     *
+     * Off by default, deliberately. `pm suspend` records the suspender as the shell user, so a
+     * suspension outlives an uninstall and a reboot, and there is a report of it wedging per package
+     * on a One UI build in his device family. Opt-in until that is proven on the phone it runs on.
+     */
+    val suspendAppsInFocusMode: Boolean = false
 )

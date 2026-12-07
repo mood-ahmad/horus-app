@@ -2,6 +2,7 @@ package neth.iecal.curbox.utils
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.provider.Telephony
 import android.util.Log
@@ -40,6 +41,23 @@ object AppSuspendHelper {
 
     fun unsuspendApps(context: Context, packages: List<String>) {
         executePmCommand(context, packages, "unsuspend")
+    }
+
+    /**
+     * Whether Android itself now considers the package suspended.
+     *
+     * `pm suspend` answers with the state it claims to have reached, and a state of false is a
+     * failed suspension however the command exited. This reads the same flag the launcher reads, so
+     * a suspension the phone did not take is caught here instead of being remembered as done.
+     */
+    fun isPackageSuspended(context: Context, packageName: String): Boolean {
+        return try {
+            val info = context.packageManager.getApplicationInfo(packageName, 0)
+            (info.flags and ApplicationInfo.FLAG_SUSPENDED) != 0
+        } catch (e: PackageManager.NameNotFoundException) {
+            // Not installed any more. It cannot be suspended, and it needs no release either.
+            true
+        }
     }
 
     /** Packages this app has suspended and not yet released, as written before the command ran. */
