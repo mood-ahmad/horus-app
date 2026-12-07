@@ -138,26 +138,30 @@ class ReducersFragment : Fragment() {
             val appContext = requireContext().applicationContext
             val deviceId = neth.iecal.curbox.remotecontrol.ProtectionRemoval.deviceId(appContext)
             val requestId = neth.iecal.curbox.remotecontrol.ProtectionRemoval.newRequest(appContext)
-            if (!neth.iecal.curbox.remotecontrol.EmailSender.isConfigured()) {
-                // This build ships no mail credentials, so nothing was sent and nothing failed to
-                // connect. Show the request itself so it can still reach the owner.
-                showRemovalRequestBlock(
-                    "Device: " + deviceId + "\nRequest: " + requestId
-                )
-                return@setOnClickListener
-            }
+            val block = "Device: " + deviceId + "\nRequest: " + requestId
             viewLifecycleOwner.lifecycleScope.launch {
-                val sent = try {
-                    neth.iecal.curbox.remotecontrol.EmailSender
-                        .sendProtectionRemovalRequest(deviceId, requestId)
-                } catch (_: Throwable) {
-                    false
+                // The relay carries the request, authenticated with the same device key the
+                // heartbeat uses. Mail is not an option: the release build ships no credentials.
+                val result = try {
+                    neth.iecal.curbox.remotecontrol.RemovalRequestRelay
+                        .send(deviceId, requestId)
+                } catch (t: Throwable) {
+                    neth.iecal.curbox.remotecontrol.RemovalRequestRelay.Result
+                        .Failed(t.javaClass.simpleName)
                 }
-                android.widget.Toast.makeText(
-                    appContext,
-                    if (sent) R.string.removal_request_sent else R.string.removal_request_failed,
-                    android.widget.Toast.LENGTH_LONG
-                ).show()
+                when (result) {
+                    is neth.iecal.curbox.remotecontrol.RemovalRequestRelay.Result.Sent -> {
+                        android.widget.Toast.makeText(
+                            appContext,
+                            R.string.removal_request_sent,
+                            android.widget.Toast.LENGTH_LONG
+                        ).show()
+                    }
+                    is neth.iecal.curbox.remotecontrol.RemovalRequestRelay.Result.Failed -> {
+                        // Say what actually went wrong, and hand him the request so it is never lost.
+                        showRemovalRequestBlock(block, result.reason)
+                    }
+                }
             }
         }
 
@@ -165,11 +169,11 @@ class ReducersFragment : Fragment() {
      * Shows the identifiers a signed approval has to echo, with a copy button. Used when this build
      * cannot send mail, so the request can still reach the owner by another route.
      */
-    private fun showRemovalRequestBlock(block: String) {
+    private fun showRemovalRequestBlock(block: String, reason: String = "") {
         val context = requireContext()
         androidx.appcompat.app.AlertDialog.Builder(context)
             .setTitle(R.string.removal_request_manual_title)
-            .setMessage(getString(R.string.removal_request_manual_body, block))
+            .setMessage(getString(R.string.removal_request_manual_body, reason, block))
             .setPositiveButton(R.string.removal_request_copy) { _, _ ->
                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE)
                     as android.content.ClipboardManager
