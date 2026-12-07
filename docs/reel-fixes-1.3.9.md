@@ -71,3 +71,16 @@ on purpose and there is something you have to do by hand now.
     nothing. Both are removed (PersistentPrivilegesManager). Constraint: those two steps are yours to
     open now, from the row in the app; the accessibility service still taps through the screen once it
     is open.
+
+## Found by the matrix while closing this out, and fixed here
+
+14. The counter crashed on Android 8.0 and 8.1. ReelsOverlayManager.kt wrote layoutInDisplayCutoutMode,
+    an API 28 field, with no version guard, on a minSdk of 26. On 8.0 the write threw NoSuchFieldError
+    before addView was ever reached, so the pill never appeared there. The throw is an Error, and the
+    guard that makes overlay failures survivable catches Exception (ReelsCountTracker.postOverlayUpdate),
+    so nothing caught it: it went up the main looper and took the accessibility service process down,
+    every time the counter would first appear. That is why it was never seen - no crash report named the
+    overlay, and nothing in the app was listening for an Error. The write is now guarded on API 28
+    (ReelsOverlayManager.display). Verified: the device-matrix 26 leg, which is what found it, with 29,
+    33 and 35 staying green. Found by the matrix during this work, and it predates it: the line came in
+    with cb0744b9, so the counter has never worked on Android 8.x.
