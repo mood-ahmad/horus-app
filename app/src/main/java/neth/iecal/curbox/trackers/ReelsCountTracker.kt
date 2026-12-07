@@ -580,9 +580,8 @@ class ReelsCountTracker {
     }
 
     /**
-     * Puts the count on the surface this device has: Android 16's promoted ongoing notification when
-     * the system allows it, our own overlay otherwise. Never both, and never a plain notification in
-     * the shade as a consolation prize.
+     * Puts the count on the screen. Our own drawing is the only surface: the system's Live update
+     * was cancelled, so nothing here posts a notification.
      */
     private fun showCounterSurface() {
         // The system's Live update is cancelled, so our own drawing is the only surface. It is

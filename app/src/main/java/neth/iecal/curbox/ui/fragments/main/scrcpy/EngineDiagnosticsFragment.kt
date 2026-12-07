@@ -1178,17 +1178,6 @@ class EngineDiagnosticsFragment : Fragment() {
         }.start()
     }
 
-    /**
-     * The one condition this app can still move: the app-op behind the per-app Live updates switch.
-     * Samsung ships no settings page for it, so the switch has nowhere to be turned on from the UI,
-     * and the app-op sits at default. The app already has a privileged shell on this phone, and
-     * `appops set` for our own package is within it.
-     *
-     * The button proves itself instead of assuming: the chain is printed before the set, the shell
-     * sets the app-op and reads it back, the chain is printed again, and only then is the counter
-     * posted once and the promotion history line printed. A shell that is missing or refuses is
-     * reported in place of the result, not as a crash.
-     */
     private fun showAlreadyRunningToast() {
         Toast.makeText(
             requireContext(),
