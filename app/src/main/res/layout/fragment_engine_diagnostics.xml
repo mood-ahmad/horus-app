@@ -102,6 +102,13 @@
                 android:text="@string/engine_btn_settings_dump" />
 
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_send_report"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:text="@string/engine_btn_send_report" />
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_live_updates"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

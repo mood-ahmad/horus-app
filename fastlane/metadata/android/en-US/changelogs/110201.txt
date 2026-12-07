@@ -26,3 +26,14 @@ app update; it is cleared only by an uninstall or a data clear.
 
 The report now prints the reel blocker's selected app set next to the detector state, because the
 blocker acts only on apps in that set while the counter does not.
+
+The report was reading the wrong process. The accessibility service runs in its own process, so the
+counters it kept in memory were invisible to the diagnostics screen in the app process: that is why
+the report said "no reel events" while blocking worked, and "asked=0" while the counter notification
+was on screen. Every record is now published to a file and the report reads the freshest copy from
+either process, saying which process wrote it and how long ago. Until this build, nothing the report
+said about detection or promotion could be trusted.
+
+New button: Send report. It runs the same report and uploads it to the relay, so it arrives without
+copying anything out. Nothing is sent on a timer; only when it is tapped. The body is capped at 60,000
+characters, and a longer report goes as its tail with a line saying how much was dropped.

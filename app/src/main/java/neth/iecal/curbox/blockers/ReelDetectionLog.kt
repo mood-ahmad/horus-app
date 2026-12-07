@@ -1,7 +1,9 @@
 package neth.iecal.curbox.blockers
 
+import android.content.Context
 import android.view.accessibility.AccessibilityEvent
 import neth.iecal.curbox.hardcoded.ReelAppConfig
+import neth.iecal.curbox.utils.DiagFile
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -49,7 +51,39 @@ object ReelDetectionLog {
 
     private const val MAX_RECENT_EVENTS = 20
 
+    /** How often the record is written for the report in the other process. */
+    private const val PUBLISH_INTERVAL_MS = 2_000L
+
     private val clock = SimpleDateFormat("HH:mm:ss.SSS", Locale.US)
+
+    /** The service's own context, so this record can be published for the report in the other process. */
+    @Volatile
+    private var appContext: Context? = null
+
+    @Volatile
+    private var lastPublishAt = 0L
+
+    @Volatile
+    private var sessionCount = 0
+
+    /** Called once when the service sets up: without it nothing can be published for the report. */
+    fun attach(context: Context) {
+        appContext = context.applicationContext
+    }
+
+    /** The reel count for the app open now, published with the rest so the report can show it. */
+    fun noteSessionCount(count: Int) {
+        sessionCount = count
+    }
+
+    fun sessionCountFor(context: Context): Int {
+        val snap = DiagFile.latest(context, "detector")
+        val line = snap?.third?.lineSequence()?.firstOrNull { it.startsWith("session-count: ") }
+        if (line != null) {
+            return line.removePrefix("session-count: ").trim().toIntOrNull() ?: 0
+        }
+        return sessionCount
+    }
 
     /** Forgets everything recorded so far, so a report after a fix shows only what happened after it. */
     @Synchronized
@@ -64,6 +98,7 @@ object ReelDetectionLog {
         lastEventType = ""
         lastEventAt = 0L
         outcomes.clear()
+        appContext?.let { DiagFile.clear(it, "detector") }
     }
 
     /**
@@ -78,6 +113,7 @@ object ReelDetectionLog {
         } else {
             "FAIL: " + error.replace("\n", " ")
         }
+        publish()
     }
 
     /**
@@ -99,6 +135,7 @@ object ReelDetectionLog {
                 (if (rootAvailable == null) "" else " root=" + (if (rootAvailable) "yes" else "NO"))
         )
         while (recentEvents.size > MAX_RECENT_EVENTS) recentEvents.removeFirst()
+        publish()
     }
 
     /**
@@ -165,6 +202,41 @@ object ReelDetectionLog {
         }
         attempts.addLast(line)
         while (attempts.size > MAX_ATTEMPTS) attempts.removeFirst()
+        publish()
+    }
+
+    /**
+     * Writes the whole record to a file for the report, at most every couple of seconds: the service
+     * process is the only writer, the diagnostics screen is in another process and can read nothing
+     * else, and writing on every event would put disk work on the event thread for no gain.
+     */
+    @Synchronized
+    private fun publish() {
+        val context = appContext ?: return
+        val now = System.currentTimeMillis()
+        if (now - lastPublishAt < PUBLISH_INTERVAL_MS) return
+        lastPublishAt = now
+        DiagFile.write(context, "detector", snapshotText())
+    }
+
+    private fun snapshotText(): String =
+        "summary: " + summary() + "\n" +
+            "session-count: " + sessionCount + "\n" +
+            report()
+
+    /** What the report shows: the service's snapshot when there is one, with its age and writer. */
+    fun reportFor(context: Context): String {
+        val snap = DiagFile.latest(context, "detector")
+            ?: return report() + "\n(no snapshot from the accessibility service yet: this is the copy in the reporting process)\n"
+        val body = snap.third.substringAfter('\n')
+        return "snapshot: " + snap.first + " process, " + snap.second + "s ago\n" + body
+    }
+
+    /** The one-line verdict, read from the same snapshot. */
+    fun summaryFor(context: Context): String {
+        val snap = DiagFile.latest(context, "detector") ?: return summary()
+        val line = snap.third.lineSequence().firstOrNull { it.startsWith("summary: ") }
+        return line?.removePrefix("summary: ") ?: summary()
     }
 
     /**

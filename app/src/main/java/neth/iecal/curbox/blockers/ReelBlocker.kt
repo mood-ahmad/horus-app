@@ -48,6 +48,13 @@ class ReelBlocker : BaseBlocker() {
         var lastSelectedSummary: String = "not set up yet"
             private set
 
+        /** The selection as the report can see it, from whichever process resolved it last. */
+        fun selectionFor(context: Context): String {
+            val snap = neth.iecal.curbox.utils.DiagFile.latest(context, "selection")
+                ?: return lastSelectedSummary
+            return snap.third.trim() + " (" + snap.first + " process, " + snap.second + "s ago)"
+        }
+
         private const val TARGET_EVENTS_MASK = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED or
                 AccessibilityEvent.TYPE_VIEW_SCROLLED or
                 AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED or
@@ -168,6 +175,10 @@ class ReelBlocker : BaseBlocker() {
                     " selected=" + blockedPackages.size +
                     " of " + installedPackages.size + " installed: " +
                     blockedPackages.sorted().joinToString(", ")
+                try {
+                    neth.iecal.curbox.utils.DiagFile.write(service, "selection", lastSelectedSummary + "\n")
+                } catch (_: Throwable) {
+                }
                 if (!blockedPackagesMigrationAttempted) {
                     blockedPackagesMigrationAttempted = true
                     stored.migratedBlockedPackages(installedPackages)

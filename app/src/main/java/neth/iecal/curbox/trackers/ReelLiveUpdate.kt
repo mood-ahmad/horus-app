@@ -118,6 +118,31 @@ object ReelLiveUpdate {
             " last promoted=" + ago(lastPromotedAt) +
             " last not promoted=" + ago(lastNotPromotedAt)
 
+    /**
+     * Writes the counters to a file, because the counter is posted from the accessibility service
+     * process and the report is assembled in the app's own process: without this the report read a
+     * different object that was never posted to, and said "asked=0" while the notification was on
+     * screen.
+     */
+    private fun publishHistory(context: Context) {
+        try {
+            neth.iecal.curbox.utils.DiagFile.write(
+                context,
+                "promotion",
+                promotionHistory() + "\nstate: " + state(context) + "\n"
+            )
+        } catch (_: Throwable) {
+        }
+    }
+
+    /** The promotion history as the reporting process can see it: the freshest snapshot, or its own. */
+    fun promotionHistoryFor(context: Context): String {
+        val snap = neth.iecal.curbox.utils.DiagFile.latest(context, "promotion")
+            ?: return promotionHistory() + " (no post recorded in this process yet)"
+        val first = snap.third.lineSequence().firstOrNull() ?: return promotionHistory()
+        return first + " (written by the " + snap.first + " process " + snap.second + "s ago)"
+    }
+
     private fun ago(at: Long): String =
         if (at == 0L) "never" else ((System.currentTimeMillis() - at) / 1000).toString() + "s ago"
 
@@ -134,6 +159,7 @@ object ReelLiveUpdate {
         } else {
             lastNotPromotedAt = System.currentTimeMillis()
         }
+        publishHistory(context)
     }
 
     fun manager(context: Context): NotificationManager? =

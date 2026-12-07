@@ -350,66 +350,13 @@ class EngineDiagnosticsFragment : Fragment() {
         // notification help text are gone; they carried nothing about this app. The secure and global
         // settings are still available from the button after this one, for the rare case that needs them.
         binding.btnSettingsDump.setOnClickListener {
-            runDiagnostic(
-                label =
-                    "Device report",
-                preface = { deviceReportHeader() },
-                epilogue = { viewTreeReport() },
-                command = """
-                    set +e
+            runDeviceReport(upload = false)
+        }
 
-                    echo ""
-                    echo "=== BATTERY ==="
-                    echo -n "device idle whitelist: "
-                    dumpsys deviceidle whitelist 2>&1 | grep -i "${requireContext().packageName}" || echo "not exempt"
-                    echo -n "standby bucket: "
-                    am get-standby-bucket ${requireContext().packageName} 2>&1
-                    echo -n "appop RUN_IN_BACKGROUND: "
-                    cmd appops get ${requireContext().packageName} RUN_IN_BACKGROUND 2>&1
-                    echo -n "appop RUN_ANY_IN_BACKGROUND: "
-                    cmd appops get ${requireContext().packageName} RUN_ANY_IN_BACKGROUND 2>&1
-                    echo -n "battery optimisation: "
-                    dumpsys power 2>&1 | grep -i "mIsPowered\|mScreenOn" | head -2
-
-                    echo ""
-                    echo "=== ACCESSIBILITY ==="
-                    echo -n "enabled services: "
-                    settings get secure enabled_accessibility_services 2>&1
-                    echo -n "accessibility on: "
-                    settings get secure accessibility_enabled 2>&1
-                    echo "bound to us:"
-                    dumpsys accessibility 2>&1 | grep -i -B3 -A8 "${requireContext().packageName}" | head -40
-
-                    echo ""
-                    echo "=== OVERLAY ==="
-                    echo -n "appop SYSTEM_ALERT_WINDOW: "
-                    cmd appops get ${requireContext().packageName} SYSTEM_ALERT_WINDOW 2>&1
-
-                    echo ""
-                    echo "=== LIVE UPDATE FLAGS ==="
-                    echo -n "systemui/ui_rich_ongoing: "
-                    cmd device_config get systemui android.app.ui_rich_ongoing 2>&1
-                    echo -n "systemui/api_rich_ongoing: "
-                    cmd device_config get systemui android.app.api_rich_ongoing 2>&1
-                    echo -n "systemui/api_rich_ongoing_permission: "
-                    cmd device_config get systemui android.app.api_rich_ongoing_permission 2>&1
-                    echo "flags mentioning rich_ongoing:"
-                    cmd device_config list systemui 2>&1 | grep -i "rich_ongoing" | head -6
-                    echo -n "appop POST_PROMOTED_NOTIFICATIONS: "
-                    cmd appops get ${requireContext().packageName} POST_PROMOTED_NOTIFICATIONS 2>&1
-                    echo -n "promoted notifications settings page: "
-                    cmd package resolve-activity --brief -a android.settings.APP_NOTIFICATION_PROMOTION_SETTINGS 2>&1 | tail -2
-                    echo ""
-                    echo "=== NOTIFICATION (ours) ==="
-                    dumpsys notification --noredact 2>&1 | grep -i -A8 "pkg=${requireContext().packageName}" | head -24
-                    echo ""
-                    echo "channels:"
-                    dumpsys notification --noredact 2>&1 | grep -o "mId='[^']*'" | sort -u | head -20
-
-                    echo ""
-                    echo "DONE"
-                """.trimIndent()
-            )
+        // Sends the same report to the relay so he does not have to copy it out by hand. Nothing is
+        // ever sent on a timer: only when this is tapped.
+        binding.btnSendReport.setOnClickListener {
+            runDeviceReport(upload = true)
         }
 
         // Sets the app-op the system's own promotion check reads, through the shell this app already
@@ -877,10 +824,10 @@ class EngineDiagnosticsFragment : Fragment() {
             append(neth.iecal.curbox.trackers.ReelLiveUpdate.promotionVerdict(context))
             append("\n")
             append("reel detectors: ")
-            append(neth.iecal.curbox.blockers.ReelDetectionLog.summary())
+            append(neth.iecal.curbox.blockers.ReelDetectionLog.summaryFor(context))
             append("\n")
             append("reel blocker selection: ")
-            append(neth.iecal.curbox.blockers.ReelBlocker.lastSelectedSummary)
+            append(neth.iecal.curbox.blockers.ReelBlocker.selectionFor(context))
             append("\n")
             append("package: ")
             append(context.packageName)
@@ -896,9 +843,9 @@ class EngineDiagnosticsFragment : Fragment() {
                     .joinToString(", ")
             )
             append("\n\n")
-            append(neth.iecal.curbox.blockers.ReelDetectionLog.report())
+            append(neth.iecal.curbox.blockers.ReelDetectionLog.reportFor(context))
             append("\n=== HEARTBEAT ===\n")
-            append(neth.iecal.curbox.remotecontrol.RelayHeartbeat.diagnostics())
+            append(neth.iecal.curbox.remotecontrol.RelayHeartbeat.diagnosticsFor(context))
             append("\n=== IDENTITIES ===\n")
             append("android id: ")
             append(androidId ?: "unreadable")
@@ -960,7 +907,7 @@ class EngineDiagnosticsFragment : Fragment() {
         command: String,
         includeGeneralEvents: Boolean = false,
         preface: (() -> String)? = null,
-        epilogue: (() -> String)? = null
+        epilogue: ((Long) -> String)? = null
     ) {
         if (isRunning) {
             showAlreadyRunningToast()
@@ -1025,7 +972,7 @@ class EngineDiagnosticsFragment : Fragment() {
 
                         epilogue?.let { tail ->
                             try {
-                                appendOutput(tail(), runGeneration)
+                                appendOutput(tail(runGeneration), runGeneration)
                             } catch (_: Throwable) {
                             }
                         }
@@ -1063,7 +1010,7 @@ class EngineDiagnosticsFragment : Fragment() {
                     // epilogue runs on this path too.
                     epilogue?.let { tail ->
                         try {
-                            appendOutput(tail(), runGeneration)
+                            appendOutput(tail(runGeneration), runGeneration)
                         } catch (_: Throwable) {
                         }
                     }
@@ -1081,6 +1028,109 @@ class EngineDiagnosticsFragment : Fragment() {
             lineBundle =
                 Int.MAX_VALUE
         )
+    }
+
+    /** The shell half of the device report: what the system says, rather than what this process saw. */
+    private fun deviceReportCommand(): String = """
+                    set +e
+
+                    echo ""
+                    echo "=== BATTERY ==="
+                    echo -n "device idle whitelist: "
+                    dumpsys deviceidle whitelist 2>&1 | grep -i "${requireContext().packageName}" || echo "not exempt"
+                    echo -n "standby bucket: "
+                    am get-standby-bucket ${requireContext().packageName} 2>&1
+                    echo -n "appop RUN_IN_BACKGROUND: "
+                    cmd appops get ${requireContext().packageName} RUN_IN_BACKGROUND 2>&1
+                    echo -n "appop RUN_ANY_IN_BACKGROUND: "
+                    cmd appops get ${requireContext().packageName} RUN_ANY_IN_BACKGROUND 2>&1
+                    echo -n "battery optimisation: "
+                    dumpsys power 2>&1 | grep -i "mIsPowered\|mScreenOn" | head -2
+
+                    echo ""
+                    echo "=== ACCESSIBILITY ==="
+                    echo -n "enabled services: "
+                    settings get secure enabled_accessibility_services 2>&1
+                    echo -n "accessibility on: "
+                    settings get secure accessibility_enabled 2>&1
+                    echo "bound to us:"
+                    dumpsys accessibility 2>&1 | grep -i -B3 -A8 "${requireContext().packageName}" | head -40
+
+                    echo ""
+                    echo "=== OVERLAY ==="
+                    echo -n "appop SYSTEM_ALERT_WINDOW: "
+                    cmd appops get ${requireContext().packageName} SYSTEM_ALERT_WINDOW 2>&1
+
+                    echo ""
+                    echo "=== LIVE UPDATE FLAGS ==="
+                    echo -n "systemui/ui_rich_ongoing: "
+                    cmd device_config get systemui android.app.ui_rich_ongoing 2>&1
+                    echo -n "systemui/api_rich_ongoing: "
+                    cmd device_config get systemui android.app.api_rich_ongoing 2>&1
+                    echo -n "systemui/api_rich_ongoing_permission: "
+                    cmd device_config get systemui android.app.api_rich_ongoing_permission 2>&1
+                    echo "flags mentioning rich_ongoing:"
+                    cmd device_config list systemui 2>&1 | grep -i "rich_ongoing" | head -6
+                    echo -n "appop POST_PROMOTED_NOTIFICATIONS: "
+                    cmd appops get ${requireContext().packageName} POST_PROMOTED_NOTIFICATIONS 2>&1
+                    echo -n "promoted notifications settings page: "
+                    cmd package resolve-activity --brief -a android.settings.APP_NOTIFICATION_PROMOTION_SETTINGS 2>&1 | tail -2
+                    echo ""
+                    echo "=== NOTIFICATION (ours) ==="
+                    dumpsys notification --noredact 2>&1 | grep -i -A8 "pkg=${requireContext().packageName}" | head -24
+                    echo ""
+                    echo "channels:"
+                    dumpsys notification --noredact 2>&1 | grep -o "mId='[^']*'" | sort -u | head -20
+
+                    echo ""
+                    echo "DONE"
+                """.trimIndent()
+
+    /**
+     * Runs the device report. With [upload] the finished text is also sent to the relay, so the
+     * report arrives without him copying it out; the upload reads what is already on the screen, so
+     * the shell evidence goes with it.
+     */
+    private fun runDeviceReport(upload: Boolean) {
+        runDiagnostic(
+            label =
+                if (upload) "Send report" else "Device report",
+            preface = { deviceReportHeader() },
+            command =
+                deviceReportCommand(),
+            epilogue = { generation ->
+                val trees =
+                    viewTreeReport()
+                if (upload) {
+                    val full =
+                        ((_binding?.outputText?.text ?: "").toString()) + trees
+                    uploadReport(full, generation)
+                }
+                trees
+            }
+        )
+    }
+
+    /** Sends one report in the background and prints what the relay said about it. */
+    private fun uploadReport(report: String, runGeneration: Long) {
+        val context =
+            requireContext().applicationContext
+        appendOutput(
+            "\n[UPLOAD] sending " + report.length + " characters\n",
+            runGeneration
+        )
+        Thread {
+            val result =
+                try {
+                    neth.iecal.curbox.remotecontrol.RelayHeartbeat.uploadReport(context, report)
+                } catch (t: Throwable) {
+                    "not sent: " + (t.message ?: t.javaClass.simpleName)
+                }
+            appendOutput(
+                "\n[UPLOAD] " + result + "\n",
+                runGeneration
+            )
+        }.start()
     }
 
     /**
@@ -1101,7 +1151,7 @@ class EngineDiagnosticsFragment : Fragment() {
         }
         val context = requireContext()
         val pkg = context.packageName
-        val count = neth.iecal.curbox.trackers.ReelsCountTracker.lastSessionCount
+        val count = neth.iecal.curbox.blockers.ReelDetectionLog.sessionCountFor(context)
         runDiagnostic(
             label =
                 "Live updates appop",
@@ -1143,7 +1193,7 @@ class EngineDiagnosticsFragment : Fragment() {
                     append(neth.iecal.curbox.trackers.ReelLiveUpdate.state(context))
                     append("\n")
                     append("promotion history: ")
-                    append(neth.iecal.curbox.trackers.ReelLiveUpdate.promotionHistory())
+                    append(neth.iecal.curbox.trackers.ReelLiveUpdate.promotionHistoryFor(context))
                     append("\n")
                     append("if canPostPromotedNotifications is still false above, the shell did not set it or the system has not picked it up yet: press again, and read the set exit code in the shell block\n")
                 }
@@ -1212,6 +1262,9 @@ class EngineDiagnosticsFragment : Fragment() {
             enabled
 
         b.btnLiveUpdates.isEnabled =
+            enabled
+
+        b.btnSendReport.isEnabled =
             enabled
     }
 

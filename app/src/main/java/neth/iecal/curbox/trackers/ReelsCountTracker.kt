@@ -479,7 +479,10 @@ class ReelsCountTracker {
     fun getTodayCount(): Int = todayCount
 
     /** The count for the app that is open right now. Each open starts a new one at zero. */
-    fun getSessionCount(): Int = (sessionCounts[sessionPkg] ?: 0).also { lastSessionCount = it }
+    fun getSessionCount(): Int = (sessionCounts[sessionPkg] ?: 0).also {
+        lastSessionCount = it
+        neth.iecal.curbox.blockers.ReelDetectionLog.noteSessionCount(it)
+    }
 
     private fun beginSession(pkg: String) {
         sessionPkg = pkg

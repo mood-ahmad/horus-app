@@ -70,6 +70,9 @@ class ReelScriptRunner {
     fun setup(service: BaseBlockingService) {
         this.service = service
         crashLogger = CrashLogger(service)
+        // The log lives in the service process; without its context nothing can be published for the
+        // report, which is assembled in the app's own process.
+        ReelDetectionLog.attach(service)
         val metrics = service.resources.displayMetrics
         screen = mapOf(
             "width" to metrics.widthPixels.toDouble(),

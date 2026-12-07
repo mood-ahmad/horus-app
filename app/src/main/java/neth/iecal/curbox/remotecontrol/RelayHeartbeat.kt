@@ -12,6 +12,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import neth.iecal.curbox.BuildConfig
+import neth.iecal.curbox.utils.DiagFile
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -41,6 +42,10 @@ object RelayHeartbeat {
 
     /** Attempts kept for the report. Older ones are dropped, and the report says how many. */
     private const val MAX_ATTEMPTS = 60
+
+    /** The report route the owner reads, and how much of a report is sent in one body. */
+    private const val PATH_REPORT = "/api/device/report"
+    private const val MAX_REPORT_CHARS = 60_000
 
     /** A loop that has made no attempt for this long is treated as dead and may be started again. */
     private const val STALE_LOOP_MS = 10 * 60_000L
@@ -130,11 +135,60 @@ object RelayHeartbeat {
         }
     }
 
+    /** The heartbeat as the report sees it, from whichever process recorded it last. */
+    fun diagnosticsFor(context: Context): String {
+        val snap = DiagFile.latest(context, "heartbeat")
+            ?: return diagnostics() + "\n(no heartbeat snapshot written by any process yet)\n"
+        return "snapshot: " + snap.first + " process, " + snap.second + "s ago\n" + snap.third
+    }
+
+    /**
+     * Uploads one report to the relay for the owner to read. Called only when he taps the button:
+     * nothing is ever sent on a timer. The body is capped, and a report over the cap goes as its tail
+     * with a line saying so, so a long report is never silently shortened.
+     */
+    fun uploadReport(context: Context, report: String): String {
+        if (!isEnabled()) {
+            return "not sent: this build has no relay url or device key"
+        }
+        val text = if (report.length <= MAX_REPORT_CHARS) {
+            report
+        } else {
+            "report truncated: showing the last " + MAX_REPORT_CHARS + " of " +
+                report.length + " characters\n" + report.takeLast(MAX_REPORT_CHARS)
+        }
+        val payload = JSONObject()
+            .put("deviceId", deviceId(context))
+            .put("report", text)
+        var result = postOnce(context, PATH_REPORT, payload)
+        if (result.code == 401 && RelayCredentials.hasOwnKey(context)) {
+            // Same rule as a heartbeat: a refused key is not a dead route, so enroll once and retry.
+            val enrolled = try {
+                kotlinx.coroutines.runBlocking { RelayCredentials.reenroll(context) }
+            } catch (_: Throwable) {
+                false
+            }
+            if (enrolled) {
+                result = postOnce(context, PATH_REPORT, payload)
+            }
+        }
+        if (result.code !in 200..299) {
+            return "not sent: HTTP " + result.code + " on " + PATH_REPORT +
+                (if (result.error.isBlank()) "" else " - " + result.error)
+        }
+        val reply = result.reply ?: return "not sent: the reply was not JSON"
+        return if (reply.optBoolean("ok")) {
+            "sent: id=" + reply.optString("id", "?") + ", " + text.length + " characters"
+        } else {
+            "refused by the relay: " + reply.optString("error", "no reason given")
+        }
+    }
+
     /**
      * One attempt: where it went, the code it got, and the error text when it did not succeed.
      * Code 0 means no reply at all, which is what a dead network or a killed process looks like.
      */
-    private fun noteAttempt(path: String, code: Int, error: String) {
+    private fun noteAttempt(context: Context, path: String, code: Int, error: String) {
         lastAttemptAt = System.currentTimeMillis()
         lastCode = code
         lastError = if (code in 200..299) "" else error.take(160)
@@ -155,6 +209,8 @@ object RelayHeartbeat {
                 attempts.removeFirst()
             }
         }
+        // Published for the report, which may be assembled in another process.
+        DiagFile.write(context, "heartbeat", diagnostics())
     }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val wake = Channel<Unit>(Channel.CONFLATED)
@@ -429,7 +485,11 @@ object RelayHeartbeat {
         return postOnce(context, path, body).reply
     }
 
-    private class PostResult(val code: Int, val reply: JSONObject?)
+    private class PostResult(
+        val code: Int,
+        val reply: JSONObject?,
+        val error: String = ""
+    )
 
     private fun postOnce(
         context: Context,
@@ -459,18 +519,18 @@ object RelayHeartbeat {
                 (if (code in 200..299) opened.inputStream else opened.errorStream)
                     ?.bufferedReader()?.use { it.readText() }
                     ?: ""
-            noteAttempt(path, code, if (code in 200..299) "" else text)
+            noteAttempt(context, path, code, if (code in 200..299) "" else text)
             noted = true
             if (code !in 200..299) {
                 EventLogger.log("RELAY", "$path -> HTTP $code")
-                return PostResult(code, null)
+                return PostResult(code, null, text.take(200))
             }
             return PostResult(code, JSONObject(text))
         } catch (t: Throwable) {
             // No reply at all, or a reply that was not JSON. Either way it is an attempt that has to
             // appear in the report, with its own reason.
             if (!noted) {
-                noteAttempt(path, 0, t.message ?: t.javaClass.simpleName)
+                noteAttempt(context, path, 0, t.message ?: t.javaClass.simpleName)
             }
             throw t
         } finally {
