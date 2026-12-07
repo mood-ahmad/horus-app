@@ -55,16 +55,25 @@ that app has been seen here, so the rule is a guess about what it draws.
    StructuralRuleTest, and his own reel as the reference case. UNPROVEN for every app whose tree has not
    been seen, which is what item 11 is for.
 
-10. Size was tried and it does not discriminate. The rule used to be height cuts, and they were never a
-    discriminator: Mohamad's own Facebook reel measures 0.833 of the screen tall and 0.90 wide, while a
-    real Instagram home feed measures 0.842 tall and 1.00 wide, so the reel is the shorter and narrower
-    of the two, and any size gate that admits one admits the other. The 0.85 and 0.95 floors would have
-    rejected his own reel. What separates them is the item against its own scrolling container: his reel
-    fills its list at 1.000, the Instagram post fills its list at 0.706, a Lite feed video fills its list
-    at 0.71. So the rule is now: find the player, and require it to fill its nearest scrolling ancestor
-    at 0.9. Nothing above that ancestor is consulted, the screen is only a sanity floor, and a story or
-    a single video, which has no scrolling ancestor at all, is refused. Verified: JVM tests,
-    StructuralRuleTest, including his own capture.
+10. Size was tried and it does not discriminate, and neither does the fraction on its own. Mohamad's
+    own Facebook reel measures 0.833 of the screen tall and 0.90 wide, a real Instagram home feed
+    measures 0.842 tall and 1.00 wide, so the reel is the shorter and the narrower of the two and the
+    0.85 and 0.95 cuts would have rejected his own reel. The fraction of the player against its own
+    scrolling list does not separate them either: across the twelve trees we hold, reels measure 1.000,
+    0.909, 0.860 and 1.000 and non-reels measure 0.711, 0.706, 0.287 and 0.860. The lowest reel and the
+    highest non-reel are the same number, 0.860, and they are the same case pair, a 0.93 list with an
+    0.80 child. The safe window is empty. What decides is structure: the player must fill the nearest
+    scrolling container above it, never the first or the outermost one; an intermediate container must
+    sit between that list and the player and hug the player's bounds; and no tappable node may sit
+    between the player and its list. The fraction survives only as a floor at 0.8, so a thumbnail
+    cannot pass: the highest non-reel we hold fills its list at 0.711 and the lowest reel at 0.848
+    (ReelAppConfig.structuralScript). Every fraction here is the player against its NEAREST scrolling
+    container, and the denominator is part of the number: against the outermost list his own reel
+    measures 1.000 instead of 0.848, and the TikTok home player measures 0.940 of the screen and 1.000
+    of the content area above the bottom bar, six points apart on the same tree. Measured, nearest
+    list: his reel 0.848, Lite Reels tab 0.909, Lite fold inner 1.000, Lite feed reel 0.860, Lite
+    "More videos" 1.000, Lite home feed 0.711, Lite profile video 0.287, Instagram home post 0.706.
+    Verified: JVM tests, StructuralRuleTest, including his own capture.
 
 11. A story, a shared reel and a direct message are three different things. A reply bar alone is not a
     veto: a real reel opened from a direct message carries one over the video and is still a reel, and
@@ -106,17 +115,17 @@ that app has been seen here, so the rule is a guess about what it draws.
 
 ## Changed by the trees other projects hold
 
-16. The rule was rebuilt on the relationship between the player and its scrolling container. The old
-    rule used height cuts, then a low height floor with structural conditions, and neither held: the
-    cuts sit inside the spread of real devices and the wrong node was measured. The rule now finds the
-    player and requires it to fill its nearest scrolling ancestor at 0.9, with the screen used only as a
-    sanity floor. The fractions measured on the twelve trees: his own reel 1.000 of its list, Lite Reels
-    tab 0.909, Lite Fold inner 1.000, Lite feed reel 1.000, Lite "More videos" 1.000, Lite home feed
-    0.71, Lite profile video 0.29, Instagram home post 0.706. The threshold of 0.9 sits 0.009 above the
-    lowest reel in the set and 0.19 above the highest feed, and the lowest reel is a derived tree, so it
-    is still a knife edge and it is named as one (ReelAppConfig.structuralScript). Verified: JVM tests,
-    StructuralRuleTest, including his own capture as the reference case. UNPROVEN on the two TikTok
-    trees, which carry no class attribute.
+16. The rule was rebuilt on the relationship between the player and the container that scrolls it, and
+    then rebuilt again when the numbers came back. The first attempt used the fraction of the nearest
+    list with a 0.9 cut, and it worked on nine of the twelve trees; the twelve-tree table showed why it
+    cannot work at all, because a real reel and a real non-reel both land on 0.860. The rule that ships
+    requires all three structural signals and keeps the fraction as a floor at 0.8. On the twelve trees
+    it counts every reel that has a class attribute and refuses every non-reel that has one: ten of
+    twelve, with the two TikTok trees unreadable because the dumps carry no class. It refuses the Lite
+    "More videos" list, which the fraction alone counted, and it refuses the Instagram home feed, whose
+    tab pager's page is a full-size wrapper that the first attempt mistook for a player
+    (ReelAppConfig.structuralScript, ReelAppConfig.hasFillingChild). Verified: JVM tests,
+    StructuralRuleTest, twelve cases, and the twelve-tree table below.
 
 17. Facebook Lite's rule was another project's rule written into our source. Removed. Lite runs the app's
     own paths and then the shape rule like every other app, and only the citation stays (ReelAppConfig).
@@ -126,26 +135,57 @@ that app has been seen here, so the rule is a guess about what it draws.
 
 ## What the evidence is worth
 
-Of the twelve trees this rule was checked against, exactly one is a complete real capture we own: the
-Facebook reel, Mohamad's own phone, katana, 1080x2400, Arabic UI, no app or Android version recorded
-(REAL-OURS). One is a real third-party capture: the Instagram home feed, from astraedus/nudge GPL-3.0 at
-commit 4374d37a, Instagram 447.0.0.55.81 on a Pixel 3, Android 12, converted with its text scrubbed by
-the source (REAL-THIRD-PARTY). Six are derived, not captured: the Facebook Lite trees, whose classes and
-height fractions are another project's measurements applied to a declared 1080x2400 reference, so the
-ratios are real and the coordinates are invented (DERIVED). Four are converted real dumps but
-incomplete: the TikTok trees carry no class attribute at all, so a rule that finds a scrolling container
-by class cannot be evaluated on them (CONVERTED-INCOMPLETE). There is no Instagram Reels or Story tree
-anywhere we could find, in any of the projects checked.
+Of the twelve trees the rule was checked against, exactly one is a complete real capture of the app in
+question: the Facebook reel, Mohamad's own phone, katana, 1080x2400, Arabic UI, no app or Android version
+recorded (REAL-OURS). One is a real third-party capture: the Instagram home feed, from astraedus/nudge
+GPL-3.0 at commit 4374d37a, Instagram 447.0.0.55.81 on a Pixel 3, Android 12, converted with its text
+scrubbed by the source (REAL-THIRD-PARTY). Six are derived, not captured: the Facebook Lite trees, whose
+classes and height fractions are another project's measurements applied to a declared 1080x2400
+reference, so the ratios are real and the coordinates are invented (DERIVED). Four are converted real
+dumps but incomplete: the TikTok trees carry no class attribute at all, so a rule that finds a scrolling
+container by class cannot be evaluated on them (CONVERTED-INCOMPLETE). There is no Instagram Reels or
+Story tree anywhere we could find, in any of the projects checked.
+
+Every fixture in the repository carries its class in a `# CLASS:` line, and ReelTreeFixtureTest fails if
+one does not and prints the class beside every verdict, so a green suite says how much of it rests on a
+real capture.
+
+The verdict per tree, with the condition that decided it:
+
+- facebook-katana-reel (REAL-OURS): counted, player 0.848 of its nearest list, container hugs, nothing
+  tappable between them.
+- facebook-lite-reels-tab (DERIVED): counted, 0.909.
+- facebook-lite-fold-inner (DERIVED): counted, 1.000.
+- facebook-lite-feed-reel (DERIVED): counted, 0.860. This is the reel half of the 0.860 pair.
+- facebook-lite-more-videos (DERIVED): refused, 0.860, by the missing intermediate container: list >
+  post > player with nothing hugging the player. This is the non-reel half of the same pair, and the
+  structure is the only thing that separates them.
+- facebook-lite-home-feed (DERIVED): refused by the 0.8 floor at 0.711.
+- facebook-lite-profile-video (DERIVED): refused by the floor at 0.287.
+- instagram-home-feed (REAL-THIRD-PARTY): refused, no node that fills a container that hugs it without
+  a filling child of its own: the tab pager's page is a full-size wrapper.
+- tiktok-home-feed, tiktok-dm-video (CONVERTED-INCOMPLETE): no player found, because there is no class
+  to find a scrolling container with. UNPROVEN, not refused.
+- tiktok-comments, tiktok-inbox (CONVERTED-INCOMPLETE): no player found, which is the right answer for
+  the wrong reason and is counted as unproven too.
 
 Known risks, in the words they deserve:
 
+- The peer's own warning, which is the risk that matters most: a fraction threshold would block some
+  feeds and miss some reels, and the first thing he would notice is a feed getting blocked. Requiring
+  all three signals biases toward not counting rather than counting wrongly, which is the side to err
+  on.
 - The discriminator assumes a feed item does not fill its list. Another project's own note on Facebook
   Lite says that on short or wide screens a feed video can fill the whole feed list, which would put a
-  real non-reel at or near 1.00 and collide with the reel signature. Our 0.71 for the Lite home feed is
-  one device.
-- The Facebook Lite "More videos" list, opened from a landscape video, fills its list at 1.000 and is
-  counted. It is the one tree in the set the rule gets wrong, and it is a real surface: a list of videos
-  is structurally a viewer.
+  real non-reel at or near 1.00 and collide with the reel signature, and that project's own test encodes
+  a real non-reel on the Pixel 9 Pro Fold inner screen whose player fills its container at 1.000. Our
+  0.711 for the Lite home feed is one device.
+- A reel's own item may be tappable on some apps. Tapping a feed reel pauses it, so its wrapper can be
+  clickable, and the tappable-wrapper condition would then refuse it. In the one reel tree that carries
+  a wrapper the marker is longclick, not click, so the condition holds there; this is unverified
+  elsewhere and errs toward not counting.
+- Facebook Lite's "More videos" list fills its list at 1.000 and is refused only by the missing
+  intermediate container, so the margin there is one view group deep.
 - TikTok For You is UNPROVEN as a shape rule, because the only TikTok trees carry no class. It is not a
   regression: the shape rule is a second attempt that runs only after the named-id path has failed, and
   TikTok, Instagram, YouTube and Facebook all have ids. An unproven shape rule costs those apps nothing.
@@ -155,8 +195,8 @@ Known risks, in the words they deserve:
   and it is documented as an inference rather than a proof.
 
 The reference case is his own reel: one RecyclerView [51,93][1023,2091] with eight visible children, six
-at exactly the list's bounds (1.000), one at 0.865 and one at 0.162. It is the only real reel signature
-we hold, and it is the one the rule must never lose.
+at exactly the list's bounds, one at 0.865 and one at 0.162. It is the only real reel signature we hold,
+and it is the one the rule must never lose.
 
 ## Provenance
 
