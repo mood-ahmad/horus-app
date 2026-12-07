@@ -367,12 +367,18 @@ class EngineDiagnosticsFragment : Fragment() {
                     cmd notification help 2>&1
 
                     echo ""
-                    echo "=== OUR POSTED NOTIFICATION ==="
-                    dumpsys notification --noredact 2>&1 | grep -i -A60 "dev.mhmdahmd.horus" | head -240
-
+                    echo "=== LIVE UPDATE CHECK ==="
+                    echo "channel:"
+                    dumpsys notification --noredact 2>&1 | grep -i -A10 "reel_live_update_v2" | grep -iE "id=|importance|name=" | head -8
                     echo ""
-                    echo "=== OUR CHANNEL ==="
-                    dumpsys notification --noredact 2>&1 | grep -i -A12 "reel_live_update" | head -80
+                    echo "our notification:"
+                    dumpsys notification --noredact 2>&1 | grep -i -A40 "pkg=dev.mhmdahmd.horus" | grep -iE "flags=|colorized|style=|channel=|importance" | head -12
+                    echo ""
+                    echo "promoted-ongoing lines:"
+                    dumpsys notification --noredact 2>&1 | grep -ci "PROMOTED_ONGOING"
+                    echo ""
+                    echo "=== OUR POSTED NOTIFICATION (full) ==="
+                    dumpsys notification --noredact 2>&1 | grep -i -A60 "dev.mhmdahmd.horus" | head -120
 
                     echo ""
                     echo "DONE"
