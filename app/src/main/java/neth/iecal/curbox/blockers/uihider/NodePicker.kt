@@ -7,7 +7,6 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import androidx.core.content.ContextCompat
 import android.graphics.Rect
 import android.os.Build
 import android.os.Handler
@@ -63,7 +62,7 @@ class NodePicker : BaseBlocker(), NodePickerOverlay.Listener {
             addAction(ACTION_STOP)
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            service.registerReceiver(receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+            service.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
         } else {
             service.registerReceiver(receiver, filter)
         }

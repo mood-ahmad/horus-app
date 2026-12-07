@@ -5,7 +5,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import androidx.core.content.ContextCompat
 import android.os.Build
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
@@ -306,7 +305,7 @@ class FocusModeBlocker : BaseBlocker() {
             addAction(INTENT_ACTION_UNSUSPEND_ALL)
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            service.registerReceiver(refreshReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+            service.registerReceiver(refreshReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
         } else {
             service.registerReceiver(refreshReceiver, filter)
         }
