@@ -269,29 +269,30 @@ class ReelAppConfig {
                 return null
             }
 
-            # True when a tappable node sits between this one and its scrolling container. A reel's
-            # player is not wrapped in a tappable post; a feed item is.
-            fn clickableWrapper(node) {
-                current = node
-                steps = 0
-                while current != null and steps < 40 {
-                    if isScrolling(current) { return false }
-                    if current.clickable { return true }
-                    current = current.parent()
-                    steps = steps + 1
-                }
-                return false
-            }
-
-            # A node whose child fills it is a wrapper, not a player. The player is the innermost node
-            # of a chain of filling children, so a pass-through container cannot pass for one: on
-            # Instagram the tab pager's page is a full-size wrapper with the feed list inside it.
-            fn hasFillingChild(node) {
+            # A child that fills this node on both axes: the surface advances one whole item at a time.
+            fn fillingChild(node) {
                 for child in node.children() {
                     if child == null or not child.visible { continue }
-                    if child.w >= node.w * 0.9 and child.h >= node.h * 0.9 { return true }
+                    if child.w < node.w * 0.9 { continue }
+                    if child.h < node.h * 0.9 { continue }
+                    return child
                 }
-                return false
+                return null
+            }
+
+            # True when stepping down through filling children ends on a scrolling node. That is a
+            # wrapper holding a list, not a player: on Instagram the tab pager's page is a full-size
+            # wrapper with the feed list inside it, and its bounds are identical to the list's.
+            fn fillsIntoScrolling(node) {
+                current = node
+                steps = 0
+                while steps < 40 {
+                    down = fillingChild(current)
+                    if down == null { return isScrolling(current) }
+                    current = down
+                    steps = steps + 1
+                }
+                return isScrolling(current)
             }
 
             # A reply affordance: a clickable bar low on the screen whose text reads like a reply, or a
@@ -342,8 +343,8 @@ class ReelAppConfig {
             }
 
             # The player: a node that fills its own scrolling container, inside an intermediate
-            # container that hugs it, with no tappable wrapper between it and that container. The
-            # deepest such node wins, so a list inside a pager is measured against the inner list.
+            # container that hugs it and is not itself tappable. The deepest such node wins, so a list
+            # inside a pager is measured against the inner list.
             #
             # The fraction is a sanity floor, not the decision. It sits at 0.8 because the highest
             # non-reel we hold is 0.711 and the lowest reel is 0.848: a lower floor lets both feed
@@ -353,7 +354,7 @@ class ReelAppConfig {
                 if not onScreen(node) { continue }
                 if isScrolling(node) { continue }
                 if node.h < screen.height * 0.3 { continue }
-                if hasFillingChild(node) { continue }
+                if fillsIntoScrolling(node) { continue }
                 container = nearestScrolling(node)
                 if container == null { continue }
                 if node.h < container.h * 0.8 { continue }
@@ -366,7 +367,7 @@ class ReelAppConfig {
                 if holder.bottom > node.bottom + screen.height * 0.02 { continue }
                 if holder.top < container.top - screen.height * 0.02 { continue }
                 if holder.bottom > container.bottom + screen.height * 0.02 { continue }
-                if clickableWrapper(holder) { continue }
+                if holder.clickable { continue }
                 player = node
             }
             if player == null { return null }
