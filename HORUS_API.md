@@ -15,7 +15,7 @@ of this repo; read its `MainActivity.kt` alongside this doc.
 - **Identity:** the calling app's verified UID, resolved to its package. No tokens.
 - **Permission:** the user approves your app from a dialog Horus shows. They can remove access any
   time under **Reducers → Horus API → Connected apps**, or turn the whole API off with one switch.
-- **API version:** `2` (call `apiVersion()` to check).
+- **API version:** `3` (call `apiVersion()` to check).
 
 ---
 
