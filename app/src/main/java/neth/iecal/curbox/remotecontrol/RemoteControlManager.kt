@@ -127,6 +127,10 @@ object RemoteControlManager {
     fun init(context: Context) {
         appContextForLimits = context.applicationContext
         RelayNotifier.init(context.applicationContext)
+        // One enroll call per install, in the background. If the relay cannot do it yet, or the
+        // phone is offline, the compiled key keeps every call working and the next launch tries
+        // again. Nothing waits on this.
+        scope.launch { RelayCredentials.enrollIfNeeded(context.applicationContext) }
         synchronized(lifecycleLock) {
             if (bridge == null) {
                 bridge =

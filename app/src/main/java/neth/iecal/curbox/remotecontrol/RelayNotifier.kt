@@ -43,15 +43,32 @@ object RelayNotifier {
     }
 
     fun isConfigured(): Boolean = try {
-        BuildConfig.RELAY_DEVICE_KEY.isNotBlank() && BuildConfig.RELAY_URL.isNotBlank()
+        RelayCredentials.compiledKey().isNotBlank() && BuildConfig.RELAY_URL.isNotBlank()
     } catch (_: Throwable) {
         false
     }
 
-    /** Posts [body] to [path] with this device's compiled key. Never throws. */
-    suspend fun post(path: String, body: JSONObject): Result = withContext(Dispatchers.IO) {
+    /**
+     * Posts [body] to [path] with this install's key, falling back to the compiled one. A 401 on a
+     * stored key means the relay no longer knows it, so it is dropped, this install enrolls again
+     * once, and the post is retried with the new key. Never throws.
+     */
+    suspend fun post(path: String, body: JSONObject): Result {
+        val first = postOnce(path, body)
+        if (first !is Result.Failed || first.reason != "HTTP 401") return first
+
+        val context = appContext ?: return first
+        if (!RelayCredentials.hasOwnKey(context)) return first
+        EventLogger.log("RELAY", "stored key refused, enrolling again")
+        if (!RelayCredentials.reenroll(context)) return first
+        return postOnce(path, body)
+    }
+
+    private suspend fun postOnce(path: String, body: JSONObject): Result = withContext(Dispatchers.IO) {
         if (!isConfigured()) return@withContext Result.Failed("this build has no relay key")
 
+        val context = appContext
+        val bearer = if (context != null) RelayCredentials.current(context) else RelayCredentials.compiledKey()
         val base = BuildConfig.RELAY_URL.trimEnd('/')
         var conn: HttpURLConnection? = null
         try {
@@ -61,7 +78,7 @@ object RelayNotifier {
             conn.readTimeout = TIMEOUT_MS
             conn.doOutput = true
             conn.setRequestProperty("Content-Type", "application/json")
-            conn.setRequestProperty("Authorization", "Bearer " + BuildConfig.RELAY_DEVICE_KEY)
+            conn.setRequestProperty("Authorization", "Bearer " + bearer)
             conn.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
 
             val code = conn.responseCode
@@ -69,6 +86,7 @@ object RelayNotifier {
             when {
                 code in 200..299 -> Result.Sent
                 code == 404 -> Result.Failed("the relay has no $path route yet (HTTP 404)")
+                code == 401 -> Result.Failed("HTTP 401")
                 else -> Result.Failed("the relay refused it (HTTP $code)")
             }
         } catch (t: Throwable) {

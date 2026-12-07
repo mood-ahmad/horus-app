@@ -46,7 +46,7 @@ object RelayHeartbeat {
     private val handled = LinkedHashSet<String>()
 
     fun isEnabled(): Boolean =
-        BuildConfig.RELAY_DEVICE_KEY.isNotBlank() &&
+        RelayCredentials.compiledKey().isNotBlank() &&
             BuildConfig.RELAY_URL.isNotBlank()
 
     fun start(context: Context) {
@@ -320,7 +320,7 @@ object RelayHeartbeat {
             conn.setRequestProperty("Content-Type", "application/json")
             conn.setRequestProperty(
                 "Authorization",
-                "Bearer " + BuildConfig.RELAY_DEVICE_KEY
+                "Bearer " + RelayCredentials.current(context)
             )
             conn.outputStream.use {
                 it.write(body.toString().toByteArray(Charsets.UTF_8))
