@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import neth.iecal.curbox.utils.ViewUtils
 import neth.iecal.curbox.R
+import neth.iecal.curbox.data.models.ReelCounterOverlayConfig
 import neth.iecal.curbox.trackers.ReelLiveUpdate
 import neth.iecal.curbox.databinding.FragmentReelCounterBinding
 import neth.iecal.curbox.ui.overlay.OverlayDragHelper
@@ -233,6 +234,8 @@ class ReelCounterFragment : Fragment() {
                 binding.reelTextColorPreview.setCardBackgroundColor(toOpaqueColor(config.textColor))
                 binding.tvReelTextColorHex.text = colorHex(config.textColor)
 
+                renderCounterPreview(config)
+
                 isUpdatingUi = false
             }
         }
@@ -372,6 +375,52 @@ class ReelCounterFragment : Fragment() {
             },
             onDismiss = { positionScrim = null }
         )
+    }
+
+    private var previewWidget: View? = null
+
+    /**
+     * Draws the real widget on the settings page: the same layout the service draws, with the size,
+     * colour, background and opacity from the settings, placed by the same fraction. The container
+     * stands in for the screen, so the position is a fraction of it and nothing here depends on the
+     * size of the phone it runs on. Nothing may land under the status bar, here as anywhere else.
+     */
+    private fun renderCounterPreview(config: ReelCounterOverlayConfig) {
+        val container = binding.reelCounterPreview
+        val ctx = container.context
+        if (previewWidget == null) {
+            previewWidget = LayoutInflater.from(ctx)
+                .inflate(R.layout.overlay_usage_stat, container, false)
+                .also { container.addView(it) }
+        }
+        val widget = previewWidget ?: return
+        val r = (config.bgColor shr 16) and 0xFF
+        val g = (config.bgColor shr 8) and 0xFF
+        val b = config.bgColor and 0xFF
+        widget.setBackgroundColor(Color.argb(config.bgOpacity * 255 / 100, r, g, b))
+        widget.findViewById<TextView>(R.id.reel_counter)?.apply {
+            visibility = View.VISIBLE
+            text = binding.totalReelsCount.text?.takeIf { it.isNotEmpty() } ?: "0"
+            textSize = config.textSize
+            setTextColor(toOpaqueColor(config.textColor))
+            alpha = config.textOpacity / 100f
+        }
+        widget.findViewById<TextView>(R.id.time_elapsed_txt)?.visibility = View.GONE
+        widget.post {
+            val dm = ctx.resources.displayMetrics
+            val id = ctx.resources.getIdentifier("status_bar_height", "dimen", "android")
+            val statusBar = if (id > 0) {
+                runCatching { ctx.resources.getDimensionPixelSize(id) }.getOrDefault(0)
+            } else 0
+            val topInset = (if (statusBar > 0) statusBar else (24 * dm.density).toInt()) +
+                    (6 * dm.density).toInt()
+            val maxX = (container.width - widget.width).coerceAtLeast(0)
+            val maxY = (container.height - widget.height).coerceAtLeast(0)
+            val x = (container.width * config.positionX - widget.width / 2f).toInt()
+            val y = (container.height * config.positionY - widget.height / 2f).toInt()
+            widget.x = x.coerceIn(0, maxX).toFloat()
+            widget.y = y.coerceIn(topInset.coerceAtMost(maxY), maxY).toFloat()
+        }
     }
 
     private fun colorHex(color: Int): String =
