@@ -12,13 +12,14 @@ import org.junit.Test
  * A script that does not compile is missing at runtime: its app returns null on every event, which
  * looks exactly like a detector that found nothing. Ten of the eleven apps answering nothing on a
  * phone is what sent us looking, so the build itself answers whether the scripts are the reason.
+ * Every watched app is compiled here, including the watch-only ones the counter reads.
  */
 class ReelDetectorCompileTest {
 
     @Test
     fun everyShippedReelScriptCompiles() {
         val failures = ArrayList<String>()
-        for ((packageName, data) in ReelAppConfig.reelData) {
+        for ((packageName, data) in ReelAppConfig.watchedData) {
             try {
                 Parser.parse(data.scriptSource)
             } catch (error: ScriptError) {

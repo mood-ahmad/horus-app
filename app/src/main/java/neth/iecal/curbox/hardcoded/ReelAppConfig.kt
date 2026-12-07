@@ -508,6 +508,62 @@ class ReelAppConfig {
             ),
         )
 
+        /**
+         * Apps the counter watches and the blocker must never act on.
+         *
+         * Likee and TikTok are blocked as whole apps, so their reels are not blocked one at a time.
+         * Their detectors live here, and [watchedData] is the only map that reads them, so the reel
+         * blocker cannot reach them: its set is built from [reelData] alone. The counter is a
+         * different question. It has to appear and count on every app this build can read a reel in,
+         * whatever his block selection or his hours say, so the watched set is not the blocked set.
+         */
+        val watchOnlyData: Map<String, ReelAppData> = mapOf(
+            "com.zhiliaoapp.musically" to ReelAppData(
+                scriptSource = """
+                    ${isOnScreenFunction()}
+
+                    viewer = find(id="com.zhiliaoapp.musically:id/view_pager_layout_wrapper")
+                    video = find(id="com.zhiliaoapp.musically:id/long_press_layout")
+                    # TikTok reports the video node as hidden even while its full screen viewer is visible.
+                    if not isOnScreen(viewer) or video == null { return null }
+                    if viewer.w < screen.width * 0.9 or viewer.h < screen.height * 0.75 {
+                        return null
+                    }
+
+                    commentEditor = find(class="android.widget.EditText")
+                    if isOnScreen(commentEditor) and commentEditor.top > screen.height * 0.6 {
+                        return null
+                    }
+
+                    comparator = ""
+                    author = find(id="com.zhiliaoapp.musically:id/title")
+                    if isOnScreen(author) {
+                        comparator = comparator + author.subtreeText(2, 1000)
+                    }
+
+                    sound = find(id="com.zhiliaoapp.musically:id/p89")
+                    if isOnScreen(sound) {
+                        comparator = comparator + sound.subtreeText(4, 2000)
+                    }
+                    return comparator
+                """.trimIndent(),
+                eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
+                    AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
+            ),
+            "video.like" to ReelAppData(
+                scriptSource = likeeScript(),
+                eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
+                    AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
+            ),
+        )
+
+        /**
+         * Every app the counter watches: the apps whose reels are blocked one by one, plus the
+         * watch-only ones. The counter and the detector runner read this map and nothing else, so
+         * neither moves when his block selection or his active hours change.
+         */
+        val watchedData: Map<String, ReelAppData> = reelData + watchOnlyData
+
         private fun cleanYouTubeComparator(value: String): String {
             val compact = value.replace("\n", "")
             if (compact.contains("PostPostPostlike") || compact.length <= 15) return ""

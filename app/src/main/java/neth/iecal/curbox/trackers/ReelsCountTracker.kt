@@ -29,7 +29,7 @@ import neth.iecal.curbox.data.db.AppDatabase
 import neth.iecal.curbox.data.db.ReelStatsDao
 import neth.iecal.curbox.data.db.ReelStatsEntity
 import neth.iecal.curbox.data.models.ReelCounterOverlayConfig
-import neth.iecal.curbox.hardcoded.ReelAppConfig.Companion.reelData
+import neth.iecal.curbox.hardcoded.ReelAppConfig.Companion.watchedData
 import neth.iecal.curbox.services.BaseBlockingService
 import neth.iecal.curbox.ui.overlay.ReelsOverlayManager
 import neth.iecal.curbox.utils.TimeTools
@@ -190,7 +190,7 @@ class ReelsCountTracker {
         if (event.eventType != AccessibilityEvent.TYPE_VIEW_SCROLLED) return false
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return false
         val pkg = event.packageName?.toString() ?: return false
-        val pagerClassName = reelData[pkg]?.pagerClassName ?: return false
+        val pagerClassName = watchedData[pkg]?.pagerClassName ?: return false
         // Horizontal pagers, such as the main tab pager, share the class but never scroll vertically.
         if (event.className?.toString() != pagerClassName || event.scrollDeltaY == 0) return false
         if (event.fromIndex < 0) return false
@@ -203,7 +203,9 @@ class ReelsCountTracker {
             val pkg = event?.packageName?.toString() ?: return
             if (ignored.contains(pkg)) return
 
-            val data = reelData[pkg]
+            // The counter watches every app we can read a reel in, not the apps he blocks: a reel
+            // is counted here whether or not shorts blocking is on for that app.
+            val data = watchedData[pkg]
 
             if (data != null) {
                 if (dynamicComparator == null) {

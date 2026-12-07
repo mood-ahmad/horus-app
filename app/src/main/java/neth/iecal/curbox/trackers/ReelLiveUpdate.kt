@@ -770,16 +770,25 @@ object ReelLiveUpdate {
     }
 
     /**
+     * The line the notification shows while it is collapsed. It has to carry the number and say what
+     * the number counts: a promoted Live update shows the title in the collapsed row and the body
+     * only once it is opened, so a bare count in the body is a count he has to tap for. It reads the
+     * same at zero, which is the state he sees before watching anything.
+     */
+    private fun collapsedTitle(context: Context, count: Int): String =
+        context.getString(R.string.reel_live_update_text, count)
+
+    /**
      * The notification for the probe path. Same content as [build], built through NotificationCompat
      * so the promotion request and the short critical text exist even on a base-36 framework whose
      * own methods are missing, and posted whether or not the platform admits this app may promote.
      */
     private fun buildProbe(context: Context, count: Int): Notification {
-        val text = context.getString(R.string.reel_live_update_text, count)
+        val text = collapsedTitle(context, count)
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_horus)
-            .setContentTitle(context.getString(R.string.reel_live_update_title))
-            .setContentText(text)
+            .setContentTitle(text)
+            .setContentText(context.getString(R.string.reel_live_update_title))
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -804,14 +813,12 @@ object ReelLiveUpdate {
         } else {
             Notification.Builder(context)
         }
+        val text = collapsedTitle(context, count)
         builder
             .setSmallIcon(R.drawable.ic_stat_horus)
-            .setContentTitle(context.getString(R.string.reel_live_update_title))
-            .setContentText(context.getString(R.string.reel_live_update_text, count))
-            .setStyle(
-                Notification.BigTextStyle()
-                    .bigText(context.getString(R.string.reel_live_update_text, count))
-            )
+            .setContentTitle(text)
+            .setContentText(context.getString(R.string.reel_live_update_title))
+            .setStyle(Notification.BigTextStyle().bigText(text))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setShowWhen(false)

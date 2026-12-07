@@ -28,6 +28,7 @@ SUPPORTED_APPS = [
     "com.facebook.katana",
     "com.facebook.lite",
     "com.zhiliaoapp.musically",
+    "video.like",
     "com.google.android.youtube",
     "com.twitter.android",
     "com.reddit.frontpage",

@@ -141,7 +141,7 @@ object ReelDetectionLog {
     @Synchronized
     fun recordEvent(packageName: String?, eventType: Int, rootAvailable: Boolean? = null) {
         val pkg = packageName ?: return
-        if (!ReelAppConfig.reelData.containsKey(pkg)) return
+        if (!ReelAppConfig.watchedData.containsKey(pkg)) return
         events[pkg] = (events[pkg] ?: 0) + 1
         eventTotal++
         lastEventPackage = pkg

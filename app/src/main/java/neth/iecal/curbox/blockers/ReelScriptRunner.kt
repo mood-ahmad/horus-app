@@ -10,7 +10,7 @@ import neth.iecal.curbox.blockers.uihider.script.Parser
 import neth.iecal.curbox.blockers.uihider.script.ScriptError
 import neth.iecal.curbox.blockers.uihider.script.Stmt
 import neth.iecal.curbox.hardcoded.ReelAppConfig.Companion.INSTAGRAM_DM_REEL_MARKER
-import neth.iecal.curbox.hardcoded.ReelAppConfig.Companion.reelData
+import neth.iecal.curbox.hardcoded.ReelAppConfig.Companion.watchedData
 import neth.iecal.curbox.services.BaseBlockingService
 
 data class ReelDetection(
@@ -80,7 +80,7 @@ class ReelScriptRunner {
         )
         scriptErrors.clear()
         programs = buildMap {
-            for ((packageName, data) in reelData) {
+            for ((packageName, data) in watchedData) {
                 try {
                     put(packageName, Parser.parse(data.scriptSource))
                     ReelDetectionLog.recordScript(packageName, null)
@@ -105,8 +105,8 @@ class ReelScriptRunner {
         val packageName = event.packageName?.toString() ?: return null
 
         // Every other app on the phone lands here, so nothing is recorded for it: the log is about
-        // the eleven apps this build ships a detector for.
-        val data = reelData[packageName] ?: return null
+        // the apps this build ships a detector for, blocked one by one or watched only.
+        val data = watchedData[packageName] ?: return null
 
         val program = programs[packageName]
         if (program == null) {

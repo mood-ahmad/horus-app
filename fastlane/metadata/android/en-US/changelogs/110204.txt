@@ -1,0 +1,3 @@
+The reel counter now watches every app it can read a reel in, instead of only the apps shorts blocking is turned on for, so the counter comes back in Likee and TikTok. The blocker itself still acts only on the apps you selected.
+
+The collapsed notification carries the count on its first line, with the words that say what it counts, so the number no longer waits for a tap.

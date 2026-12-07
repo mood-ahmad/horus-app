@@ -899,7 +899,7 @@ class AppBlockerService : BaseBlockingService() {
         // it is a binder call, and it is the one fact that separates "the app never reached us" from
         // "it reached us and the detector could not look".
         val reelPackage = eventPackage != null &&
-            neth.iecal.curbox.hardcoded.ReelAppConfig.reelData.containsKey(eventPackage)
+            neth.iecal.curbox.hardcoded.ReelAppConfig.watchedData.containsKey(eventPackage)
         neth.iecal.curbox.blockers.ReelDetectionLog.recordEvent(
             eventPackage,
             event.eventType,
