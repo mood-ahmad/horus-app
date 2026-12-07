@@ -921,4 +921,203 @@
         <item quantity="one">%d notificação esperou por este horário.</item>
         <item quantity="other">%d notificações esperaram por este horário.</item>
     </plurals>
+    <!-- Nudges: friendly notifications when phone use looks like autopilot. -->
+    <string name="nudges_card_desc">Um aviso quando você fica tempo demais no celular</string>
+    <string name="nudges_intro">O Horus percebe quando você entra no piloto automático: rolagem longa, muitos reels ou olhar o celular de novo e de novo. Aí ele manda um aviso rápido e gentil para você escolher o que fazer depois.</string>
+    <string name="nudges_enable">Me manda avisos</string>
+    <string name="nudges_intensity">COM QUE FREQUÊNCIA</string>
+    <string name="nudges_intensity_chill">Tranquilo</string>
+    <string name="nudges_intensity_balanced">Equilibrado</string>
+    <string name="nudges_intensity_strict">Rígido</string>
+    <string name="nudges_intensity_chill_desc">Só fala quando as coisas se acumulam de verdade. Uns 30 minutos em um app ou 40 reels seguidos. No máximo 5 avisos por dia.</string>
+    <string name="nudges_intensity_balanced_desc">Um aviso depois de uns 20 minutos em um app ou 25 reels seguidos. No máximo 8 avisos por dia.</string>
+    <string name="nudges_intensity_strict_desc">Entra cedo. Uns 12 minutos em um app ou 15 reels seguidos. No máximo 12 avisos por dia.</string>
+    <string name="nudges_late_night">Avisos na hora de dormir</string>
+    <string name="nudges_late_night_desc">Um lembrete gentil quando você continua no celular depois da hora de dormir.</string>
+    <string name="nudges_bedtime">Hora de dormir: %1$s</string>
+    <string name="nudges_pick_bedtime">Que horas você quer dormir?</string>
+    <string name="nudges_preview">Me mostra um exemplo</string>
+    <string name="nudges_preview_app">Instagram</string>
+    <string name="nudges_notifications_off">As notificações do Horus estão desligadas. Ative para receber avisos.</string>
+    <string name="nudges_how_it_works">Os avisos observam apps de redes sociais, vídeo, jogos e notícias, além dos apps dos seus grupos de bloqueio. Conversas e e-mail nunca contam. Os avisos esperam uma pausa natural, como o fim de um vídeo, para não te cortar no meio da cena. Feche o app depois de um aviso e o Horus comemora com você. Se um tipo de aviso nunca ajuda, o Horus manda menos.</string>
+    <string name="nudges_ignored_apps">Apps a pular (%1$d)</string>
+    <string name="nudges_ignored_apps_0">Apps a pular (0)</string>
+    <string name="nudges_ignored_apps_desc">O Horus nunca avisa nesses apps. Bom para apps que você usa para trabalho, estudo ou leitura.</string>
+    <string name="nudges_reason_title">O seu porquê</string>
+    <string name="nudges_reason_desc">Por que você quer usar menos o celular? Quando continuar rolando, o Horus vai lembrar com as suas próprias palavras. Suas palavras funcionam melhor que as nossas.</string>
+    <string name="nudges_reason_hint">Tipo: ler mais livros</string>
+    <string name="nudge_channel_name">Avisos</string>
+    <string name="nudge_channel_desc">Avisos gentis quando você está no celular há um tempo</string>
+    <string name="nudge_action_done">Já terminei</string>
+    <string name="nudge_action_snooze">Mais 5 min</string>
+    <string name="nudge_action_snooze_reels">Mais 5 reels</string>
+    <string name="nudge_action_help">Me ajuda a parar</string>
+    <plurals name="nudge_break_seconds">
+        <item quantity="one">%d segundo</item>
+        <item quantity="many">%d segundos</item>
+        <item quantity="other">%d segundos</item>
+    </plurals>
+    <plurals name="nudge_break_minutes">
+        <item quantity="one">%d minuto</item>
+        <item quantity="many">%d minutos</item>
+        <item quantity="other">%d minutos</item>
+    </plurals>
+    <plurals name="nudge_break_hours">
+        <item quantity="one">cerca de uma hora</item>
+        <item quantity="many">cerca de %d horas</item>
+        <item quantity="other">cerca de %d horas</item>
+    </plurals>
+    <string-array name="nudge_session_gentle">
+        <item>%2$d minutos no %1$s|Ainda está curtindo ou só rolando?</item>
+        <item>Checagem rápida|Você abriu o %1$s há %2$d minutos. Valeu a pena?</item>
+        <item>%2$d minutos dentro|Para que você abriu o %1$s? Achou?</item>
+        <item>Respira fundo|%2$d minutos no %1$s. Como você se sente agora?</item>
+        <item>Uma perguntinha|O %1$s ainda é divertido ou só é fácil?</item>
+        <item>Ainda aí?|%2$d minutos no %1$s. Pisca, espreguiça e decide.</item>
+    </string-array>
+    <string-array name="nudge_session_playful">
+        <item>%2$d minutos no %1$s|Mais ou menos o tempo de %5$s.</item>
+        <item>Ainda no %1$s|%2$d minutos. Você não queria fazer outra coisa hoje?</item>
+        <item>Tá, %2$d minutos|O feed vai estar aí depois. Prometo.</item>
+        <item>Isso está durando|%2$d minutos. Dá tempo de %5$s. Você decide.</item>
+        <item>Seja sincero|Os últimos 10 minutos do %1$s são melhores que os primeiros 10?</item>
+    </string-array>
+    <string-array name="nudge_session_cheeky">
+        <item>%2$d minutos no %1$s|Sinceramente? Deixou de ser divertido faz um tempo.</item>
+        <item>Tá, isso é muito|%2$d minutos no %1$s. Mais ou menos o tempo de %5$s.</item>
+        <item>%2$d minutos foram|Não voltam. Os próximos você pode guardar.</item>
+        <item>Eu de novo|%2$d minutos no %1$s. Paro de perguntar quando você parar de rolar.</item>
+        <item>Falando sério|Tem um time inteiro no %1$s trabalhando para te manter aí. Você só precisa de um toque para sair.</item>
+        <item>Curiosidade|O %1$s é feito para nunca parecer terminado. Você decide quando termina.</item>
+    </string-array>
+    <string-array name="nudge_reels">
+        <item>%2$d reels seguidos|Você consegue citar três?</item>
+        <item>São %2$d reels|O feed nunca acaba. Você tem que acabar.</item>
+        <item>%2$d reels|Engraçado como todos se misturam, né?</item>
+        <item>Você viu %2$d reels|Está se sentindo melhor do que quando começou?</item>
+        <item>%2$d reels e contando|Mais um sempre vira dez. Para nesse?</item>
+    </string-array>
+    <string-array name="nudge_reels_again">
+        <item>%2$d reels agora|Cada um é escolhido para você continuar rolando. Você pode parar mesmo assim.</item>
+        <item>Ainda rolando?|%2$d reels. Sua cabeça está cansada, mesmo que seu dedo não esteja.</item>
+        <item>%2$d reels|O melhor não vai chegar. Nunca chega.</item>
+        <item>Tá, %2$d reels|Deixa de lado por 2 minutos e vê como você se sente.</item>
+    </string-array>
+    <string-array name="nudge_reason">
+        <item>Lembra por quê?|Você me disse: “%5$s”. O %1$s está ajudando nisso?</item>
+        <item>Um recado seu|“%5$s”. Ainda é verdade?</item>
+        <item>Isso foi você que escreveu|“%5$s”. Talvez agora seja uma boa hora.</item>
+        <item>Ei, são suas palavras|“%5$s”. Fecha o %1$s e vai fazer?</item>
+    </string-array>
+    <string-array name="nudge_pickups">
+        <item>De volta?|%2$d desbloqueios nesta hora. O que você espera achar?</item>
+        <item>%2$d desbloqueios em uma hora|Não tem nada de novo aí. Talvez deixa de tela para baixo um pouco.</item>
+        <item>Checagem número %2$d|Tédio ou esperando algo?</item>
+        <item>%2$d desbloqueios nesta hora|Tenta deixar em outro quarto por um tempo.</item>
+        <item>Ei, você|Antes de abrir qualquer coisa, do que você precisa de verdade?</item>
+    </string-array>
+    <string-array name="nudge_bounce">
+        <item>Pulando muito|%2$d apps abertos em poucos minutos. Procurando algo?</item>
+        <item>Nada te agrada?|Você abriu %2$d apps agora. Pode ser tédio falando.</item>
+        <item>%2$d apps em 10 minutos|Talvez o celular não seja o que você precisa agora.</item>
+        <item>Inquieto?|Às vezes a coceira é por uma pausa, não por um app novo.</item>
+    </string-array>
+    <string-array name="nudge_over_usual">
+        <item>Um dia normal|%3$s até agora, mais ou menos o seu normal. O resto é extra.</item>
+        <item>%3$s hoje|Isso já é o seu normal. Deixa o resto leve?</item>
+        <item>Normal do dia cumprido|%3$s de tela. Tudo além é bônus.</item>
+    </string-array>
+    <string-array name="nudge_way_over_usual">
+        <item>%3$s hoje|Isso está bem acima do seu normal. Dia difícil?</item>
+        <item>Dia pesado de celular|%3$s até agora. Talvez seja hora de encerrar.</item>
+        <item>Muito acima do seu normal|%3$s hoje. O que você preferia estar fazendo?</item>
+        <item>Dia longo no celular|Já %3$s. Amanhã pode ser mais leve.</item>
+    </string-array>
+    <string-array name="nudge_bedtime_soon">
+        <item>Hora de dormir em %2$d minutos|Boa hora para achar um ponto de parada.</item>
+        <item>Aviso|Faltam %2$d minutos para dormir. Termina isso e desacelera?</item>
+        <item>Quase na hora de dormir|Celular no carregador em %2$d minutos. Combinado?</item>
+    </string-array>
+    <string-array name="nudge_late_night">
+        <item>São %4$s|A cama está chamando. Celular no carregador?</item>
+        <item>Passou da sua hora|Amanhã você vai estar cansado. Seja gentil com o você de amanhã.</item>
+        <item>Hora de desacelerar|Luz apagada, celular longe. O resto pode esperar.</item>
+        <item>Ei, são %4$s|Nada aqui vale perder sono.</item>
+    </string-array>
+    <string-array name="nudge_very_late_night">
+        <item>São %4$s|Ainda acordado? Isso pode esperar até amanhã.</item>
+        <item>Vai dormir|Sério. Amanhã você agradece.</item>
+        <item>Já são %4$s|Seja o que for, vai estar aqui quando você acordar.</item>
+        <item>Tá, é muito tarde|Celular para baixo. Olhos fechados. Você consegue.</item>
+    </string-array>
+    <string-array name="nudge_snooze_over">
+        <item>Foram 5 minutos|Hora de fechar o %1$s, como você disse.</item>
+        <item>Acabou o tempo|Você pediu mais 5. Pronto para fechar o %1$s?</item>
+        <item>Os 5 minutos acabaram|Fecha o %1$s e pronto. Fácil.</item>
+    </string-array>
+    <string-array name="nudge_snooze_over_reels">
+        <item>Foram %2$d|Você disse mais %2$d reels. É aqui que você para.</item>
+        <item>%2$d reels, feito|Fecha o %1$s agora e cumpre sua palavra.</item>
+        <item>Hora de cumprir|%2$d reels, como você disse. Pronto?</item>
+    </string-array>
+    <string-array name="nudge_win_listened">
+        <item>ISSO!|Você fechou de verdade. Estou muito orgulhoso de você agora.</item>
+        <item>Ok, uau|Você ouviu. Sinceramente, não esperava.</item>
+        <item>Esse é meu humano|Vai fazer algo real. Eu fico aqui.</item>
+        <item>Olha você|Viu? O mundo continuou girando sem o feed.</item>
+        <item>Liberdade!|Bebe água. Espreguiça. Olha pela janela.</item>
+        <item>Boa.|Dançando baixinho aqui de alegria.</item>
+        <item>Você conseguiu|Fechar é a parte difícil. Você acabou de fazer a parte difícil.</item>
+    </string-array>
+    <string-array name="nudge_win_progress">
+        <item>São %2$d hoje!|%2$d boas paradas hoje. Você está ficando bom nisso.</item>
+        <item>Parada número %2$d|Cada uma deixa a próxima mais fácil.</item>
+        <item>De novo!|É a %2$d vez hoje que você larga. Adoro.</item>
+        <item>%2$d hoje|Você está numa boa fase. Continua.</item>
+    </string-array>
+    <string-array name="nudge_win_milestone">
+        <item>%2$d boas paradas!|Está virando hábito. Muito orgulhoso de você.</item>
+        <item>Marco: %2$d|%2$d vezes você fechou o app quando importava.</item>
+        <item>Uau. %2$d.|%2$d boas paradas desde que nos conhecemos. Tudo você.</item>
+    </string-array>
+    <string-array name="nudge_win_kept_word">
+        <item>Homem de palavra|Você disse 5 e eram 5. Respeito.</item>
+        <item>Na hora certa|Sinceramente? Impressionante. Quase todo mundo pede mais.</item>
+        <item>Olha quem cumpriu a promessa|Eu. Olhando para você. Com orgulho.</item>
+    </string-array>
+    <string-array name="nudge_win_goodnight">
+        <item>Boa noite!|Agora a tela também, tá? Celular para baixo, olhos fechados.</item>
+        <item>Isso. Dorme.|No carregador e sem olhar para trás.</item>
+        <item>Orgulhoso de você|Durma bem. Sério.</item>
+    </string-array>
+    <string-array name="nudge_win_comeback">
+        <item>Volta!|Parar duas vezes é mais difícil que uma. Boa.</item>
+        <item>Aí está|Escorregar é normal. Voltar é a habilidade de verdade.</item>
+        <item>Tá, eu te perdoo|É assim que se faz. Aproveita sua pausa.</item>
+        <item>Redenção!|Você fechou. É isso que conta.</item>
+    </string-array>
+    <string-array name="nudge_relapse">
+        <item>Nãooo|A gente estava indo tão bem. %1$s? Sério?</item>
+        <item>Espera. O quê.|Você fechou um feed e abriu o %1$s %3$s depois.</item>
+        <item>Eu vi|Já o %1$s? Tudo bem. Fecha e a gente finge que não aconteceu.</item>
+        <item>Ah, para|Essa pausa durou %3$s. Eu cronometrei.</item>
+        <item>Nãooo, não o %1$s|Não estou bravo. Só um pouco triste.</item>
+        <item>Espera|A gente disse que tinha acabado. Fecha o %1$s comigo?</item>
+    </string-array>
+    <string-array name="nudge_relapse_hop">
+        <item>Esperto|Trocar para o %1$s conta também, sabia?</item>
+        <item>Boa tentativa|O %1$s também é feed. Fecha comigo?</item>
+        <item>Hmm|App diferente, mesma rolagem. Quer parar de verdade?</item>
+    </string-array>
+    <string-array name="nudge_relapse_reason">
+        <item>Ei, lembra?|Você me disse: “%5$s”. O %1$s não te leva lá.</item>
+        <item>Espera|“%5$s”. Isso foi você. Fecha o %1$s?</item>
+        <item>Antes de rolar|Você escreveu “%5$s”. Ainda quer isso?</item>
+    </string-array>
+    <string-array name="nudge_relapse_late_night">
+        <item>Nãooo, são %4$s|De volta no %1$s? Sua cama está aí.</item>
+        <item>Ei. Ei.|Eu acabei de dizer boa noite. Por que estamos no %1$s?</item>
+        <item>Te peguei|%1$s às %4$s. O você de amanhã vai estar muito cansado.</item>
+    </string-array>
+    <string name="nudges">Avisos</string>
 </resources>
