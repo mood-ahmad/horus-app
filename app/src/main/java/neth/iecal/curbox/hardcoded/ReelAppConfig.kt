@@ -224,13 +224,12 @@ class ReelAppConfig {
          * different Instagram Reels ids and three different YouTube Shorts ids, so a rule built on an
          * id alone breaks on the version nobody has seen.
          *
-         * The conditions are structural rather than a height cut, because a height cut is a knife
-         * edge on real devices: a real Facebook Lite reel measures 0.88 of the screen from the Reels
-         * tab, 0.93 from the feed and 0.85 on a fold's inner screen, while the same phone's home feed
-         * list measures 0.83. So the pager only has to be 0.6 of the screen tall. What decides is
-         * that it starts at the top of the app's content, that its first child fills it, that the
-         * player below is the deepest node filling its parent and is not clickable, and that the
-         * screen carries neither a reply bar nor a story progress row.
+         * What decides is structure, not size. A reel is a player that fills the scrolling container
+         * it sits in, wrapped by a container that hugs it, with no tappable wrapper between them. Size
+         * was tried and it does not discriminate: Mohamad's own reel is 0.833 of the screen tall and
+         * 0.90 wide, a real Instagram home feed is 0.842 tall and 1.00 wide, and the fraction of the
+         * nearest list puts the highest non-reel we hold at 0.711 and the lowest reel at 0.848. The
+         * fraction survives only as a floor at 0.8, so a thumbnail cannot pass.
          */
         fun structuralScript(): String = """
             # Nothing here reads a word, a language, an app name or an id.
@@ -256,26 +255,43 @@ class ReelAppConfig {
                 return false
             }
 
-            # A child that fills this node on both axes: the surface advances one whole item at a time.
-            fn fillingChild(node) {
-                for child in node.children() {
-                    if child == null or not child.visible { continue }
-                    if child.w < node.w * 0.9 { continue }
-                    if child.h < node.h * 0.9 { continue }
-                    return child
+            # The NEAREST scrolling container above a node, never the outermost one. On a feed the
+            # outermost list is a tab pager that fills the screen; the list that scrolls the item is
+            # the one the item has to be measured against.
+            fn nearestScrolling(node) {
+                current = node.parent()
+                steps = 0
+                while current != null and steps < 40 {
+                    if isScrolling(current) { return current }
+                    current = current.parent()
+                    steps = steps + 1
                 }
                 return null
             }
 
-            # The deepest node reached by stepping into a child that fills its parent.
-            fn deepestFilling(node) {
+            # True when a tappable node sits between this one and its scrolling container. A reel's
+            # player is not wrapped in a tappable post; a feed item is.
+            fn clickableWrapper(node) {
                 current = node
-                while true {
-                    next = fillingChild(current)
-                    if next == null { break }
-                    current = next
+                steps = 0
+                while current != null and steps < 40 {
+                    if isScrolling(current) { return false }
+                    if current.clickable { return true }
+                    current = current.parent()
+                    steps = steps + 1
                 }
-                return current
+                return false
+            }
+
+            # A node whose child fills it is a wrapper, not a player. The player is the innermost node
+            # of a chain of filling children, so a pass-through container cannot pass for one: on
+            # Instagram the tab pager's page is a full-size wrapper with the feed list inside it.
+            fn hasFillingChild(node) {
+                for child in node.children() {
+                    if child == null or not child.visible { continue }
+                    if child.w >= node.w * 0.9 and child.h >= node.h * 0.9 { return true }
+                }
+                return false
             }
 
             # A reply affordance: a clickable bar low on the screen whose text reads like a reply, or a
@@ -325,20 +341,33 @@ class ReelAppConfig {
                 return false
             }
 
-            # The player: the deepest node under a scrolling container whose items fill it. A list
-            # whose items are shorter than the list is a feed, and a pager that only holds another
-            # list is a tab pager, so neither is a viewer.
+            # The player: a node that fills its own scrolling container, inside an intermediate
+            # container that hugs it, with no tappable wrapper between it and that container. The
+            # deepest such node wins, so a list inside a pager is measured against the inner list.
+            #
+            # The fraction is a sanity floor, not the decision. It sits at 0.8 because the highest
+            # non-reel we hold is 0.711 and the lowest reel is 0.848: a lower floor lets both feed
+            # trees through, a higher one loses his own reel. What decides is the structure.
             player = null
             for node in findAll() {
                 if not onScreen(node) { continue }
-                if not isScrolling(node) { continue }
+                if isScrolling(node) { continue }
                 if node.h < screen.height * 0.3 { continue }
-                deep = deepestFilling(node)
-                if deep == null { continue }
-                if deep == node { continue }
-                if isScrolling(deep) { continue }
-                if deep.h < screen.height * 0.3 { continue }
-                player = deep
+                if hasFillingChild(node) { continue }
+                container = nearestScrolling(node)
+                if container == null { continue }
+                if node.h < container.h * 0.8 { continue }
+                holder = node.parent()
+                if holder == null { continue }
+                if isScrolling(holder) { continue }
+                if holder.top < node.top - screen.height * 0.02 { continue }
+                if holder.top > node.top + screen.height * 0.02 { continue }
+                if holder.bottom < node.bottom - screen.height * 0.02 { continue }
+                if holder.bottom > node.bottom + screen.height * 0.02 { continue }
+                if holder.top < container.top - screen.height * 0.02 { continue }
+                if holder.bottom > container.bottom + screen.height * 0.02 { continue }
+                if clickableWrapper(holder) { continue }
+                player = node
             }
             if player == null { return null }
 
