@@ -491,7 +491,7 @@ object ReelLiveUpdate {
                 template.contains("CallStyle") ||
                 template.contains("ProgressStyle") ||
                 template.contains("MetricStyle") ||
-                template == "android.app.Notification$BigTextStyle" ||
+                template == "android.app.Notification\$BigTextStyle" ||
                 template.isEmpty()
             line("style supported", supported, template)
 
