@@ -224,109 +224,118 @@ class ReelAppConfig {
         /**
          * Facebook reels, for both the normal app and Lite.
          *
-         * The app's own label check runs first, because it is the most precise when Facebook runs in
-         * English. Everything after it reads the app's shape and ids, so an Arabic UI still detects
-         * reels without reading any label.
+         * This detector reads no label at all, and that is the point. Facebook localizes every word
+         * on the reels surface: his own capture (Arabic UI, a reel playing, 10:32:06) carries
+         * "مقطع ريلز" on the reels button, "اضغط لعرض عناصر التحكم في الفيديو" on the video surface
+         * and "إضافة تعليق" on the comment bar, so an English anchor can never match it.
          *
-         * Two rules keep it off the timeline: one page of the container has to fill most of the
-         * screen, and that page has to hold a video surface. A feed row, a photo page, a carousel, a
-         * profile grid and an inline preview all fail one of them. The reel's long-pressable action
-         * rail is the third check, and for Lite the four inline playback controls veto a feed video
-         * before its id is even considered.
+         * The detector before this one was dead in every language for a second reason as well: it
+         * required a SurfaceView or TextureView inside the viewer, and that capture holds neither.
+         * Facebook does not put the video surface in the accessibility tree, so the video check
+         * could not pass and the detector returned null on all 456 attempts in his device report.
          *
-         * Both variants keep the timeline attached behind the reel viewer, which is why this scans
-         * every container and keeps the last full screen one instead of taking the first match: the
-         * first RecyclerView in the tree is the feed, not the viewer.
+         * What is left is one name taken from the app's own source, and the app's own punctuation:
+         *  1. FbShortsComposerAttachmentComponentSpec_STICKER, the component spec Facebook puts on
+         *     the sticker button of its shorts comment bar. A spec name is a class name, not copy,
+         *     so it is identical in every locale. FbShorts is Facebook's own name for this surface.
+         *  2. The author and the sound arrive as one string, "<author> · <sound>". The separator is
+         *     the app's own punctuation, so splitting on it needs no translated word. The widest
+         *     such line on screen is the author line.
          *
-         * UNVERIFIED against the live apps: it is written from the app's shape and shipped ids, not
-         * from a captured node tree. Treat it as a best guess until it is seen firing on a device.
+         * There is deliberately no container veto and no class selector. A class selector cannot be
+         * proven from a capture, because the report prints only the last segment of a class name
+         * ("RecyclerView", not "androidx.recyclerview.widget.RecyclerView"), and every unprovable
+         * veto this detector used to carry is what turned 456 real reels into 456 nulls.
+         *
+         * The identity returned to the counter is the author on the first line, then the sound and
+         * the window's own text: caption, interaction counts and comment count, which is what tells
+         * two reels by the same author apart.
+         *
+         * VERIFIED against his capture by FacebookReelFixtureTest, which runs this exact script
+         * over the tree he sent. UNVERIFIED on a device: no build has yet reported a Facebook reel
+         * counted on the phone.
          */
-        private fun facebookScript(
-            packageName: String,
-            reelIds: List<String> = emptyList(),
-            inlineControlIds: List<String> = emptyList()
-        ): String {
-            val inlineCheck = if (inlineControlIds.isEmpty()) "" else
-                "# Inline playback controls mean an ordinary video inside the timeline, never a reel.\n" +
-                "# They are checked before the reel ids, because those ids also cover a feed video.\n" +
-                "for control in [" + inlineControlIds.joinToString(", ") { "\"$it\"" } + "] {\n" +
-                "    if onScreenId(control) != null { return null }\n" +
-                "}\n"
-            val idCheck = if (reelIds.isEmpty()) "" else
-                "# Ids from the app's shipped code, when this variant carries them.\n" +
-                "for viewId in [" + reelIds.joinToString(", ") { "\"$it\"" } + "] {\n" +
-                "    candidate = onScreenId(viewId)\n" +
-                "    if candidate != null { return candidate.subtreeText(16, 4000) }\n" +
-                "}\n"
-            return """
+        private fun facebookScript() = """
             ${isOnScreenFunction()}
 
-            fn fillsScreen(node) {
-                if node == null or not node.visible { return false }
-                return node.w >= screen.width * 0.9 and node.h >= screen.height * 0.75
+            # 1. The surface marker. A component spec name comes from the app's code, not from its
+            # copy, so it is the same in Arabic, English or any other language.
+            marker = null
+            for node in findAll(descContains="FbShortsComposerAttachmentComponentSpec_STICKER") {
+                if isOnScreen(node) { marker = node }
             }
+            if marker == null { return null }
 
-            fn onScreenId(viewId) {
-                for node in findAll(id="${packageName}:id/" + viewId) {
-                    if isOnScreen(node) { return node }
-                }
-                return null
-            }
-
-            fn hasVideo(node) {
-                for video in node.findAll(class="android.view.SurfaceView") {
-                    if isOnScreen(video) { return true }
-                }
-                for video in node.findAll(class="android.view.TextureView") {
-                    if isOnScreen(video) { return true }
-                }
-                return false
-            }
-
-            # No label is read here. The old branch matched the English description "Reels tab
-            # details", so it could only ever fire while Facebook ran in English, and it returned a
-            # different text root than the path below. Detection is now the same shape for every
-            # language: the container, the page inside it, a playing video, and the action rail.
-
-            ${inlineCheck}${idCheck}
-            # The feed stays attached behind the reel viewer in both variants, so the first
-            # RecyclerView in the tree is the timeline and the old first-match rule found that
-            # instead of the viewer. Scan every container and keep the last one that fills the
-            # screen, which is the innermost and frontmost.
-            viewer = null
-            for node in findAll(class="androidx.viewpager2.widget.ViewPager2") {
-                if fillsScreen(node) { viewer = node }
-            }
-            if viewer == null {
-                for node in findAll(class="androidx.recyclerview.widget.RecyclerView") {
-                    if fillsScreen(node) { viewer = node }
-                }
-            }
-            if viewer == null { return null }
-
-            # One page has to fill the container. A timeline shows several short rows instead, and a
-            # grid shows many small tiles, so neither passes.
-            page = viewer.child(0)
-            if page == null or page.h < screen.height * 0.6 { return null }
-
-            # A reel page holds a playing video. A photo page, a carousel or a text post does not,
-            # and that one fact separates a reel from everything else in the app.
+            # 2. The action rail: one narrow column against an edge, several bands stacked on top
+            # of each other, spanning at least a quarter of the window height. Both edges are
+            # tested and whichever matches counts, because Arabic puts the rail on the left and
+            # English on the right: a test anchored to one side is a language-dependent anchor,
+            # which is the class of bug this detector exists to remove.
             #
-            # The two checks that used to sit here were vetoes, and either one of them could kill a
-            # real reel: an EditText anywhere inside the container (Facebook keeps a comment box
-            # attached to the viewer) and a long-clickable node for the action rail (absent in some
-            # builds). Neither is evidence of a timeline when a video is playing full screen, so
-            # neither vetoes any more. The rail is still looked for, and reported, but its absence
-            # no longer hides the reel.
-            if not hasVideo(viewer) { return null }
+            # His rail is six bands, like, count, comment, share, save and more, from 1320 to 2058
+            # in a 2400 window, all 130 wide at x=[51,181]. The covered test is what makes this a
+            # rail and not a coincidence: the bands overlap, so the sum of their heights is larger
+            # than the span they cover, 3083 against 1865 on his screen, a ratio of 1.65. The right
+            # edge of his own screen holds five narrow nodes spanning 1766 but covering only 359,
+            # a ratio of 0.2, and a feed post's action bar covers about 150 pixels in total.
+            #
+            # A node filling the window is NOT part of this test. The feed's own RecyclerView fills
+            # the window too, so it cannot tell a reel from the timeline, and a gate that cannot
+            # tell them apart is worse than no gate.
             rail = false
-            for node in viewer.findAll(longClickable=true) {
-                if isOnScreen(node) { rail = true }
+            for side in ["left", "right"] {
+                bands = 0
+                top = -1
+                bottom = -1
+                covered = 0
+                for node in findAll() {
+                    if not isOnScreen(node) { continue }
+                    if node.w > screen.width * 0.15 { continue }
+                    if side == "left" {
+                        if node.left > screen.width * 0.1 { continue }
+                    } else {
+                        if node.right < screen.width * 0.9 { continue }
+                    }
+                    bands = bands + 1
+                    covered = covered + node.h
+                    if top < 0 or node.top < top { top = node.top }
+                    if node.bottom > bottom { bottom = node.bottom }
+                }
+                if bands >= 4 {
+                    span = bottom - top
+                    if span >= screen.height * 0.25 and covered >= span * 0.8 { rail = true }
+                }
             }
+            if not rail { return null }
 
-            return viewer.subtreeText(8, 4000)
+            # 3. "<author> · <sound>" is one string, and "·" is the app's own separator, so this
+            # needs no translated word. The caption button repeats the author name without a
+            # separator, and the follow chip is small, so the widest separator line is the author.
+            author = null
+            sound = ""
+            widest = -1
+            for node in findAll(descContains="·") {
+                if not isOnScreen(node) { continue }
+                desc = node.desc
+                if desc == null { continue }
+                parts = split(desc, "·")
+                if len(parts) < 2 { continue }
+                name = trim(parts[0])
+                if name == "" { continue }
+                if node.w > widest {
+                    widest = node.w
+                    author = name
+                    sound = trim(parts[1])
+                }
+            }
+            if author == null { return null }
+
+            # 4. The first line stays the author: the counter dedupes by it. The window's text
+            # follows, so the caption and the counts separate two reels by the same author. The
+            # depth is 32 because Facebook nests the author cluster about ten levels down; at 8
+            # the walk stops at the reels button and the identity loses the caption entirely.
+            return author + "\n" + sound + "\n" + root().subtreeText(32, 4000)
         """.trimIndent()
-        }
 
         /**
          * Likee. These ids come from a uiautomator dump of a real video page (video.like, video
@@ -416,22 +425,7 @@ class ReelAppConfig {
             ),
 
             "com.facebook.katana" to ReelAppData(
-                scriptSource = facebookScript(
-                    "com.facebook.katana",
-                    reelIds = listOf(
-                        "video_view",
-                        "reels_screen",
-                        "reels_player",
-                        "video_player_reels",
-                        "watch_screen"
-                    ),
-                    inlineControlIds = listOf(
-                        "video_player_controls",
-                        "inline_progress_bar_layout",
-                        "video_play_icon",
-                        "inline_progress_bar"
-                    )
-                ),
+                scriptSource = facebookScript(),
                 eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
                     AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
             ),
@@ -464,30 +458,12 @@ class ReelAppConfig {
                 eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
                     AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
             ),
-            // Real ids from Facebook Lite's shipped code. video_view is deliberately not used: it
-            // covers ordinary feed video too, which is why the first attempt over-blocked.
-            // Facebook Lite obfuscates its ids, so this is an inverse rule: a reel is the only place
-            // where a reel id appears without the four inline playback controls. The controls are
-            // checked first, which is what keeps an ordinary feed video from being counted.
-            // feed_list and composer are no longer vetoes: Lite keeps the timeline attached behind
-            // the reel viewer, so they are present while a reel is open and they vetoed every reel.
+            // Facebook Lite runs the same detector: it is the same code base, so the shorts
+            // composer spec is expected to be there too, and every anchor it uses is either that
+            // spec name or a bound. UNVERIFIED on Lite: his capture is the full app, and no build
+            // has yet reported a Lite reel counted.
             "com.facebook.lite" to ReelAppData(
-                scriptSource = facebookScript(
-                    "com.facebook.lite",
-                    reelIds = listOf(
-                        "video_view",
-                        "reels_screen",
-                        "reels_player",
-                        "video_player_reels",
-                        "watch_screen"
-                    ),
-                    inlineControlIds = listOf(
-                        "video_player_controls",
-                        "inline_progress_bar_layout",
-                        "video_play_icon",
-                        "inline_progress_bar"
-                    )
-                ),
+                scriptSource = facebookScript(),
                 eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
                     AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
             ),
