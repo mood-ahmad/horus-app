@@ -1881,9 +1881,6 @@ Beachte, dass das Blockieren von Webseiten nur in unterstützten Browsern (wie C
     <string name="focus_card_theme_photo">Foto</string>
     <string name="focus_card_theme_polaroid">Polaroid</string>
     <string name="focus_card_unit_focused">fokussiert</string>
-    <string name="focus_duration_hours_minutes_short">%1$d Std. %2$d Min.</string>
-    <string name="focus_duration_hours_short">%1$d Std.</string>
-    <string name="focus_duration_minutes_short">%1$d Min.</string>
     <string name="focus_saved_card_delete_message">Sie wird aus Horus entfernt. Kopien in deiner Galerie bleiben.</string>
     <string name="focus_saved_card_delete_title">Diese Karte löschen?</string>
     <string name="focus_saved_cards">Gespeicherte Karten</string>

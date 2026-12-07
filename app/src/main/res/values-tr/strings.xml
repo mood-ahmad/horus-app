@@ -1116,9 +1116,6 @@
     <string name="focus_card_theme_photo">Fotoğraf</string>
     <string name="focus_card_theme_polaroid">Polaroid</string>
     <string name="focus_card_unit_focused">odaklandı</string>
-    <string name="focus_duration_hours_minutes_short">%1$d sa %2$d dk</string>
-    <string name="focus_duration_hours_short">%1$d sa</string>
-    <string name="focus_duration_minutes_short">%1$d dk</string>
     <string name="focus_saved_card_delete_message">Horus'tan kaldırılacak. Galerindeki kopyalar kalır.</string>
     <string name="focus_saved_card_delete_title">Bu kart silinsin mi?</string>
     <string name="focus_saved_cards">Kaydedilen kartlar</string>
