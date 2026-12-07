@@ -106,6 +106,8 @@
     <string name="engine_btn_signaling_log">Журнал Signaling</string>
     <string name="engine_btn_launch_log">Журнал запуска</string>
     <string name="engine_btn_email_log">Журнал почты</string>
+    <string name="engine_btn_live_updates">Живые обновления</string>
+    <string name="engine_btn_send_report">Отправить отчёт</string>
     <string name="engine_output_label">Вывод</string>
     <string name="engine_btn_copy">Копировать</string>
     <string name="engine_btn_clear">Очистить</string>
