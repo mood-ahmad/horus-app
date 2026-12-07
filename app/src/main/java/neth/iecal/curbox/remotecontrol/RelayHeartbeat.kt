@@ -161,16 +161,27 @@ object RelayHeartbeat {
             .put("deviceId", deviceId(context))
             .put("report", text)
         var result = postOnce(context, PATH_REPORT, payload)
-        if (result.code == 401 && RelayCredentials.hasOwnKey(context)) {
-            // Same rule as a heartbeat: a refused key is not a dead route, so enroll once and retry.
+        if (result.code == 401) {
+            // The report route refuses the key compiled into the build on purpose: a report belongs
+            // to one device, so only that device's own key is accepted. Enroll once, then retry the
+            // same body.
             val enrolled = try {
-                kotlinx.coroutines.runBlocking { RelayCredentials.reenroll(context) }
+                kotlinx.coroutines.runBlocking {
+                    if (RelayCredentials.hasOwnKey(context)) {
+                        RelayCredentials.reenroll(context)
+                    } else {
+                        RelayCredentials.enrollIfNeeded(context)
+                    }
+                }
             } catch (_: Throwable) {
                 false
             }
-            if (enrolled) {
-                result = postOnce(context, PATH_REPORT, payload)
+            if (!enrolled) {
+                return "not sent: this install has no key of its own yet, and the report route " +
+                    "refuses the shared one. Enrollment happens with the heartbeat, so try again " +
+                    "in a minute."
             }
+            result = postOnce(context, PATH_REPORT, payload)
         }
         if (result.code !in 200..299) {
             return "not sent: HTTP " + result.code + " on " + PATH_REPORT +
