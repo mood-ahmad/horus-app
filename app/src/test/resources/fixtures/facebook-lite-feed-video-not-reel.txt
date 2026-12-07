@@ -1,3 +1,4 @@
+# CLASS: DERIVED
 # DERIVED, NOT CAPTURED.
 #
 # The structural facts are from the same published Facebook Lite capture; the tree below is ours. A

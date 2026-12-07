@@ -1,3 +1,6 @@
+# CLASS: DERIVED
+# Constructed, not captured: no feed-video dump of his exists. It encodes the rule, it does not
+# prove what the feed looks like today.
 FrameLayout id=- [0,0][1080,2400]
 FrameLayout id=com.facebook.katana:id/(name removed) [0,0][1080,2400]
 ViewGroup id=- [0,0][1080,2400]

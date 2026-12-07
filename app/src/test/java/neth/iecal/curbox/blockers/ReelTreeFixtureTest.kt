@@ -66,7 +66,15 @@ internal object FixtureTree {
  *
  * Nothing here reads the app's name: the rule under test is the one that has no name in it. A tree
  * that disagrees with its own name is the useful one, and the failure message says which way.
+ *
+ * Every tree carries its provenance class in a `# CLASS:` line, and the pass is reported with it, so a
+ * green suite says how much of it rests on a real capture of the app in question: REAL-OURS (a complete
+ * capture we made), REAL-THIRD-PARTY (a complete capture from another project), DERIVED (another
+ * project's measurements applied to a reference screen, ours written by hand) and CONVERTED-INCOMPLETE
+ * (a real dump that lost an attribute the rule needs).
  */
+private val CLASSES = listOf("REAL-OURS", "REAL-THIRD-PARTY", "DERIVED", "CONVERTED-INCOMPLETE")
+
 class ReelTreeFixtureTest {
 
     @Test
@@ -87,12 +95,41 @@ class ReelTreeFixtureTest {
             val tree = FixtureTree.parse(file.readText(Charsets.UTF_8))
             val result = run(tree)
             val namedAsReel = !file.name.endsWith("-not-reel.txt")
+            val from = provenanceOf(file)
+            println("[shape rule] ${file.name} ($from): " + if (result != null) "counted" else "refused")
             if (namedAsReel) {
-                assertNotNull("${file.name} is named as a reel and the shape rule refused it", result)
+                assertNotNull("${file.name} ($from) is named as a reel and the shape rule refused it", result)
             } else {
-                assertNull("${file.name} is named as not a reel and the shape rule counted it: $result", result)
+                assertNull("${file.name} ($from) is named as not a reel and the shape rule counted it: $result", result)
             }
         }
+    }
+
+    @Test
+    fun everyTreeSaysWhereItCameFrom() {
+        val directory = listOf(
+            File("src/test/resources/fixtures"),
+            File("app/src/test/resources/fixtures")
+        ).firstOrNull { it.isDirectory }
+        assertNotNull("the fixture directory was not found from ${File(".").absolutePath}", directory)
+
+        val trees = directory!!.listFiles()?.filter { it.isFile && it.name.endsWith(".txt") }.orEmpty()
+        assertTrue("no tree in the fixture directory", trees.isNotEmpty())
+        for (file in trees) {
+            val from = provenanceOf(file)
+            assertTrue(
+                "${file.name} does not say where it came from: put a '# CLASS: <one of $CLASSES>' line at the top",
+                from in CLASSES
+            )
+        }
+    }
+
+    /** The `# CLASS:` line at the top of a fixture, or empty when it has none. */
+    private fun provenanceOf(file: File): String {
+        val line = file.useLines { lines ->
+            lines.firstOrNull { it.startsWith("# CLASS:") }
+        } ?: return ""
+        return line.removePrefix("# CLASS:").trim()
     }
 
     private fun run(tree: FakeNode): String? {

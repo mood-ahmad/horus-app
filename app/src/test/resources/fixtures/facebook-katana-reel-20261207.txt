@@ -1,3 +1,6 @@
+# CLASS: REAL-OURS
+# Mohamad's own phone, Arabic UI, 1080x2400. The only complete real capture of the app in
+# question that we hold.
 FrameLayout id=- [0,0][1080,2400]
 FrameLayout id=com.facebook.katana:id/(name removed) [51,93][1023,2253]
 FrameLayout id=com.facebook.katana:id/(name removed) [51,93][1023,2253]

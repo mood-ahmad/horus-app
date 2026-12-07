@@ -1,11 +1,14 @@
+# CLASS: DERIVED
 # DERIVED, NOT CAPTURED.
 #
 # The structural facts are from a published Facebook Lite capture (Lite 535 on a Pixel 8 Pro and a
 # Pixel 9 Pro Fold); the tree below is ours, written in our own dump format. A reel opened from the
 # feed: the list fills the screen, the page fills the list, and the player inside the page is about
-# 0.8 of the screen and is not clickable.
+# 0.8 of the screen and is not clickable. The page and the player container are two separate views in
+# the published capture, and the container hugs the player, which is what the shape rule reads.
 FrameLayout [0,0][1080,2400]
 RecyclerView [0,0][1080,2232]
 ViewGroup [0,84][1080,2232]
+ViewGroup [0,84][1080,2004]
 FrameLayout id=com.facebook.lite:id/video_view [0,84][1080,2004]
 TextView [60,1900][900,1960] desc="some author · some sound"
