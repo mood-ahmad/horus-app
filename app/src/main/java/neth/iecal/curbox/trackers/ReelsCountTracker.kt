@@ -603,7 +603,7 @@ class ReelsCountTracker {
         postOverlayUpdate {
             if (!overlayManager.isOverlayVisible) {
                 overlayManager.reelsScrolledThisSession = getSessionCount()
-                overlayManager.startDisplaying(overlayConfig, shouldShowCounter(), anchoredToTop = true)
+                overlayManager.startDisplaying(overlayConfig, shouldShowCounter())
             }
         }
     }

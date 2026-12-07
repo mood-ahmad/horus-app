@@ -9,7 +9,9 @@ data class ReelCounterOverlayConfig(
     val checkpointsEnabled: Boolean = false,
     val checkpointInterval: Int = 10,
     val positionX: Float = 0.5f,
-    val positionY: Float = 0.3f
+    // Top centre, under the status bar: the counter is the app's Now Bar, and that is its place
+    // until he drags it somewhere else. A saved position always wins over this default.
+    val positionY: Float = 0.06f
 ) {
     fun shouldShowAtCount(reelCount: Int): Boolean {
         if (!checkpointsEnabled) return true

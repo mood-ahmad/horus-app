@@ -115,7 +115,10 @@ class ReelsOverlayManager(
             } else {
                 gravity = Gravity.TOP or Gravity.START
                 x = (screenWidth * config.positionX).toInt()
-                y = (screenHeight * config.positionY).toInt()
+                // Where he picked in the settings is where the drawing goes, and the picker draws
+                // this same widget, so what he sets is what he gets. The one correction is the
+                // status bar: nothing may land under the clock or the notch.
+                y = (screenHeight * config.positionY).toInt().coerceAtLeast(topInset())
             }
             layoutInDisplayCutoutMode = LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         }
@@ -140,7 +143,7 @@ class ReelsOverlayManager(
                 layoutParams.x = ((screenWidth * config.positionX) - vw / 2f)
                     .toInt().coerceIn(0, (screenWidth - vw).coerceAtLeast(0))
                 layoutParams.y = ((screenHeight * config.positionY) - vh / 2f)
-                    .toInt().coerceIn(0, (screenHeight - vh).coerceAtLeast(0))
+                    .toInt().coerceIn(topInset(), (screenHeight - vh).coerceAtLeast(0))
                 try {
                     main.run {
                         windowManager?.updateViewLayout(overlayView, layoutParams)
@@ -149,6 +152,10 @@ class ReelsOverlayManager(
             }
         })
     }
+
+    /** The first y a drawing may use: under the status bar, on every phone. */
+    private fun topInset(): Int =
+        statusBarHeight() + (6 * context.resources.displayMetrics.density).toInt()
 
     /** The status bar's height, so the drawing sits under it on every phone. */
     private fun statusBarHeight(): Int {
