@@ -200,9 +200,12 @@ class ReelsCountTracker {
                 if (dynamicComparator == null) {
                     if (sessionPkg == pkg) {
                         val foreground = foregroundPackage()
-                        if (foreground != null && foreground != pkg && !isInputMethod(foreground)) {
+                        if (foreground != null && foreground != pkg &&
+                            foreground != service.packageName && !isInputMethod(foreground)) {
                             // He left the app, so this session is over. Not after a grace period:
-                            // coming back has to start again from zero.
+                            // coming back has to start again from zero. Our own app does not count as
+                            // leaving: tapping the counter opens it, and that must not touch the
+                            // session.
                             endSession()
                         } else {
                             // An ad, the comments sheet or a half-loaded page inside the app. The
@@ -429,6 +432,11 @@ class ReelsCountTracker {
      * the shade as a consolation prize.
      */
     private fun showCounterSurface() {
+        if (liveUpdatePosted && ReelLiveUpdate.state(service) == ReelLiveUpdate.State.ABSENT) {
+            // He dismissed it, or the system took it away. The session is still running, so the
+            // surface has to come back rather than staying gone until the app is restarted.
+            liveUpdatePosted = false
+        }
         if (!liveUpdatePosted && ReelLiveUpdate.canUse(service)) {
             liveUpdatePosted = ReelLiveUpdate.post(service, getSessionCount())
         }
@@ -473,13 +481,13 @@ class ReelsCountTracker {
         lastDynamicText.remove(pkg)
         pagedSessions.remove(pkg)
         persistSession()
-        if (liveUpdatePosted) {
-            // The notification stands for the session of the app that is open, so it must not keep
-            // the count of the app he just left.
-            if (ReelLiveUpdate.update(service, 0) == ReelLiveUpdate.State.ABSENT) {
-                liveUpdatePosted = false
-            }
-        }
+        // A new session always puts the count on the system surface from zero, with a fresh post.
+        // Updating whatever was left over was not enough: after a session ended, the system can keep
+        // the entry without promoting it, and nothing asked for it again, so the chip never came back
+        // for the next visit to the app.
+        liveUpdatePosted = false
+        ReelLiveUpdate.cancel(service)
+        showCounterSurface()
         trace("new session for $pkg")
     }
 
@@ -615,6 +623,16 @@ class ReelsCountTracker {
         reelCountedCallback(packageName)
         overlayManager.reelsScrolledThisSession = sessionCount
 
+        // The day's total is what the counter screen reads back, so it is written whichever surface
+        // is drawing the count. Skipping it while the Live update was posted is why the screen fell
+        // back to an older number as soon as he opened the app.
+        scope.launch {
+            try {
+                reelStatsDao.upsert(ReelStatsEntity(date = date, count = todayCount))
+            } catch (_: Exception) { }
+        }
+        service.lastBackPressTimeStamp = SystemClock.uptimeMillis()
+
         if (liveUpdatePosted) {
             // Same count source as the overlay, on the system's own surface.
             if (ReelLiveUpdate.update(service, sessionCount) == ReelLiveUpdate.State.ABSENT) {
@@ -636,14 +654,6 @@ class ReelsCountTracker {
                 overlayManager.setCounterVisible(shouldShow)
             }
         }
-
-        scope.launch {
-            try {
-                reelStatsDao.upsert(ReelStatsEntity(date = date, count = todayCount))
-            } catch (_: Exception) { }
-        }
-
-        service.lastBackPressTimeStamp = SystemClock.uptimeMillis()
     }
 
     private val refreshReceiver = object : BroadcastReceiver() {

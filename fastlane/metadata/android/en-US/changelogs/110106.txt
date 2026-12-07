@@ -1,0 +1,7 @@
+Facebook reels now work, in both the normal app and Lite. The detector was reading the first list in the window, which on Facebook is the timeline behind the reels, so it never saw a reel there. It now finds the full screen reel viewer and still refuses the timeline, photo pages and inline previews.
+
+Tapping the counter no longer moves the count. The tap opens the app, and the app no longer treats that as leaving the reel app.
+
+Leaving a reel app and coming back puts the counter back on screen from zero, every time.
+
+The day's total keeps counting while the counter is on the system surface, so the counter screen no longer falls back to an older number.

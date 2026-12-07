@@ -3,6 +3,7 @@ package neth.iecal.curbox.trackers
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -43,6 +44,7 @@ object ReelLiveUpdate {
 
     const val CHANNEL_ID = "reel_live_update"
     const val NOTIFICATION_ID = 47201
+    private const val CONTENT_INTENT_REQUEST = 47202
 
     private const val TAG = "ReelLiveUpdate"
 
@@ -380,9 +382,9 @@ object ReelLiveUpdate {
     /**
      * Asks the system to promote the notification. Called through reflection because the framework
      * method is not in the public SDK stub this app compiles against even at compileSdk 36, while an
-     * Android 16 device does have it. A failure here means no promotion, and an unpromoted ongoing
-     * notification is a permanent line in the shade, which is the one thing this path must not leave
-     * behind, so [build] refuses rather than posting it.
+     * Android 16 device does have it. A failure here means the request was not made; the notification
+     * is still posted, because promotion is the system's decision and a post without it is the only
+     * way to find out whether this phone promotes.
      */
     private fun requestPromotion(builder: Notification.Builder): Boolean {
         // API 36.1 and up have the setter. 36.0 does not, and that is the phone this was tested on.
@@ -423,6 +425,7 @@ object ReelLiveUpdate {
             setShortCriticalText(builder, count.toString())
         } catch (_: Throwable) {
         }
+        contentIntent(context)?.let { builder.setContentIntent(it) }
         return builder.build()
     }
 
@@ -456,6 +459,28 @@ object ReelLiveUpdate {
             Log.w(TAG, "not built: Live updates need API 36, this is API " + Build.VERSION.SDK_INT)
             return null
         }
+        contentIntent(context)?.let { builder.setContentIntent(it) }
         return builder.build()
+    }
+
+    /**
+     * What a tap on the chip opens. Without an intent of our own the system decides, and on One UI it
+     * brings this app to the front, which the tracker used to read as "he left the reel app" and
+     * answer by ending the session. The intent makes the tap open the counter screen instead, and the
+     * tracker now keeps the session alive while our own app is in front, so a tap cannot move the
+     * count.
+     */
+    private fun contentIntent(context: Context): PendingIntent? = try {
+        context.packageManager.getLaunchIntentForPackage(context.packageName)?.let { launch ->
+            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            PendingIntent.getActivity(
+                context,
+                CONTENT_INTENT_REQUEST,
+                launch,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        }
+    } catch (_: Throwable) {
+        null
     }
 }

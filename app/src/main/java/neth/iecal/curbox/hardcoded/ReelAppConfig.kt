@@ -208,19 +208,66 @@ class ReelAppConfig {
         }
 
         /**
-         * Facebook reels. The app's own label check runs first, because it is the most precise when
-         * Facebook runs in English. A structural rule backs it up, so an Arabic UI still detects
+         * Facebook reels, for both the normal app and Lite.
+         *
+         * The app's own label check runs first, because it is the most precise when Facebook runs in
+         * English. Everything after it reads the app's shape and ids, so an Arabic UI still detects
          * reels without reading any label.
          *
-         * The structural rule is from Mohamad's research: a full screen vertical pager whose first
-         * page holds a video surface and a long-pressable action button. A gallery, a photo viewer,
-         * a profile grid or an inline feed preview fails one of those checks.
+         * Two rules keep it off the timeline: one page of the container has to fill most of the
+         * screen, and that page has to hold a video surface. A feed row, a photo page, a carousel, a
+         * profile grid and an inline preview all fail one of them. The reel's long-pressable action
+         * rail is the third check, and for Lite the four inline playback controls veto a feed video
+         * before its id is even considered.
          *
-         * UNVERIFIED against the live app: it is written from the app's shape, not from a captured
-         * node tree. Treat it as a best guess until it is seen firing on a device.
+         * Both variants keep the timeline attached behind the reel viewer, which is why this scans
+         * every container and keeps the last full screen one instead of taking the first match: the
+         * first RecyclerView in the tree is the feed, not the viewer.
+         *
+         * UNVERIFIED against the live apps: it is written from the app's shape and shipped ids, not
+         * from a captured node tree. Treat it as a best guess until it is seen firing on a device.
          */
-        private fun facebookScript() = """
+        private fun facebookScript(
+            packageName: String,
+            reelIds: List<String> = emptyList(),
+            inlineControlIds: List<String> = emptyList()
+        ): String {
+            val inlineCheck = if (inlineControlIds.isEmpty()) "" else
+                "# Inline playback controls mean an ordinary video inside the timeline, never a reel.\n" +
+                "# They are checked before the reel ids, because those ids also cover a feed video.\n" +
+                "for control in [" + inlineControlIds.joinToString(", ") { "\"$it\"" } + "] {\n" +
+                "    if onScreenId(control) != null { return null }\n" +
+                "}\n"
+            val idCheck = if (reelIds.isEmpty()) "" else
+                "# Ids from the app's shipped code, when this variant carries them.\n" +
+                "for viewId in [" + reelIds.joinToString(", ") { "\"$it\"" } + "] {\n" +
+                "    candidate = onScreenId(viewId)\n" +
+                "    if candidate != null { return candidate.subtreeText(16, 4000) }\n" +
+                "}\n"
+            return """
             ${isOnScreenFunction()}
+
+            fn fillsScreen(node) {
+                if node == null or not node.visible { return false }
+                return node.w >= screen.width * 0.9 and node.h >= screen.height * 0.75
+            }
+
+            fn onScreenId(viewId) {
+                for node in findAll(id="${packageName}:id/" + viewId) {
+                    if isOnScreen(node) { return node }
+                }
+                return null
+            }
+
+            fn hasVideo(node) {
+                for video in node.findAll(class="android.view.SurfaceView") {
+                    if isOnScreen(video) { return true }
+                }
+                for video in node.findAll(class="android.view.TextureView") {
+                    if isOnScreen(video) { return true }
+                }
+                return false
+            }
 
             # The app's own label, which only exists while Facebook itself runs in English. The tab
             # bar carries the same label on every screen, so this needs a playing video surface too;
@@ -238,42 +285,44 @@ class ReelAppConfig {
                 }
             }
 
-            fn fillsScreen(node) {
-                if node == null or not node.visible { return false }
-                return node.w >= screen.width * 0.9 and node.h >= screen.height * 0.75
+            ${inlineCheck}${idCheck}
+            # The feed stays attached behind the reel viewer in both variants, so the first
+            # RecyclerView in the tree is the timeline and the old first-match rule found that
+            # instead of the viewer. Scan every container and keep the last one that fills the
+            # screen, which is the innermost and frontmost.
+            viewer = null
+            for node in findAll(class="androidx.viewpager2.widget.ViewPager2") {
+                if fillsScreen(node) { viewer = node }
             }
-
-            # Photo viewers, galleries and carousels also fill the screen, so they are vetoed.
-            for label in ["photo viewer", "image viewer", "gallery", "carousel"] {
-                if find(descContains=label) != null { return null }
-                if find(textContains=label) != null { return null }
+            if viewer == null {
+                for node in findAll(class="androidx.recyclerview.widget.RecyclerView") {
+                    if fillsScreen(node) { viewer = node }
+                }
             }
+            if viewer == null { return null }
 
-            feed = find(class="androidx.recyclerview.widget.RecyclerView")
-            if feed == null { feed = find(class="androidx.viewpager2.widget.ViewPager2") }
-            if not fillsScreen(feed) { return null }
+            # One page has to fill the container. A timeline shows several short rows instead, and a
+            # grid shows many small tiles, so neither passes.
+            page = viewer.child(0)
+            if page == null or page.h < screen.height * 0.6 { return null }
 
-            # A normal timeline or a profile grid shows several short rows, not one full page.
-            first = feed.child(0)
-            if first == null or first.h < screen.height * 0.75 { return null }
+            # A composer inside the container means the timeline, not a reel.
+            if viewer.find(class="android.widget.EditText") != null { return null }
 
-            # A short video page holds a video surface; a photo page does not.
-            surface = null
-            for node in feed.findAll(class="android.view.SurfaceView") {
-                if isOnScreen(node) { surface = node }
-            }
-            if surface == null { return null }
+            # A reel page holds a video. A photo page, a carousel or a text post does not.
+            if not hasVideo(viewer) { return null }
 
-            # The reel's action rail answers a long press; a feed preview has none. Its node class
-            # differs between app versions, so any long-pressable node inside the feed counts.
+            # The reel's action rail answers a long press; a feed row has none. Its node class
+            # differs between app versions, so any long-pressable node inside the viewer counts.
             action = null
-            for node in feed.findAll(longClickable=true) {
+            for node in viewer.findAll(longClickable=true) {
                 if isOnScreen(node) { action = node }
             }
             if action == null { return null }
 
-            return feed.subtreeText(8, 4000)
+            return viewer.subtreeText(8, 4000)
         """.trimIndent()
+        }
 
         /**
          * Likee. These ids come from a uiautomator dump of a real video page (video.like, video
@@ -363,7 +412,7 @@ class ReelAppConfig {
             ),
 
             "com.facebook.katana" to ReelAppData(
-                scriptSource = facebookScript(),
+                scriptSource = facebookScript("com.facebook.katana"),
                 eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
                     AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
             ),
@@ -436,27 +485,26 @@ class ReelAppConfig {
             // Real ids from Facebook Lite's shipped code. video_view is deliberately not used: it
             // covers ordinary feed video too, which is why the first attempt over-blocked.
             // Facebook Lite obfuscates its ids, so this is an inverse rule: a reel is the only place
-            // where video_view appears without the four inline playback controls. The control ids are
+            // where a reel id appears without the four inline playback controls. The controls are
             // checked first, which is what keeps an ordinary feed video from being counted.
+            // feed_list and composer are no longer vetoes: Lite keeps the timeline attached behind
+            // the reel viewer, so they are present while a reel is open and they vetoed every reel.
             "com.facebook.lite" to ReelAppData(
-                scriptSource = feedScript(
+                scriptSource = facebookScript(
                     "com.facebook.lite",
-                    positiveIds = listOf(
+                    reelIds = listOf(
                         "video_view",
                         "reels_screen",
                         "reels_player",
                         "video_player_reels",
                         "watch_screen"
                     ),
-                    negativeIds = listOf(
+                    inlineControlIds = listOf(
                         "video_player_controls",
                         "inline_progress_bar_layout",
                         "video_play_icon",
-                        "inline_progress_bar",
-                        "feed_list",
-                        "composer"
-                    ),
-                    negativeFirst = true
+                        "inline_progress_bar"
+                    )
                 ),
                 eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
                     AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
