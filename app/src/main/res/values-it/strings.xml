@@ -276,7 +276,7 @@
     <string name="focus_card_share_failed">Impossibile condividere la scheda. Riprova.</string>
     <string name="focus_card_share_text">Sono appena stato %1$s concentrato con Horus.</string>
     <string name="focus_card_share_title">Condividi la tua scheda di concentrazione</string>
-    <string name="focus_card_storage_denied">Horus ha bisogno dell'accesso allo spazio per salvare nella galleria.</string>
+    <string name="focus_card_storage_denied">Horus ha bisogno dell\'accesso allo spazio per salvare nella galleria.</string>
     <string name="focus_card_theme_ink">Inchiostro</string>
     <string name="focus_card_theme_mono">Mono</string>
     <string name="focus_card_theme_photo">Foto</string>
