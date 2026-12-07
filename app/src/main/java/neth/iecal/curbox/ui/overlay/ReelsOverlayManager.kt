@@ -22,6 +22,15 @@ class ReelsOverlayManager(
     private var overlayView: View? = null
     var binding: OverlayUsageStatBinding? = null
     var isOverlayVisible = false
+        private set
+
+    /**
+     * Whether the pill is actually drawn in the window. The window can be up with the pill faded out,
+     * which is how a checkpoint hides it, so the two are kept apart: the guard that refuses a second
+     * window asks [isOverlayVisible], and whether to draw the pill asks this.
+     */
+    var isCounterShown = false
+        private set
     private var windowManager: WindowManager? = null
 
     var reelsScrolledThisSession = 0
@@ -68,7 +77,8 @@ class ReelsOverlayManager(
     @SuppressLint("InlinedApi")
     private fun display(config: ReelCounterOverlayConfig, isVisible: Boolean, anchoredToTop: Boolean) {
         binding = OverlayUsageStatBinding.inflate(LayoutInflater.from(context))
-        isOverlayVisible = true
+        // The window is not up until addView returns. Marking it up here is what latched the counter
+        // off for good: a throw from addView left the flag true, and every later show was refused.
         overlayView = binding?.root
 
         val r = (config.bgColor shr 16) and 0xFF
@@ -124,9 +134,21 @@ class ReelsOverlayManager(
         }
 
         windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-        main.run {
-            windowManager?.addView(overlayView, layoutParams)
+        try {
+            main.run {
+                windowManager?.addView(overlayView, layoutParams)
+            }
+        } catch (error: Throwable) {
+            // Nothing is on screen, so nothing may stay marked as up, and the next show has to be
+            // allowed to try again. Rethrowing leaves the logging exactly where it was.
+            isOverlayVisible = false
+            isCounterShown = false
+            overlayView = null
+            binding = null
+            throw error
         }
+        isOverlayVisible = true
+        isCounterShown = isVisible
 
         overlayView?.setOnClickListener { toggleExpanded() }
 
@@ -169,6 +191,7 @@ class ReelsOverlayManager(
 
     fun setCounterVisible(isVisible: Boolean) {
         binding?.root?.alpha = if (isVisible) 1f else 0f
+        isCounterShown = isVisible
     }
 
     fun removeOverlay() {
@@ -185,6 +208,7 @@ class ReelsOverlayManager(
             overlayView = null
             binding = null
             isOverlayVisible = false
+            isCounterShown = false
             isExpanded = false
         }
     }

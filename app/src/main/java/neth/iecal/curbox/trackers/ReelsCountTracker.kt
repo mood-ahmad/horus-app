@@ -10,7 +10,6 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import android.provider.Settings
 import android.util.Log
 import android.util.LruCache
 import android.view.accessibility.AccessibilityEvent
@@ -629,8 +628,17 @@ class ReelsCountTracker {
         // The system's Live update is cancelled, so our own drawing is the only surface. It is
         // drawn from the accessibility service, which is the one process that can put a window over
         // another app without a permission dialog of its own.
-        if (!Settings.canDrawOverlays(service)) return
-        if (overlayManager.isOverlayVisible) return
+        // A TYPE_ACCESSIBILITY_OVERLAY window belongs to the accessibility service, so it does not
+        // need the draw-over-other-apps permission: the check that used to sit here only ever
+        // suppressed a counter we were entitled to draw.
+        if (overlayManager.isOverlayVisible) {
+            // The window is up but the pill is faded out, which is how a checkpoint hides it. It
+            // used to stay invisible until the next reel happened to be counted.
+            if (!overlayManager.isCounterShown) {
+                postOverlayUpdate { overlayManager.setCounterVisible(shouldShowCounter()) }
+            }
+            return
+        }
         postOverlayUpdate {
             if (!overlayManager.isOverlayVisible) {
                 overlayManager.reelsScrolledThisSession = getSessionCount()
