@@ -26,7 +26,6 @@ class ReelsOverlayManager(
 
     var reelsScrolledThisSession = 0
 
-    @SuppressLint("InlinedApi")
     fun startDisplaying(config: ReelCounterOverlayConfig = ReelCounterOverlayConfig(), isVisible: Boolean = true) {
         if (overlayView != null || isOverlayVisible) return
         // Building and adding the view happens on the main thread, always: addView builds a ViewRootImpl
@@ -36,6 +35,10 @@ class ReelsOverlayManager(
         }
     }
 
+    // The cutout flag below is API 28 and the app still runs on 26: inlined as a constant it is
+    // harmless on the older releases, which ignore it. The suppression has to sit on the function
+    // that writes it, which is this one after the main-thread split.
+    @SuppressLint("InlinedApi")
     private fun display(config: ReelCounterOverlayConfig, isVisible: Boolean) {
         binding = OverlayUsageStatBinding.inflate(LayoutInflater.from(context))
         isOverlayVisible = true

@@ -44,7 +44,6 @@ class MindfulMessageOverlayManager(
     private val usageHelper = UsageStatsHelper(context)
     private val database = AppDatabase.getInstance(context.applicationContext)
 
-    @SuppressLint("InflateParams")
     fun startDisplaying(
         pkgName: String,
         config: MindfulMessageConfig,
@@ -75,6 +74,8 @@ class MindfulMessageOverlayManager(
         currentTemplate = template
     }
 
+    // inflate() with no parent is deliberate: this view is added straight to the window manager.
+    @SuppressLint("InflateParams")
     private fun setupView(config: MindfulMessageConfig) {
         sessionStartTime = System.currentTimeMillis()
         overlayView = LayoutInflater.from(context).inflate(R.layout.mindfulmsg_overlay, null)
