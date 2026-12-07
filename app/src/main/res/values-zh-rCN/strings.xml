@@ -817,4 +817,6 @@
     <string name="no_time_group">无时间群组（全天）</string>
     <string name="linked_time_group">时间群组：%1$s</string>
     <string name="linked_warning_managed">警告页面由关联的使用群组管理</string>
+    <string name="suspend_blocked_apps">专注期间暂停被屏蔽的应用</string>
+    <string name="suspend_blocked_apps_description">专注会话期间由 Android 本身锁定这些应用，即使拦截服务停止也无法打开。默认关闭：暂停状态可能比会话更久，甚至在重启后仍然存在。</string>
 </resources>

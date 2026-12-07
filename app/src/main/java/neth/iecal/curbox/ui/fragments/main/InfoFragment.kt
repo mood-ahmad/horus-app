@@ -232,6 +232,26 @@ class InfoFragment : Fragment() {
                 }
             }
 
+        binding
+            .switchSuspendBlockedApps
+            .setOnCheckedChangeListener {
+                    _,
+                    checked ->
+
+                if (
+                    !renderingTrackingSettings
+                ) {
+                    viewLifecycleOwner
+                        .lifecycleScope
+                        .launch {
+                            dataStore
+                                .setSuspendAppsInFocusMode(
+                                    checked
+                                )
+                        }
+                }
+            }
+
         viewLifecycleOwner
             .lifecycleScope
             .launch {
@@ -246,6 +266,12 @@ class InfoFragment : Fragment() {
 
                                 renderingTrackingSettings =
                                     true
+
+                                binding
+                                    .switchSuspendBlockedApps
+                                    .isChecked =
+                                    settings
+                                        .suspendAppsInFocusMode
 
                                 binding
                                     .switchAppUsageTracking

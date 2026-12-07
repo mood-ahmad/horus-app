@@ -879,4 +879,6 @@
     <string name="removal_request_manual_body">الطلب ما اتبعتش: %1$s.\n\nانسخ القيم دي وابعتهم للمالك، والموافقة لازم تكون بنفس القيم بالظبط.\n\n%2$s</string>
     <string name="removal_request_copy">نسخ</string>
     <string name="removal_request_copied">اتنسخ</string>
+    <string name="suspend_blocked_apps">إيقاف التطبيقات المحظورة أثناء التركيز</string>
+    <string name="suspend_blocked_apps_description">أندرويد نفسه يمنع فتح هذه التطبيقات أثناء جلسة التركيز، حتى لو توقفت خدمة الحجب. معطّل افتراضيًا، لأن الإيقاف قد يستمر بعد انتهاء الجلسة وبعد إعادة التشغيل.</string>
 </resources>

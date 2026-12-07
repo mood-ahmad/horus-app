@@ -823,4 +823,6 @@
     <string name="no_time_group">Без группы времени (весь день)</string>
     <string name="linked_time_group">Группа времени: %1$s</string>
     <string name="linked_warning_managed">Экран предупреждения управляется связанной группой использования</string>
+    <string name="suspend_blocked_apps">Приостанавливать заблокированные приложения во время фокуса</string>
+    <string name="suspend_blocked_apps_description">Android сам блокирует эти приложения во время сеанса, даже если служба блокировки остановится. По умолчанию выключено: приостановка может сохраниться после сеанса и перезагрузки.</string>
 </resources>

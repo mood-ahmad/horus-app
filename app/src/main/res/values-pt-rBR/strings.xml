@@ -819,4 +819,6 @@
     <string name="no_time_group">Sem grupo de horário (o dia todo)</string>
     <string name="linked_time_group">Grupo de horário: %1$s</string>
     <string name="linked_warning_managed">A tela de aviso é gerenciada pelo grupo de uso vinculado</string>
+    <string name="suspend_blocked_apps">Suspender apps bloqueadas durante o foco</string>
+    <string name="suspend_blocked_apps_description">O próprio Android bloqueia estas apps durante uma sessão, mesmo que o serviço de bloqueio pare. Desativado por predefinição: a suspensão pode durar mais que a sessão e um reinício.</string>
 </resources>

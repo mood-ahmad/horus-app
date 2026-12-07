@@ -817,4 +817,6 @@
     <string name="no_time_group">時間グループなし（終日）</string>
     <string name="linked_time_group">時間グループ: %1$s</string>
     <string name="linked_warning_managed">警告画面はリンクした使用グループによって管理されます</string>
+    <string name="suspend_blocked_apps">集中中にブロック中のアプリを一時停止</string>
+    <string name="suspend_blocked_apps_description">集中セッション中は Android 自体がこれらのアプリを停止するため、ブロックサービスが止まっても開けません。既定ではオフです。停止はセッションや再起動の後も残ることがあります。</string>
 </resources>

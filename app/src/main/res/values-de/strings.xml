@@ -1732,4 +1732,6 @@ Beachte, dass das Blockieren von Webseiten nur in unterstützten Browsern (wie C
     <string name="unit_minutes">Minuten</string>
     <string name="unit_hours">Stunden</string>
     <string name="unit_days">Tage</string>
+    <string name="suspend_blocked_apps">Blockierte Apps während des Fokus anhalten</string>
+    <string name="suspend_blocked_apps_description">Android selbst sperrt diese Apps während einer Fokussitzung, auch wenn der Blocker-Dienst stoppt. Standardmäßig aus: eine Sperre kann die Sitzung und einen Neustart überdauern.</string>
 </resources>

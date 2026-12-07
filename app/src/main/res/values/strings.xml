@@ -1852,4 +1852,6 @@
     <string name="reel_live_update_samsung_not_promoted">The counter is posted as a notification and it still counts, but Samsung keeps Live updates off for every app until you turn on Developer options &gt; Live notifications for all apps. After that the counter moves to the status bar.</string>
     <string name="reel_live_update_open_developer_settings">Open Developer options</string>
     <string name="app_group_short_form_video">TikTok and Likee</string>
+    <string name="suspend_blocked_apps">Suspend blocked apps during focus</string>
+    <string name="suspend_blocked_apps_description">Android itself locks these apps while a focus session runs, so they cannot be opened even if the blocker service stops. Off by default: a suspension can outlast the session and a reboot.</string>
 </resources>

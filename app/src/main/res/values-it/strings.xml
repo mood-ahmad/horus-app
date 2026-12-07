@@ -133,4 +133,6 @@
     <string name="no_time_group">Nessun gruppo orario (tutto il giorno)</string>
     <string name="linked_time_group">Gruppo orario: %1$s</string>
     <string name="linked_warning_managed">La schermata di avviso è gestita dal gruppo di utilizzo collegato</string>
+    <string name="suspend_blocked_apps">Sospendi le app bloccate durante la concentrazione</string>
+    <string name="suspend_blocked_apps_description">È Android stesso a bloccare queste app durante una sessione, anche se il servizio di blocco si ferma. Disattivato per impostazione predefinita: la sospensione può durare più della sessione e di un riavvio.</string>
 </resources>

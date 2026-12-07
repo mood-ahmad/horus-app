@@ -1697,4 +1697,6 @@
     <string name="unit_minutes">Phút</string>
     <string name="unit_hours">Giờ</string>
     <string name="unit_days">Ngày</string>
+    <string name="suspend_blocked_apps">Tạm dừng ứng dụng bị chặn trong phiên tập trung</string>
+    <string name="suspend_blocked_apps_description">Chính Android chặn các ứng dụng này trong phiên tập trung, kể cả khi dịch vụ chặn dừng lại. Mặc định tắt: việc tạm dừng có thể kéo dài hơn phiên và qua lần khởi động lại.</string>
 </resources>
