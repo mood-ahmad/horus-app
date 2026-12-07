@@ -125,10 +125,11 @@ jobs:
           test -s "$TARGET/cloudflared"
           echo "PASS: runtime staged"
 
-      # Every shipped reel detector is a script, and a typo in one silently disables detection for
-      # that app: the script fails to compile, the detector returns nothing, and nothing on the
-      # phone says why. This parses every detector before the APK is built.
-      - name: Check every shipped detector parses
+      # The gate, part one: the whole unit suite and lint, on the variant that ships. The release
+      # workflow used to run one test class, so everything else was unproven on a shipping build.
+      - name: Run every unit test of the shipped variant
+        id: unit_tests
+        continue-on-error: true
         env:
           BUILD_NUMBER: ${{ github.event.inputs.build_number }}
           HORUS_RELAY_KEY: ${{ secrets.HORUS_RELAY_KEY }}
@@ -138,7 +139,84 @@ jobs:
           if [ -n "${BUILD_NUMBER:-}" ]; then
             export GITHUB_RUN_NUMBER="$BUILD_NUMBER"
           fi
-          ./gradlew testOssReleaseUnitTest --tests "neth.iecal.curbox.blockers.uihider.script.ScriptLanguageTest"
+          ./gradlew testOssReleaseUnitTest --continue
+
+      - name: Lint the shipped variant
+        id: lint
+        continue-on-error: true
+        env:
+          BUILD_NUMBER: ${{ github.event.inputs.build_number }}
+          HORUS_RELAY_KEY: ${{ secrets.HORUS_RELAY_KEY }}
+          HORUS_RELAY_URL: ${{ secrets.HORUS_RELAY_URL }}
+        run: |
+          set -euo pipefail
+          if [ -n "${BUILD_NUMBER:-}" ]; then
+            export GITHUB_RUN_NUMBER="$BUILD_NUMBER"
+          fi
+          ./gradlew lintOssRelease --continue
+
+      - name: Summarize tests and lint
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' > /tmp/gate_tests.txt 2>&1 || true
+          import glob, xml.etree.ElementTree as ET
+          total = fails = errors = skipped = 0
+          rows = []
+          for path in sorted(glob.glob('app/build/test-results/**/TEST-*.xml', recursive=True)):
+              r = ET.parse(path).getroot()
+              t = int(r.get('tests', 0)); f = int(r.get('failures', 0))
+              e = int(r.get('errors', 0)); s = int(r.get('skipped', 0))
+              total += t; fails += f; errors += e; skipped += s
+              rows.append((r.get('name'), t, f, e, s, r.get('time')))
+          for name, t, f, e, s, tm in rows:
+              status = 'PASS' if f == 0 and e == 0 else 'FAIL'
+              print(f'{status} suite {name} - {t} tests, {f} failures, {e} errors, {s} skipped, {tm}s')
+          print(f'{"PASS" if fails == 0 and errors == 0 and total > 0 else "FAIL"} unit tests - {total} tests in {len(rows)} suites, {fails} failures, {errors} errors, {skipped} skipped')
+          PY
+          REPORT="$(find app/build/reports -name 'lint-results-ossRelease.xml' | head -n 1 || true)"
+          if [ -n "$REPORT" ]; then
+            python3 - "$REPORT" >> /tmp/gate_tests.txt 2>&1 <<'PY' || true
+          import sys, xml.etree.ElementTree as ET
+          root = ET.parse(sys.argv[1]).getroot()
+          errors = [i for i in root.findall('issue') if i.get('severity') in ('Fatal', 'Error')]
+          warnings = [i for i in root.findall('issue') if i.get('severity') == 'Warning']
+          if errors:
+              for issue in errors:
+                  loc = issue.find('location')
+                  where = f"{loc.get('file')}:{loc.get('line')}" if loc is not None else '?'
+                  print(f'FAIL lint - {issue.get("id")} at {where}: {issue.get("message")}')
+          else:
+              print(f'PASS lint - 0 errors, {len(warnings)} warnings')
+          PY
+          else
+            echo "FAIL lint - no lint report was produced" >> /tmp/gate_tests.txt
+          fi
+          cat /tmp/gate_tests.txt
+          {
+            echo "### Unit tests and lint"
+            echo ""
+            echo '```'
+            cat /tmp/gate_tests.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Fail when a test or lint check failed
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -s /tmp/gate_tests.txt ]; then
+            echo "::error::no test or lint results were produced"
+            exit 1
+          fi
+          if grep -q '^FAIL' /tmp/gate_tests.txt; then
+            grep '^FAIL' /tmp/gate_tests.txt
+            echo "::error::the test or lint gate failed; no artifact is uploaded"
+            exit 1
+          fi
+          grep '^PASS' /tmp/gate_tests.txt
+          echo "PASS: every test and lint check passed"
 
       - name: Build Oss Release APK
         env:
@@ -166,9 +244,12 @@ jobs:
           ZIPALIGN="$BUILD_TOOLS_DIR/zipalign"
           test -x "$APKSIGNER"
           test -x "$ZIPALIGN"
+          AAPT2="$BUILD_TOOLS_DIR/aapt2"
+          test -x "$AAPT2"
           {
             echo "apksigner=$APKSIGNER"
             echo "zipalign=$ZIPALIGN"
+            echo "aapt2=$AAPT2"
           } >> "$GITHUB_OUTPUT"
 
       - name: Download the signing key
@@ -252,9 +333,54 @@ jobs:
             echo "- cloudphone entries: $ENTRIES"
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # The gate, part two: is this the artifact we think it is?
+      - name: Gate the artifact
+        id: gate_artifact
+        shell: bash
+        env:
+          APKSIGNER: ${{ steps.android_tools.outputs.apksigner }}
+          AAPT2: ${{ steps.android_tools.outputs.aapt2 }}
+          APK: ${{ steps.apk.outputs.path }}
+          HORUS_RELAY_KEY: ${{ secrets.HORUS_RELAY_KEY }}
+        run: |
+          set -euo pipefail
+          python3 scripts/gate_artifact.py "$APK" | tee /tmp/gate_artifact_out.txt
+
+      # The gate, part three: the relay this build talks to is actually answering.
+      - name: Gate the relay
+        id: gate_relay
+        shell: bash
+        env:
+          HORUS_RELAY_URL: ${{ secrets.HORUS_RELAY_URL }}
+          HORUS_RELAY_KEY: ${{ secrets.HORUS_RELAY_KEY }}
+        run: |
+          set -euo pipefail
+          bash scripts/gate_relay.sh
+
+      - name: Write the gate summary
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo "### Gate summary"
+            echo ""
+            echo '```'
+            [ -s /tmp/gate_tests.txt ] && cat /tmp/gate_tests.txt || echo "FAIL tests - nothing ran"
+            echo ""
+            [ -s /tmp/gate_artifact.txt ] && cat /tmp/gate_artifact.txt || echo "FAIL artifact - the artifact gate did not run"
+            echo ""
+            [ -s /tmp/gate_relay.txt ] && cat /tmp/gate_relay.txt || echo "FAIL relay - the relay gate did not run"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          cp /tmp/gate_tests.txt /tmp/gate-summary.txt 2>/dev/null || true
+          { echo ""; cat /tmp/gate_artifact.txt 2>/dev/null; cat /tmp/gate_relay.txt 2>/dev/null; } >> /tmp/gate-summary.txt
+
       - name: Upload the APK as a workflow artifact
         uses: actions/upload-artifact@v4
         with:
           name: horus-oss-release-${{ github.event.inputs.build_number }}
-          path: ${{ steps.apk.outputs.path }}
+          path: |
+            ${{ steps.apk.outputs.path }}
+            /tmp/gate-summary.txt
           if-no-files-found: error
