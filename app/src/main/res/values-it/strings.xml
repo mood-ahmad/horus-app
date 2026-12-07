@@ -236,7 +236,8 @@
         <item quantity="other">%d notifiche hanno aspettato questo orario.</item>
     </plurals>
 
-        <!-- Focus cards: the card a finished focus session earns, and the saved-card gallery. -->
+            <string name="focus_card_making_video_hint">Ci vogliono pochi secondi.</string>
+<!-- Focus cards: the card a finished focus session earns, and the saved-card gallery. -->
     <string name="focus_card_background_add">Aggiungi sfondo</string>
     <string name="focus_card_background_change">Cambia sfondo</string>
     <string name="focus_card_background_none">Nessuno sfondo</string>

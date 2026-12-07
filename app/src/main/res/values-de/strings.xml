@@ -1835,7 +1835,8 @@ Beachte, dass das Blockieren von Webseiten nur in unterstützten Browsern (wie C
         <item quantity="other">%d Benachrichtigungen haben auf diese Zeit gewartet.</item>
     </plurals>
 
-        <!-- Focus cards: the card a finished focus session earns, and the saved-card gallery. -->
+            <string name="focus_card_making_video_hint">Das dauert ein paar Sekunden.</string>
+<!-- Focus cards: the card a finished focus session earns, and the saved-card gallery. -->
     <string name="focus_card_background_add">Hintergrund hinzufügen</string>
     <string name="focus_card_background_change">Hintergrund ändern</string>
     <string name="focus_card_background_none">Kein Hintergrund</string>

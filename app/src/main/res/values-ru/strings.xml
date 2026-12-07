@@ -936,7 +936,8 @@
         <item quantity="other">%d уведомления ждали этого времени.</item>
     </plurals>
 
-        <!-- Focus cards: the card a finished focus session earns, and the saved-card gallery. -->
+            <string name="focus_card_making_video_hint">Это займёт несколько секунд.</string>
+<!-- Focus cards: the card a finished focus session earns, and the saved-card gallery. -->
     <string name="focus_card_background_add">Добавить фон</string>
     <string name="focus_card_background_change">Сменить фон</string>
     <string name="focus_card_background_none">Без фона</string>

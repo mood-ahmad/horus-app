@@ -1070,7 +1070,8 @@
         <item quantity="other">%d bildirim bu saati bekledi.</item>
     </plurals>
 
-        <!-- Focus cards: the card a finished focus session earns, and the saved-card gallery. -->
+            <string name="focus_card_making_video_hint">Birkaç saniye sürer.</string>
+<!-- Focus cards: the card a finished focus session earns, and the saved-card gallery. -->
     <string name="focus_card_background_add">Arka plan ekle</string>
     <string name="focus_card_background_change">Arka planı değiştir</string>
     <string name="focus_card_background_none">Arka plan yok</string>

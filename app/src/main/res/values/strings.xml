@@ -1955,7 +1955,8 @@
         <item quantity="other">%d notifications waited for this time.</item>
     </plurals>
 
-    <!-- Focus cards: the card a finished focus session earns, and the saved-card gallery. -->
+        <string name="focus_card_making_video_hint">This takes a few seconds.</string>
+<!-- Focus cards: the card a finished focus session earns, and the saved-card gallery. -->
     <string name="focus_card_background_add">Add background</string>
     <string name="focus_card_background_change">Change background</string>
     <string name="focus_card_background_none">No background</string>

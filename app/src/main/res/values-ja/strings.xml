@@ -915,7 +915,8 @@
         <item quantity="other">%d件の通知がこの時間まで待っていました。</item>
     </plurals>
 
-        <!-- Focus cards: the card a finished focus session earns, and the saved-card gallery. -->
+            <string name="focus_card_making_video_hint">数秒かかります。</string>
+<!-- Focus cards: the card a finished focus session earns, and the saved-card gallery. -->
     <string name="focus_card_background_add">背景を追加</string>
     <string name="focus_card_background_change">背景を変更</string>
     <string name="focus_card_background_none">背景なし</string>

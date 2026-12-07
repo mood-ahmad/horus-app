@@ -1795,7 +1795,8 @@
         <item quantity="other">%d thông báo đã chờ đến giờ này.</item>
     </plurals>
 
-        <!-- Focus cards: the card a finished focus session earns, and the saved-card gallery. -->
+            <string name="focus_card_making_video_hint">Việc này mất vài giây.</string>
+<!-- Focus cards: the card a finished focus session earns, and the saved-card gallery. -->
     <string name="focus_card_background_add">Thêm nền</string>
     <string name="focus_card_background_change">Đổi nền</string>
     <string name="focus_card_background_none">Không nền</string>

@@ -917,7 +917,8 @@
         <item quantity="other">%d 条通知等到了这个时间。</item>
     </plurals>
 
-        <!-- Focus cards: the card a finished focus session earns, and the saved-card gallery. -->
+            <string name="focus_card_making_video_hint">需要几秒钟。</string>
+<!-- Focus cards: the card a finished focus session earns, and the saved-card gallery. -->
     <string name="focus_card_background_add">添加背景</string>
     <string name="focus_card_background_change">更换背景</string>
     <string name="focus_card_background_none">无背景</string>

@@ -1008,7 +1008,8 @@
     <string name="reel_live_update_needs_permission">يعرض أندرويد 16 العداد كتحديث مباشر. اسمح بالإشعارات والتحديثات المباشرة لـ Horus، وإلا سيعود العداد إلى الطبقة العائمة.</string>
     <string name="reel_live_update_open_settings">فتح إعدادات الإشعارات</string>
 
-        <!-- Focus cards: the card a finished focus session earns, and the saved-card gallery. -->
+            <string name="focus_card_making_video_hint">يستغرق هذا بضع ثوانٍ.</string>
+<!-- Focus cards: the card a finished focus session earns, and the saved-card gallery. -->
     <string name="focus_card_background_add">إضافة خلفية</string>
     <string name="focus_card_background_change">تغيير الخلفية</string>
     <string name="focus_card_background_none">بلا خلفية</string>
