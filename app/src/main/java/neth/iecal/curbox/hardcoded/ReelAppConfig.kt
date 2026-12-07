@@ -450,38 +450,6 @@ class ReelAppConfig {
                 eventType = AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED,
             ),
 
-            "com.zhiliaoapp.musically" to ReelAppData(
-                scriptSource = """
-                    ${isOnScreenFunction()}
-
-                    viewer = find(id="com.zhiliaoapp.musically:id/view_pager_layout_wrapper")
-                    video = find(id="com.zhiliaoapp.musically:id/long_press_layout")
-                    # TikTok reports the video node as hidden even while its full screen viewer is visible.
-                    if not isOnScreen(viewer) or video == null { return null }
-                    if viewer.w < screen.width * 0.9 or viewer.h < screen.height * 0.75 {
-                        return null
-                    }
-
-                    commentEditor = find(class="android.widget.EditText")
-                    if isOnScreen(commentEditor) and commentEditor.top > screen.height * 0.6 {
-                        return null
-                    }
-
-                    comparator = ""
-                    author = find(id="com.zhiliaoapp.musically:id/title")
-                    if isOnScreen(author) {
-                        comparator = comparator + author.subtreeText(2, 1000)
-                    }
-
-                    sound = find(id="com.zhiliaoapp.musically:id/p89")
-                    if isOnScreen(sound) {
-                        comparator = comparator + sound.subtreeText(4, 2000)
-                    }
-                    return comparator
-                """.trimIndent(),
-                eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
-                    AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
-            ),
             // Short-form video apps added on Mohamad's request. Kwai, Reddit and Likee use ids from
             // shipped code or a phone capture; the rest are structural. None of these has been seen
             // firing on a device yet.
@@ -493,11 +461,6 @@ class ReelAppConfig {
                     idNamespace = "com.kwai.video.basis",
                     positiveIds = listOf("slide_play_view_pager")
                 ),
-                eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
-                    AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
-            ),
-            "video.like" to ReelAppData(
-                scriptSource = likeeScript(),
                 eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
                     AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
             ),
@@ -534,36 +497,16 @@ class ReelAppConfig {
             // X is Compose now, and its only surviving signal is a bare tag under android:id/content,
             // so the id is matched without a package prefix. The structural rule still runs for the
             // View based builds, where a timeline row cannot pass the full screen checks anyway.
-            "com.twitter.android" to ReelAppData(
-                scriptSource = feedScript(
-                    "com.twitter.android",
-                    idNamespace = null,
-                    positiveIds = listOf("VideoTab")
-                ),
                 eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
                     AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
             ),
             // Reddit's watch feed is its own fragment, so watch_feed_fragment is the strongest of the
             // three ids that shipped code carries for it.
-            "com.reddit.frontpage" to ReelAppData(
-                scriptSource = feedScript(
-                    "com.reddit.frontpage",
-                    positiveIds = listOf(
-                        "watch_feed_fragment",
-                        "video_feed_container",
-                        "video_player_container"
-                    )
-                ),
                 eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
                     AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
             ),
             // Pinterest has no public reels id, so this stays structural, with the Pin closeup
             // action bar as a veto so a photo closeup is never counted as a reel.
-            "com.pinterest" to ReelAppData(
-                scriptSource = feedScript(
-                    "com.pinterest",
-                    negativeIds = listOf("pin_closeup_action_button_module")
-                ),
                 eventType = AccessibilityEvent.TYPE_VIEW_SCROLLED or
                     AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
             ),
