@@ -106,6 +106,8 @@
     <string name="engine_btn_signaling_log">Signaling 日志</string>
     <string name="engine_btn_launch_log">启动日志</string>
     <string name="engine_btn_email_log">邮件日志</string>
+    <string name="engine_btn_live_updates">实时更新</string>
+    <string name="engine_btn_send_report">发送报告</string>
     <string name="engine_output_label">输出</string>
     <string name="engine_btn_copy">复制</string>
     <string name="engine_btn_clear">清除</string>
