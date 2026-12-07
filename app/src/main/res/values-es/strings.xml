@@ -828,5 +828,4 @@
     <string name="choose_ghost_apps">Elegir apps</string>
     <string name="ghost_apps_empty">Todavía no se ha detectado ninguna app fantasma.</string>
     <string name="ghost_apps_remove">Quitar %1$s</string>
-    <string name="cancel">Cancelar</string>
 </resources>

@@ -1706,5 +1706,4 @@
     <string name="choose_ghost_apps">Chọn ứng dụng</string>
     <string name="ghost_apps_empty">Chưa phát hiện ứng dụng ma nào.</string>
     <string name="ghost_apps_remove">Xóa %1$s</string>
-    <string name="cancel">Hủy</string>
 </resources>

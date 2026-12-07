@@ -1861,7 +1861,6 @@
     <string name="choose_ghost_apps">Choose apps</string>
     <string name="ghost_apps_empty">No ghost apps detected yet.</string>
     <string name="ghost_apps_remove">Remove %1$s</string>
-    <string name="cancel">Cancel</string>
     <string name="urge_surf">Urge Surfing</string>
     <string name="urge_surf_auto_offer_note">Getting past the block screen again and again is a sign of a strong craving. After 3 unlocks in a row, the block screen offers help even if the button above is off. Tapping Cancel starts the count over.</string>
     <string name="urge_surf_choose_body">Pick one. When the time is up, you will rate the craving again.</string>

@@ -832,5 +832,4 @@
     <string name="choose_ghost_apps">Выбрать приложения</string>
     <string name="ghost_apps_empty">Приложения-призраки пока не найдены.</string>
     <string name="ghost_apps_remove">Убрать %1$s</string>
-    <string name="cancel">Отмена</string>
 </resources>

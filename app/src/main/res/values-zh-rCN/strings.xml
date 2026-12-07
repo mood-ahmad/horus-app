@@ -826,7 +826,6 @@
     <string name="choose_ghost_apps">选择应用</string>
     <string name="ghost_apps_empty">尚未发现幽灵应用。</string>
     <string name="ghost_apps_remove">移除 %1$s</string>
-    <string name="cancel">取消</string>
     <string name="urge_surf">冲动冲浪</string>
     <string name="urge_surf_auto_offer_note">一次又一次通过拦截界面，可能说明你正在经历强烈冲动。连续解锁 3 次后，拦截界面会主动提供帮助，即使上面的按钮已关闭。点击“取消”会重新开始计数。</string>
     <string name="urge_surf_choose_body">选择一种方式。时间结束后，你会再次给冲动评分。</string>

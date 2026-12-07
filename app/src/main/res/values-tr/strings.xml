@@ -976,5 +976,4 @@
     <string name="choose_ghost_apps">Uygulama seç</string>
     <string name="ghost_apps_empty">Henüz hayalet uygulama bulunmadı.</string>
     <string name="ghost_apps_remove">%1$s kaldır</string>
-    <string name="cancel">İptal</string>
 </resources>

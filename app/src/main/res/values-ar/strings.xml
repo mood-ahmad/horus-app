@@ -888,5 +888,4 @@
     <string name="choose_ghost_apps">اختر التطبيقات</string>
     <string name="ghost_apps_empty">لم يُكتشف أي تطبيق شبح بعد.</string>
     <string name="ghost_apps_remove">إزالة %1$s</string>
-    <string name="cancel">إلغاء</string>
 </resources>
