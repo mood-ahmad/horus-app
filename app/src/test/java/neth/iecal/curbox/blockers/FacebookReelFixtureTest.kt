@@ -36,7 +36,11 @@ private class FakeNode(
     val left: Int,
     val top: Int,
     val right: Int,
-    val bottom: Int
+    val bottom: Int,
+    /** The dump's own " click" marker, written by ReelTreeSnapshot. */
+    val clicked: Boolean = false,
+    /** The dump's own " longclick" marker. */
+    val longClicked: Boolean = false
 ) : ScriptNode {
 
     val children = ArrayList<FakeNode>()
@@ -64,8 +68,9 @@ private class FakeNode(
         "childCount" -> children.size.toDouble()
         // The printed tree carries no collection info, so the app exposes no row index here.
         "rowIndex", "rowSpan", "columnIndex" -> null
-        "clickable" -> className.endsWith("Button")
-        "longClickable" -> false
+        // The dump's marker when it has one, and the old class-name reading otherwise.
+        "clickable" -> clicked || className.endsWith("Button")
+        "longClickable" -> longClicked
         "scrollable" -> className.contains("Recycler") || className.contains("ViewPager")
         "checked", "selected", "focused" -> false
         "enabled" -> true
@@ -208,7 +213,9 @@ class FacebookReelFixtureTest {
             left = bounds.groupValues[1].toInt(),
             top = bounds.groupValues[2].toInt(),
             right = bounds.groupValues[3].toInt(),
-            bottom = bounds.groupValues[4].toInt()
+            bottom = bounds.groupValues[4].toInt(),
+            clicked = line.contains(" click"),
+            longClicked = line.contains(" longclick")
         )
     }
 
@@ -298,6 +305,34 @@ class FacebookReelFixtureTest {
         // Constructed, not captured: no feed-video dump of his exists yet. It encodes the rule, it
         // does not prove what Facebook's feed looks like today.
         assertNull(run(parseTree(fixtureText("facebook-katana-feed-video-synthetic.txt"))))
+    }
+
+    @Test
+    fun aLiteReelChainIsCounted() {
+        // Derived from Scrolless's published FacebookLiteDetectionTest, not captured: list, page,
+        // non-clickable player container, player filling it.
+        val result = run(parseTree(fixtureText("facebook-lite-reel-scrolless-derived.txt")), lite)
+        assertNotNull("the capture-backed Lite reel chain did not count a reel", result)
+        assertTrue("the Lite path has to say so in its identity", result!!.startsWith("lite"))
+    }
+
+    @Test
+    fun aLiteFeedVideoIsNotAReel() {
+        // The same published test's feed case: the player sits in a clickable row at about half the
+        // screen height, so nothing may be counted.
+        assertNull(
+            "a Lite feed video was counted as a reel",
+            run(parseTree(fixtureText("facebook-lite-feed-scrolless-derived.txt")), lite)
+        )
+    }
+
+    @Test
+    fun aLiteFullBleedVideoInAClickableContainerIsNotAReel() {
+        // The reel chain with one thing changed: the page container is clickable, which is the
+        // separation the feed relies on. It must not count even though the player fills the page.
+        val clickablePage = fixtureText("facebook-lite-reel-scrolless-derived.txt")
+            .replace("ViewGroup [0,84][1080,2004]", "ViewGroup [0,84][1080,2004] click")
+        assertNull(run(parseTree(clickablePage), lite))
     }
 
     @Test

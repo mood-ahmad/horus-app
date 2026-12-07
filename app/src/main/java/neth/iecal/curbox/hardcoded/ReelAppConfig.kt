@@ -242,11 +242,13 @@ class ReelAppConfig {
          * language we have not seen, this path goes quiet rather than counting a feed video as a
          * reel, which is the failure direction to want.
          *
-         * The second path is Lite, where there is no such label: the video is a "video_view"
-         * filling its parent, and reel versus feed is the clickability of the group above it. That
-         * rule is taken from Scrolless (GPL-3), which ships it with unit tests from real Lite
-         * dumps. We have no Lite dump of our own, so it is written to the rule and NOT verified
-         * against a capture.
+         * The second path is Lite, where there is no such label. It is a chain taken from
+         * Scrolless (GPL-3) and their published FacebookLiteDetectionTest, whose node chains were
+         * collected from Facebook Lite 535 on a Pixel 8 Pro and a Pixel 9 Pro Fold: a full-height
+         * scrollable list, then a page container, then a player container that is not clickable,
+         * then the video_view player filling it. A feed video's player sits in a clickable row at
+         * about half the screen height instead. We have no Lite capture of our own, so it is
+         * written to that rule and NOT verified against his phone.
          *
          * The third path is what this detector was before: the FbShorts composer marker plus the
          * action rail. It stays as the fallback for the builds where the label is missing or the
@@ -330,20 +332,41 @@ class ReelAppConfig {
                 }
             }
 
-            # 2. Facebook Lite: a video_view filling its parent, inside a group that is not
-            # clickable. A feed video's group is clickable, a reel's is not. Taken from Scrolless,
-            # GPL-3, and not yet verified against a Lite capture of our own.
+            # 2. Facebook Lite. The rule is Scrolless's, GPL-3, taken from their
+            # core/domain/src/test/.../FacebookLiteDetectionTest.kt, whose node chains are views
+            # collected from Facebook Lite 535 on a Pixel 8 Pro (Android 14) and a Pixel 9 Pro Fold
+            # inner screen (Android 16). It is a chain, not a size test:
+            #
+            #   reel:  full-height scrollable list > page container > player container that is NOT
+            #          clickable > the player, com.facebook.lite:id/video_view, full width and about
+            #          0.8 of the screen tall.
+            #   feed:  list > row container (about 0.59) > CLICKABLE row content > player at about
+            #          0.49 of the screen.
+            #
+            # What our earlier rule got wrong in both directions: it demanded the player fill its
+            # parent at 90% on both axes, which the capture-backed reel at 0.8 fails, so it could
+            # miss real reels, and it never looked at the clickable row above, so a feed video that
+            # did fill a full-screen group could count. The clickable row and the page-sized
+            # non-clickable container are what separate the two.
+            #
+            # Verified against a published capture, not against his phone: no Lite tree of his
+            # exists yet, so this is written to the rule and stays unverified until one does.
             if app == "com.facebook.lite" {
                 for node in findAll() {
                     if not isOnScreen(node) { continue }
                     id = node.id
                     if id == null { continue }
                     if indexOf(lower(id), "video_view") < 0 { continue }
-                    group = node.parent
-                    if group == null { continue }
-                    if node.w < group.w * 0.9 { continue }
-                    if node.h < group.h * 0.9 { continue }
-                    if group.clickable { continue }
+                    if node.w < screen.width * 0.9 { continue }
+                    if node.h < screen.height * 0.7 { continue }
+                    page = node.parent
+                    if page == null { continue }
+                    if page.clickable { continue }
+                    if page.h < screen.height * 0.7 { continue }
+                    list = page.parent
+                    if list == null { continue }
+                    if not list.scrollable { continue }
+                    if list.h < screen.height * 0.8 { continue }
                     return "lite\n" + root().subtreeText(32, 4000)
                 }
             }

@@ -1,0 +1,14 @@
+# DERIVED, NOT CAPTURED.
+#
+# Derived from Scrolless's published FacebookLiteDetectionTest (GPL-3, duartebarbosadev/Scrolless),
+# whose node chains are views collected from Facebook Lite 535 on a Pixel 8 Pro (Android 14) and a
+# Pixel 9 Pro Fold inner screen (Android 16). The chain here is their "reel opened from the feed"
+# case: full-height scrollable list, page container, player container that is not clickable, player.
+#
+# No Lite tree has been captured from his phone, so this encodes the published rule and proves
+# nothing about what Lite draws on his device.
+FrameLayout [0,0][1080,2400]
+RecyclerView [0,0][1080,2232]
+ViewGroup [0,84][1080,2004]
+FrameLayout id=com.facebook.lite:id/video_view [0,84][1080,2004]
+TextView [60,1900][900,1960] desc="some author · some sound"
