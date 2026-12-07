@@ -345,48 +345,76 @@ class EngineDiagnosticsFragment : Fragment() {
             )
         }
 
-        // Read only. The device's secure and global settings, plus what this build's
-        // cmd notification offers, read through the privileged shell. Nothing is written or
-        // granted, and nothing leaves the phone: the copy button puts it on the clipboard.
+        // Read only, and short enough to scroll: the handful of things that silently stop this app
+        // working, each with the value that decides it. The two bulk settings listings and the
+        // notification help text are gone; they carried nothing about this app. The secure and global
+        // settings are still available from the button after this one, for the rare case that needs them.
         binding.btnSettingsDump.setOnClickListener {
             runDiagnostic(
                 label =
-                    "Settings dump",
+                    "Device report",
+                preface = { deviceReportHeader() },
                 includeReelDetections = true,
                 command = """
                     set +e
 
-                    echo "=== SECURE ==="
-                    settings list secure 2>&1
+                    echo ""
+                    echo "=== BATTERY ==="
+                    echo -n "device idle whitelist: "
+                    dumpsys deviceidle whitelist 2>&1 | grep -i "${requireContext().packageName}" || echo "not exempt"
+                    echo -n "standby bucket: "
+                    am get-standby-bucket ${requireContext().packageName} 2>&1
+                    echo -n "appop RUN_IN_BACKGROUND: "
+                    cmd appops get ${requireContext().packageName} RUN_IN_BACKGROUND 2>&1
+                    echo -n "appop RUN_ANY_IN_BACKGROUND: "
+                    cmd appops get ${requireContext().packageName} RUN_ANY_IN_BACKGROUND 2>&1
+                    echo -n "battery optimisation: "
+                    dumpsys power 2>&1 | grep -i "mIsPowered\|mScreenOn" | head -2
 
                     echo ""
-                    echo "=== GLOBAL ==="
-                    settings list global 2>&1
+                    echo "=== ACCESSIBILITY ==="
+                    echo -n "enabled services: "
+                    settings get secure enabled_accessibility_services 2>&1
+                    echo -n "accessibility on: "
+                    settings get secure accessibility_enabled 2>&1
+                    echo "bound to us:"
+                    dumpsys accessibility 2>&1 | grep -i -B3 -A8 "${requireContext().packageName}" | head -40
 
                     echo ""
-                    echo "=== CMD NOTIFICATION ==="
-                    cmd notification help 2>&1
+                    echo "=== OVERLAY ==="
+                    echo -n "appop SYSTEM_ALERT_WINDOW: "
+                    cmd appops get ${requireContext().packageName} SYSTEM_ALERT_WINDOW 2>&1
 
                     echo ""
-                    echo "=== LIVE UPDATE CHECK ==="
-                    echo "${neth.iecal.curbox.trackers.ReelLiveUpdate.promotionReport(requireContext())}"
+                    echo "=== NOTIFICATION (ours) ==="
+                    dumpsys notification --noredact 2>&1 | grep -i -A8 "pkg=${requireContext().packageName}" | head -24
                     echo ""
-                    echo "channel:"
-                    dumpsys notification --noredact 2>&1 | grep -i -A10 "reel_live_update_v2" | grep -iE "id=|importance|name=" | head -8
-                    echo ""
-                    echo "our notification:"
-                    dumpsys notification --noredact 2>&1 | grep -i -A40 "pkg=dev.mhmdahmd.horus" | grep -iE "flags=|colorized|style=|channel=|importance" | head -12
-                    echo ""
-                    echo "promoted-ongoing lines:"
-                    dumpsys notification --noredact 2>&1 | grep -ci "PROMOTED_ONGOING"
-                    echo ""
-                    echo "=== OUR POSTED NOTIFICATION (full) ==="
-                    dumpsys notification --noredact 2>&1 | grep -i -A60 "dev.mhmdahmd.horus" | head -120
+                    echo "channels:"
+                    dumpsys notification --noredact 2>&1 | grep -o "mId='[^']*'" | sort -u | head -20
 
                     echo ""
                     echo "DONE"
                 """.trimIndent()
             )
+        }
+
+        // The bulk settings listings, kept as their own action so the report above stays readable.
+        binding.btnEventLog.setOnLongClickListener {
+            runDiagnostic(
+                label =
+                    "Secure and global settings",
+                command = """
+                    set +e
+                    echo "=== SECURE ==="
+                    settings list secure 2>&1
+                    echo ""
+                    echo "=== GLOBAL ==="
+                    settings list global 2>&1
+                    echo ""
+                    echo "DONE"
+                """.trimIndent()
+            )
+            true
         }
 
         binding.btnListFiles.setOnClickListener {
@@ -798,6 +826,57 @@ class EngineDiagnosticsFragment : Fragment() {
     }
 
     /**
+     * The top of the device report: one line per thing that decides whether this app works, before
+     * any shell output. Everything here is read from this process, so it is the app's own view of
+     * itself rather than the system's.
+     */
+    private fun deviceReportHeader(): String {
+        val context = requireContext()
+        val androidId = try {
+            android.provider.Settings.Secure.getString(
+                context.contentResolver,
+                android.provider.Settings.Secure.ANDROID_ID
+            )
+        } catch (_: Throwable) {
+            null
+        }
+        val deviceId = neth.iecal.curbox.remotecontrol.RelayCredentials.deviceId(context)
+        val derived = try {
+            java.util.UUID.nameUUIDFromBytes(
+                ("horus-device:" + androidId).toByteArray(Charsets.UTF_8)
+            ).toString()
+        } catch (_: Throwable) {
+            null
+        }
+        return buildString {
+            append("\n=== VERDICT ===\n")
+            append("live update: ")
+            append(neth.iecal.curbox.trackers.ReelLiveUpdate.promotionVerdict(context))
+            append("\n")
+            append("reel detectors: ")
+            append(neth.iecal.curbox.blockers.ReelDetectionLog.summary())
+            append("\n")
+            append("android id: ")
+            append(androidId ?: "unreadable")
+            append("\n")
+            append("device id sent to the relay: ")
+            append(deviceId)
+            if (deviceId == derived) {
+                append("  (derived from the android id above)")
+            } else {
+                append("  (stored on this install, so not derived from the android id above)")
+            }
+            append("\n")
+            append("package: ")
+            append(context.packageName)
+            append("\n")
+            append("\n=== LIVE UPDATE CHECK ===\n")
+            append(neth.iecal.curbox.trackers.ReelLiveUpdate.promotionReport(context))
+            append("\n")
+        }
+    }
+
+    /**
      * The reel detectors, read from this build: which apps have one, and what each attempt on this
      * phone returned. A detector that finds nothing returns null, which looks exactly like a
      * detector that never ran, so this is the block that names the app that is not answering.
@@ -851,7 +930,8 @@ class EngineDiagnosticsFragment : Fragment() {
         label: String,
         command: String,
         includeGeneralEvents: Boolean = false,
-        includeReelDetections: Boolean = false
+        includeReelDetections: Boolean = false,
+        preface: (() -> String)? = null
     ) {
         if (isRunning) {
             showAlreadyRunningToast()
@@ -877,6 +957,15 @@ class EngineDiagnosticsFragment : Fragment() {
             "\n══════ $label ══════\n",
             runGeneration
         )
+
+        // The verdict and everything this app can read about itself come before the shell part, so
+        // the first screen of the report is the answer and the rest is the evidence.
+        preface?.let { block ->
+            try {
+                appendOutput(block(), runGeneration)
+            } catch (_: Throwable) {
+            }
+        }
 
         PrivilegedRunner.executeCommand(
             command,

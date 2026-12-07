@@ -57,6 +57,30 @@ object ReelDetectionLog {
             entries.joinToString("\n")
         }
 
+    /**
+     * One line per app that has been seen, counting what its detector answered. Used for the verdict
+     * at the top of a report, so a glance says which apps answer and which do not.
+     */
+    @Synchronized
+    fun summary(): String {
+        if (entries.isEmpty()) return "no reel events since the accessibility service started"
+        val totals = LinkedHashMap<String, IntArray>() // [text, blank, null, missing]
+        for (line in entries) {
+            val pkg = line.substringBefore(' ')
+            val bucket = when {
+                line.contains("result=text") -> 0
+                line.contains("result=blank") -> 1
+                line.contains("script=missing") -> 3
+                else -> 2
+            }
+            totals.getOrPut(pkg) { IntArray(4) }[bucket]++
+        }
+        return totals.entries.joinToString("; ") { (pkg, counts) ->
+            pkg + " text=" + counts[0] + " blank=" + counts[1] +
+                " null=" + counts[2] + (if (counts[3] > 0) " no-script=" + counts[3] else "")
+        }
+    }
+
     /** Forgets the attempts, so a report read after a fix only shows what happened after it. */
     @Synchronized
     fun clear() {

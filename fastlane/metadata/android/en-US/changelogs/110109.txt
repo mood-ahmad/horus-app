@@ -9,3 +9,11 @@ the last 20 detection attempts on this phone returned, with the package and the 
 names the app whose detector is not answering instead of leaving it a theory.
 
 The relay now gives this install its own key, with the key compiled into the build as the fallback.
+
+The Settings dump is now a device report: a verdict at the top, then the things that silently stop the
+app working, each with the value that decided it - battery exemption and standby bucket, the
+accessibility service bound to us, the overlay permission, the Live updates switch, the two device ids,
+and the last detector results. The bulk settings listings moved behind a long press on Event log.
+
+The counter screen's button now opens the per-app Live updates page, with the action Android 16
+actually defines, and the old LOW counter channel is removed so the phone has one counter channel.

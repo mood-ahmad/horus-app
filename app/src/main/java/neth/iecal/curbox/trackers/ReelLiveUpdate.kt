@@ -69,17 +69,20 @@ object ReelLiveUpdate {
     private const val EXTRA_REQUEST_PROMOTED_ONGOING = "android.requestPromotedOngoing"
 
     /**
-     * The per-app Live updates switch. Android documents it as
-     * Settings.ACTION_MANAGE_APP_PROMOTED_NOTIFICATIONS, and the app compiles against SDK 35, so the
-     * action is a literal here instead of a constant. It is a page of its own: notifications can be
-     * on and Live updates still refused, which is why the notification settings page is not it.
+     * The per-app Live updates switch, verified in the Android 16 framework source: Settings added
+     * ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS at API 36 (the API diff for 36 lists it as new) and
+     * its input is EXTRA_APP_PACKAGE. The action this file used before, MANAGE_APP_PROMOTED_NOTIFICATIONS,
+     * is not in the Settings API at all, so it never resolved and the button fell through to the plain
+     * notification settings page, which does not carry the switch.
      */
-    private const val ACTION_MANAGE_APP_PROMOTED_NOTIFICATIONS =
-        "android.settings.MANAGE_APP_PROMOTED_NOTIFICATIONS"
-
-    /** The older public constant for the same screen, tried only if the documented one is absent. */
     private const val ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS =
         "android.settings.APP_NOTIFICATION_PROMOTION_SETTINGS"
+
+    /** The app-op behind the same switch, read only, to say which branch of the check this phone uses. */
+    private const val OPSTR_POST_PROMOTED = "android:post_promoted_notifications"
+
+    /** The channel that shipped before v2. It is deleted so a phone has one counter channel, not two. */
+    private const val LEGACY_CHANNEL_ID = "reel_live_update"
 
     enum class State {
         /** Not on screen at all: never posted, or he dismissed it. */
@@ -273,11 +276,8 @@ object ReelLiveUpdate {
      */
     fun openPromotionSettings(context: Context): Boolean {
         if (Build.VERSION.SDK_INT < API_36) return false
-        for (action in listOf(ACTION_MANAGE_APP_PROMOTED_NOTIFICATIONS, ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS)) {
-            val intent = promotionSettingsIntent(context, action) ?: continue
-            if (start(context, intent)) return true
-        }
-        return openNotificationSettings(context)
+        val intent = promotionSettingsIntent(context) ?: return openNotificationSettings(context)
+        return start(context, intent)
     }
 
     /**
@@ -312,14 +312,14 @@ object ReelLiveUpdate {
     /** Whether this device has a page for the Live updates switch at all. */
     fun hasPromotionSettingsPage(context: Context): Boolean {
         if (Build.VERSION.SDK_INT < API_36) return false
-        return listOf(ACTION_MANAGE_APP_PROMOTED_NOTIFICATIONS, ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS)
-            .any { promotionSettingsIntent(context, it) != null }
+        return promotionSettingsIntent(context) != null
     }
 
-    /** The intent for [action] if this device resolves it, otherwise null. */
-    private fun promotionSettingsIntent(context: Context, action: String): Intent? {
-        val intent = Intent(action)
-            .setData(Uri.fromParts("package", context.packageName, null))
+    /** The intent for the per-app Live updates page if this device resolves it, otherwise null. */
+    private fun promotionSettingsIntent(context: Context): Intent? {
+        // EXTRA_APP_PACKAGE is the documented input; the package data URI is not part of the contract
+        // and makes resolveActivity fail on builds that only read the extra.
+        val intent = Intent(ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS)
             .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
         if (context !is Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         return try {
@@ -473,9 +473,34 @@ object ReelLiveUpdate {
         val granted = nm.areNotificationsEnabled()
         line("POST_NOTIFICATIONS granted", granted, granted.toString())
 
-        // 3. Whether the user allowed Live updates for this app.
+        // 3. Whether the user allowed Live updates for this app. This is the condition that decides it.
         val canPost = canPostPromoted(context)
         line("canPostPromotedNotifications", canPost == "true", canPost)
+
+        // 3a. The permission itself, as granted rather than merely declared.
+        val promotedGranted = try {
+            context.checkSelfPermission(POST_PROMOTED_PERMISSION) ==
+                android.content.pm.PackageManager.PERMISSION_GRANTED
+        } catch (_: Throwable) {
+            false
+        }
+        line(
+            "POST_PROMOTED_NOTIFICATIONS granted",
+            promotedGranted,
+            if (promotedGranted) "granted" else "not granted"
+        )
+
+        // 3b. The app-op behind the same switch, on a build that uses the app-op branch. Read only.
+        val appOp = postPromotedAppOp(context)
+        line("appop " + OPSTR_POST_PROMOTED, appOp == "allowed", appOp)
+
+        // 3c. The page that carries the switch, which is what the button on the counter screen opens.
+        val page = hasPromotionSettingsPage(context)
+        line(
+            "live updates settings page",
+            page,
+            if (page) ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS else "no activity resolves for it"
+        )
 
         // 4 to 10. The characteristics of the notification we would post.
         val built = try {
@@ -548,6 +573,35 @@ object ReelLiveUpdate {
         return verdict + "\n\n" + lines.joinToString("\n")
     }
 
+    /** One line for the top of a report: what decides promotion on this phone, and its value. */
+    fun promotionVerdict(context: Context): String {
+        if (Build.VERSION.SDK_INT < API_36) return "not available on this Android version"
+        if (canPostPromoted(context) == "true") {
+            return "allowed by the system; a newly posted counter is promoted"
+        }
+        return "NOT PROMOTED - the system's Live updates switch for this app is off " +
+            "(canPostPromotedNotifications=false); its settings page " +
+            (if (hasPromotionSettingsPage(context)) "resolves on this phone" else "does not resolve on this phone")
+    }
+
+    /**
+     * The app-op behind the switch, when the phone has one. Newer Android builds back the switch with
+     * an app-op instead of a stored preference, so reading it says which of the two this phone uses.
+     * A build without the op throws, and that is reported as such rather than as a failure.
+     */
+    private fun postPromotedAppOp(context: Context): String = try {
+        val ops = context.getSystemService(Context.APP_OPS_SERVICE) as android.app.AppOpsManager
+        when (ops.checkOpNoThrow(OPSTR_POST_PROMOTED, android.os.Process.myUid(), context.packageName)) {
+            android.app.AppOpsManager.MODE_ALLOWED -> "allowed"
+            android.app.AppOpsManager.MODE_IGNORED -> "ignored"
+            android.app.AppOpsManager.MODE_ERRORED -> "errored"
+            android.app.AppOpsManager.MODE_DEFAULT -> "default"
+            else -> "other"
+        }
+    } catch (t: Throwable) {
+        "not on this build (" + t.javaClass.simpleName + ")"
+    }
+
     /** Notification.hasPromotableCharacteristics(), API 36. */
     private fun hasPromotableCharacteristics(notification: Notification): Boolean = try {
         notification.javaClass.getMethod("hasPromotableCharacteristics")
@@ -558,6 +612,12 @@ object ReelLiveUpdate {
 
     private fun ensureChannel(nm: NotificationManager) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        // One counter channel only. The pre-v2 channel was created at LOW, and its importance can
+        // never be raised, so it is removed rather than left beside the one that works.
+        try {
+            nm.deleteNotificationChannel(LEGACY_CHANNEL_ID)
+        } catch (_: Throwable) {
+        }
         if (nm.getNotificationChannel(CHANNEL_ID) != null) return
         // IMPORTANCE_MIN and LOW are both disqualified from promotion, so this is DEFAULT.
         val channel = NotificationChannel(

@@ -96,7 +96,11 @@ class ReelCounterFragment : Fragment() {
                 // that is the page that changes the answer there.
                 reason == ReelLiveUpdate.Reason.LIVE_UPDATES_NOT_ALLOWED &&
                     ReelLiveUpdate.isSamsung() -> {
-                    if (!ReelLiveUpdate.openDeveloperSettings(context)) {
+                    // The per-app switch is the page that decides this, on every phone that carries
+                    // it. One UI's developer option is only the fallback for a build without it.
+                    if (ReelLiveUpdate.hasPromotionSettingsPage(context)) {
+                        ReelLiveUpdate.openPromotionSettings(context)
+                    } else if (!ReelLiveUpdate.openDeveloperSettings(context)) {
                         ReelLiveUpdate.openPromotionSettings(context)
                     }
                 }
