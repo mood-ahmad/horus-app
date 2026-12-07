@@ -22,6 +22,7 @@ import neth.iecal.curbox.data.models.PendingSettingsChange
 import neth.iecal.curbox.data.models.PomodoroState
 import neth.iecal.curbox.data.models.mergeShortFormVideoGroup
 import neth.iecal.curbox.data.models.Settings
+import neth.iecal.curbox.data.models.UrgeSurfConfig
 import neth.iecal.curbox.data.models.SettingsChangeDelayConfig
 import neth.iecal.curbox.data.models.SettingsChangeDelayPrefs
 import neth.iecal.curbox.data.models.upgradeLegacyAppGroupConfigs
@@ -700,6 +701,10 @@ class DataStoreManager(private val context: Context) {
                 settingsChangeDelayConfig2 = delayConfig.copy(pendingChanges = pendingChanges)
             )
         }
+    }
+
+    suspend fun updateUrgeSurfConfig(config: UrgeSurfConfig) {
+        settingsDataStore.updateData { it.copy(urgeSurfConfig = config) }
     }
 
     /** Opt in or out of suspending blocked apps during a focus session. Off unless asked for. */

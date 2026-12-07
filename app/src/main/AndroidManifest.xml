@@ -261,6 +261,14 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".ui.activity.UrgeSurfActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.Horus" />
+
     </application>
 
 </manifest>

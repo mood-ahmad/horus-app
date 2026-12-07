@@ -826,4 +826,41 @@
     <string name="choose_ghost_apps">选择应用</string>
     <string name="ghost_apps_empty">尚未发现幽灵应用。</string>
     <string name="ghost_apps_remove">移除 %1$s</string>
+    <string name="cancel">取消</string>
+    <string name="urge_surf">冲动冲浪</string>
+    <string name="urge_surf_auto_offer_note">一次又一次通过拦截界面，可能说明你正在经历强烈冲动。连续解锁 3 次后，拦截界面会主动提供帮助，即使上面的按钮已关闭。点击“取消”会重新开始计数。</string>
+    <string name="urge_surf_choose_body">选择一种方式。时间结束后，你会再次给冲动评分。</string>
+    <string name="urge_surf_choose_title">用 3 分钟撑过去</string>
+    <string name="urge_surf_clear">删除</string>
+    <string name="urge_surf_clear_history">清除历史记录</string>
+    <string name="urge_surf_clear_history_confirm">要删除所有冲动结果吗？此操作无法撤销。</string>
+    <string name="urge_surf_close">关闭</string>
+    <string name="urge_surf_continue">继续</string>
+    <string name="urge_surf_enable_auto_offer">连续解锁 3 次后提供帮助</string>
+    <string name="urge_surf_enable_button">在拦截界面显示“我现在很难熬”</string>
+    <string name="urge_surf_go_home">回到主屏幕</string>
+    <string name="urge_surf_intro">冲动就像海浪，会升高、达到顶峰，然后退去，通常只需要几分钟。冲动冲浪可以帮助你撑过这段时间。你会先给冲动打分，停下来想一想，然后玩一个平静的小游戏或活动身体 3 分钟。最后再次评分，看看冲动减弱了多少。</string>
+    <string name="urge_surf_move_desc">深蹲、爬楼梯或快走。</string>
+    <string name="urge_surf_move_effort">活动到呼吸变快的程度。简单拉伸不算。时间结束时，手机会震动提醒你。</string>
+    <string name="urge_surf_move_options">做 30 个深蹲
+或上下楼梯
+或快走一会儿</string>
+    <string name="urge_surf_move_title">活动身体</string>
+    <string name="urge_surf_puzzle_desc">把方块拖到棋盘上，不计分。</string>
+    <string name="urge_surf_puzzle_hint">把方块拖到棋盘上。填满一行或一列即可消除。</string>
+    <string name="urge_surf_puzzle_title">玩一个平静的小游戏</string>
+    <string name="urge_surf_rate_after_body">诚实回答即可，任何数字都没关系。</string>
+    <string name="urge_surf_rate_after_title">现在有多强？</string>
+    <string name="urge_surf_rate_before_body">点击一个数字。0 表示完全没有，10 表示你满脑子都是这件事。</string>
+    <string name="urge_surf_rate_before_title">冲动有多强？</string>
+    <string name="urge_surf_rate_high">非常强</string>
+    <string name="urge_surf_rate_low">没有</string>
+    <string name="urge_surf_rating_description">评分 %d</string>
+    <string name="urge_surf_reflect_body">花一点时间认真想一想。</string>
+    <string name="urge_surf_result_same">你的冲动没有变化，但你仍然没有顺从它。这同样值得肯定。</string>
+    <string name="urge_surf_result_scores">%1$d → %2$d</string>
+    <string name="urge_surf_result_up">有些冲动需要更久才会退去。但你仍然撑过了这一次，没有顺从它。</string>
+    <string name="urge_surf_stats_average">平均来说，你的冲动从 %1$s 降到了 %2$s。</string>
+    <string name="urge_surf_stats_empty">这里还没有记录。撑过一次冲动后，结果会显示在这里。</string>
+    <string name="urge_surf_stats_title">你的冲动</string>
 </resources>

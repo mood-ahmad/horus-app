@@ -268,6 +268,7 @@ class FragmentActivity : AppCompatActivity() {
             AntiUninstallFragment.FRAGMENT_ID,
             ServiceProtectionFragment.FRAGMENT_ID,
             SettingsChangeDelayFragment.FRAGMENT_ID,
+            neth.iecal.curbox.ui.fragments.main.reducers.anti_stimulants.urge_surf.UrgeSurfFragment.FRAGMENT_ID,
             CreateKeywordGroupFragment.FRAGMENT_ID -> {
 
                 // Hide bottom nav for these standalone fragments.
@@ -296,6 +297,9 @@ class FragmentActivity : AppCompatActivity() {
 
                         CreateKeywordGroupFragment.FRAGMENT_ID ->
                             CreateKeywordGroupFragment()
+
+                        neth.iecal.curbox.ui.fragments.main.reducers.anti_stimulants.urge_surf.UrgeSurfFragment.FRAGMENT_ID ->
+                            neth.iecal.curbox.ui.fragments.main.reducers.anti_stimulants.urge_surf.UrgeSurfFragment()
 
                         UiHiderFragment.FRAGMENT_ID ->
                             UiHiderFragment()

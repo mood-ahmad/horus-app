@@ -826,4 +826,5 @@
     <string name="choose_ghost_apps">アプリを選択</string>
     <string name="ghost_apps_empty">ゴーストアプリはまだ見つかっていません。</string>
     <string name="ghost_apps_remove">%1$s を削除</string>
+    <string name="cancel">キャンセル</string>
 </resources>

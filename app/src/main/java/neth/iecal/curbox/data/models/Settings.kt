@@ -47,5 +47,7 @@ data class Settings(
      */
     val ghostAppsConfig: GhostAppsConfig = GhostAppsConfig(),
     /** Whether the tip that explains detected ghost apps has been dismissed. */
-    val isGhostAppsTipHidden: Boolean = false
+    val isGhostAppsTipHidden: Boolean = false,
+    /** The urge surfing screen: the button on block screens and the offer after repeat unlocks. */
+    val urgeSurfConfig: UrgeSurfConfig = UrgeSurfConfig()
 )
