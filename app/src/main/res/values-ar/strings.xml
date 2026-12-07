@@ -354,6 +354,8 @@
     <string name="reel_live_update_open_live_update_settings">افتح إعدادات التحديثات الحية</string>
     <string name="reel_live_update_no_settings_page">الموبايل ده مفيهوش صفحة لإذن التحديثات الحية، فمش ممكن يتفعّل من هنا. العداد هيفضل في الطبقة اللي فوق الشاشة.</string>
     <string name="reel_live_update_unavailable">التحديثات الحية مش متاحة: %1$s</string>
+    <string name="reel_live_update_samsung_not_promoted">العداد اتنشر كإشعار وبرضه بيعد، بس سامسونج مقفولة التحديثات الحية لكل التطبيقات لحد ما تفتح خيارات المطور &gt; الإشعارات الحية لكل التطبيقات. وبعدها العداد هينتقل لشريط الحالة.</string>
+    <string name="reel_live_update_open_developer_settings">افتح خيارات المطور</string>
     <string name="label_show_more">عرض المزيد</string>
     <string name="label_all_time">كل الأوقات</string>
     <string name="btn_clear_filters">مسح الفلاتر</string>

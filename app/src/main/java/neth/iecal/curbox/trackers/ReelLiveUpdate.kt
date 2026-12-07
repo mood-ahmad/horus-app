@@ -97,7 +97,14 @@ object ReelLiveUpdate {
         return try {
             when {
                 !nm.areNotificationsEnabled() -> "notification permission is not granted"
-                !canPostPromoted(nm) -> "posted, but Android has not promoted it to a Live update"
+                !canPostPromoted(nm) ->
+                    if (isSamsung()) {
+                        "posted, but Samsung has not promoted it to a Live update (One UI keeps " +
+                            "Live notifications off for apps until Developer options > Live " +
+                            "notifications for all apps is turned on)"
+                    } else {
+                        "posted, but Android has not promoted it to a Live update"
+                    }
                 else -> "available"
             }
         } catch (t: Throwable) {
@@ -261,6 +268,35 @@ object ReelLiveUpdate {
             if (start(context, intent)) return true
         }
         return openNotificationSettings(context)
+    }
+
+    /**
+     * Samsung's One UI 8 turns Live updates off for every app that did not ship with the feature, so
+     * a posted notification stays unpromoted until the user turns on Developer options > Live
+     * notifications for all apps. That is a phone default, not something this app can request, so the
+     * counter screen names the switch instead of blaming the app's own allowance.
+     */
+    fun isSamsung(): Boolean = try {
+        Build.MANUFACTURER.equals("samsung", ignoreCase = true)
+    } catch (_: Throwable) {
+        false
+    }
+
+    /** Whether this phone has the Developer options page, where One UI keeps that switch. */
+    fun hasDeveloperSettingsPage(context: Context): Boolean = try {
+        context.packageManager.resolveActivity(
+            Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS),
+            0
+        ) != null
+    } catch (_: Throwable) {
+        false
+    }
+
+    /** Opens Developer options, where One UI 8 hides "Live notifications for all apps". */
+    fun openDeveloperSettings(context: Context): Boolean {
+        val intent = Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)
+        if (context !is Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return start(context, intent)
     }
 
     /** Whether this device has a page for the Live updates switch at all. */

@@ -1845,4 +1845,6 @@
     <string name="reel_live_update_open_live_update_settings">Open Live updates settings</string>
     <string name="reel_live_update_no_settings_page">This phone has no page for the Live updates allowance, so it cannot be turned on here. The counter stays in the overlay.</string>
     <string name="reel_live_update_unavailable">Live updates are unavailable: %1$s</string>
+    <string name="reel_live_update_samsung_not_promoted">The counter is posted as a notification and it still counts, but Samsung keeps Live updates off for every app until you turn on Developer options &gt; Live notifications for all apps. After that the counter moves to the status bar.</string>
+    <string name="reel_live_update_open_developer_settings">Open Developer options</string>
 </resources>

@@ -88,9 +88,18 @@ class ReelCounterFragment : Fragment() {
         // falling back to the overlay without a word.
         binding.btnOpenLiveUpdateSettings.setOnClickListener {
             val context = requireContext()
-            when (ReelLiveUpdate.reason(context)) {
-                ReelLiveUpdate.Reason.NOTIFICATIONS_OFF ->
+            val reason = ReelLiveUpdate.reason(context)
+            when {
+                reason == ReelLiveUpdate.Reason.NOTIFICATIONS_OFF ->
                     ReelLiveUpdate.openNotificationSettings(context)
+                // One UI keeps Live notifications off for apps until a developer option is set, so
+                // that is the page that changes the answer there.
+                reason == ReelLiveUpdate.Reason.LIVE_UPDATES_NOT_ALLOWED &&
+                    ReelLiveUpdate.isSamsung() -> {
+                    if (!ReelLiveUpdate.openDeveloperSettings(context)) {
+                        ReelLiveUpdate.openPromotionSettings(context)
+                    }
+                }
                 else -> ReelLiveUpdate.openPromotionSettings(context)
             }
         }
@@ -292,15 +301,26 @@ class ReelCounterFragment : Fragment() {
                 binding.btnOpenLiveUpdateSettings.setText(R.string.reel_live_update_open_notification_settings)
             }
             ReelLiveUpdate.Reason.LIVE_UPDATES_NOT_ALLOWED -> {
-                // Posted, but the system has not promoted it. That is the condition to report, not a
-                // settings page: promotion comes from the notification itself. A link to the page is
-                // optional and only offered where the page exists.
-                binding.tvLiveUpdateNotice.text =
-                    getString(R.string.reel_live_update_not_promoted)
-                if (ReelLiveUpdate.hasPromotionSettingsPage(context)) {
-                    binding.btnOpenLiveUpdateSettings.setText(R.string.reel_live_update_open_live_update_settings)
+                // Posted, but the system has not promoted it. On Samsung that is a One UI default
+                // rather than anything this app can ask for, so the notice names the switch that
+                // changes it and the button opens that page. Everywhere else the plain statement is
+                // right: promotion comes from the notification itself, and the app already asks.
+                if (ReelLiveUpdate.isSamsung()) {
+                    binding.tvLiveUpdateNotice.text =
+                        getString(R.string.reel_live_update_samsung_not_promoted)
+                    if (ReelLiveUpdate.hasDeveloperSettingsPage(context)) {
+                        binding.btnOpenLiveUpdateSettings.setText(R.string.reel_live_update_open_developer_settings)
+                    } else {
+                        binding.btnOpenLiveUpdateSettings.visibility = View.GONE
+                    }
                 } else {
-                    binding.btnOpenLiveUpdateSettings.visibility = View.GONE
+                    binding.tvLiveUpdateNotice.text =
+                        getString(R.string.reel_live_update_not_promoted)
+                    if (ReelLiveUpdate.hasPromotionSettingsPage(context)) {
+                        binding.btnOpenLiveUpdateSettings.setText(R.string.reel_live_update_open_live_update_settings)
+                    } else {
+                        binding.btnOpenLiveUpdateSettings.visibility = View.GONE
+                    }
                 }
             }
             else -> {
