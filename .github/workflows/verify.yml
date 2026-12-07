@@ -1,0 +1,199 @@
+name: Verify (tests and lint, no publish)
+
+# Proves the shipped variant, not just one test class. Read-only on purpose: no tag, no release, no
+# artifact that could be mistaken for a build to install.
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4.2.1
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools build-tools;35.0.0'
+
+      - name: Give permission to executable
+        run: chmod +x gradlew
+
+      - name: Clear build cache
+        uses: gradle/gradle-build-action@v3.1.0
+        with:
+          gradle-version: wrapper
+          arguments: clean
+
+      - name: Download the pinned Horus Eye runtime
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.BINARIES_TOKEN }}
+          BINARIES_REPOSITORY: mood-ahmad/curbox-scrcpy-binaries
+          SCRCPY_RELEASE_TAG: binaries-v046
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/rel-dl
+          gh release download "$SCRCPY_RELEASE_TAG" \
+            --repo "$BINARIES_REPOSITORY" \
+            --pattern "cloudphone-binaries-v046.zip" \
+            --dir /tmp/rel-dl
+          test -s /tmp/rel-dl/cloudphone-binaries-v046.zip
+
+      - name: Stage the runtime into the app
+        shell: bash
+        run: |
+          set -euo pipefail
+          EXTRACT=/tmp/rel-extract
+          SOURCE="$EXTRACT/cloudphone-v0.4.6"
+          TARGET=app/src/main/assets/cloudphone
+
+          rm -rf "$EXTRACT"
+          mkdir -p "$EXTRACT"
+          unzip -q -o /tmp/rel-dl/cloudphone-binaries-v046.zip -d "$EXTRACT"
+
+          test -s "$SOURCE/android/cloudphone-agent"
+          test -s "$SOURCE/android/webrtc-signaling"
+          test -s "$SOURCE/android/libsys_core.so"
+
+          rm -rf "$TARGET"
+          mkdir -p "$TARGET/certs" "$TARGET/assets"
+          cp "$SOURCE/android/cloudphone-agent" "$TARGET/cloudphone-agent"
+          cp "$SOURCE/android/webrtc-signaling" "$TARGET/webrtc-signaling"
+          cp "$SOURCE/android/libsys_core.so" "$TARGET/libsys_core.so"
+          cp -a "$SOURCE/android/certs/." "$TARGET/certs/"
+          cp -a "$SOURCE/assets/." "$TARGET/assets/"
+          echo "PASS: runtime staged"
+
+      - name: Run every unit test of the shipped variant
+        id: tests
+        continue-on-error: true
+        env:
+          HORUS_RELAY_KEY: ${{ secrets.HORUS_RELAY_KEY }}
+          HORUS_RELAY_URL: ${{ secrets.HORUS_RELAY_URL }}
+        run: |
+          set -euo pipefail
+          ./gradlew testOssReleaseUnitTest --continue --stacktrace
+
+      - name: Summarize the test results
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import glob, os, xml.etree.ElementTree as ET
+          rows = []
+          total = fails = errors = skipped = 0
+          for path in sorted(glob.glob('app/build/test-results/**/TEST-*.xml', recursive=True)):
+              r = ET.parse(path).getroot()
+              t = int(r.get('tests', 0)); f = int(r.get('failures', 0))
+              e = int(r.get('errors', 0)); s = int(r.get('skipped', 0))
+              total += t; fails += f; errors += e; skipped += s
+              rows.append((r.get('name'), t, f, e, s, r.get('time')))
+          print('### Unit tests (ossRelease)')
+          print('')
+          print('| suite | tests | failures | errors | skipped | seconds |')
+          print('|---|---|---|---|---|---|')
+          for name, t, f, e, s, tm in rows:
+              print(f'| {name} | {t} | {f} | {e} | {s} | {tm} |')
+          print('')
+          print(f'**Totals: {total} tests, {fails} failures, {errors} errors, {skipped} skipped across {len(rows)} suites**')
+          failed = [r[0] for r in rows if r[2] or r[3]]
+          if failed:
+              print('')
+              print('Failing suites: ' + ', '.join(failed))
+          open('/tmp/test-totals.txt', 'w').write(f'{total} {fails} {errors} {skipped} {len(rows)}')
+          PY
+          echo "--- failure detail ---"
+          grep -rh -A6 "<failure\|<error" app/build/test-results/**/TEST-*.xml 2>/dev/null | head -n 200 || true
+
+      - name: Run lint on the shipped variant
+        id: lint
+        continue-on-error: true
+        env:
+          HORUS_RELAY_KEY: ${{ secrets.HORUS_RELAY_KEY }}
+          HORUS_RELAY_URL: ${{ secrets.HORUS_RELAY_URL }}
+        run: |
+          set -euo pipefail
+          ./gradlew lintOssRelease --continue
+
+      - name: Summarize lint
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          REPORT="$(find app/build/reports -name 'lint-results-ossRelease.xml' | head -n 1)"
+          if [ -z "$REPORT" ]; then
+            echo "### Lint" >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "No lint report was produced." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          python3 - "$REPORT" <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import sys, xml.etree.ElementTree as ET
+          root = ET.parse(sys.argv[1]).getroot()
+          counts = {}
+          for issue in root.findall('issue'):
+              counts[issue.get('severity')] = counts.get(issue.get('severity'), 0) + 1
+          print('### Lint (ossRelease)')
+          print('')
+          for sev in ('Fatal', 'Error', 'Warning', 'Information'):
+              if sev in counts:
+                  print(f'- {sev}: {counts[sev]}')
+          errors = counts.get('Fatal', 0) + counts.get('Error', 0)
+          print('')
+          print(f'**Errors that would block a release build: {errors}**')
+          print('')
+          for issue in root.findall('issue'):
+              if issue.get('severity') in ('Fatal', 'Error'):
+                  loc = issue.find('location')
+                  where = f"{loc.get('file')}:{loc.get('line')}" if loc is not None else '?'
+                  print(f'- {issue.get("id")} at {where}: {issue.get("message")}')
+          PY
+
+      - name: Upload the reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-reports
+          path: |
+            app/build/test-results/**
+            app/build/reports/**
+          if-no-files-found: warn
+
+      - name: Fail the run when a test failed
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -s /tmp/test-totals.txt ]; then
+            echo "::error::no test results were produced"
+            exit 1
+          fi
+          read -r total fails errors skipped suites < /tmp/test-totals.txt
+          echo "tests=$total failures=$fails errors=$errors skipped=$skipped suites=$suites"
+          if [ "$total" -eq 0 ]; then
+            echo "::error::the test task ran but reported zero tests"
+            exit 1
+          fi
+          if [ "$fails" -ne 0 ] || [ "$errors" -ne 0 ]; then
+            echo "::error::$fails failures and $errors errors"
+            exit 1
+          fi
+          echo "PASS: every test passed"
