@@ -52,12 +52,19 @@ internal fun reelDetectionFromScriptResult(
     )
 }
 
-/** Runs the shipped reel detectors with the same node API and safety budget as UI Hider scripts. */
+/**
+ * Runs the shipped reel detectors with the same node API and safety budget as UI Hider scripts.
+ *
+ * Every exit is recorded, with its reason. A detector that finds nothing, a script that does not
+ * compile, a script that runs out of budget and a window whose tree cannot be read all used to end
+ * as the same silent null; a report could not tell them apart, and neither could anyone reading it.
+ */
 class ReelScriptRunner {
 
     private lateinit var service: BaseBlockingService
     private lateinit var crashLogger: CrashLogger
     private var programs: Map<String, List<Stmt>> = emptyMap()
+    private val scriptErrors = HashMap<String, String>()
     private var screen: Map<String, Any?> = emptyMap()
 
     fun setup(service: BaseBlockingService) {
@@ -68,13 +75,20 @@ class ReelScriptRunner {
             "width" to metrics.widthPixels.toDouble(),
             "height" to metrics.heightPixels.toDouble()
         )
+        scriptErrors.clear()
         programs = buildMap {
             for ((packageName, data) in reelData) {
                 try {
                     put(packageName, Parser.parse(data.scriptSource))
+                    ReelDetectionLog.recordScript(packageName, null)
                 } catch (error: ScriptError) {
-                    Log.w(TAG, "Compile error in reel detector for $packageName: ${error.message}")
+                    // A script that did not compile is the reason its app never answers, so it is
+                    // written down here instead of being lost in a log line.
+                    val message = error.message ?: "parse error"
+                    scriptErrors[packageName] = message
+                    Log.w(TAG, "Compile error in reel detector for $packageName: $message")
                     crashLogger.logNonFatalError(error)
+                    ReelDetectionLog.recordScript(packageName, message)
                 }
             }
         }
@@ -82,17 +96,64 @@ class ReelScriptRunner {
 
     /** Returns reel screen details, including an empty comparator while its content loads. */
     fun detect(event: AccessibilityEvent): ReelDetection? {
-        val packageName = event.packageName?.toString() ?: return null
-        val data = reelData[packageName] ?: return null
-        val program = programs[packageName]
-        if (program == null) {
-            // A script that did not compile looks exactly like a detector that found nothing, so the
-            // attempt is recorded as a missing script instead.
-            ReelDetectionLog.record(packageName, scriptCompiled = false, detection = null)
+        val startedNs = System.nanoTime()
+        val packageName = event.packageName?.toString()
+        if (packageName == null) {
+            ReelDetectionLog.record(
+                packageName = "(no package)",
+                reason = "no-package",
+                eventType = event.eventType,
+                position = null,
+                text = null,
+                eventText = eventText(event),
+                elapsedMs = 0,
+                nodes = 0
+            )
             return null
         }
-        val root = service.rootInActiveWindow ?: return null
-        val budget = Budget()
+
+        // Every other app on the phone lands here, so nothing is recorded for it: the log is about
+        // the eleven apps this build ships a detector for.
+        val data = reelData[packageName] ?: return null
+
+        val program = programs[packageName]
+        if (program == null) {
+            ReelDetectionLog.record(
+                packageName = packageName,
+                reason = "no-script",
+                eventType = event.eventType,
+                position = null,
+                text = null,
+                eventText = eventText(event),
+                elapsedMs = 0,
+                nodes = 0,
+                error = scriptErrors[packageName]
+            )
+            return null
+        }
+
+        val root = service.rootInActiveWindow
+        if (root == null) {
+            // The service is bound but has no active window root: the detector was asked and could
+            // not look. This used to be the quietest failure of all.
+            ReelDetectionLog.record(
+                packageName = packageName,
+                reason = "no-root",
+                eventType = event.eventType,
+                position = null,
+                text = null,
+                eventText = eventText(event),
+                elapsedMs = elapsedMs(startedNs),
+                nodes = 0
+            )
+            return null
+        }
+
+        val budget = Budget(
+            maxOps = REEL_MAX_OPS,
+            maxNodes = REEL_MAX_NODES,
+            timeBudgetMs = REEL_TIME_BUDGET_MS
+        )
         val runtime = UiHiderRuntime(
             service = service,
             root = root,
@@ -115,16 +176,63 @@ class ReelScriptRunner {
         )
 
         return try {
-            val result = Interpreter(runtime, budget).run(program) as? String
-            val detection = result?.let {
-                reelDetectionFromScriptResult(it, data.comparisonResultCleanser, data.positionMarker)
+            val raw = Interpreter(runtime, budget).run(program)
+            val result = raw as? String
+            if (result == null) {
+                ReelDetectionLog.record(
+                    packageName = packageName,
+                    reason = if (raw == null) "null" else "not-string",
+                    eventType = event.eventType,
+                    position = null,
+                    text = null,
+                    eventText = eventText(event),
+                    elapsedMs = elapsedMs(startedNs),
+                    nodes = budget.nodesVisited(),
+                    error = if (raw == null) null else "returned " + raw.javaClass.simpleName,
+                    overOld = overOldLimits(budget, elapsedMs(startedNs))
+                )
+                ReelTreeSnapshot.maybeCapture(packageName, root)
+                null
+            } else {
+                val detection = reelDetectionFromScriptResult(
+                    result,
+                    data.comparisonResultCleanser,
+                    data.positionMarker
+                )
+                val reason = if (detection.comparator.isBlank()) "blank" else "text"
+                ReelDetectionLog.record(
+                    packageName = packageName,
+                    reason = reason,
+                    eventType = event.eventType,
+                    position = detection.position,
+                    text = detection.comparator,
+                    eventText = eventText(event),
+                    elapsedMs = elapsedMs(startedNs),
+                    nodes = budget.nodesVisited(),
+                    overOld = overOldLimits(budget, elapsedMs(startedNs))
+                )
+                if (reason != "text") {
+                    ReelTreeSnapshot.maybeCapture(packageName, root)
+                }
+                detection
             }
-            ReelDetectionLog.record(packageName, scriptCompiled = true, detection = detection)
-            detection
         } catch (error: ScriptError) {
-            Log.w(TAG, "Runtime error in reel detector for $packageName: ${error.message}")
+            val message = error.message ?: "script error"
+            Log.w(TAG, "Runtime error in reel detector for $packageName: $message")
             crashLogger.logNonFatalError(error)
-            ReelDetectionLog.record(packageName, scriptCompiled = true, detection = null)
+            ReelDetectionLog.record(
+                packageName = packageName,
+                reason = "error",
+                eventType = event.eventType,
+                position = null,
+                text = null,
+                eventText = eventText(event),
+                elapsedMs = elapsedMs(startedNs),
+                nodes = budget.nodesVisited(),
+                error = message,
+                overOld = overOldLimits(budget, elapsedMs(startedNs))
+            )
+            ReelTreeSnapshot.maybeCapture(packageName, root)
             null
         } finally {
             runtime.finish()
@@ -132,6 +240,22 @@ class ReelScriptRunner {
             root.recycle()
         }
     }
+
+    /**
+     * Whether this run would have been killed by the limits in use before 1.2.1: 40 ms, 300,000
+     * operations and 20,000 nodes. It is printed with the attempt so a detector that starts working
+     * says whether the budget was what stopped it.
+     */
+    private fun overOldLimits(budget: Budget, elapsed: Long): Boolean =
+        elapsed > OLD_TIME_BUDGET_MS ||
+            budget.opsUsed() > OLD_MAX_OPS ||
+            budget.nodesVisited() > OLD_MAX_NODES
+
+    private fun elapsedMs(startedNs: Long): Long =
+        (System.nanoTime() - startedNs) / 1_000_000L
+
+    private fun eventText(event: AccessibilityEvent): String? =
+        event.text.joinToString(" ").takeIf { it.isNotBlank() }
 
     private fun eventTypeName(type: Int): String = when (type) {
         AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> "window_state"
@@ -144,5 +268,20 @@ class ReelScriptRunner {
 
     private companion object {
         const val TAG = "ReelScriptRunner"
+
+        /**
+         * What one detection may spend. A reel screen on Facebook or Instagram is an order of
+         * magnitude bigger than YouTube's, and the old 40 ms limit was reached before the script
+         * could finish on a tree that size. Five times the time and three times the nodes is still
+         * a hard stop for a runaway script, and the event channel is the only thing that waits.
+         */
+        const val REEL_TIME_BUDGET_MS = 200L
+        const val REEL_MAX_OPS = 900_000
+        const val REEL_MAX_NODES = 60_000
+
+        /** The limits before 1.2.1, used only to say whether a run would have died at them. */
+        const val OLD_TIME_BUDGET_MS = 40L
+        const val OLD_MAX_OPS = 300_000
+        const val OLD_MAX_NODES = 20_000
     }
 }

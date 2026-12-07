@@ -892,6 +892,13 @@ class AppBlockerService : BaseBlockingService() {
     ) {
         event ?: return
 
+        // Counted before anything else looks at it, so a report can tell "this app never sent us an
+        // event" apart from "it sent events and its detector found nothing".
+        neth.iecal.curbox.blockers.ReelDetectionLog.recordEvent(
+            event.packageName?.toString(),
+            event.eventType
+        )
+
         logNavEvent(event)
 
         if (event.packageName?.toString() == "com.android.settings") {

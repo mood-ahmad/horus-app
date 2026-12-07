@@ -39,6 +39,9 @@ object RelayHeartbeat {
     private const val STOP_WAIT_MS = 30_000L
     private const val MAX_HANDLED = 32
 
+    /** Attempts kept for the report. Older ones are dropped, and the report says how many. */
+    private const val MAX_ATTEMPTS = 60
+
     /** A loop that has made no attempt for this long is treated as dead and may be started again. */
     private const val STALE_LOOP_MS = 10 * 60_000L
 
@@ -60,19 +63,98 @@ object RelayHeartbeat {
     @Volatile
     private var beatsSent = 0L
 
-    /** One block for the diagnostics screen: whether the loop is running and what it last did. */
+    /** Every attempt, newest last, with the code and the error text it got. */
+    private val attempts = ArrayDeque<String>()
+
+    @Volatile
+    private var attemptTotal = 0L
+
+    @Volatile
+    private var failures = 0L
+
+    private val clock =
+        java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US)
+
+    /**
+     * The heartbeat, in full: whether the loop is running, what it last did, and every attempt with
+     * its code and error. A heartbeat that is accepted now but failed four times an hour ago is a
+     * phone that is about to go missing, and the last line alone cannot show that.
+     */
     fun diagnostics(): String {
         val age = if (lastAttemptAt == 0L) {
             "never"
         } else {
             ((System.currentTimeMillis() - lastAttemptAt) / 1000).toString() + "s ago"
         }
-        return "heartbeat: enabled=" + isEnabled() +
-            " loop=" + (if (started.get()) "running" else "not started") +
-            " sent=" + beatsSent +
-            " last attempt=" + age +
-            " last code=" + (if (lastCode == 0) "none" else lastCode.toString()) +
-            " last error=" + (if (lastError.isEmpty()) "none" else lastError)
+        return buildString {
+            append("enabled=")
+            append(isEnabled())
+            append(" loop=")
+            append(if (started.get()) "running" else "not started")
+            append(" sent=")
+            append(beatsSent)
+            append(" last attempt=")
+            append(age)
+            append(" last code=")
+            append(if (lastCode == 0) "none" else lastCode.toString())
+            append(" last error=")
+            append(if (lastError.isEmpty()) "none" else lastError)
+            append('\n')
+            append("attempts: ")
+            append(attemptTotal)
+            append(", ")
+            append(failures)
+            append(" failed")
+            if (attemptTotal > MAX_ATTEMPTS) {
+                append(", showing the last ")
+                append(MAX_ATTEMPTS)
+                append(" (")
+                append(attemptTotal - MAX_ATTEMPTS)
+                append(" older dropped)")
+            } else {
+                append(", showing all")
+            }
+            append('\n')
+            var any = false
+            synchronized(attempts) {
+                for (line in attempts) {
+                    append("  ")
+                    append(line)
+                    append('\n')
+                    any = true
+                }
+            }
+            if (!any) {
+                append("  none recorded\n")
+            }
+        }
+    }
+
+    /**
+     * One attempt: where it went, the code it got, and the error text when it did not succeed.
+     * Code 0 means no reply at all, which is what a dead network or a killed process looks like.
+     */
+    private fun noteAttempt(path: String, code: Int, error: String) {
+        lastAttemptAt = System.currentTimeMillis()
+        lastCode = code
+        lastError = if (code in 200..299) "" else error.take(160)
+        if (code in 200..299) {
+            beatsSent++
+        }
+        val line = clock.format(java.util.Date()) +
+            " " + path +
+            " -> " + (if (code == 0) "no reply" else code.toString()) +
+            (if (error.isBlank()) "" else " \"" + error.replace("\n", " ").take(160) + "\"")
+        synchronized(attempts) {
+            attemptTotal++
+            if (code !in 200..299) {
+                failures++
+            }
+            attempts.addLast(line)
+            while (attempts.size > MAX_ATTEMPTS) {
+                attempts.removeFirst()
+            }
+        }
     }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val wake = Channel<Unit>(Channel.CONFLATED)
@@ -355,36 +437,44 @@ object RelayHeartbeat {
         body: JSONObject
     ): PostResult {
         val base = BuildConfig.RELAY_URL.trimEnd('/')
-        val conn = URL(base + path).openConnection() as HttpURLConnection
+        var conn: HttpURLConnection? = null
+        var noted = false
         try {
-            conn.requestMethod = "POST"
-            conn.connectTimeout = HTTP_TIMEOUT_MS
-            conn.readTimeout = HTTP_TIMEOUT_MS
-            conn.doOutput = true
-            conn.setRequestProperty("Content-Type", "application/json")
-            conn.setRequestProperty(
+            val opened = URL(base + path).openConnection() as HttpURLConnection
+            conn = opened
+            opened.requestMethod = "POST"
+            opened.connectTimeout = HTTP_TIMEOUT_MS
+            opened.readTimeout = HTTP_TIMEOUT_MS
+            opened.doOutput = true
+            opened.setRequestProperty("Content-Type", "application/json")
+            opened.setRequestProperty(
                 "Authorization",
                 "Bearer " + RelayCredentials.current(context)
             )
-            conn.outputStream.use {
+            opened.outputStream.use {
                 it.write(body.toString().toByteArray(Charsets.UTF_8))
             }
-            val code = conn.responseCode
+            val code = opened.responseCode
             val text =
-                (if (code in 200..299) conn.inputStream else conn.errorStream)
+                (if (code in 200..299) opened.inputStream else opened.errorStream)
                     ?.bufferedReader()?.use { it.readText() }
                     ?: ""
-            lastAttemptAt = System.currentTimeMillis()
-            lastCode = code
-            lastError = if (code in 200..299) "" else text.take(160)
-            if (code in 200..299) beatsSent++ else Unit
+            noteAttempt(path, code, if (code in 200..299) "" else text)
+            noted = true
             if (code !in 200..299) {
                 EventLogger.log("RELAY", "$path -> HTTP $code")
                 return PostResult(code, null)
             }
             return PostResult(code, JSONObject(text))
+        } catch (t: Throwable) {
+            // No reply at all, or a reply that was not JSON. Either way it is an attempt that has to
+            // appear in the report, with its own reason.
+            if (!noted) {
+                noteAttempt(path, 0, t.message ?: t.javaClass.simpleName)
+            }
+            throw t
         } finally {
-            conn.disconnect()
+            conn?.disconnect()
         }
     }
 }

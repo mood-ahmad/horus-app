@@ -11,10 +11,20 @@ class Budget(
     private val maxDepth: Int = 64,
     timeBudgetMs: Long = 40L
 ) {
-    private val deadlineNs = System.nanoTime() + timeBudgetMs * 1_000_000L
+    private val startedNs = System.nanoTime()
+    private val deadlineNs = startedNs + timeBudgetMs * 1_000_000L
     private var ops = 0
     private var nodes = 0
     private var depth = 0
+
+    /** Statements and loop iterations used so far, for the diagnostics screen. */
+    fun opsUsed(): Int = ops
+
+    /** Nodes this run visited, for the diagnostics screen. */
+    fun nodesVisited(): Int = nodes
+
+    /** How long this run has been going, in milliseconds. */
+    fun elapsedMs(): Long = (System.nanoTime() - startedNs) / 1_000_000L
 
     fun tick() {
         if (++ops > maxOps) throw ScriptError("script exceeded operation budget ($maxOps)")

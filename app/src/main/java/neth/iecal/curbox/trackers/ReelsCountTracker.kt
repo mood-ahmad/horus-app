@@ -43,6 +43,11 @@ class ReelsCountTracker {
         const val PAGER_SETTLE_RECHECK_MS = 250L
 
         private const val UNKNOWN_INDEX = -1
+
+        /** The count for the app open now, published so the diagnostics screen can post it. */
+        @Volatile
+        var lastSessionCount: Int = 0
+            private set
         // Scroll events repeat every 100 ms while the pager moves, so this gap means it has stopped.
         private const val PAGER_SETTLE_MS = 150L
         private const val PAGED_REEL_HISTORY = 50
@@ -474,7 +479,7 @@ class ReelsCountTracker {
     fun getTodayCount(): Int = todayCount
 
     /** The count for the app that is open right now. Each open starts a new one at zero. */
-    fun getSessionCount(): Int = sessionCounts[sessionPkg] ?: 0
+    fun getSessionCount(): Int = (sessionCounts[sessionPkg] ?: 0).also { lastSessionCount = it }
 
     private fun beginSession(pkg: String) {
         sessionPkg = pkg

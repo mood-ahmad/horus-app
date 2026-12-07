@@ -1,0 +1,28 @@
+Fixes from your testing of 1.1.9.
+
+The reel detectors now say what they did. Every attempt on this phone is kept with its app, the kind
+of event, the reason it returned nothing or blank, the error text when a script failed, how long it
+took, how many nodes it visited, the reel position and the text it compared. The report also says
+which of the eleven scripts compiled, and how many events each supported app sent the accessibility
+service, so "this app never answered" can no longer hide behind "this app never sent anything".
+
+One detection may now spend 200 ms and 60,000 nodes instead of 40 ms and 20,000. Facebook's and
+Instagram's screens are an order of magnitude bigger than YouTube's, and the old limit could be
+reached before a script finished. Every attempt says whether it would have died at the old limit, so
+the budget is either confirmed as the cause or ruled out.
+
+The first time a detector finds nothing for an app, the report keeps that screen's view tree: the
+real ids, classes and bounds, up to a stated cap. That is what an anchor gets fixed against.
+
+The report opens with the verdict, then the Live updates check, then the detectors, then the
+heartbeat with every attempt and its code, then the identities. Every list says how much of itself it
+is showing, so a short report is never mistaken for a quiet phone.
+
+New button in the diagnostics row: Live updates appop. It sets the app-op behind the per-app Live
+updates switch through the shell this app already has, reads it back, prints the chain before and
+after, then posts the counter once and prints the promotion history line. Samsung ships no settings
+page for that switch, which is why there was no toggle to find. The app-op survives a reboot and an
+app update; it is cleared only by an uninstall or a data clear.
+
+The report now prints the reel blocker's selected app set next to the detector state, because the
+blocker acts only on apps in that set while the counter does not.

@@ -354,7 +354,7 @@ class EngineDiagnosticsFragment : Fragment() {
                 label =
                     "Device report",
                 preface = { deviceReportHeader() },
-                includeReelDetections = true,
+                epilogue = { viewTreeReport() },
                 command = """
                     set +e
 
@@ -395,6 +395,8 @@ class EngineDiagnosticsFragment : Fragment() {
                     cmd device_config get systemui android.app.api_rich_ongoing_permission 2>&1
                     echo "flags mentioning rich_ongoing:"
                     cmd device_config list systemui 2>&1 | grep -i "rich_ongoing" | head -6
+                    echo -n "appop POST_PROMOTED_NOTIFICATIONS: "
+                    cmd appops get ${requireContext().packageName} POST_PROMOTED_NOTIFICATIONS 2>&1
                     echo -n "promoted notifications settings page: "
                     cmd package resolve-activity --brief -a android.settings.APP_NOTIFICATION_PROMOTION_SETTINGS 2>&1 | tail -2
                     echo ""
@@ -408,6 +410,14 @@ class EngineDiagnosticsFragment : Fragment() {
                     echo "DONE"
                 """.trimIndent()
             )
+        }
+
+        // Sets the app-op the system's own promotion check reads, through the shell this app already
+        // has, then reads it back and proves the result on the same screen. Nothing is assumed: the
+        // before and after are printed, and the counter is posted once so the next line is the
+        // system's answer about the chip.
+        binding.btnLiveUpdates.setOnClickListener {
+            enableLiveUpdates()
         }
 
         // The bulk settings listings, kept as their own action so the report above stays readable.
@@ -838,9 +848,10 @@ class EngineDiagnosticsFragment : Fragment() {
     }
 
     /**
-     * The top of the device report: one line per thing that decides whether this app works, before
-     * any shell output. Everything here is read from this process, so it is the app's own view of
-     * itself rather than the system's.
+     * The top of the device report: one line per thing that decides whether this app works, then the
+     * full evidence under it, longest last. Everything here is read from this process, so it is the
+     * app's own view of itself rather than the system's. He scrolls from the top, so the verdict and
+     * the two checks that decide the counter sit above the shell output.
      */
     private fun deviceReportHeader(): String {
         val context = requireContext()
@@ -868,6 +879,27 @@ class EngineDiagnosticsFragment : Fragment() {
             append("reel detectors: ")
             append(neth.iecal.curbox.blockers.ReelDetectionLog.summary())
             append("\n")
+            append("reel blocker selection: ")
+            append(neth.iecal.curbox.blockers.ReelBlocker.lastSelectedSummary)
+            append("\n")
+            append("package: ")
+            append(context.packageName)
+            append("\n")
+            append("\n=== LIVE UPDATE CHECK ===\n")
+            append(neth.iecal.curbox.trackers.ReelLiveUpdate.promotionReport(context))
+            append("\n")
+            append("=== REEL DETECTORS ===\n")
+            append("supported apps: ")
+            append(
+                neth.iecal.curbox.hardcoded.ReelAppConfig.reelData.keys
+                    .sorted()
+                    .joinToString(", ")
+            )
+            append("\n\n")
+            append(neth.iecal.curbox.blockers.ReelDetectionLog.report())
+            append("\n=== HEARTBEAT ===\n")
+            append(neth.iecal.curbox.remotecontrol.RelayHeartbeat.diagnostics())
+            append("\n=== IDENTITIES ===\n")
             append("android id: ")
             append(androidId ?: "unreadable")
             append("\n")
@@ -879,38 +911,17 @@ class EngineDiagnosticsFragment : Fragment() {
                 append("  (stored on this install, so not derived from the android id above)")
             }
             append("\n")
-            append("package: ")
-            append(context.packageName)
-            append("\n")
-            append("relay: ")
-            append(neth.iecal.curbox.remotecontrol.RelayHeartbeat.diagnostics())
-            append("\n")
-            append("promotion history: ")
-            append(neth.iecal.curbox.trackers.ReelLiveUpdate.promotionHistory())
-            append("\n")
-            append("\n=== LIVE UPDATE CHECK ===\n")
-            append(neth.iecal.curbox.trackers.ReelLiveUpdate.promotionReport(context))
-            append("\n")
         }
     }
 
     /**
-     * The reel detectors, read from this build: which apps have one, and what each attempt on this
-     * phone returned. A detector that finds nothing returns null, which looks exactly like a
-     * detector that never ran, so this is the block that names the app that is not answering.
-     * Read only: nothing here changes what the app does.
+     * The view tree of each screen whose detector found nothing, with the real ids and classes. This
+     * is what an anchor has to be fixed against; it is taken per app, not as a dump of the whole
+     * screen, and it says when it was cut.
      */
-    private fun reelDetectionReport(): String = buildString {
-        append("\n=== REEL DETECTORS ===\n")
-        append("supported apps: ")
-        append(
-            neth.iecal.curbox.hardcoded.ReelAppConfig.reelData.keys
-                .sorted()
-                .joinToString(", ")
-        )
-        append("\n\nlast attempts, newest last:\n")
-        append(neth.iecal.curbox.blockers.ReelDetectionLog.report())
-        append("\n")
+    private fun viewTreeReport(): String = buildString {
+        append("\n=== VIEW TREES ===\n")
+        append(neth.iecal.curbox.blockers.ReelTreeSnapshot.report())
     }
 
     private fun appendGeneralEventLog(
@@ -948,8 +959,8 @@ class EngineDiagnosticsFragment : Fragment() {
         label: String,
         command: String,
         includeGeneralEvents: Boolean = false,
-        includeReelDetections: Boolean = false,
-        preface: (() -> String)? = null
+        preface: (() -> String)? = null,
+        epilogue: (() -> String)? = null
     ) {
         if (isRunning) {
             showAlreadyRunningToast()
@@ -1012,11 +1023,11 @@ class EngineDiagnosticsFragment : Fragment() {
                             )
                         }
 
-                        if (includeReelDetections) {
-                            appendOutput(
-                                reelDetectionReport(),
-                                runGeneration
-                            )
+                        epilogue?.let { tail ->
+                            try {
+                                appendOutput(tail(), runGeneration)
+                            } catch (_: Throwable) {
+                            }
                         }
 
                         appendOutput(
@@ -1048,6 +1059,15 @@ class EngineDiagnosticsFragment : Fragment() {
                         )
                     }
 
+                    // The shell can fail and the rest of the report still has to be readable, so the
+                    // epilogue runs on this path too.
+                    epilogue?.let { tail ->
+                        try {
+                            appendOutput(tail(), runGeneration)
+                        } catch (_: Throwable) {
+                        }
+                    }
+
                     appendOutput(
                         "\n[$doneText]\n",
                         runGeneration
@@ -1060,6 +1080,74 @@ class EngineDiagnosticsFragment : Fragment() {
             },
             lineBundle =
                 Int.MAX_VALUE
+        )
+    }
+
+    /**
+     * The one condition this app can still move: the app-op behind the per-app Live updates switch.
+     * Samsung ships no settings page for it, so the switch has nowhere to be turned on from the UI,
+     * and the app-op sits at default. The app already has a privileged shell on this phone, and
+     * `appops set` for our own package is within it.
+     *
+     * The button proves itself instead of assuming: the chain is printed before the set, the shell
+     * sets the app-op and reads it back, the chain is printed again, and only then is the counter
+     * posted once and the promotion history line printed. A shell that is missing or refuses is
+     * reported in place of the result, not as a crash.
+     */
+    private fun enableLiveUpdates() {
+        if (isRunning) {
+            showAlreadyRunningToast()
+            return
+        }
+        val context = requireContext()
+        val pkg = context.packageName
+        val count = neth.iecal.curbox.trackers.ReelsCountTracker.lastSessionCount
+        runDiagnostic(
+            label =
+                "Live updates appop",
+            preface = {
+                buildString {
+                    append("\n=== BEFORE ===\n")
+                    append(neth.iecal.curbox.trackers.ReelLiveUpdate.appOpReport(context))
+                }
+            },
+            command = """
+                set +e
+
+                echo ""
+                echo "=== SET APPOP ==="
+                echo -n "before: "
+                cmd appops get $pkg POST_PROMOTED_NOTIFICATIONS 2>&1
+                cmd appops set $pkg POST_PROMOTED_NOTIFICATIONS allow 2>&1
+                echo "set exit=${'$'}?"
+                echo -n "after: "
+                cmd appops get $pkg POST_PROMOTED_NOTIFICATIONS 2>&1
+
+                echo ""
+                echo "DONE"
+            """.trimIndent(),
+            epilogue = {
+                buildString {
+                    append("\n=== AFTER ===\n")
+                    append(neth.iecal.curbox.trackers.ReelLiveUpdate.appOpReport(context))
+                    append("\n")
+                    append(neth.iecal.curbox.trackers.ReelLiveUpdate.appOpPersistenceNote())
+                    append("\n")
+                    val posted = neth.iecal.curbox.trackers.ReelLiveUpdate.post(context, count)
+                    append("posted the counter once: ")
+                    append(posted)
+                    append(" (count=")
+                    append(count)
+                    append(")\n")
+                    append("state now: ")
+                    append(neth.iecal.curbox.trackers.ReelLiveUpdate.state(context))
+                    append("\n")
+                    append("promotion history: ")
+                    append(neth.iecal.curbox.trackers.ReelLiveUpdate.promotionHistory())
+                    append("\n")
+                    append("if canPostPromotedNotifications is still false above, the shell did not set it or the system has not picked it up yet: press again, and read the set exit code in the shell block\n")
+                }
+            }
         )
     }
 
@@ -1121,6 +1209,9 @@ class EngineDiagnosticsFragment : Fragment() {
             enabled
 
         b.btnEmailLog.isEnabled =
+            enabled
+
+        b.btnLiveUpdates.isEnabled =
             enabled
     }
 

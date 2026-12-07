@@ -622,9 +622,51 @@ object ReelLiveUpdate {
         if (canPostPromoted(context) == "true") {
             return "allowed by the system; a newly posted counter is promoted"
         }
-        return "NOT PROMOTED - the system's Live updates switch for this app is off " +
-            "(canPostPromotedNotifications=false); its settings page " +
-            (if (hasPromotionSettingsPage(context)) "resolves on this phone" else "does not resolve on this phone")
+        val op = postPromotedAppOp(context)
+        return "NOT PROMOTED - canPostPromotedNotifications=false, appop " + OPSTR_POST_PROMOTED +
+            "=" + op + ", the switch's settings page " +
+            (if (hasPromotionSettingsPage(context)) "resolves on this phone" else "does not resolve on this phone") +
+            (if (op == "allowed") "" else "; press Live updates appop on this screen to set it through the shell")
+    }
+
+    /**
+     * The whole chain for the Live updates switch, printed before and after the app-op is set. This
+     * is the same set of conditions the check below reports, narrowed to the four that decide
+     * whether the app may promote at all.
+     */
+    fun appOpReport(context: Context): String = buildString {
+        append("canPostPromotedNotifications: ")
+        append(canPostPromoted(context))
+        append('\n')
+        append("appop ")
+        append(OPSTR_POST_PROMOTED)
+        append(": ")
+        append(postPromotedAppOp(context))
+        append('\n')
+        append("POST_PROMOTED_NOTIFICATIONS granted: ")
+        append(if (promotedGranted(context)) "yes" else "no")
+        append('\n')
+        append("live updates settings page: ")
+        append(if (hasPromotionSettingsPage(context)) "resolves on this phone" else "does not resolve on this phone")
+        append('\n')
+    }
+
+    /**
+     * What the platform does with the app-op across a reboot and an app update, read from the
+     * Android 16 AppOpsService source: the modes are written to appops.xml and read back at boot, an
+     * app update only refreshes attributions (`onPackageReplaced`), and the modes are dropped only
+     * when the package is really uninstalled (`onPackageRemoved` without EXTRA_REPLACING). So this
+     * survives a reboot and an install over, and has to be set again only after an uninstall or a
+     * data clear.
+     */
+    fun appOpPersistenceNote(): String =
+        "appop survives a reboot and an app update; it is cleared only by an uninstall or a data clear"
+
+    private fun promotedGranted(context: Context): Boolean = try {
+        context.checkSelfPermission(POST_PROMOTED_PERMISSION) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+    } catch (_: Throwable) {
+        false
     }
 
     /**

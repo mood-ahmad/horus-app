@@ -40,6 +40,14 @@ class ReelBlocker : BaseBlocker() {
             "neth.iecal.curbox.refresh.reelblocker.cooldown"
 
 
+        /**
+         * What the blocker will act on, for the device report. The blocker has a gate the counter
+         * does not: a package that is not in this set is never blocked, whatever its detector says.
+         */
+        @Volatile
+        var lastSelectedSummary: String = "not set up yet"
+            private set
+
         private const val TARGET_EVENTS_MASK = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED or
                 AccessibilityEvent.TYPE_VIEW_SCROLLED or
                 AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED or
@@ -156,6 +164,10 @@ class ReelBlocker : BaseBlocker() {
                     installedPackages = loadInstalledPackages()
                 }
                 blockedPackages = stored.effectiveBlockedPackages(installedPackages)
+                lastSelectedSummary = "active=" + stored.isActive +
+                    " selected=" + blockedPackages.size +
+                    " of " + installedPackages.size + " installed: " +
+                    blockedPackages.sorted().joinToString(", ")
                 if (!blockedPackagesMigrationAttempted) {
                     blockedPackagesMigrationAttempted = true
                     stored.migratedBlockedPackages(installedPackages)
