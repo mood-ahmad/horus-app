@@ -1,9 +1,21 @@
-# Reel counter 1.3.10: the thirteen items, and what the trees changed
+# Reel counter 1.3.10: the seventeen items, and what the trees changed
 
 What was wrong, what changed and where, and how it was verified. Verified means one of three things: a
 JVM test, an emulator instrumentation run, or nothing yet. "Constraint" means the behaviour changed on
 purpose and there is something you have to do by hand now. UNPROVEN means exactly that: no tree from
 that app has been seen here, so the rule is a guess about what it draws.
+
+## Status
+
+Seventeen items, sixteen resolved and documented, one NOT RESOLVED. The open one is the fold case in
+"What the evidence is worth": a feed video that fills its whole list inside a tappable row. It cannot be
+refused without also refusing the one real reel we hold, because a tappable player and a tappable
+container are structurally identical without an identifier. It stays open and it is named here rather
+than in a table. What would close it: a capture of a feed video on a fold's inner screen, or of a reel
+whose player is not tappable.
+
+Verified means one of: a JVM test, an emulator instrumentation run on the API 26, 29, 33 and 35 matrix,
+or nothing yet. Items 3, 5, 9 and 11 carry UNPROVEN parts that are named in place.
 
 1. One swipe could count twice. The pager path counted the swipe and the app's own script counted the
    same page a moment later, and the two keys never collided, so YouTube could add two for one page.
