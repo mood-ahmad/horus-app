@@ -1,0 +1,11 @@
+Fixes from your testing of 1.1.8.
+
+The reel counter moves again. A page is no longer named by its row alone: when the app reports the
+same row on every page, the reel's own text decides, and the reel's text is part of the key, so a new
+reel is never refused as one already counted.
+
+The Settings dump now ends with the reel detectors: the apps this build supports, and what each of
+the last 20 detection attempts on this phone returned, with the package and the reel position. That
+names the app whose detector is not answering instead of leaving it a theory.
+
+The relay now gives this install its own key, with the key compiled into the build as the fallback.
