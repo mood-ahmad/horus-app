@@ -207,6 +207,15 @@ object ReelTreeSnapshot {
             append(cut(desc))
             append('"')
         }
+        // Whether a node can be clicked is the only thing that separates a reel from a feed video in
+        // Facebook Lite, where both are a "video_view" filling its parent. Recorded here so a rule
+        // that needs it can be written and tested against a real dump instead of guessed.
+        if (node.isClickable) {
+            append(" click")
+        }
+        if (node.isLongClickable) {
+            append(" longclick")
+        }
         if (!node.isVisibleToUser) {
             append(" hidden")
         }
