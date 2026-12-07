@@ -1030,4 +1030,25 @@
         <item quantity="one">Dürtülerin genelde 3 dakikada %d puan düşer.</item>
         <item quantity="other">Dürtülerin genelde 3 dakikada %d puan düşer.</item>
     </plurals>
+    <string name="sip_stretch">Su iç ve esne</string>
+    <string name="sip_stretch_card_desc">Su içmek ve esnemek için ara ver</string>
+    <string name="enable_sip_stretch">Su iç ve esne özelliğini aç</string>
+    <string name="sip_stretch_intro">Seçtiğin uygulamalarda çok uzun kalırsan telefon kısa bir mola verir. Mola bitene kadar tüm uygulamalar engellenir; böylece su içebilir, ayağa kalkabilir ve esneyebilirsin.</string>
+    <string name="sip_stretch_rest_note">Bu uygulamalardan uzakta geçen süre dinlenme sayılır. Bir mola kadar uzak kalırsan sayaç baştan başlar.</string>
+    <string name="sip_stretch_usage_limit">Mola zamanı</string>
+    <string name="sip_stretch_break_length">Mola süresi</string>
+    <string name="sip_stretch_minutes_value">%d dk</string>
+    <string name="sip_stretch_break_title">Mola zamanı</string>
+    <string name="sip_stretch_break_body">Süre bitince uygulamaların yeniden açılacak.</string>
+    <string name="sip_stretch_go_home">Ana ekrana git</string>
+    <string-array name="sip_stretch_tips">
+        <item>Bir bardak su iç.</item>
+        <item>Ayağa kalk ve yukarı uzan.</item>
+        <item>Omuzlarını beş kez geriye çevir.</item>
+        <item>Pencereden uzağa bak.</item>
+        <item>Odada kısa bir tur at.</item>
+        <item>Yavaşça nefes al ve tamamen ver.</item>
+        <item>Başını yavaşça iki yana çevir.</item>
+        <item>Ellerini ve bileklerini silkele.</item>
+    </string-array>
 </resources>

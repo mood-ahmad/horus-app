@@ -882,4 +882,25 @@
         <item quantity="one">Seus impulsos costumam baixar %d ponto em 3 minutos.</item>
         <item quantity="other">Seus impulsos costumam baixar %d pontos em 3 minutos.</item>
     </plurals>
+    <string name="sip_stretch">Beber água e alongar</string>
+    <string name="sip_stretch_card_desc">Faça pausas para beber água e alongar</string>
+    <string name="enable_sip_stretch">Ativar beber água e alongar</string>
+    <string name="sip_stretch_intro">Quando você passa tempo demais nos apps que escolheu, o celular faz uma pausa curta. Todos os apps ficam bloqueados até a pausa terminar, para você beber água, levantar e alongar.</string>
+    <string name="sip_stretch_rest_note">O tempo longe desses apps conta como descanso. Se ficar longe pelo tempo de uma pausa, o contador recomeça.</string>
+    <string name="sip_stretch_usage_limit">Pausa depois de</string>
+    <string name="sip_stretch_break_length">Duração da pausa</string>
+    <string name="sip_stretch_minutes_value">%d min</string>
+    <string name="sip_stretch_break_title">Hora de uma pausa</string>
+    <string name="sip_stretch_break_body">Seus apps vão abrir de novo quando o cronômetro terminar.</string>
+    <string name="sip_stretch_go_home">Ir para a tela inicial</string>
+    <string-array name="sip_stretch_tips">
+        <item>Beba um copo cheio de água.</item>
+        <item>Levante e estique os braços para cima.</item>
+        <item>Gire os ombros para trás cinco vezes.</item>
+        <item>Olhe pela janela para algo distante.</item>
+        <item>Dê uma volta curta pela sala.</item>
+        <item>Inspire devagar e solte tudo.</item>
+        <item>Vire a cabeça com calma para os lados.</item>
+        <item>Chacoalhe as mãos e os pulsos.</item>
+    </string-array>
 </resources>

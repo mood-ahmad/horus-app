@@ -876,4 +876,25 @@
     <plurals name="urge_surf_result_usual_drop">
         <item quantity="other">通常、3分で衝動は %d ポイント下がります。</item>
     </plurals>
+    <string name="sip_stretch">水分補給とストレッチ</string>
+    <string name="sip_stretch_card_desc">水を飲んでストレッチする休憩をとる</string>
+    <string name="enable_sip_stretch">水分補給とストレッチを有効にする</string>
+    <string name="sip_stretch_intro">選んだアプリで長く過ごすと、スマホが短い休憩をとります。休憩が終わるまでアプリはすべてブロックされるので、水を飲み、立ち上がってストレッチできます。</string>
+    <string name="sip_stretch_rest_note">これらのアプリから離れている時間は休憩として数えます。休憩と同じ長さ離れていると、タイマーは最初からになります。</string>
+    <string name="sip_stretch_usage_limit">休憩までの時間</string>
+    <string name="sip_stretch_break_length">休憩の長さ</string>
+    <string name="sip_stretch_minutes_value">%d分</string>
+    <string name="sip_stretch_break_title">休憩の時間です</string>
+    <string name="sip_stretch_break_body">タイマーが終わるとアプリがまた開きます。</string>
+    <string name="sip_stretch_go_home">ホーム画面へ</string>
+    <string-array name="sip_stretch_tips">
+        <item>コップ一杯の水を飲みましょう。</item>
+        <item>立ち上がって背伸びをしましょう。</item>
+        <item>肩を後ろに5回まわしましょう。</item>
+        <item>窓の外の遠くを見ましょう。</item>
+        <item>部屋を少し歩きましょう。</item>
+        <item>ゆっくり吸って、全部吐きましょう。</item>
+        <item>首をゆっくり左右に動かしましょう。</item>
+        <item>手と手首を振りましょう。</item>
+    </string-array>
 </resources>

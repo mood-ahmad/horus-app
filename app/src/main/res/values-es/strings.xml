@@ -882,4 +882,25 @@
         <item quantity="one">Tus impulsos suelen bajar %d punto en 3 minutos.</item>
         <item quantity="other">Tus impulsos suelen bajar %d puntos en 3 minutos.</item>
     </plurals>
+    <string name="sip_stretch">Beber y estirarse</string>
+    <string name="sip_stretch_card_desc">Haz pausas para beber agua y estirarte</string>
+    <string name="enable_sip_stretch">Activar beber y estirarse</string>
+    <string name="sip_stretch_intro">Cuando pasas demasiado tiempo en las apps que eliges, el teléfono hace una pausa corta. Todas las apps quedan bloqueadas hasta que termine, para que bebas agua, te levantes y te estires.</string>
+    <string name="sip_stretch_rest_note">El tiempo fuera de estas apps cuenta como descanso. Si estás fuera tanto como una pausa, el contador vuelve a empezar.</string>
+    <string name="sip_stretch_usage_limit">Pausa después de</string>
+    <string name="sip_stretch_break_length">Duración de la pausa</string>
+    <string name="sip_stretch_minutes_value">%d min</string>
+    <string name="sip_stretch_break_title">Hora de una pausa</string>
+    <string name="sip_stretch_break_body">Tus apps se abrirán otra vez cuando termine el temporizador.</string>
+    <string name="sip_stretch_go_home">Ir a la pantalla de inicio</string>
+    <string-array name="sip_stretch_tips">
+        <item>Bebe un vaso lleno de agua.</item>
+        <item>Levántate y estira los brazos hacia arriba.</item>
+        <item>Gira los hombros hacia atrás cinco veces.</item>
+        <item>Mira por la ventana algo lejano.</item>
+        <item>Da una vuelta corta por la habitación.</item>
+        <item>Respira despacio y suelta todo el aire.</item>
+        <item>Gira la cabeza con suavidad de un lado a otro.</item>
+        <item>Sacude las manos y las muñecas.</item>
+    </string-array>
 </resources>

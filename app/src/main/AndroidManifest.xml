@@ -262,6 +262,14 @@
         </activity>
 
         <activity
+            android:name=".ui.activity.SipStretchBreakActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:theme="@style/Theme.Horus" />
+
+        <activity
             android:name=".ui.activity.UrgeSurfActivity"
             android:excludeFromRecents="true"
             android:exported="false"

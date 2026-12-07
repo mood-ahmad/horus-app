@@ -1756,4 +1756,25 @@
     <plurals name="urge_surf_result_usual_drop">
         <item quantity="other">Thường thì cơn thèm giảm %d điểm trong 3 phút.</item>
     </plurals>
+    <string name="sip_stretch">Uống nước và giãn cơ</string>
+    <string name="sip_stretch_card_desc">Nghỉ để uống nước và giãn cơ</string>
+    <string name="enable_sip_stretch">Bật uống nước và giãn cơ</string>
+    <string name="sip_stretch_intro">Khi bạn ở quá lâu trong những ứng dụng đã chọn, điện thoại sẽ nghỉ một lát. Mọi ứng dụng bị chặn cho đến khi hết giờ nghỉ, để bạn uống nước, đứng dậy và giãn cơ.</string>
+    <string name="sip_stretch_rest_note">Thời gian rời khỏi những ứng dụng này được tính là nghỉ. Nếu bạn rời đi lâu bằng một lần nghỉ, bộ đếm sẽ bắt đầu lại.</string>
+    <string name="sip_stretch_usage_limit">Nghỉ sau</string>
+    <string name="sip_stretch_break_length">Thời gian nghỉ</string>
+    <string name="sip_stretch_minutes_value">%d phút</string>
+    <string name="sip_stretch_break_title">Đến giờ nghỉ</string>
+    <string name="sip_stretch_break_body">Ứng dụng sẽ mở lại khi hết giờ.</string>
+    <string name="sip_stretch_go_home">Về màn hình chính</string>
+    <string-array name="sip_stretch_tips">
+        <item>Uống một cốc nước đầy.</item>
+        <item>Đứng dậy và vươn tay lên cao.</item>
+        <item>Xoay vai ra sau năm lần.</item>
+        <item>Nhìn ra cửa sổ vào một vật ở xa.</item>
+        <item>Đi một vòng ngắn quanh phòng.</item>
+        <item>Hít vào chậm rồi thở hết ra.</item>
+        <item>Từ từ quay đầu sang hai bên.</item>
+        <item>Lắc tay và cổ tay.</item>
+    </string-array>
 </resources>

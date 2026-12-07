@@ -894,4 +894,25 @@
         <item quantity="many">Обычно тяга снижается на %d баллов за 3 минуты.</item>
         <item quantity="other">Обычно тяга снижается на %d балла за 3 минуты.</item>
     </plurals>
+    <string name="sip_stretch">Вода и растяжка</string>
+    <string name="sip_stretch_card_desc">Делайте паузы, чтобы попить воды и размяться</string>
+    <string name="enable_sip_stretch">Включить воду и растяжку</string>
+    <string name="sip_stretch_intro">Когда вы слишком долго сидите в выбранных приложениях, телефон делает короткую паузу. Все приложения блокируются до конца паузы, чтобы вы могли попить воды, встать и размяться.</string>
+    <string name="sip_stretch_rest_note">Время вне этих приложений считается отдыхом. Если вы не заходили в них столько же, сколько длится пауза, счёт начинается заново.</string>
+    <string name="sip_stretch_usage_limit">Пауза через</string>
+    <string name="sip_stretch_break_length">Длительность паузы</string>
+    <string name="sip_stretch_minutes_value">%d мин</string>
+    <string name="sip_stretch_break_title">Пора сделать паузу</string>
+    <string name="sip_stretch_break_body">Приложения снова откроются, когда таймер закончится.</string>
+    <string name="sip_stretch_go_home">На главный экран</string>
+    <string-array name="sip_stretch_tips">
+        <item>Выпейте полный стакан воды.</item>
+        <item>Встаньте и потянитесь вверх.</item>
+        <item>Прокрутите плечи назад пять раз.</item>
+        <item>Посмотрите в окно на что-нибудь далёкое.</item>
+        <item>Пройдитесь по комнате.</item>
+        <item>Медленно вдохните и полностью выдохните.</item>
+        <item>Плавно поверните голову в стороны.</item>
+        <item>Встряхните кисти и запястья.</item>
+    </string-array>
 </resources>

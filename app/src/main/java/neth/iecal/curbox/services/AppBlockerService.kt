@@ -96,6 +96,9 @@ class AppBlockerService : BaseBlockingService() {
     private val ghostAppDetector =
         GhostAppDetector()
 
+    private val sipStretch =
+        neth.iecal.curbox.anti_stimulants.SipStretch()
+
     private val serviceScope =
         CoroutineScope(
             Dispatchers.Default +
@@ -1024,6 +1027,9 @@ class AppBlockerService : BaseBlockingService() {
             ghostAppDetector
                 .onEvent(event)
 
+            sipStretch
+                .onEvent(event)
+
             appBlocker
                 .doAppBlockerCheck(
                     event
@@ -1317,6 +1323,13 @@ class AppBlockerService : BaseBlockingService() {
             )
         }
 
+        safeSetup("sipStretch.setup") {
+        sipStretch
+            .setup(
+                this
+            )
+        }
+
         safeSetup("appBlocker.setupAppBlocker") {
         appBlocker
             .setupAppBlocker(
@@ -1584,6 +1597,9 @@ class AppBlockerService : BaseBlockingService() {
                 .onDestroy()
 
             ghostAppDetector
+                .onDestroy()
+
+            sipStretch
                 .onDestroy()
 
             eventChannel.close()

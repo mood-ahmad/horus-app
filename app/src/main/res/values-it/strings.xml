@@ -196,4 +196,25 @@
         <item quantity="one">Di solito le tue voglie calano di %d punto in 3 minuti.</item>
         <item quantity="other">Di solito le tue voglie calano di %d punti in 3 minuti.</item>
     </plurals>
+    <string name="sip_stretch">Bere e stretching</string>
+    <string name="sip_stretch_card_desc">Fai pause per bere acqua e fare stretching</string>
+    <string name="enable_sip_stretch">Attiva bere e stretching</string>
+    <string name="sip_stretch_intro">Quando passi troppo tempo nelle app che scegli, il telefono fa una pausa breve. Tutte le app sono bloccate finché la pausa non finisce, così puoi bere acqua, alzarti e fare stretching.</string>
+    <string name="sip_stretch_rest_note">Il tempo fuori da queste app conta come riposo. Se resti via quanto una pausa, il timer riparte.</string>
+    <string name="sip_stretch_usage_limit">Pausa dopo</string>
+    <string name="sip_stretch_break_length">Durata della pausa</string>
+    <string name="sip_stretch_minutes_value">%d min</string>
+    <string name="sip_stretch_break_title">È ora di una pausa</string>
+    <string name="sip_stretch_break_body">Le tue app si riapriranno quando il timer finisce.</string>
+    <string name="sip_stretch_go_home">Vai alla schermata iniziale</string>
+    <string-array name="sip_stretch_tips">
+        <item>Bevi un bicchiere pieno d\'acqua.</item>
+        <item>Alzati e allunga le braccia verso l\'alto.</item>
+        <item>Ruota le spalle indietro cinque volte.</item>
+        <item>Guarda fuori dalla finestra qualcosa di lontano.</item>
+        <item>Fai un breve giro della stanza.</item>
+        <item>Inspira lentamente, poi lascia andare tutto.</item>
+        <item>Gira la testa piano da un lato all\'altro.</item>
+        <item>Scuoti mani e polsi.</item>
+    </string-array>
 </resources>

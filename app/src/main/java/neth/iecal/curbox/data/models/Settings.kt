@@ -49,5 +49,9 @@ data class Settings(
     /** Whether the tip that explains detected ghost apps has been dismissed. */
     val isGhostAppsTipHidden: Boolean = false,
     /** The urge surfing screen: the button on block screens and the offer after repeat unlocks. */
-    val urgeSurfConfig: UrgeSurfConfig = UrgeSurfConfig()
+    val urgeSurfConfig: UrgeSurfConfig = UrgeSurfConfig(),
+    /** Sip and stretch: a break after too long in the chosen apps. Off unless asked for. */
+    val sipStretchConfig: SipStretchConfig = SipStretchConfig(),
+    /** When the running break ends, in wall-clock millis. Zero when no break is running. */
+    val sipStretchBreakEndsAtMs: Long = 0L
 )

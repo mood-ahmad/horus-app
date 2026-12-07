@@ -1795,4 +1795,25 @@ Beachte, dass das Blockieren von Webseiten nur in unterstützten Browsern (wie C
         <item quantity="one">Dein Verlangen sinkt in 3 Minuten meist um %d Punkt.</item>
         <item quantity="other">Dein Verlangen sinkt in 3 Minuten meist um %d Punkte.</item>
     </plurals>
+    <string name="sip_stretch">Trinken &amp; Dehnen</string>
+    <string name="sip_stretch_card_desc">Mach Pausen, um Wasser zu trinken und dich zu dehnen</string>
+    <string name="enable_sip_stretch">Trinken &amp; Dehnen aktivieren</string>
+    <string name="sip_stretch_intro">Wenn du zu lange in den Apps bist, die du auswählst, macht dein Handy eine kurze Pause. Alle Apps sind bis zum Ende der Pause gesperrt, damit du Wasser trinken, aufstehen und dich dehnen kannst.</string>
+    <string name="sip_stretch_rest_note">Zeit außerhalb dieser Apps zählt als Erholung. Bleibst du so lange weg wie eine Pause, beginnt der Timer von vorn.</string>
+    <string name="sip_stretch_usage_limit">Pause nach</string>
+    <string name="sip_stretch_break_length">Pausendauer</string>
+    <string name="sip_stretch_minutes_value">%d Min.</string>
+    <string name="sip_stretch_break_title">Zeit für eine Pause</string>
+    <string name="sip_stretch_break_body">Deine Apps öffnen sich wieder, wenn der Timer endet.</string>
+    <string name="sip_stretch_go_home">Zum Startbildschirm</string>
+    <string-array name="sip_stretch_tips">
+        <item>Trink ein volles Glas Wasser.</item>
+        <item>Steh auf und streck dich zum Himmel.</item>
+        <item>Rolle die Schultern fünfmal nach hinten.</item>
+        <item>Schau aus dem Fenster auf etwas Weites.</item>
+        <item>Geh kurz durch den Raum.</item>
+        <item>Atme langsam ein und lass alles raus.</item>
+        <item>Dreh den Kopf sanft von Seite zu Seite.</item>
+        <item>Schüttle Hände und Handgelenke aus.</item>
+    </string-array>
 </resources>

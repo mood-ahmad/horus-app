@@ -958,4 +958,25 @@
         <item quantity="other">عادة تنزل رغبتك %d نقطة في ٣ دقائق.</item>
     </plurals>
     <string name="urge_surf_card_desc">تجاوز رغبة شديدة</string>
+    <string name="sip_stretch">ارتشاف وتمدد</string>
+    <string name="sip_stretch_card_desc">خذ فترات راحة لتشرب الماء وتتمدد</string>
+    <string name="enable_sip_stretch">تفعيل الارتشاف والتمدد</string>
+    <string name="sip_stretch_intro">عندما تقضي وقتًا طويلًا في التطبيقات التي تختارها، يأخذ هاتفك فترة راحة قصيرة. تُحجب كل التطبيقات حتى تنتهي الراحة، لتشرب الماء وتقف وتتمدد.</string>
+    <string name="sip_stretch_rest_note">الوقت الذي تقضيه بعيدًا عن هذه التطبيقات يُحسب راحة. إذا بقيت بعيدًا بقدر فترة راحة كاملة، يبدأ العد من جديد.</string>
+    <string name="sip_stretch_usage_limit">راحة بعد</string>
+    <string name="sip_stretch_break_length">مدة الراحة</string>
+    <string name="sip_stretch_minutes_value">%d دقيقة</string>
+    <string name="sip_stretch_break_title">حان وقت الراحة</string>
+    <string name="sip_stretch_break_body">ستُفتح تطبيقاتك مرة أخرى عند انتهاء المؤقت.</string>
+    <string name="sip_stretch_go_home">الذهاب إلى الشاشة الرئيسية</string>
+    <string-array name="sip_stretch_tips">
+        <item>اشرب كوبًا كاملًا من الماء.</item>
+        <item>قف وارفع يديك نحو الأعلى.</item>
+        <item>أدر كتفيك للخلف خمس مرات.</item>
+        <item>انظر من النافذة إلى شيء بعيد.</item>
+        <item>امشِ قليلًا في الغرفة.</item>
+        <item>خذ نفسًا ببطء ثم أخرجه كله.</item>
+        <item>أدر رأسك برفق من جهة إلى أخرى.</item>
+        <item>حرّك يديك ورسغيك.</item>
+    </string-array>
 </resources>

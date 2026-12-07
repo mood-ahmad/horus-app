@@ -878,4 +878,25 @@
     <plurals name="urge_surf_result_usual_drop">
         <item quantity="other">通常 3 分钟内冲动会下降 %d 分。</item>
     </plurals>
+    <string name="sip_stretch">喝水伸展</string>
+    <string name="sip_stretch_card_desc">休息一下，喝水和伸展</string>
+    <string name="enable_sip_stretch">开启喝水伸展</string>
+    <string name="sip_stretch_intro">当你在所选应用里待得太久，手机会短暂休息。休息结束前所有应用都会被屏蔽，让你可以喝水、站起来伸展。</string>
+    <string name="sip_stretch_rest_note">离开这些应用的时间算作休息。如果离开的时间达到一次休息的长度，计时会重新开始。</string>
+    <string name="sip_stretch_usage_limit">休息间隔</string>
+    <string name="sip_stretch_break_length">休息时长</string>
+    <string name="sip_stretch_minutes_value">%d 分钟</string>
+    <string name="sip_stretch_break_title">该休息了</string>
+    <string name="sip_stretch_break_body">计时结束后应用会重新打开。</string>
+    <string name="sip_stretch_go_home">回到主屏幕</string>
+    <string-array name="sip_stretch_tips">
+        <item>喝一整杯水。</item>
+        <item>站起来向上伸展。</item>
+        <item>肩膀向后转五次。</item>
+        <item>望向窗外远处。</item>
+        <item>在房间里走一小圈。</item>
+        <item>慢慢吸气，再全部呼出。</item>
+        <item>轻轻左右转动头部。</item>
+        <item>甩甩手和手腕。</item>
+    </string-array>
 </resources>
