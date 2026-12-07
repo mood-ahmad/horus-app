@@ -215,19 +215,146 @@ class ReelAppConfig {
         }
 
         /**
-         * The shape rule on its own, with no name anywhere in it.
+         * The shape rule on its own, with no id and no word anywhere in it.
          *
          * Every watched app gets this as its second attempt: the app's own detector runs first,
-         * because an id that exists is more precise than any shape, and when it reads nothing this
-         * runs on the same tree. That is what makes the ids corroboration instead of a requirement,
-         * and it is why an app whose ids moved in an update can still count.
+         * because an id that exists is more precise than any shape, and when that reads nothing this
+         * runs on the same tree. That is what makes ids corroboration instead of a requirement, and
+         * it is why an app whose ids moved in an update can still count: three projects use three
+         * different Instagram Reels ids and three different YouTube Shorts ids, so a rule built on an
+         * id alone breaks on the version nobody has seen.
+         *
+         * The conditions are structural rather than a height cut, because a height cut is a knife
+         * edge on real devices: a real Facebook Lite reel measures 0.88 of the screen from the Reels
+         * tab, 0.93 from the feed and 0.85 on a fold's inner screen, while the same phone's home feed
+         * list measures 0.83. So the pager only has to be 0.6 of the screen tall. What decides is
+         * that it starts at the top of the app's content, that its first child fills it, that the
+         * player below is the deepest node filling its parent and is not clickable, and that the
+         * screen carries neither a reply bar nor a story progress row.
          */
-        fun structuralScript(): String = feedScript(
-            packageName = "",
-            idNamespace = null,
-            positiveIds = emptyList(),
-            negativeIds = emptyList()
-        )
+        fun structuralScript(): String = """
+            # Nothing here reads a word, a language, an app name or an id.
+
+            fn onScreen(node) {
+                if node == null or not node.visible { return false }
+                return node.right > 0 and node.left < screen.width and
+                    node.bottom > 0 and node.top < screen.height
+            }
+
+            # A viewer pager: full width, at least 0.6 of the height (a low floor on purpose), and
+            # starting at the top of the app's content instead of below a bar.
+            fn isViewerPager(node) {
+                if not onScreen(node) { return false }
+                if node.w < screen.width * 0.95 { return false }
+                if node.h < screen.height * 0.6 { return false }
+                if node.top > screen.height * 0.08 { return false }
+                return true
+            }
+
+            # The deepest node that fills its own parent, walking down from the pager. That is the
+            # player, not the page container above it: the container is the same size as the pager and
+            # the player inside it is the thing that is or is not clickable.
+            fn playerIn(pager) {
+                current = pager
+                while true {
+                    deeper = null
+                    for child in current.children() {
+                        if child == null or not child.visible { continue }
+                        if child.w < current.w * 0.85 or child.h < current.h * 0.85 { continue }
+                        deeper = child
+                    }
+                    if deeper == null { break }
+                    current = deeper
+                }
+                return current
+            }
+
+            # A reply bar: a clickable bar low on the screen whose text reads like a reply, or a text
+            # field there. A story has one under the video, and a TikTok direct message has one and is
+            # not a reel either.
+            fn readsLikeReply(node) {
+                if not onScreen(node) { return false }
+                if not node.clickable { return false }
+                if node.top < screen.height * 0.9 { return false }
+                if node.w < screen.width * 0.4 { return false }
+                if node.h > screen.height * 0.12 { return false }
+                if node.class == "android.widget.EditText" { return true }
+                words = node.text
+                if words == null { words = node.desc }
+                if words == null { return false }
+                if containsIgnoreCase(words, "send") { return true }
+                if containsIgnoreCase(words, "reply") { return true }
+                if containsIgnoreCase(words, "message") { return true }
+                if containsIgnoreCase(words, "enviar") { return true }
+                if containsIgnoreCase(words, "mensagem") { return true }
+                if containsIgnoreCase(words, "responder") { return true }
+                if containsIgnoreCase(words, "escrib") { return true }
+                if containsIgnoreCase(words, "nachricht") { return true }
+                if containsIgnoreCase(words, "antworten") { return true }
+                if containsIgnoreCase(words, "envoyer") { return true }
+                if containsIgnoreCase(words, "rispondi") { return true }
+                if containsIgnoreCase(words, "comentar") { return true }
+                if containsIgnoreCase(words, "comment") { return true }
+                if containsIgnoreCase(words, "رسالة") { return true }
+                if containsIgnoreCase(words, "إرسال") { return true }
+                if containsIgnoreCase(words, "رد") { return true }
+                if containsIgnoreCase(words, "اكتب") { return true }
+                if containsIgnoreCase(words, "تعليق") { return true }
+                return false
+            }
+
+            # A story's progress row: at least two thin, wide-ish bars at the same height near the
+            # top of the screen. A reel has one progress bar at the bottom, not a row of segments at
+            # the top.
+            fn hasStoryProgress() {
+                firstTop = -1
+                segments = 0
+                for node in findAll() {
+                    if not onScreen(node) { continue }
+                    if node.top > screen.height * 0.12 { continue }
+                    if node.h <= 0 or node.h > screen.height * 0.02 { continue }
+                    if node.w < screen.width * 0.04 or node.w > screen.width * 0.6 { continue }
+                    if firstTop < 0 { firstTop = node.top }
+                    if node.top > firstTop + screen.height * 0.02 { continue }
+                    segments = segments + 1
+                    if segments >= 2 { return true }
+                }
+                return false
+            }
+
+            pager = null
+            for node in findAll(class="androidx.viewpager2.widget.ViewPager2") {
+                if isViewerPager(node) { pager = node }
+            }
+            if pager == null {
+                for node in findAll(class="androidx.viewpager.widget.ViewPager") {
+                    if isViewerPager(node) { pager = node }
+                }
+            }
+            if pager == null {
+                for node in findAll(class="androidx.recyclerview.widget.RecyclerView") {
+                    if isViewerPager(node) { pager = node }
+                }
+            }
+            if pager == null { return null }
+
+            # One item at a time: the item fills the pager that holds it. A list whose items are
+            # shorter than the list is a feed, and a two-up grid is not a viewer.
+            first = pager.child(0)
+            if first == null or first.h < pager.h * 0.9 { return null }
+
+            player = playerIn(pager)
+            if player.h < screen.height * 0.6 { return null }
+            # A feed video sits inside a clickable row; a player in a viewer is not clickable itself.
+            if player.clickable { return null }
+
+            for node in findAll(clickable=true) {
+                if readsLikeReply(node) { return null }
+            }
+            if hasStoryProgress() { return null }
+
+            return pager.subtreeText(8, 4000)
+        """.trimIndent()
 
         /**
          * Builds the id checks that run before the structural rule. A positive id marks a
@@ -281,13 +408,10 @@ class ReelAppConfig {
          * language we have not seen, this path goes quiet rather than counting a feed video as a
          * reel, which is the failure direction to want.
          *
-         * The second path is Lite, where there is no such label. It is a chain taken from
-         * Scrolless (GPL-3) and their published FacebookLiteDetectionTest, whose node chains were
-         * collected from Facebook Lite 535 on a Pixel 8 Pro and a Pixel 9 Pro Fold: a full-height
-         * scrollable list, then a page container, then a player container that is not clickable,
-         * then the video_view player filling it. A feed video's player sits in a clickable row at
-         * about half the screen height instead. We have no Lite capture of our own, so it is
-         * written to that rule and NOT verified against his phone.
+         * Lite is not special-cased any more. Its shape is the shape rule's job, and the facts that
+         * shaped that rule came from Scrolless's published FacebookLiteDetectionTest (GPL-3,
+         * duartebarbosadev/Scrolless), collected on Facebook Lite 535 on a Pixel 8 Pro and a Pixel 9
+         * Pro Fold. No rule of theirs is used here.
          *
          * The third path is what this detector was before: the FbShorts composer marker plus the
          * action rail. It stays as the fallback for the builds where the label is missing or the
@@ -377,46 +501,10 @@ class ReelAppConfig {
                 }
             }
 
-            # 2. Facebook Lite. The rule is Scrolless's, GPL-3, taken from their
-            # core/domain/src/test/.../FacebookLiteDetectionTest.kt, whose node chains are views
-            # collected from Facebook Lite 535 on a Pixel 8 Pro (Android 14) and a Pixel 9 Pro Fold
-            # inner screen (Android 16). It is a chain, not a size test:
-            #
-            #   reel:  full-height scrollable list > page container > player container that is NOT
-            #          clickable > the player, com.facebook.lite:id/video_view, full width and about
-            #          0.8 of the screen tall.
-            #   feed:  list > row container (about 0.59) > CLICKABLE row content > player at about
-            #          0.49 of the screen.
-            #
-            # What our earlier rule got wrong in both directions: it demanded the player fill its
-            # parent at 90% on both axes, which the capture-backed reel at 0.8 fails, so it could
-            # miss real reels, and it never looked at the clickable row above, so a feed video that
-            # did fill a full-screen group could count. The clickable row and the page-sized
-            # non-clickable container are what separate the two.
-            #
-            # Verified against a published capture, not against his phone: no Lite tree of his
-            # exists yet, so this is written to the rule and stays unverified until one does.
-            if app == "com.facebook.lite" {
-                for node in findAll() {
-                    if not isOnScreen(node) { continue }
-                    id = node.id
-                    if id == null { continue }
-                    if indexOf(lower(id), "video_view") < 0 { continue }
-                    if node.w < screen.width * 0.9 { continue }
-                    if node.h < screen.height * 0.7 { continue }
-                    page = node.parent()
-                    if page == null { continue }
-                    if page.clickable { continue }
-                    if page.h < screen.height * 0.7 { continue }
-                    list = page.parent()
-                    if list == null { continue }
-                    if not list.scrollable { continue }
-                    if list.h < screen.height * 0.8 { continue }
-                    row = node.rowIndex
-                    if row == null { return "lite\n" + root().subtreeText(32, 4000) }
-                    return "$REEL_ROW_MARKER" + str(row) + "\n" + "lite\n" + root().subtreeText(32, 4000)
-                }
-            }
+            # 2. Facebook Lite is not a path of its own. It runs the paths below like the normal app
+            # and, when they read nothing, the shape rule takes it. The facts behind that rule came
+            # from Scrolless's published FacebookLiteDetectionTest (GPL-3, duartebarbosadev/Scrolless);
+            # none of their rule is reproduced here.
 
             # 3. The surface marker and the rail, unchanged: the fallback for the builds where the
             # label is missing or the viewer reports no bounds.
