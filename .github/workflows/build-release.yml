@@ -187,7 +187,9 @@ jobs:
           "$ZIPALIGN" -p -f 4 "$APK" /tmp/aligned.apk
           "$ZIPALIGN" -c -v 4 /tmp/aligned.apk
 
-          OUT="horus-v1.1.3-oss.apk"
+          VERSION_NAME="$(grep -m1 'versionName = ' app/build.gradle.kts | sed 's/.*"\(.*\)".*/\1/')"
+          test -n "$VERSION_NAME"
+          OUT="horus-v${VERSION_NAME}-oss.apk"
           "$APKSIGNER" sign \
             --ks /tmp/release-signing/curbox-release.jks \
             --ks-key-alias curbox \
@@ -238,6 +240,6 @@ jobs:
       - name: Upload the APK as a workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: horus-1.1.3-oss-release
+          name: horus-oss-release-${{ github.event.inputs.build_number }}
           path: ${{ steps.apk.outputs.path }}
           if-no-files-found: error
