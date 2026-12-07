@@ -2844,7 +2844,7 @@ object RemoteControlManager {
     ) {
         scope.launch {
             try {
-                val sent = EmailSender.sendLinks(
+                val sent = RelayNotifier.sendLinks(
                     localUrl = localUrl,
                     publicUrl = publicUrl,
                     networkType = "Manual SEND"
@@ -2910,7 +2910,7 @@ object RemoteControlManager {
         scope.launch {
             try {
                 val sent =
-                    EmailSender.sendLinks(
+                    RelayNotifier.sendLinks(
                         localUrl = localUrl,
                         publicUrl = publicUrl,
                         networkType = networkType

@@ -24,6 +24,7 @@ object RelayNotifier {
 
     const val PATH_ALERT = "/api/device/alert"
     const val PATH_READY = "/api/device/ready"
+    const val PATH_LINKS = "/api/device/links"
 
     @Volatile
     private var appContext: Context? = null
@@ -127,6 +128,44 @@ object RelayNotifier {
                 true
             }
             is Result.Failed -> fail(stage = "RELAY_READY", reason = result.reason)
+        }
+    }
+
+    /**
+     * Sends the access links the owner asked for: the local one, the public one, or both. Nothing is
+     * posted when there is no link to send.
+     */
+    suspend fun sendLinks(
+        localUrl: String?,
+        publicUrl: String?,
+        networkType: String
+    ): Boolean {
+        if (localUrl == null && publicUrl == null) {
+            EventLogger.logStage(
+                stage = "RELAY_LINKS",
+                status = "SKIPPED",
+                details = "reason=no_links"
+            )
+            return false
+        }
+
+        val context = appContext
+            ?: return fail(stage = "RELAY_LINKS", reason = "no application context yet")
+        val body = JSONObject()
+            .put("deviceId", ProtectionRemoval.deviceId(context))
+            .put("deviceName", DeviceIdentity.getName())
+            .put("kind", "links")
+            .put("networkType", networkType)
+            .put("localUrl", localUrl ?: JSONObject.NULL)
+            .put("publicUrl", publicUrl ?: JSONObject.NULL)
+            .put("at", System.currentTimeMillis())
+
+        return when (val result = post(PATH_LINKS, body)) {
+            is Result.Sent -> {
+                EventLogger.logStage(stage = "RELAY_LINKS", status = "OK")
+                true
+            }
+            is Result.Failed -> fail(stage = "RELAY_LINKS", reason = result.reason)
         }
     }
 
