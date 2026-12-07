@@ -62,7 +62,11 @@ object RelayHeartbeat {
 
     /** One block for the diagnostics screen: whether the loop is running and what it last did. */
     fun diagnostics(): String {
-        val age = if (lastAttemptAt == 0L) "never" else ((System.currentTimeMillis() - lastAttemptAt) / 1000) + "s ago"
+        val age = if (lastAttemptAt == 0L) {
+            "never"
+        } else {
+            ((System.currentTimeMillis() - lastAttemptAt) / 1000).toString() + "s ago"
+        }
         return "heartbeat: enabled=" + isEnabled() +
             " loop=" + (if (started.get()) "running" else "not started") +
             " sent=" + beatsSent +
