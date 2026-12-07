@@ -292,9 +292,16 @@ class ReelCounterFragment : Fragment() {
                 binding.btnOpenLiveUpdateSettings.setText(R.string.reel_live_update_open_notification_settings)
             }
             ReelLiveUpdate.Reason.LIVE_UPDATES_NOT_ALLOWED -> {
-                binding.tvLiveUpdateNotice.text =
-                    getString(R.string.reel_live_update_live_updates_not_allowed)
-                binding.btnOpenLiveUpdateSettings.setText(R.string.reel_live_update_open_live_update_settings)
+                if (ReelLiveUpdate.hasPromotionSettingsPage(context)) {
+                    binding.tvLiveUpdateNotice.text =
+                        getString(R.string.reel_live_update_live_updates_not_allowed)
+                    binding.btnOpenLiveUpdateSettings.setText(R.string.reel_live_update_open_live_update_settings)
+                } else {
+                    // Nothing on this phone opens the allowance, so no button that pretends to.
+                    binding.tvLiveUpdateNotice.text =
+                        getString(R.string.reel_live_update_no_settings_page)
+                    binding.btnOpenLiveUpdateSettings.visibility = View.GONE
+                }
             }
             else -> {
                 binding.tvLiveUpdateNotice.text = getString(

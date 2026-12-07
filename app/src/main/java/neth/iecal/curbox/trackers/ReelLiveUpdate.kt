@@ -9,6 +9,8 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import android.provider.Settings
 import neth.iecal.curbox.R
+import android.app.Activity
+import android.net.Uri
 
 /**
  * The counter on the system's own surface: an ongoing notification that asks to be promoted, which
@@ -32,6 +34,19 @@ object ReelLiveUpdate {
 
     const val CHANNEL_ID = "reel_live_update"
     const val NOTIFICATION_ID = 47201
+
+    /**
+     * The per-app Live updates switch. Android documents it as
+     * Settings.ACTION_MANAGE_APP_PROMOTED_NOTIFICATIONS, and the app compiles against SDK 35, so the
+     * action is a literal here instead of a constant. It is a page of its own: notifications can be
+     * on and Live updates still refused, which is why the notification settings page is not it.
+     */
+    private const val ACTION_MANAGE_APP_PROMOTED_NOTIFICATIONS =
+        "android.settings.MANAGE_APP_PROMOTED_NOTIFICATIONS"
+
+    /** The older public constant for the same screen, tried only if the documented one is absent. */
+    private const val ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS =
+        "android.settings.APP_NOTIFICATION_PROMOTION_SETTINGS"
 
     enum class State {
         /** Not on screen at all: never posted, or he dismissed it. */
@@ -97,7 +112,7 @@ object ReelLiveUpdate {
             .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
         if (start(context, direct)) return true
         val fallback = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-            .setData(android.net.Uri.fromParts("package", context.packageName, null))
+            .setData(Uri.fromParts("package", context.packageName, null))
         return start(context, fallback)
     }
 
@@ -188,27 +203,41 @@ object ReelLiveUpdate {
     }
 
     /**
-     * Opens the system page where Live updates are allowed for this app. The action constant is read
-     * by reflection for the same reason as [requestPromotion]: the stub this app compiles against may
-     * not carry it, while an Android 16 device does. Returns false when nothing opened, and falls back
-     * to the app's own notification settings page, because a matching activity need not exist.
+     * The per-app Live updates switch: the page that decides whether this app may promote at all.
+     *
+     * The documented action is tried first, then the older constant for the same screen. Each one is
+     * only started if this device actually resolves it, so a phone without the page never gets sent
+     * somewhere else that looks like an answer. Returns false when nothing opened; the last resort is
+     * the app's own notification settings, which is the closest page that exists but does not carry
+     * this switch, so callers should ask [hasPromotionSettingsPage] first and say so plainly.
      */
     fun openPromotionSettings(context: Context): Boolean {
         if (Build.VERSION.SDK_INT < API_36) return false
-        val action = try {
-            Class.forName("android.provider.Settings")
-                .getField("ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS")
-                .get(null) as? String
+        for (action in listOf(ACTION_MANAGE_APP_PROMOTED_NOTIFICATIONS, ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS)) {
+            val intent = promotionSettingsIntent(context, action) ?: continue
+            if (start(context, intent)) return true
+        }
+        return openNotificationSettings(context)
+    }
+
+    /** Whether this device has a page for the Live updates switch at all. */
+    fun hasPromotionSettingsPage(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT < API_36) return false
+        return listOf(ACTION_MANAGE_APP_PROMOTED_NOTIFICATIONS, ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS)
+            .any { promotionSettingsIntent(context, it) != null }
+    }
+
+    /** The intent for [action] if this device resolves it, otherwise null. */
+    private fun promotionSettingsIntent(context: Context, action: String): Intent? {
+        val intent = Intent(action)
+            .setData(Uri.fromParts("package", context.packageName, null))
+            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+        if (context !is Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return try {
+            if (context.packageManager.resolveActivity(intent, 0) == null) null else intent
         } catch (_: Throwable) {
             null
         }
-        if (action != null) {
-            val direct = Intent(action).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-            if (start(context, direct)) return true
-        }
-        val fallback = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-        return start(context, fallback)
     }
 
     private fun start(context: Context, intent: Intent): Boolean = try {

@@ -351,6 +351,7 @@
     <string name="reel_live_update_live_updates_not_allowed">الإشعارات شغالة، بس أندرويد لسه مش سامح لهورس بالتحديثات الحية. اسمح بيها من صفحة التحديثات الحية والعداد هيسيب الطبقة اللي فوق الشاشة.</string>
     <string name="reel_live_update_open_notification_settings">افتح إعدادات الإشعارات</string>
     <string name="reel_live_update_open_live_update_settings">افتح إعدادات التحديثات الحية</string>
+    <string name="reel_live_update_no_settings_page">الموبايل ده مفيهوش صفحة لإذن التحديثات الحية، فمش ممكن يتفعّل من هنا. العداد هيفضل في الطبقة اللي فوق الشاشة.</string>
     <string name="reel_live_update_unavailable">التحديثات الحية مش متاحة: %1$s</string>
     <string name="label_show_more">عرض المزيد</string>
     <string name="label_all_time">كل الأوقات</string>
