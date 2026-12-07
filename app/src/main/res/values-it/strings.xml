@@ -235,4 +235,66 @@
         <item quantity="one">%d notifica ha aspettato questo orario.</item>
         <item quantity="other">%d notifiche hanno aspettato questo orario.</item>
     </plurals>
+
+        <!-- Focus cards: the card a finished focus session earns, and the saved-card gallery. -->
+    <string name="focus_card_background_add">Aggiungi sfondo</string>
+    <string name="focus_card_background_change">Cambia sfondo</string>
+    <string name="focus_card_background_none">Nessuno sfondo</string>
+    <string name="focus_card_background_title">Scegli uno sfondo</string>
+    <string name="focus_card_camera_denied">Horus ha bisogno della fotocamera per scattare la foto.</string>
+    <string name="focus_card_caption">%1$s concentrato</string>
+    <string name="focus_card_done">Fatto</string>
+    <string name="focus_card_edit">Modifica scheda</string>
+    <string name="focus_card_format_post">Post 4:5</string>
+    <string name="focus_card_format_square">Quadrato 1:1</string>
+    <string name="focus_card_format_story">Storia 9:16</string>
+    <string name="focus_card_hours">%1$d h</string>
+    <string name="focus_card_hours_minutes">%1$d h %2$d min</string>
+    <string name="focus_card_leave_discard">Esci</string>
+    <string name="focus_card_leave_message">Se esci ora, questo timelapse viene eliminato. Salvalo per guardarlo o condividerlo dopo.</string>
+    <string name="focus_card_leave_save">Salva</string>
+    <string name="focus_card_leave_title">Tenere questo timelapse?</string>
+    <string name="focus_card_making_video">Creazione video</string>
+    <string name="focus_card_minutes">%1$d min</string>
+    <string name="focus_card_minutes_seconds">%1$d min %2$02d s</string>
+    <string name="focus_card_percent">%1$d%%</string>
+    <string name="focus_card_phase_break">in pausa</string>
+    <string name="focus_card_phase_focus">concentrato…</string>
+    <string name="focus_card_photo_change">Cambia foto</string>
+    <string name="focus_card_photo_failed">Impossibile caricare quella foto.</string>
+    <string name="focus_card_photo_pick">Scegli dalla galleria</string>
+    <string name="focus_card_photo_take">Scatta una foto</string>
+    <string name="focus_card_photo_timelapse">Usa il tuo timelapse</string>
+    <string name="focus_card_photo_title">Aggiungi una foto della tua scrivania</string>
+    <string name="focus_card_rotate">Ruota video</string>
+    <string name="focus_card_save">Salva scheda</string>
+    <string name="focus_card_save_failed">Impossibile salvare la scheda. Riprova.</string>
+    <string name="focus_card_save_gallery">Salva nella galleria</string>
+    <string name="focus_card_saved">Salvata. La trovi in Statistiche concentrazione, sotto Schede salvate.</string>
+    <string name="focus_card_saved_gallery">Salvata nella tua galleria.</string>
+    <string name="focus_card_share">Condividi</string>
+    <string name="focus_card_share_failed">Impossibile condividere la scheda. Riprova.</string>
+    <string name="focus_card_share_text">Sono appena stato %1$s concentrato con Horus.</string>
+    <string name="focus_card_share_title">Condividi la tua scheda di concentrazione</string>
+    <string name="focus_card_storage_denied">Horus ha bisogno dell'accesso allo spazio per salvare nella galleria.</string>
+    <string name="focus_card_theme_ink">Inchiostro</string>
+    <string name="focus_card_theme_mono">Mono</string>
+    <string name="focus_card_theme_photo">Foto</string>
+    <string name="focus_card_theme_polaroid">Polaroid</string>
+    <string name="focus_card_unit_focused">concentrato</string>
+    <string name="focus_duration_hours_minutes_short">%1$d h %2$d min</string>
+    <string name="focus_duration_hours_short">%1$d h</string>
+    <string name="focus_duration_minutes_short">%1$d min</string>
+    <string name="focus_saved_card_delete_message">Verrà rimossa da Horus. Le copie nella tua galleria restano.</string>
+    <string name="focus_saved_card_delete_title">Eliminare questa scheda?</string>
+    <string name="focus_saved_cards">Schede salvate</string>
+    <string name="focus_saved_cards_empty">Le schede che salvi compaiono qui. Tocca Salva su una scheda di concentrazione.</string>
+    <plurals name="focus_card_minutes_word">
+        <item quantity="one">%d minuto concentrato</item>
+        <item quantity="other">%d minuti concentrato</item>
+    </plurals>
+    <plurals name="focus_card_streak">
+        <item quantity="one">%d giorno di fila</item>
+        <item quantity="other">%d giorni di fila</item>
+    </plurals>
 </resources>

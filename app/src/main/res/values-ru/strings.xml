@@ -935,4 +935,70 @@
         <item quantity="many">%d уведомлений ждали этого времени.</item>
         <item quantity="other">%d уведомления ждали этого времени.</item>
     </plurals>
+
+        <!-- Focus cards: the card a finished focus session earns, and the saved-card gallery. -->
+    <string name="focus_card_background_add">Добавить фон</string>
+    <string name="focus_card_background_change">Сменить фон</string>
+    <string name="focus_card_background_none">Без фона</string>
+    <string name="focus_card_background_title">Выберите фон</string>
+    <string name="focus_card_camera_denied">Horus нужна камера, чтобы сделать фото.</string>
+    <string name="focus_card_caption">%1$s в фокусе</string>
+    <string name="focus_card_done">Готово</string>
+    <string name="focus_card_edit">Изменить карточку</string>
+    <string name="focus_card_format_post">Пост 4:5</string>
+    <string name="focus_card_format_square">Квадрат 1:1</string>
+    <string name="focus_card_format_story">История 9:16</string>
+    <string name="focus_card_hours">%1$d ч</string>
+    <string name="focus_card_hours_minutes">%1$d ч %2$d мин</string>
+    <string name="focus_card_leave_discard">Выйти</string>
+    <string name="focus_card_leave_message">Если выйти сейчас, этот таймлапс удалится. Сохраните его, чтобы посмотреть или поделиться позже.</string>
+    <string name="focus_card_leave_save">Сохранить</string>
+    <string name="focus_card_leave_title">Оставить этот таймлапс?</string>
+    <string name="focus_card_making_video">Создаём видео</string>
+    <string name="focus_card_minutes">%1$d мин</string>
+    <string name="focus_card_minutes_seconds">%1$d мин %2$02d с</string>
+    <string name="focus_card_percent">%1$d%%</string>
+    <string name="focus_card_phase_break">на перерыве</string>
+    <string name="focus_card_phase_focus">в фокусе…</string>
+    <string name="focus_card_photo_change">Сменить фото</string>
+    <string name="focus_card_photo_failed">Не удалось загрузить это фото.</string>
+    <string name="focus_card_photo_pick">Выбрать из галереи</string>
+    <string name="focus_card_photo_take">Сделать фото</string>
+    <string name="focus_card_photo_timelapse">Взять таймлапс</string>
+    <string name="focus_card_photo_title">Добавьте фото своего стола</string>
+    <string name="focus_card_rotate">Повернуть видео</string>
+    <string name="focus_card_save">Сохранить карточку</string>
+    <string name="focus_card_save_failed">Не удалось сохранить карточку. Попробуйте ещё раз.</string>
+    <string name="focus_card_save_gallery">Сохранить в галерею</string>
+    <string name="focus_card_saved">Сохранено. Ищите в статистике фокуса, раздел «Сохранённые карточки».</string>
+    <string name="focus_card_saved_gallery">Сохранено в галерею.</string>
+    <string name="focus_card_share">Поделиться</string>
+    <string name="focus_card_share_failed">Не удалось поделиться карточкой. Попробуйте ещё раз.</string>
+    <string name="focus_card_share_text">Я только что был %1$s в фокусе с Horus.</string>
+    <string name="focus_card_share_title">Поделиться карточкой фокуса</string>
+    <string name="focus_card_storage_denied">Horus нужен доступ к памяти, чтобы сохранить в галерею.</string>
+    <string name="focus_card_theme_ink">Чернила</string>
+    <string name="focus_card_theme_mono">Моно</string>
+    <string name="focus_card_theme_photo">Фото</string>
+    <string name="focus_card_theme_polaroid">Полароид</string>
+    <string name="focus_card_unit_focused">в фокусе</string>
+    <string name="focus_duration_hours_minutes_short">%1$d ч %2$d мин</string>
+    <string name="focus_duration_hours_short">%1$d ч</string>
+    <string name="focus_duration_minutes_short">%1$d мин</string>
+    <string name="focus_saved_card_delete_message">Она будет удалена из Horus. Копии в галерее останутся.</string>
+    <string name="focus_saved_card_delete_title">Удалить эту карточку?</string>
+    <string name="focus_saved_cards">Сохранённые карточки</string>
+    <string name="focus_saved_cards_empty">Сохранённые карточки появятся здесь. Нажмите «Сохранить» на карточке фокуса.</string>
+    <plurals name="focus_card_minutes_word">
+        <item quantity="one">%d минута в фокусе</item>
+        <item quantity="few">%d минуты в фокусе</item>
+        <item quantity="many">%d минут в фокусе</item>
+        <item quantity="other">%d минуты в фокусе</item>
+    </plurals>
+    <plurals name="focus_card_streak">
+        <item quantity="one">%d день подряд</item>
+        <item quantity="few">%d дня подряд</item>
+        <item quantity="many">%d дней подряд</item>
+        <item quantity="other">%d дня подряд</item>
+    </plurals>
 </resources>

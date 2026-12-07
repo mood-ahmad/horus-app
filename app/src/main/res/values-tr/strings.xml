@@ -1069,4 +1069,66 @@
         <item quantity="one">%d bildirim bu saati bekledi.</item>
         <item quantity="other">%d bildirim bu saati bekledi.</item>
     </plurals>
+
+        <!-- Focus cards: the card a finished focus session earns, and the saved-card gallery. -->
+    <string name="focus_card_background_add">Arka plan ekle</string>
+    <string name="focus_card_background_change">Arka planı değiştir</string>
+    <string name="focus_card_background_none">Arka plan yok</string>
+    <string name="focus_card_background_title">Bir arka plan seç</string>
+    <string name="focus_card_camera_denied">Fotoğrafı çekmek için Horus'un kameraya ihtiyacı var.</string>
+    <string name="focus_card_caption">%1$s odaklanıldı</string>
+    <string name="focus_card_done">Bitti</string>
+    <string name="focus_card_edit">Kartı düzenle</string>
+    <string name="focus_card_format_post">Gönderi 4:5</string>
+    <string name="focus_card_format_square">Kare 1:1</string>
+    <string name="focus_card_format_story">Hikaye 9:16</string>
+    <string name="focus_card_hours">%1$d sa</string>
+    <string name="focus_card_hours_minutes">%1$d sa %2$d dk</string>
+    <string name="focus_card_leave_discard">Çık</string>
+    <string name="focus_card_leave_message">Şimdi çıkarsan bu hızlandırılmış video silinir. Sonra izlemek veya paylaşmak için kaydet.</string>
+    <string name="focus_card_leave_save">Kaydet</string>
+    <string name="focus_card_leave_title">Bu hızlandırılmış video kalsın mı?</string>
+    <string name="focus_card_making_video">Video oluşturuluyor</string>
+    <string name="focus_card_minutes">%1$d dk</string>
+    <string name="focus_card_minutes_seconds">%1$d dk %2$02d sn</string>
+    <string name="focus_card_percent">%1$d%%</string>
+    <string name="focus_card_phase_break">molada</string>
+    <string name="focus_card_phase_focus">odaklanıyor…</string>
+    <string name="focus_card_photo_change">Fotoğrafı değiştir</string>
+    <string name="focus_card_photo_failed">O fotoğraf yüklenemedi.</string>
+    <string name="focus_card_photo_pick">Galeriden seç</string>
+    <string name="focus_card_photo_take">Fotoğraf çek</string>
+    <string name="focus_card_photo_timelapse">Hızlandırılmış videonu kullan</string>
+    <string name="focus_card_photo_title">Masanın bir fotoğrafını ekle</string>
+    <string name="focus_card_rotate">Videoyu döndür</string>
+    <string name="focus_card_save">Kartı kaydet</string>
+    <string name="focus_card_save_failed">Kart kaydedilemedi. Lütfen tekrar dene.</string>
+    <string name="focus_card_save_gallery">Galeriye kaydet</string>
+    <string name="focus_card_saved">Kaydedildi. Odak istatistiklerinde Kaydedilen kartlar altında bulabilirsin.</string>
+    <string name="focus_card_saved_gallery">Galerine kaydedildi.</string>
+    <string name="focus_card_share">Paylaş</string>
+    <string name="focus_card_share_failed">Kart paylaşılamadı. Lütfen tekrar dene.</string>
+    <string name="focus_card_share_text">Horus ile %1$s odaklandım.</string>
+    <string name="focus_card_share_title">Odak kartını paylaş</string>
+    <string name="focus_card_storage_denied">Galeriye kaydetmek için Horus'un depolama erişimine ihtiyacı var.</string>
+    <string name="focus_card_theme_ink">Mürekkep</string>
+    <string name="focus_card_theme_mono">Mono</string>
+    <string name="focus_card_theme_photo">Fotoğraf</string>
+    <string name="focus_card_theme_polaroid">Polaroid</string>
+    <string name="focus_card_unit_focused">odaklandı</string>
+    <string name="focus_duration_hours_minutes_short">%1$d sa %2$d dk</string>
+    <string name="focus_duration_hours_short">%1$d sa</string>
+    <string name="focus_duration_minutes_short">%1$d dk</string>
+    <string name="focus_saved_card_delete_message">Horus'tan kaldırılacak. Galerindeki kopyalar kalır.</string>
+    <string name="focus_saved_card_delete_title">Bu kart silinsin mi?</string>
+    <string name="focus_saved_cards">Kaydedilen kartlar</string>
+    <string name="focus_saved_cards_empty">Kaydettiğin kartlar burada görünür. Bir odak kartında Kaydet'e dokun.</string>
+    <plurals name="focus_card_minutes_word">
+        <item quantity="one">%d dakika odaklandı</item>
+        <item quantity="other">%d dakika odaklandı</item>
+    </plurals>
+    <plurals name="focus_card_streak">
+        <item quantity="one">%d gün üst üste</item>
+        <item quantity="other">%d gün üst üste</item>
+    </plurals>
 </resources>

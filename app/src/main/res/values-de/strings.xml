@@ -1834,4 +1834,66 @@ Beachte, dass das Blockieren von Webseiten nur in unterstützten Browsern (wie C
         <item quantity="one">%d Benachrichtigung hat auf diese Zeit gewartet.</item>
         <item quantity="other">%d Benachrichtigungen haben auf diese Zeit gewartet.</item>
     </plurals>
+
+        <!-- Focus cards: the card a finished focus session earns, and the saved-card gallery. -->
+    <string name="focus_card_background_add">Hintergrund hinzufügen</string>
+    <string name="focus_card_background_change">Hintergrund ändern</string>
+    <string name="focus_card_background_none">Kein Hintergrund</string>
+    <string name="focus_card_background_title">Hintergrund wählen</string>
+    <string name="focus_card_camera_denied">Horus braucht die Kamera für das Foto.</string>
+    <string name="focus_card_caption">%1$s fokussiert</string>
+    <string name="focus_card_done">Fertig</string>
+    <string name="focus_card_edit">Karte bearbeiten</string>
+    <string name="focus_card_format_post">Beitrag 4:5</string>
+    <string name="focus_card_format_square">Quadrat 1:1</string>
+    <string name="focus_card_format_story">Story 9:16</string>
+    <string name="focus_card_hours">%1$d Std.</string>
+    <string name="focus_card_hours_minutes">%1$d Std. %2$d Min.</string>
+    <string name="focus_card_leave_discard">Verlassen</string>
+    <string name="focus_card_leave_message">Wenn du jetzt gehst, wird dieser Zeitraffer gelöscht. Speichere ihn, um ihn später anzusehen oder zu teilen.</string>
+    <string name="focus_card_leave_save">Speichern</string>
+    <string name="focus_card_leave_title">Diesen Zeitraffer behalten?</string>
+    <string name="focus_card_making_video">Video wird erstellt</string>
+    <string name="focus_card_minutes">%1$d Min.</string>
+    <string name="focus_card_minutes_seconds">%1$d Min. %2$02d Sek.</string>
+    <string name="focus_card_percent">%1$d%%</string>
+    <string name="focus_card_phase_break">in der Pause</string>
+    <string name="focus_card_phase_focus">fokussiert…</string>
+    <string name="focus_card_photo_change">Foto ändern</string>
+    <string name="focus_card_photo_failed">Dieses Foto konnte nicht geladen werden.</string>
+    <string name="focus_card_photo_pick">Aus Galerie wählen</string>
+    <string name="focus_card_photo_take">Foto aufnehmen</string>
+    <string name="focus_card_photo_timelapse">Zeitraffer verwenden</string>
+    <string name="focus_card_photo_title">Foto deines Schreibtischs hinzufügen</string>
+    <string name="focus_card_rotate">Video drehen</string>
+    <string name="focus_card_save">Karte speichern</string>
+    <string name="focus_card_save_failed">Die Karte konnte nicht gespeichert werden. Bitte erneut versuchen.</string>
+    <string name="focus_card_save_gallery">In Galerie speichern</string>
+    <string name="focus_card_saved">Gespeichert. Du findest sie in den Fokus-Statistiken unter Gespeicherte Karten.</string>
+    <string name="focus_card_saved_gallery">In deiner Galerie gespeichert.</string>
+    <string name="focus_card_share">Teilen</string>
+    <string name="focus_card_share_failed">Die Karte konnte nicht geteilt werden. Bitte erneut versuchen.</string>
+    <string name="focus_card_share_text">Ich war %1$s mit Horus fokussiert.</string>
+    <string name="focus_card_share_title">Teile deine Fokus-Karte</string>
+    <string name="focus_card_storage_denied">Horus braucht Speicherzugriff, um in deiner Galerie zu speichern.</string>
+    <string name="focus_card_theme_ink">Tinte</string>
+    <string name="focus_card_theme_mono">Mono</string>
+    <string name="focus_card_theme_photo">Foto</string>
+    <string name="focus_card_theme_polaroid">Polaroid</string>
+    <string name="focus_card_unit_focused">fokussiert</string>
+    <string name="focus_duration_hours_minutes_short">%1$d Std. %2$d Min.</string>
+    <string name="focus_duration_hours_short">%1$d Std.</string>
+    <string name="focus_duration_minutes_short">%1$d Min.</string>
+    <string name="focus_saved_card_delete_message">Sie wird aus Horus entfernt. Kopien in deiner Galerie bleiben.</string>
+    <string name="focus_saved_card_delete_title">Diese Karte löschen?</string>
+    <string name="focus_saved_cards">Gespeicherte Karten</string>
+    <string name="focus_saved_cards_empty">Gespeicherte Karten erscheinen hier. Tippe auf Speichern bei einer Fokus-Karte.</string>
+    <plurals name="focus_card_minutes_word">
+        <item quantity="one">%d Minute fokussiert</item>
+        <item quantity="other">%d Minuten fokussiert</item>
+    </plurals>
+    <plurals name="focus_card_streak">
+        <item quantity="one">%d Tag in Folge</item>
+        <item quantity="other">%d Tage in Folge</item>
+    </plurals>
 </resources>
