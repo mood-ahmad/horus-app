@@ -125,7 +125,7 @@ class ServiceWatchdogJob : JobService() {
                     .setPriority(NotificationCompat.PRIORITY_HIGH)
                     .build()
 
-                nm.notify(NOTIFICATION_ID, notification)
+                neth.iecal.curbox.utils.NotifLog.post(context, nm, NOTIFICATION_ID, notification, "ServiceWatchdogJob.postServicesDown")
                 prefs.edit().putLong(KEY_LAST_NOTIFIED, System.currentTimeMillis()).apply()
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to post notification", e)
@@ -135,7 +135,7 @@ class ServiceWatchdogJob : JobService() {
         private fun clearServicesDownNotification(context: Context) {
             try {
                 val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-                nm.cancel(NOTIFICATION_ID)
+                neth.iecal.curbox.utils.NotifLog.cancel(context, nm, NOTIFICATION_ID, "ServiceWatchdogJob.clearServicesDown")
                 context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                     .edit().remove(KEY_LAST_NOTIFIED).apply()
             } catch (e: Exception) {

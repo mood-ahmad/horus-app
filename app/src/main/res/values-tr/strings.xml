@@ -1436,4 +1436,8 @@
     <string name="removal_request_sent_waiting">Sahibin onayı bekleniyor. Onay geldiğinde telefon korumayı kendisi kaldırır; burada başka bir şey yapmanız gerekmiyor.</string>
     <string name="removal_request_failed_title">İstek gönderilmedi</string>
     <string name="removal_request_failed_body">İstek iletilemedi (%1$s). Birazdan tekrar deneyin.</string>
+    <string name="notif_log_title">Bildirim günlüğü</string>
+    <string name="notif_log_empty">Henüz bir kayıt yok. Horus\'un gönderdiği, güncellediği veya iptal ettiği her bildirim kimliği, etiketi, kanalı, önemi, başlığı, metni, hangi kodun yaptığı ve saatiyle burada listelenir.</string>
+    <string name="notif_log_refresh">Yenile</string>
+    <string name="notif_log_clear">Temizle</string>
 </resources>

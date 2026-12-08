@@ -98,6 +98,7 @@ open class BaseBlockingService : AccessibilityService() {
      */
     private fun startForegroundService() {
         if (foregroundPosted) return
+        neth.iecal.curbox.utils.NotifLog.note(this, "service", "startForeground from a fresh service connection")
 
         val notificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         if (notificationManager.getNotificationChannel(CHANNEL_ID) == null) {
@@ -121,6 +122,7 @@ open class BaseBlockingService : AccessibilityService() {
             .setOngoing(true)
             .build()
 
+        neth.iecal.curbox.utils.NotifLog.foreground(this, notificationManager, FOREGROUND_NOTIFICATION_ID, notification, "BaseBlockingService.startForeground")
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             startForeground(FOREGROUND_NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         } else {

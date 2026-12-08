@@ -156,7 +156,7 @@ class ScheduledNotificationsService : NotificationListenerService() {
             .setContentIntent(openApp)
             .setAutoCancel(true)
             .build()
-        nm.notify(PING_NOTIFICATION_ID, notification)
+        neth.iecal.curbox.utils.NotifLog.post(this, nm, PING_NOTIFICATION_ID, notification, "ScheduledNotificationsService.ping")
     }
 
     private inline fun runSafely(block: () -> Unit) {

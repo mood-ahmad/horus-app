@@ -2201,4 +2201,8 @@ Beachte, dass das Blockieren von Webseiten nur in unterstützten Browsern (wie C
     <string name="removal_request_sent_waiting">Warte auf die Freigabe durch den Besitzer. Sobald die Freigabe zurückkommt, hebt das Telefon den Schutz von selbst auf; hier ist nichts weiter nötig.</string>
     <string name="removal_request_failed_title">Anfrage nicht gesendet</string>
     <string name="removal_request_failed_body">Die Anfrage ging nicht durch (%1$s). Versuche es gleich noch einmal.</string>
+    <string name="notif_log_title">Benachrichtigungsprotokoll</string>
+    <string name="notif_log_empty">Noch nichts aufgezeichnet. Jede Benachrichtigung, die Horus postet, aktualisiert oder abbricht, steht hier mit ID, Tag, Kanal, Wichtigkeit, Titel, Text, der auslösenden Stelle und der Uhrzeit.</string>
+    <string name="notif_log_refresh">Aktualisieren</string>
+    <string name="notif_log_clear">Leeren</string>
 </resources>

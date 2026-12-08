@@ -777,7 +777,7 @@ class AppBlockerService : BaseBlockingService() {
                 .setAutoCancel(true)
                 .setContentIntent(pi)
                 .build()
-            nm.notify(7421, n)
+            neth.iecal.curbox.utils.NotifLog.post(this, nm, 7421, n, "AppBlockerService.postReturnNotification")
             navigatorHost.log("return: posted fallback notification")
         } catch (t: Throwable) {
             Log.e("DirectADB", "Return notification failed", t)

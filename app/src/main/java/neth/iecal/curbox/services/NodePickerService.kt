@@ -98,6 +98,7 @@ class NodePickerService : Service() {
             .setOngoing(true)
             .build()
 
+        neth.iecal.curbox.utils.NotifLog.foreground(this, notificationManager, NOTIFICATION_ID, notification, "NodePickerService.startForeground")
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         } else {

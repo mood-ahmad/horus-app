@@ -1094,6 +1094,9 @@ class ReelsCountTracker {
             lastDateStr = date
         }
         todayCount++
+        // Trace line: the counter is what the flashing icon gets blamed on, so every increment
+        // leaves a line in the notification log with the number it reached.
+        neth.iecal.curbox.utils.NotifLog.note(service.applicationContext, "count", "pkg=" + packageName + " today=" + todayCount)
         storeDayCount()
         val sessionCount = (sessionCounts[packageName] ?: 0) + 1
         sessionCounts[packageName] = sessionCount

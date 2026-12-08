@@ -154,14 +154,14 @@ class TimerNotification(
                 .setWhen(if (isCountdown) now + totalMillis else now)
                 .build()
 
-            notificationManager.notify(notificationId, notification)
+            neth.iecal.curbox.utils.NotifLog.post(context, notificationManager, notificationId, notification, "TimerNotification.showNotification")
         }.onFailure { exception ->
             Log.e(TAG, "Failed to show notification: ${exception.message}", exception)
         }
     }
 
     private fun dismissNotification() {
-        runCatching { notificationManager.cancel(notificationId) }
+        runCatching { neth.iecal.curbox.utils.NotifLog.cancel(context, notificationManager, notificationId, "TimerNotification.dismiss") }
     }
 
     private fun createNotificationChannel() {

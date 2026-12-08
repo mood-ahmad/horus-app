@@ -1410,4 +1410,8 @@
     <string name="removal_request_sent_waiting">في انتظار موافقة المالك. سيرفع الهاتف الحماية من تلقاء نفسه بمجرد وصول الموافقة، ولا حاجة لأي خطوة أخرى هنا.</string>
     <string name="removal_request_failed_title">لم يُرسل الطلب</string>
     <string name="removal_request_failed_body">لم يصل الطلب (%1$s). حاول مرة أخرى بعد قليل.</string>
+    <string name="notif_log_title">سجل الإشعارات</string>
+    <string name="notif_log_empty">لسه مفيش حاجة متسجلة. كل إشعار Horus بيطلعه أو بيحدثه أو بيلغيه بيتسجل هنا بالرقم والقناة والأهمية والعنوان والنص والكود اللي عمله والوقت.</string>
+    <string name="notif_log_refresh">تحديث</string>
+    <string name="notif_log_clear">مسح</string>
 </resources>

@@ -1272,4 +1272,8 @@
     <string name="removal_request_sent_waiting">所有者の承認を待っています。承認が届くと端末が自動的に保護を解除します。ここで必要な操作はありません。</string>
     <string name="removal_request_failed_title">リクエストは送信されませんでした</string>
     <string name="removal_request_failed_body">リクエストを送信できませんでした（%1$s）。しばらくしてからもう一度お試しください。</string>
+    <string name="notif_log_title">通知ログ</string>
+    <string name="notif_log_empty">まだ記録はありません。Horus が投稿・更新・取り消したすべての通知が、ID、タグ、チャネル、重要度、タイトル、本文、実行したコード、時刻とともにここに並びます。</string>
+    <string name="notif_log_refresh">更新</string>
+    <string name="notif_log_clear">消去</string>
 </resources>

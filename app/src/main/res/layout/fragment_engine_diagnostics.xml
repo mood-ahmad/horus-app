@@ -32,6 +32,13 @@
             android:paddingRight="16dp">
 
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_notif_log"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:text="@string/notif_log_title" />
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_event_log"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

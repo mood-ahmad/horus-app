@@ -105,6 +105,15 @@ class EngineDiagnosticsFragment : Fragment() {
             showEventLog()
         }
 
+        binding.btnNotifLog.setOnClickListener {
+            startActivity(
+                android.content.Intent(
+                    requireContext(),
+                    neth.iecal.curbox.ui.activity.NotificationLogActivity::class.java
+                )
+            )
+        }
+
         binding.btnEngineStatus.setOnClickListener {
             runDiagnostic(
                 label = "Engine Status",

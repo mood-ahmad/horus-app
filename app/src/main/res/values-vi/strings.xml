@@ -2152,4 +2152,8 @@
     <string name="removal_request_sent_waiting">Đang chờ chủ sở hữu phê duyệt. Khi phê duyệt đến, điện thoại sẽ tự gỡ bỏ bảo vệ; ở đây không cần làm gì thêm.</string>
     <string name="removal_request_failed_title">Chưa gửi được yêu cầu</string>
     <string name="removal_request_failed_body">Yêu cầu chưa gửi được (%1$s). Hãy thử lại sau một lát.</string>
+    <string name="notif_log_title">Nhật ký thông báo</string>
+    <string name="notif_log_empty">Chưa có gì được ghi. Mọi thông báo mà Horus đăng, cập nhật hoặc hủy đều được liệt kê ở đây kèm id, thẻ, kênh, mức quan trọng, tiêu đề, nội dung, đoạn mã đã tạo ra nó và thời gian.</string>
+    <string name="notif_log_refresh">Làm mới</string>
+    <string name="notif_log_clear">Xóa</string>
 </resources>

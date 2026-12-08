@@ -102,11 +102,12 @@ class NudgeNotifier(private val context: Context) {
             }
         }
         val (title, body) = pickLine(array, "", count, "", "")
-        notificationManager.cancel(NUDGE_NOTIFICATION_ID)
-        notificationManager.cancel(WIN_NOTIFICATION_ID)
-        notificationManager.notify(
-            WIN_NOTIFICATION_ID,
-            baseBuilder(title, body, WIN_GROUP).setTimeoutAfter(WIN_TIMEOUT_MS).build()
+        neth.iecal.curbox.utils.NotifLog.cancel(context, notificationManager, NUDGE_NOTIFICATION_ID, "NudgeNotifier.postWin")
+        neth.iecal.curbox.utils.NotifLog.cancel(context, notificationManager, WIN_NOTIFICATION_ID, "NudgeNotifier.postWin")
+        neth.iecal.curbox.utils.NotifLog.post(
+            context, notificationManager, WIN_NOTIFICATION_ID,
+            baseBuilder(title, body, WIN_GROUP).setTimeoutAfter(WIN_TIMEOUT_MS).build(),
+            "NudgeNotifier.postWin"
         )
     }
 
@@ -145,14 +146,14 @@ class NudgeNotifier(private val context: Context) {
     }
 
     fun cancelNudge() {
-        notificationManager.cancel(NUDGE_NOTIFICATION_ID)
+        neth.iecal.curbox.utils.NotifLog.cancel(context, notificationManager, NUDGE_NOTIFICATION_ID, "NudgeNotifier.cancelNudge")
     }
 
     /** Posting fresh instead of updating the old one makes it peek again and sit at the top. */
     private fun postFresh(builder: NotificationCompat.Builder) {
-        notificationManager.cancel(WIN_NOTIFICATION_ID)
-        notificationManager.cancel(NUDGE_NOTIFICATION_ID)
-        notificationManager.notify(NUDGE_NOTIFICATION_ID, builder.build())
+        neth.iecal.curbox.utils.NotifLog.cancel(context, notificationManager, WIN_NOTIFICATION_ID, "NudgeNotifier.postFresh")
+        neth.iecal.curbox.utils.NotifLog.cancel(context, notificationManager, NUDGE_NOTIFICATION_ID, "NudgeNotifier.postFresh")
+        neth.iecal.curbox.utils.NotifLog.post(context, notificationManager, NUDGE_NOTIFICATION_ID, builder.build(), "NudgeNotifier.postFresh")
     }
 
     private fun addActions(builder: NotificationCompat.Builder, actions: Actions, appPkg: String?) {

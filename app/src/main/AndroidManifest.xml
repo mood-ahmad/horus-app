@@ -231,6 +231,13 @@
                 android:resource="@xml/widget_screentime_metadata" />
         </receiver>
 
+        <!-- The notification log on its own screen: every notification the app posts, updates or
+             cancels, newest first, with the id, channel, importance, title, text and call site. -->
+        <activity
+            android:name=".ui.activity.NotificationLogActivity"
+            android:exported="false"
+            android:label="@string/notif_log_title" />
+
         <activity
             android:name=".ui.activity.PortraitCaptureActivity"
             android:screenOrientation="portrait"

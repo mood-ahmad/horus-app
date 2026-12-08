@@ -1291,4 +1291,8 @@
     <string name="removal_request_sent_waiting">Aguardando a aprovação do proprietário. O telefone remove a proteção sozinho assim que a aprovação chega; aqui não é preciso mais nada.</string>
     <string name="removal_request_failed_title">Pedido não enviado</string>
     <string name="removal_request_failed_body">O pedido não foi enviado (%1$s). Tente de novo em instantes.</string>
+    <string name="notif_log_title">Registro de notificações</string>
+    <string name="notif_log_empty">Nada registrado ainda. Toda notificação que o Horus publica, atualiza ou cancela aparece aqui com id, tag, canal, importância, título, texto, o trecho de código que a criou e o horário.</string>
+    <string name="notif_log_refresh">Atualizar</string>
+    <string name="notif_log_clear">Limpar</string>
 </resources>

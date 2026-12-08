@@ -1320,4 +1320,8 @@
     <string name="removal_request_sent_waiting">Ожидание одобрения владельца. Как только одобрение придёт, телефон сам снимет защиту; здесь больше ничего не нужно.</string>
     <string name="removal_request_failed_title">Запрос не отправлен</string>
     <string name="removal_request_failed_body">Запрос не прошёл (%1$s). Повторите попытку чуть позже.</string>
+    <string name="notif_log_title">Журнал уведомлений</string>
+    <string name="notif_log_empty">Пока ничего не записано. Каждое уведомление, которое Horus публикует, обновляет или отменяет, попадает сюда с id, тегом, каналом, важностью, заголовком, текстом, местом в коде и временем.</string>
+    <string name="notif_log_refresh">Обновить</string>
+    <string name="notif_log_clear">Очистить</string>
 </resources>
