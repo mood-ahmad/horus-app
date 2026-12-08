@@ -183,12 +183,13 @@
 
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/card_overview"
-                        style="?attr/materialCardViewOutlinedStyle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
                         app:cardCornerRadius="28dp"
-                        app:strokeColor="?attr/colorOutlineVariant">
+                        app:cardBackgroundColor="?attr/colorSurfaceContainer"
+                        app:cardElevation="0dp"
+                        app:strokeWidth="0dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -215,12 +216,13 @@
 
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/card_days"
-                        style="?attr/materialCardViewOutlinedStyle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
                         app:cardCornerRadius="28dp"
-                        app:strokeColor="?attr/colorOutlineVariant">
+                        app:cardBackgroundColor="?attr/colorSurfaceContainer"
+                        app:cardElevation="0dp"
+                        app:strokeWidth="0dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -264,12 +266,6 @@
                                 android:layout_marginTop="12dp"
                                 android:orientation="vertical">
 
-                                <TextView
-                                    android:id="@+id/text_days_hint"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:textAppearance="?attr/textAppearanceBodySmall"
-                                    android:textColor="?attr/colorOnSurfaceVariant" />
 
                                 <neth.iecal.curbox.ui.views.AnalyticsBarChartView
                                     android:id="@+id/chart_days"
@@ -291,6 +287,14 @@
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="8dp"
                                     android:orientation="vertical" />
+                                <!-- The range sits at the foot of the card, the way the reference chart does it. -->
+                                <TextView
+                                    android:id="@+id/text_days_hint"
+                                    android:layout_marginTop="12dp"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:textAppearance="?attr/textAppearanceBodySmall"
+                                    android:textColor="?attr/colorOnSurfaceVariant" />
                             </LinearLayout>
 
                         </LinearLayout>
@@ -298,12 +302,13 @@
 
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/card_how"
-                        style="?attr/materialCardViewOutlinedStyle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
                         app:cardCornerRadius="28dp"
-                        app:strokeColor="?attr/colorOutlineVariant">
+                        app:cardBackgroundColor="?attr/colorSurfaceContainer"
+                        app:cardElevation="0dp"
+                        app:strokeWidth="0dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -371,12 +376,13 @@
 
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/card_hours"
-                        style="?attr/materialCardViewOutlinedStyle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
                         app:cardCornerRadius="28dp"
-                        app:strokeColor="?attr/colorOutlineVariant">
+                        app:cardBackgroundColor="?attr/colorSurfaceContainer"
+                        app:cardElevation="0dp"
+                        app:strokeWidth="0dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -462,12 +468,13 @@
 
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/card_week"
-                        style="?attr/materialCardViewOutlinedStyle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
                         app:cardCornerRadius="28dp"
-                        app:strokeColor="?attr/colorOutlineVariant">
+                        app:cardBackgroundColor="?attr/colorSurfaceContainer"
+                        app:cardElevation="0dp"
+                        app:strokeWidth="0dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -538,12 +545,13 @@
 
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/card_focus"
-                        style="?attr/materialCardViewOutlinedStyle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
                         app:cardCornerRadius="28dp"
-                        app:strokeColor="?attr/colorOutlineVariant">
+                        app:cardBackgroundColor="?attr/colorSurfaceContainer"
+                        app:cardElevation="0dp"
+                        app:strokeWidth="0dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -650,12 +658,13 @@
 
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/card_apps"
-                        style="?attr/materialCardViewOutlinedStyle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
                         app:cardCornerRadius="28dp"
-                        app:strokeColor="?attr/colorOutlineVariant">
+                        app:cardBackgroundColor="?attr/colorSurfaceContainer"
+                        app:cardElevation="0dp"
+                        app:strokeWidth="0dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -733,12 +742,13 @@
 
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/card_categories"
-                        style="?attr/materialCardViewOutlinedStyle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
                         app:cardCornerRadius="28dp"
-                        app:strokeColor="?attr/colorOutlineVariant">
+                        app:cardBackgroundColor="?attr/colorSurfaceContainer"
+                        app:cardElevation="0dp"
+                        app:strokeWidth="0dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -799,12 +809,13 @@
 
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/card_websites"
-                        style="?attr/materialCardViewOutlinedStyle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
                         app:cardCornerRadius="28dp"
-                        app:strokeColor="?attr/colorOutlineVariant">
+                        app:cardBackgroundColor="?attr/colorSurfaceContainer"
+                        app:cardElevation="0dp"
+                        app:strokeWidth="0dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -865,12 +876,13 @@
 
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/card_reels_section"
-                        style="?attr/materialCardViewOutlinedStyle"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
                         app:cardCornerRadius="28dp"
-                        app:strokeColor="?attr/colorOutlineVariant">
+                        app:cardBackgroundColor="?attr/colorSurfaceContainer"
+                        app:cardElevation="0dp"
+                        app:strokeWidth="0dp">
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -945,7 +957,6 @@
                                             android:layout_marginTop="6dp"
 
                                             android:layout_marginBottom="8dp" />
-
 
                                         <LinearLayout
                                             android:id="@+id/container_reels"

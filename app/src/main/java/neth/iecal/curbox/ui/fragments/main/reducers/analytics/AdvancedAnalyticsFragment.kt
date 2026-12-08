@@ -237,7 +237,7 @@ class AdvancedAnalyticsFragment : Fragment() {
             labelEvery = labelEvery,
             selected = totals.lastIndex,
             average = report.dailyAverage.toFloat(),
-            averageText = getString(R.string.analytics_chart_average),
+            averageText = getString(R.string.analytics_chart_average) + " " + preciseDuration(report.dailyAverage),
             emphasis = totals.lastIndex,
             legend = periodLabel(),
             axisFormat = ::axisFormatter
@@ -307,7 +307,8 @@ class AdvancedAnalyticsFragment : Fragment() {
             labelEvery = 6,
             selected = initial,
             average = if (report.hourly.isEmpty()) 0f else report.hourly.average().toFloat(),
-            averageText = getString(R.string.analytics_chart_average),
+            averageText = getString(R.string.analytics_chart_average) + " " +
+                preciseDuration(if (report.hourly.isEmpty()) 0L else report.hourly.average().toLong()),
             emphasis = LocalTime.now().hour,
             legend = getString(R.string.analytics_section_hours),
             axisFormat = ::axisFormatter

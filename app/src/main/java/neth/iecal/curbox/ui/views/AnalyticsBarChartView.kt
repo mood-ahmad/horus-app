@@ -55,7 +55,12 @@ class AnalyticsBarChartView @JvmOverloads constructor(
     private val legendPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val legendDotPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val markPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val guidePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val averageLabelPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val averageLabelBackPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val barRect = RectF()
+    private val guideRect = RectF()
+    private val averageLabelRect = RectF()
     private val markRect = RectF()
 
     private val labelArea = 24f * density
@@ -123,6 +128,11 @@ class AnalyticsBarChartView @JvmOverloads constructor(
         legendPaint.textSize = 11f * density
         legendDotPaint.color = primary
         markPaint.color = ColorUtils.setAlphaComponent(onSurface, 30)
+        guidePaint.color = ColorUtils.setAlphaComponent(track, 70)
+        averageLabelPaint.color = onSurface
+        averageLabelPaint.textSize = 11f * density
+        averageLabelBackPaint.color =
+            MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurfaceContainer)
     }
 
     override fun onAttachedToWindow() {
@@ -179,7 +189,8 @@ class AnalyticsBarChartView @JvmOverloads constructor(
 
         val slot = (plotRight - plotLeft) / values.size
         val barWidth = (slot * 0.58f).coerceAtMost(26f * density)
-        val radius = (barWidth / 2f).coerceAtMost(5f * density)
+        // A full pill, the way the day bars are drawn on the reference chart.
+        val radius = barWidth / 2f
 
         // The axis: three numbers at the edge, and a hairline under zero so the floor reads.
         val axisX = if (isRtl) plotRight + 6f * density else plotLeft - 6f * density
@@ -188,6 +199,17 @@ class AnalyticsBarChartView @JvmOverloads constructor(
             val fraction = index / 2f
             val y = plotBottom - plotHeight * fraction
             canvas.drawText(text, axisX, y + 3.5f * density, axisPaint)
+        }
+
+        // A faint column for every slot, so the row reads as a week of days even where nothing was
+        // used, and the day that has a value stands out of that row rather than floating on nothing.
+        // A 24 hour or 90 day chart is too dense for that: there the guides would be a comb.
+        if (values.size <= 14) {
+            values.forEachIndexed { index, _ ->
+                val cx = barCenter(index, plotLeft, plotRight, slot)
+                guideRect.set(cx - barWidth / 2f, plotTop, cx + barWidth / 2f, plotBottom)
+                canvas.drawRoundRect(guideRect, radius, radius, guidePaint)
+            }
         }
 
         values.forEachIndexed { index, value ->
@@ -231,29 +253,32 @@ class AnalyticsBarChartView @JvmOverloads constructor(
             }
         }
 
-        // The average, drawn over the bars so it cannot be mistaken for one of them.
+        // The average, drawn over the bars so it cannot be mistaken for one of them, with its
+        // value written at the axis end of the line instead of a chip in the middle.
         if (average > 0f) {
             val y = plotBottom - plotHeight * (average / max)
             canvas.drawLine(plotLeft, y, plotRight, y, averagePaint)
+            val label = averageText
+            if (!label.isNullOrEmpty()) {
+                averageLabelPaint.textAlign = if (isRtl) Paint.Align.RIGHT else Paint.Align.LEFT
+                val labelWidth = averageLabelPaint.measureText(label) + 10f * density
+                val labelHeight = 16f * density
+                val left = if (isRtl) plotRight - labelWidth else plotLeft
+                averageLabelRect.set(left, y - labelHeight / 2f, left + labelWidth, y + labelHeight / 2f)
+                canvas.drawRoundRect(averageLabelRect, 5f * density, 5f * density, averageLabelBackPaint)
+                val x = if (isRtl) plotRight - 5f * density else plotLeft + 5f * density
+                canvas.drawText(label, x, y + 3.5f * density, averageLabelPaint)
+            }
         }
 
-        // The legend: the series, then the average drawn as the same dash the chart uses. Anything
-        // written on the line itself would land on a bar or on an axis number.
+        // The legend names the series only; the average is already named on its own line.
         legendText?.let { text ->
             val y = height - paddingBottom - legendArea / 2f + 3f * density
-            val step = if (isRtl) -1f else 1f
-            var cursor = if (isRtl) width - paddingEnd - 4f * density else paddingStart + 4f * density
+            val dotX = if (isRtl) width - paddingEnd - 4f * density else paddingStart + 4f * density
+            canvas.drawCircle(dotX, y - 3.5f * density, 3.5f * density, legendDotPaint)
             legendPaint.textAlign = if (isRtl) Paint.Align.RIGHT else Paint.Align.LEFT
-            canvas.drawCircle(cursor, y - 3.5f * density, 3.5f * density, legendDotPaint)
-            cursor += step * 10f * density
-            canvas.drawText(text, cursor, y, legendPaint)
-            cursor += step * (legendPaint.measureText(text) + 18f * density)
-            val average = averageText
-            if (!average.isNullOrEmpty() && this.average > 0f) {
-                canvas.drawLine(cursor, y - 3.5f * density, cursor + step * 12f * density, y - 3.5f * density, averagePaint)
-                cursor += step * 18f * density
-                canvas.drawText(average, cursor, y, legendPaint)
-            }
+            val textX = if (isRtl) dotX - 10f * density else dotX + 10f * density
+            canvas.drawText(text, textX, y, legendPaint)
         }
     }
 
