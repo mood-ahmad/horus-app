@@ -1,0 +1,83 @@
+name: Deploy relay
+
+# Hand-dispatched only. Nothing here runs on a push, and the job changes one thing: the
+# horus-relay Worker script. The live assets and the seven existing secrets stay as they are.
+#
+# Why not wrangler-action: relay/wrangler.toml declares [assets] directory = ./public, and a
+# wrangler deploy uploads that directory as the new asset manifest. The live asset set is newer
+# than the repo copy (live / is 17594 bytes, relay/public/index.html is 15340, and the live worker
+# serves no /live.html while the repo ships one), so a wrangler deploy would quietly replace the
+# console page with the older file. The upload below keeps the live assets and the existing
+# secrets and replaces only the script.
+#
+# The seven secrets are never in this repo and never in this workflow. keep_bindings inherits
+# them by name from the deployed version: DEVICE_KEY, DIAG_KEY, EVENT_TOKEN, PAGE_PASSWORD,
+# PER_DEVICE_SECRET, SESSION_SECRET, SHIPPED_KEY_WRITES. APPROVAL_KEY is set by hand in the
+# dashboard, Secret type, and this workflow must never set it or need it.
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type deploy-horus-relay to deploy relay/worker.js to the live Worker'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: ${{ inputs.confirm == 'deploy-horus-relay' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Upload relay/worker.js, keeping the live assets and the existing secrets
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          : "${CF_API_TOKEN:?CLOUDFLARE_API_TOKEN is not set on this repository}"
+          ACCOUNT=10dd0e5cd33f04006bb273b9c4896d01
+          SCRIPT=horus-relay
+          cat > /tmp/metadata.json <<'JSON'
+          {
+            "main_module": "worker.js",
+            "compatibility_date": "2024-11-01",
+            "compatibility_flags": [],
+            "keep_assets": true,
+            "keep_bindings": ["secret_text"],
+            "bindings": [
+              { "type": "durable_object_namespace", "name": "AUTH", "class_name": "Auth", "namespace_id": "07a1925769824464a97f399727e4096c" },
+              { "type": "durable_object_namespace", "name": "HUB", "class_name": "Hub", "namespace_id": "ab309b79e28e4173a1e99e39648fc64d" }
+            ]
+          }
+          JSON
+          code=$(curl -sS -o /tmp/upload.json -w '%{http_code}' -X PUT \
+            "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT/workers/scripts/$SCRIPT" \
+            -H "Authorization: Bearer $CF_API_TOKEN" \
+            -F "metadata=@/tmp/metadata.json;type=application/json" \
+            -F "worker.js=@relay/worker.js;type=application/javascript")
+          echo "upload http $code"
+          cat /tmp/upload.json
+          test "$code" = "200"
+          jq -e '.success == true' /tmp/upload.json > /dev/null
+
+      - name: Show the live version and check every binding is still there
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          ACCOUNT=10dd0e5cd33f04006bb273b9c4896d01
+          SCRIPT=horus-relay
+          curl -sS -H "Authorization: Bearer $CF_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT/workers/scripts/$SCRIPT/deployments" \
+            | jq -r '.result.deployments[0] | "live version \(.versions[0].version_id) at \(.versions[0].percentage)% since \(.created_on)"'
+          curl -sS -H "Authorization: Bearer $CF_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT/workers/scripts/$SCRIPT/settings" \
+            | jq -r '.result.bindings[] | "\(.type)\t\(.name)"' | tee /tmp/bindings.txt
+          for n in ASSETS AUTH HUB DEVICE_KEY DIAG_KEY EVENT_TOKEN PAGE_PASSWORD PER_DEVICE_SECRET SESSION_SECRET SHIPPED_KEY_WRITES; do
+            awk -v n="$n" '$2==n{f=1} END{exit f?0:1}' /tmp/bindings.txt || { echo "MISSING BINDING: $n"; exit 1; }
+          done
+          echo "all ten bindings present"
