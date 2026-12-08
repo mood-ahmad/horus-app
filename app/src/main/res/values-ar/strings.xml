@@ -1431,4 +1431,7 @@
     <string name="analytics_duration_m_long">%1$d دقيقة</string>
     <string name="analytics_hour_am">%1$d ص</string>
     <string name="analytics_hour_pm">%1$d م</string>
+    <string name="analytics_no_activity">لا نشاط في هذه الفترة.</string>
+    <string name="analytics_parts_zero">بلا وقت: %1$s</string>
+    <string name="analytics_top_app">أكثر تطبيق استخدامًا</string>
 </resources>

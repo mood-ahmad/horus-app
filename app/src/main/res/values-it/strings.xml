@@ -626,4 +626,7 @@
     <string name="analytics_hour_am">%1$d AM</string>
     <string name="analytics_hour_pm">%1$d PM</string>
     <string name="how_it_works">Come funziona</string>
+    <string name="analytics_no_activity">Nessuna attività in questo periodo.</string>
+    <string name="analytics_parts_zero">%1$s: nessun tempo</string>
+    <string name="analytics_top_app">App più usata</string>
 </resources>

@@ -2353,4 +2353,7 @@
     <string name="analytics_duration_m_long">%1$d min</string>
     <string name="analytics_hour_am">%1$d AM</string>
     <string name="analytics_hour_pm">%1$d PM</string>
+    <string name="analytics_no_activity">No activity in this period.</string>
+    <string name="analytics_parts_zero">%1$s: no time</string>
+    <string name="analytics_top_app">Most used app</string>
 </resources>

@@ -15,8 +15,10 @@ import com.google.android.material.tabs.TabLayout
 import kotlinx.coroutines.launch
 import neth.iecal.curbox.R
 import neth.iecal.curbox.databinding.FragmentAdvancedAnalyticsBinding
+import neth.iecal.curbox.databinding.ItemAnalyticsFigureBinding
+import neth.iecal.curbox.databinding.ItemAnalyticsPartRowBinding
 import neth.iecal.curbox.databinding.ItemAnalyticsRowBinding
-import neth.iecal.curbox.databinding.ItemAnalyticsStatBinding
+import neth.iecal.curbox.databinding.ViewAnalyticsHeroBinding
 import java.time.DayOfWeek
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -28,6 +30,10 @@ import kotlin.math.roundToInt
 /**
  * A detailed look at how time is spent: daily and hourly patterns, a weekday by hour heatmap,
  * app categories, every app, websites, short videos, focus sessions and mindful pauses.
+ *
+ * Each tab leads with one figure and at most three figures beside it, so the numbers that matter
+ * read first. A section whose every value is zero collapses to a single line instead of a grid of
+ * zeroes, and a duration under a minute is said once, at the top of the tab, never again per row.
  */
 class AdvancedAnalyticsFragment : Fragment() {
 
@@ -37,6 +43,9 @@ class AdvancedAnalyticsFragment : Fragment() {
     private val viewModel: AdvancedAnalyticsViewModel by viewModels()
 
     private var showAllApps = false
+
+    /** Set once the tab's first under a minute duration has been written, so it is said once. */
+    private var saidUnderMinute = false
 
     private val appLocale: Locale
         get() = resources.configuration.locales[0]
@@ -112,44 +121,74 @@ class AdvancedAnalyticsFragment : Fragment() {
     private fun bindReport(report: AdvancedAnalyticsReport) {
         bindOverview(report)
         bindDays(report)
-        bindHours(report)
-        bindWeek(report)
-        bindCategories(report)
+        bindTimes(report)
         bindApps(report)
-        bindWebsites(report)
-        bindReels(report)
         bindFocus(report)
+        bindReels(report)
     }
 
+    // ---- Overview ---------------------------------------------------------------------------
+
     private fun bindOverview(report: AdvancedAnalyticsReport) {
-        val changeValue: String
-        val changeDetail: String?
-        if (report.previousTotalTime > 0L) {
-            val percent = ((report.totalTime - report.previousTotalTime) * 100f / report.previousTotalTime).roundToInt()
-            val percentText = getString(R.string.analytics_percent, abs(percent))
-            changeValue = getString(if (percent >= 0) R.string.analytics_change_up else R.string.analytics_change_down, percentText)
-            changeDetail = getString(R.string.analytics_change_detail, report.dayCount)
-        } else {
-            changeValue = getString(R.string.analytics_change_none)
-            changeDetail = null
-        }
+        resetDurationGuard()
         val opensPerDay = if (report.dayCount == 0) 0 else report.launches / report.dayCount
 
-        addTiles(
-            binding.containerOverview,
-            listOf(
-                Tile(formatDuration(report.totalTime), getString(R.string.analytics_total_time)),
-                Tile(formatDuration(report.dailyAverage), getString(R.string.analytics_daily_average)),
-                Tile(hourLabel(report.peakHour), getString(R.string.analytics_peak_hour)),
-                Tile(report.launches.toString(), getString(R.string.analytics_app_opens),
-                    getString(R.string.analytics_per_day, opensPerDay.toString())),
-                Tile(getString(R.string.analytics_days_of, report.activeDays, report.dayCount), getString(R.string.analytics_active_days)),
-                Tile(formatDuration(report.averageSession), getString(R.string.analytics_average_visit)),
-                Tile(report.appsUsed.toString(), getString(R.string.analytics_apps_used)),
-                Tile(changeValue, getString(R.string.analytics_change), changeDetail)
+        val changeLine = if (report.previousTotalTime > 0L) {
+            val percent = ((report.totalTime - report.previousTotalTime) * 100f / report.previousTotalTime).roundToInt()
+            val percentText = getString(R.string.analytics_percent, abs(percent))
+            joinDetails(
+                getString(if (percent >= 0) R.string.analytics_change_up else R.string.analytics_change_down, percentText),
+                getString(R.string.analytics_change_detail, report.dayCount)
+            )
+        } else {
+            getString(R.string.analytics_change_none)
+        }
+
+        bindHero(
+            binding.heroOverview,
+            value = shortDuration(report.totalTime),
+            label = getString(R.string.analytics_total_time),
+            caption = changeLine,
+            figures = listOf(
+                Tile(shortDuration(report.dailyAverage), getString(R.string.analytics_daily_average)),
+                Tile(
+                    report.launches.toString(),
+                    getString(R.string.analytics_app_opens),
+                    getString(R.string.analytics_per_day, opensPerDay.toString())
+                ),
+                Tile(report.appsUsed.toString(), getString(R.string.analytics_apps_used))
             )
         )
 
+        binding.containerOverviewDetails.removeAllViews()
+        addRow(
+            binding.containerOverviewDetails,
+            getString(R.string.analytics_active_days),
+            getString(R.string.analytics_days_of, report.activeDays, report.dayCount)
+        )
+        addRow(
+            binding.containerOverviewDetails,
+            getString(R.string.analytics_average_visit),
+            preciseDuration(report.averageSession)
+        )
+        addRow(
+            binding.containerOverviewDetails,
+            getString(R.string.analytics_peak_hour),
+            hourLabel(report.peakHour)
+        )
+        addRow(
+            binding.containerOverviewDetails,
+            getString(R.string.analytics_weekday_average),
+            preciseDuration(report.weekdayAverage)
+        )
+        addRow(
+            binding.containerOverviewDetails,
+            getString(R.string.analytics_weekend_average),
+            preciseDuration(report.weekendAverage)
+        )
+
+        // The paragraph that used to sit under the tiles: its facts are in the figures above, the
+        // sentences behind the disclosure.
         val dayShare = (report.dailyAverage * 100f / DAY_MS).roundToInt()
         val lines = mutableListOf(
             getString(R.string.analytics_summary_total, formatDurationLong(report.totalTime), formatDurationLong(report.dailyAverage), dayShare)
@@ -162,11 +201,11 @@ class AdvancedAnalyticsFragment : Fragment() {
         if (report.weekendAverage > 0L && report.weekdayAverage > 0L && abs(weekendGap) >= 60_000L) {
             lines += getString(
                 if (weekendGap > 0) R.string.analytics_summary_weekend_more else R.string.analytics_summary_weekend_less,
-                formatDuration(abs(weekendGap))
+                preciseDuration(abs(weekendGap))
             )
         }
         if (report.partsOfDay[0] >= 60_000L) {
-            lines += getString(R.string.analytics_summary_night, formatDuration(report.partsOfDay[0]))
+            lines += getString(R.string.analytics_summary_night, preciseDuration(report.partsOfDay[0]))
         }
         binding.textSummary.text = lines.joinToString("\n\n")
     }
@@ -190,7 +229,7 @@ class AdvancedAnalyticsFragment : Fragment() {
         fun showDay(index: Int) {
             val day = totals.getOrNull(index) ?: return
             binding.textDaysSelected.text = getString(
-                R.string.analytics_day_selected, day.date.format(fullDayFormat), formatDuration(day.totalTime)
+                R.string.analytics_day_selected, day.date.format(fullDayFormat), preciseDuration(day.totalTime)
             )
         }
         binding.chartDays.setOnBarSelectedListener(::showDay)
@@ -198,18 +237,41 @@ class AdvancedAnalyticsFragment : Fragment() {
 
         binding.containerDays.removeAllViews()
         report.busiestDay?.let {
-            addRow(binding.containerDays, getString(R.string.analytics_busiest_day), formatDuration(it.totalTime),
+            addRow(binding.containerDays, getString(R.string.analytics_busiest_day), preciseDuration(it.totalTime),
                 detail = it.date.format(fullDayFormat))
         }
         report.quietestDay?.let {
-            addRow(binding.containerDays, getString(R.string.analytics_quietest_day), formatDuration(it.totalTime),
+            addRow(binding.containerDays, getString(R.string.analytics_quietest_day), preciseDuration(it.totalTime),
                 detail = it.date.format(fullDayFormat))
         }
         val maxAverage = maxOf(report.weekdayAverage, report.weekendAverage).coerceAtLeast(1L)
-        addRow(binding.containerDays, getString(R.string.analytics_weekday_average), formatDuration(report.weekdayAverage),
+        addRow(binding.containerDays, getString(R.string.analytics_weekday_average), preciseDuration(report.weekdayAverage),
             progress = report.weekdayAverage.toFloat() / maxAverage)
-        addRow(binding.containerDays, getString(R.string.analytics_weekend_average), formatDuration(report.weekendAverage),
+        addRow(binding.containerDays, getString(R.string.analytics_weekend_average), preciseDuration(report.weekendAverage),
             progress = report.weekendAverage.toFloat() / maxAverage)
+    }
+
+    // ---- Times ------------------------------------------------------------------------------
+
+    private fun bindTimes(report: AdvancedAnalyticsReport) {
+        resetDurationGuard()
+        val peak = report.peakHour
+        val peakTime = if (peak >= 0) report.hourly[peak] else 0L
+        bindHero(
+            binding.heroTimes,
+            value = shortDuration(peakTime),
+            label = joinDetails(
+                getString(R.string.analytics_peak_hour),
+                if (peak >= 0) hourLabel(peak) else null
+            ),
+            caption = null,
+            figures = listOf(
+                Tile(shortDuration(report.totalTime), getString(R.string.analytics_total_time)),
+                Tile(shortDuration(report.dailyAverage), getString(R.string.analytics_daily_average))
+            )
+        )
+        bindHours(report)
+        bindWeek(report)
     }
 
     private fun bindHours(report: AdvancedAnalyticsReport) {
@@ -226,8 +288,8 @@ class AdvancedAnalyticsFragment : Fragment() {
             binding.textHoursSelected.text = getString(
                 R.string.analytics_hour_selected,
                 hourLabel(hour),
-                formatDuration(total),
-                formatDuration(total / report.dayCount.coerceAtLeast(1))
+                preciseDuration(total),
+                preciseDuration(total / report.dayCount.coerceAtLeast(1))
             )
         }
         binding.chartHours.setOnBarSelectedListener(::showHour)
@@ -239,15 +301,26 @@ class AdvancedAnalyticsFragment : Fragment() {
             R.string.analytics_part_afternoon,
             R.string.analytics_part_evening
         )
-        val maxPart = report.partsOfDay.maxOrNull()?.coerceAtLeast(1L) ?: 1L
         binding.containerPartsOfDay.removeAllViews()
+        val emptyParts = mutableListOf<String>()
         report.partsOfDay.forEachIndexed { index, time ->
-            addRow(
+            if (time <= 0L) {
+                emptyParts += shortPartLabel(getString(partLabels[index]))
+                return@forEachIndexed
+            }
+            addPartRow(
                 binding.containerPartsOfDay,
                 getString(partLabels[index]),
-                formatDuration(time),
-                progress = time.toFloat() / maxPart,
-                detail = getString(R.string.analytics_share_of_time, percentOf(time, report.totalTime))
+                preciseDuration(time),
+                getString(R.string.analytics_percent, percentOf(time, report.totalTime))
+            )
+        }
+        // Four rows that all say 0% are one fact, so they become one line.
+        binding.textPartsZero.isVisible = emptyParts.isNotEmpty()
+        if (emptyParts.isNotEmpty()) {
+            binding.textPartsZero.text = getString(
+                R.string.analytics_parts_zero,
+                emptyParts.joinToString(getString(R.string.analytics_detail_separator))
             )
         }
     }
@@ -266,7 +339,7 @@ class AdvancedAnalyticsFragment : Fragment() {
                 R.string.analytics_week_selected,
                 days[row].getDisplayName(TextStyle.FULL, locale),
                 hourLabel(column),
-                formatDuration(report.weekHeatmap[row][column])
+                preciseDuration(report.weekHeatmap[row][column])
             )
         }
         binding.heatmapWeek.setOnCellSelectedListener(::showCell)
@@ -279,24 +352,33 @@ class AdvancedAnalyticsFragment : Fragment() {
         showCell(busiest.first, busiest.second)
     }
 
-    private fun bindCategories(report: AdvancedAnalyticsReport) {
-        binding.containerCategories.removeAllViews()
-        val max = report.categories.firstOrNull()?.totalTime?.coerceAtLeast(1L) ?: 1L
-        report.categories.forEach { category ->
-            addRow(
-                binding.containerCategories,
-                category.category,
-                formatDuration(category.totalTime),
-                progress = category.totalTime.toFloat() / max,
-                detail = joinDetails(
-                    getString(R.string.analytics_share_of_time, (category.share * 100).roundToInt()),
-                    resources.getQuantityString(R.plurals.analytics_apps_count, category.apps, category.apps)
-                )
-            )
-        }
-    }
+    // ---- Apps -------------------------------------------------------------------------------
 
     private fun bindApps(report: AdvancedAnalyticsReport) {
+        resetDurationGuard()
+        val top = report.apps.firstOrNull()
+        bindHero(
+            binding.heroApps,
+            value = if (top != null) shortDuration(top.totalTime) else getString(R.string.analytics_none),
+            label = getString(R.string.analytics_top_app),
+            caption = top?.let {
+                joinDetails(
+                    viewModel.appInfo(it.packageName).label.toString(),
+                    getString(R.string.analytics_share_of_time, (it.share * 100).roundToInt())
+                )
+            },
+            figures = listOf(
+                Tile(report.appsUsed.toString(), getString(R.string.analytics_apps_used)),
+                Tile(report.categories.size.toString(), getString(R.string.analytics_section_categories)),
+                Tile(report.reelCount.toString(), getString(R.string.analytics_reels_watched))
+            )
+        )
+        bindAppList(report)
+        bindCategories(report)
+        bindWebsites(report)
+    }
+
+    private fun bindAppList(report: AdvancedAnalyticsReport) {
         fun populate() {
             binding.containerApps.removeAllViews()
             val max = report.apps.firstOrNull()?.totalTime?.coerceAtLeast(1L) ?: 1L
@@ -306,29 +388,29 @@ class AdvancedAnalyticsFragment : Fragment() {
                 val trend = when {
                     app.previousTime <= 0L -> getString(R.string.analytics_trend_new)
                     app.totalTime >= app.previousTime ->
-                        getString(R.string.analytics_trend_up, formatDuration(app.totalTime - app.previousTime))
-                    else -> getString(R.string.analytics_trend_down, formatDuration(app.previousTime - app.totalTime))
+                        getString(R.string.analytics_trend_up, preciseDuration(app.totalTime - app.previousTime))
+                    else -> getString(R.string.analytics_trend_down, preciseDuration(app.previousTime - app.totalTime))
                 }
                 val firstLine = joinDetails(
                     getString(R.string.analytics_share_of_time, (app.share * 100).roundToInt()),
-                    getString(R.string.analytics_per_day, formatDuration(app.totalTime / report.dayCount.coerceAtLeast(1))),
+                    getString(R.string.analytics_per_day, preciseDuration(app.totalTime / report.dayCount.coerceAtLeast(1))),
                     getString(R.string.analytics_used_on_days, app.daysUsed, report.dayCount)
                 )
                 val secondLine = joinDetails(
                     resources.getQuantityString(R.plurals.analytics_opens, app.launches, app.launches),
-                    if (app.launches > 0) getString(R.string.analytics_each_visit, formatDuration(app.totalTime / app.launches)) else null,
+                    if (app.launches > 0) getString(R.string.analytics_each_visit, preciseDuration(app.totalTime / app.launches)) else null,
                     if (app.peakHour >= 0) getString(R.string.analytics_busiest_around, hourLabel(app.peakHour)) else null
                 )
                 val thirdLine = joinDetails(
                     app.longestDay?.let {
-                        getString(R.string.analytics_longest_day, it.date.format(shortDayFormat), formatDuration(it.totalTime))
+                        getString(R.string.analytics_longest_day, it.date.format(shortDayFormat), preciseDuration(it.totalTime))
                     },
                     trend
                 )
                 addRow(
                     binding.containerApps,
                     info.label,
-                    formatDuration(app.totalTime),
+                    preciseDuration(app.totalTime),
                     progress = app.totalTime.toFloat() / max,
                     detail = listOf(firstLine, secondLine, thirdLine).joinToString("\n"),
                     icon = info.icon ?: requireContext().getDrawable(R.drawable.logo)
@@ -344,6 +426,23 @@ class AdvancedAnalyticsFragment : Fragment() {
         populate()
     }
 
+    private fun bindCategories(report: AdvancedAnalyticsReport) {
+        binding.containerCategories.removeAllViews()
+        val max = report.categories.firstOrNull()?.totalTime?.coerceAtLeast(1L) ?: 1L
+        report.categories.forEach { category ->
+            addRow(
+                binding.containerCategories,
+                category.category,
+                preciseDuration(category.totalTime),
+                progress = category.totalTime.toFloat() / max,
+                detail = joinDetails(
+                    getString(R.string.analytics_share_of_time, (category.share * 100).roundToInt()),
+                    resources.getQuantityString(R.plurals.analytics_apps_count, category.apps, category.apps)
+                )
+            )
+        }
+    }
+
     private fun bindWebsites(report: AdvancedAnalyticsReport) {
         binding.containerWebsites.removeAllViews()
         if (report.websites.isEmpty()) {
@@ -355,7 +454,7 @@ class AdvancedAnalyticsFragment : Fragment() {
             addRow(
                 binding.containerWebsites,
                 site.domain,
-                formatDuration(site.totalTime),
+                preciseDuration(site.totalTime),
                 progress = site.totalTime.toFloat() / max,
                 detail = joinDetails(
                     getString(R.string.analytics_share_of_browsing, (site.share * 100).roundToInt()),
@@ -366,49 +465,33 @@ class AdvancedAnalyticsFragment : Fragment() {
         }
     }
 
-    private fun bindReels(report: AdvancedAnalyticsReport) {
-        val perVideo = if (report.reelCount > 0) report.reelTime / report.reelCount else 0L
-        addTiles(
-            binding.containerReelStats,
-            listOf(
-                Tile(report.reelCount.toString(), getString(R.string.analytics_reels_watched)),
-                Tile(formatDuration(report.reelTime), getString(R.string.analytics_reels_time)),
-                Tile(getString(R.string.analytics_seconds, (perVideo / 1000L).toInt()), getString(R.string.analytics_reels_average))
-            ),
-            perRow = 3
-        )
-        binding.containerReels.removeAllViews()
-        if (report.reelApps.isEmpty()) {
-            addMessage(binding.containerReels, getString(R.string.analytics_no_reels))
-            return
-        }
-        val max = report.reelApps.first().totalTime.coerceAtLeast(1L)
-        report.reelApps.forEach { reel ->
-            val info = viewModel.appInfo(reel.packageName)
-            addRow(
-                binding.containerReels,
-                info.label,
-                formatDuration(reel.totalTime),
-                progress = reel.totalTime.toFloat() / max,
-                detail = resources.getQuantityString(R.plurals.analytics_videos_count, reel.count, reel.count),
-                icon = info.icon
-            )
-        }
-    }
+    // ---- Focus and short videos -------------------------------------------------------------
 
     private fun bindFocus(report: AdvancedAnalyticsReport) {
-        addTiles(
+        val hasFocus = report.focusSessions > 0 || report.focusTime > 0L
+        val hasPauses = report.intentCount > 0
+        val nothing = !hasFocus && !hasPauses
+        binding.textFocusNone.isVisible = nothing
+        binding.containerFocusStats.isVisible = !nothing
+        binding.containerFocusDetails.isVisible = !nothing
+        binding.cardIntents.isVisible = !nothing && report.intentApps.isNotEmpty()
+        binding.containerFocusStats.removeAllViews()
+        binding.containerFocusDetails.removeAllViews()
+        binding.containerIntents.removeAllViews()
+        if (nothing) return
+
+        addFigures(
             binding.containerFocusStats,
             listOf(
                 Tile(report.focusSessions.toString(), getString(R.string.analytics_focus_sessions)),
-                Tile(formatDuration(report.focusTime), getString(R.string.analytics_focus_time)),
-                Tile(report.focusCompleted.toString(), getString(R.string.analytics_focus_finished)),
-                Tile(report.focusStopped.toString(), getString(R.string.analytics_focus_ended_early)),
-                Tile(report.intentCount.toString(), getString(R.string.analytics_mindful_pauses)),
-                Tile(formatDuration(report.intentUnlockedTime), getString(R.string.analytics_time_unlocked))
+                Tile(preciseDuration(report.focusTime), getString(R.string.analytics_focus_time)),
+                Tile(report.focusCompleted.toString(), getString(R.string.analytics_focus_finished))
             )
         )
-        binding.containerIntents.removeAllViews()
+        addRow(binding.containerFocusDetails, getString(R.string.analytics_focus_ended_early), report.focusStopped.toString())
+        addRow(binding.containerFocusDetails, getString(R.string.analytics_mindful_pauses), report.intentCount.toString())
+        addRow(binding.containerFocusDetails, getString(R.string.analytics_time_unlocked), preciseDuration(report.intentUnlockedTime))
+
         if (report.intentApps.isEmpty()) {
             addMessage(binding.containerIntents, getString(R.string.analytics_no_intents))
             return
@@ -426,12 +509,66 @@ class AdvancedAnalyticsFragment : Fragment() {
         }
     }
 
+    private fun bindReels(report: AdvancedAnalyticsReport) {
+        val hasReels = report.reelCount > 0 || report.reelTime > 0L
+        binding.containerReelStats.isVisible = hasReels
+        binding.cardReels.isVisible = hasReels
+        binding.textReelsNone.isVisible = !hasReels
+        binding.containerReelStats.removeAllViews()
+        binding.containerReels.removeAllViews()
+        if (!hasReels) return
+
+        val perVideo = if (report.reelCount > 0) report.reelTime / report.reelCount else 0L
+        addFigures(
+            binding.containerReelStats,
+            listOf(
+                Tile(report.reelCount.toString(), getString(R.string.analytics_reels_watched)),
+                Tile(preciseDuration(report.reelTime), getString(R.string.analytics_reels_time)),
+                Tile(getString(R.string.analytics_seconds, (perVideo / 1000L).toInt()), getString(R.string.analytics_reels_average))
+            )
+        )
+        if (report.reelApps.isEmpty()) {
+            addMessage(binding.containerReels, getString(R.string.analytics_no_reels))
+            return
+        }
+        val max = report.reelApps.first().totalTime.coerceAtLeast(1L)
+        report.reelApps.forEach { reel ->
+            val info = viewModel.appInfo(reel.packageName)
+            addRow(
+                binding.containerReels,
+                info.label,
+                preciseDuration(reel.totalTime),
+                progress = reel.totalTime.toFloat() / max,
+                detail = resources.getQuantityString(R.plurals.analytics_videos_count, reel.count, reel.count),
+                icon = info.icon
+            )
+        }
+    }
+
+    // ---- Building blocks --------------------------------------------------------------------
+
     private data class Tile(val value: String, val label: String, val detail: String? = null)
 
-    private fun addTiles(container: LinearLayout, tiles: List<Tile>, perRow: Int = 2) {
-        container.removeAllViews()
-        val gap = (8 * resources.displayMetrics.density).toInt()
-        tiles.chunked(perRow).forEachIndexed { rowIndex, rowTiles ->
+    /** One large figure, its label under it, an optional caption, and at most three beside it. */
+    private fun bindHero(
+        card: ViewAnalyticsHeroBinding,
+        value: String,
+        label: String,
+        caption: String?,
+        figures: List<Tile>
+    ) {
+        card.heroValue.text = value
+        card.heroLabel.text = label
+        card.heroCaption.isVisible = !caption.isNullOrEmpty()
+        card.heroCaption.text = caption
+        card.heroSupport.removeAllViews()
+        addFigures(card.heroSupport, figures.take(3))
+    }
+
+    private fun addFigures(container: LinearLayout, figures: List<Tile>, perRow: Int = 3) {
+        if (figures.isEmpty()) return
+        val gap = (12 * resources.displayMetrics.density).toInt()
+        figures.chunked(perRow).forEachIndexed { rowIndex, rowFigures ->
             val row = LinearLayout(requireContext()).apply {
                 orientation = LinearLayout.HORIZONTAL
                 isBaselineAligned = false
@@ -439,18 +576,26 @@ class AdvancedAnalyticsFragment : Fragment() {
             container.addView(row, LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply { if (rowIndex > 0) topMargin = gap })
-            rowTiles.forEachIndexed { index, tile ->
-                val item = ItemAnalyticsStatBinding.inflate(layoutInflater, row, false)
-                item.statValue.text = tile.value
-                item.statLabel.text = tile.label
-                item.statDetail.isVisible = tile.detail != null
-                item.statDetail.text = tile.detail
+            rowFigures.forEachIndexed { index, figure ->
+                val item = ItemAnalyticsFigureBinding.inflate(layoutInflater, row, false)
+                item.figureValue.text = figure.value
+                item.figureLabel.text = figure.label
+                item.figureDetail.isVisible = figure.detail != null
+                item.figureDetail.text = figure.detail
                 (item.root.layoutParams as LinearLayout.LayoutParams).apply {
                     if (index > 0) marginStart = gap
                 }
                 row.addView(item.root)
             }
         }
+    }
+
+    private fun addPartRow(container: LinearLayout, label: String, time: String, percent: String) {
+        val row = ItemAnalyticsPartRowBinding.inflate(layoutInflater, container, false)
+        row.partLabel.text = label
+        row.partTime.text = time
+        row.partPercent.text = percent
+        container.addView(row.root)
     }
 
     private fun addRow(
@@ -485,7 +630,29 @@ class AdvancedAnalyticsFragment : Fragment() {
     private fun joinDetails(vararg parts: String?): String =
         parts.filterNot { it.isNullOrEmpty() }.joinToString(getString(R.string.analytics_detail_separator))
 
-    private fun formatDuration(ms: Long): String = durationText(ms, full = false)
+    // ---- Durations --------------------------------------------------------------------------
+
+    private fun resetDurationGuard() {
+        saidUnderMinute = false
+    }
+
+    /**
+     * The figures at the top of a tab: a duration under a minute is said once, and any later one
+     * is given in seconds instead of repeating the same phrase down the screen.
+     */
+    private fun shortDuration(ms: Long): String {
+        if (ms >= 60_000L) return durationText(ms, full = false)
+        if (!saidUnderMinute) {
+            saidUnderMinute = true
+            return getString(R.string.analytics_under_minute)
+        }
+        return preciseDuration(ms)
+    }
+
+    /** Rows and tap readouts: never repeats the under a minute phrase, seconds carry the value. */
+    private fun preciseDuration(ms: Long): String =
+        if (ms < 60_000L) getString(R.string.analytics_seconds, (ms / 1000L).toInt())
+        else durationText(ms, full = false)
 
     private fun formatDurationLong(ms: Long): String = durationText(ms, full = true)
 
@@ -525,8 +692,16 @@ class AdvancedAnalyticsFragment : Fragment() {
         return getString(if (hour < 12) R.string.analytics_hour_am else R.string.analytics_hour_pm, twelve)
     }
 
+    /** The short name of a part of day, for the one line that folds the empty parts together. */
+    private fun shortPartLabel(label: String): String {
+        val cut = label.indexOfFirst { it == ',' || it == '\u060C' || it == '\uFF0C' || it == '\u3001' }
+        return if (cut > 0) label.substring(0, cut).trim() else label
+    }
+
     private fun percentOf(part: Long, total: Long): Int =
         if (total <= 0L) 0 else (part * 100f / total).roundToInt()
+
+    // ---- Chrome -----------------------------------------------------------------------------
 
     private fun setupTabs() {
         binding.analyticsTabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
@@ -549,13 +724,14 @@ class AdvancedAnalyticsFragment : Fragment() {
 
     private fun setupCollapsibles() {
         setupCollapsible(binding.headerDays, binding.chevronDays, binding.cardDays)
+        setupCollapsible(binding.headerHow, binding.chevronHow, binding.cardHow)
         setupCollapsible(binding.headerHours, binding.chevronHours, binding.cardHours)
         setupCollapsible(binding.headerWeek, binding.chevronWeek, binding.cardWeek)
-        setupCollapsible(binding.headerFocus, binding.chevronFocus, binding.containerFocusStats, binding.cardIntents)
+        setupCollapsible(binding.headerFocus, binding.chevronFocus, binding.focusBody)
         setupCollapsible(binding.headerApps, binding.chevronApps, binding.cardApps)
         setupCollapsible(binding.headerCategories, binding.chevronCategories, binding.cardCategories)
         setupCollapsible(binding.headerWebsites, binding.chevronWebsites, binding.cardWebsites)
-        setupCollapsible(binding.headerReels, binding.chevronReels, binding.containerReelStats, binding.cardReels)
+        setupCollapsible(binding.headerReels, binding.chevronReels, binding.reelsBody)
     }
 
     private fun setupCollapsible(header: View, chevron: View, vararg bodies: View) {

@@ -1293,4 +1293,7 @@
     <string name="analytics_hour_am">午前%1$d時</string>
     <string name="analytics_hour_pm">午後%1$d時</string>
     <string name="how_it_works">使い方</string>
+    <string name="analytics_no_activity">この期間のアクティビティはありません。</string>
+    <string name="analytics_parts_zero">%1$s：時間なし</string>
+    <string name="analytics_top_app">最も使ったアプリ</string>
 </resources>

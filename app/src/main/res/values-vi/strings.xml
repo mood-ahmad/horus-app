@@ -2173,4 +2173,7 @@
     <string name="analytics_hour_am">%1$d AM</string>
     <string name="analytics_hour_pm">%1$d PM</string>
     <string name="how_it_works">Cách hoạt động</string>
+    <string name="analytics_no_activity">Không có hoạt động trong khoảng thời gian này.</string>
+    <string name="analytics_parts_zero">%1$s: không có thời gian</string>
+    <string name="analytics_top_app">Ứng dụng dùng nhiều nhất</string>
 </resources>

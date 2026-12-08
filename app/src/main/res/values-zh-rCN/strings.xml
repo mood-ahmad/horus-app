@@ -1295,4 +1295,7 @@
     <string name="analytics_hour_am">上午%1$d时</string>
     <string name="analytics_hour_pm">下午%1$d时</string>
     <string name="how_it_works">工作原理</string>
+    <string name="analytics_no_activity">此时间段内没有活动。</string>
+    <string name="analytics_parts_zero">%1$s：无时间</string>
+    <string name="analytics_top_app">最常用的应用</string>
 </resources>

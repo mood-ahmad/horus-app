@@ -2222,4 +2222,7 @@ Beachte, dass das Blockieren von Webseiten nur in unterstützten Browsern (wie C
     <string name="analytics_hour_am">%1$d AM</string>
     <string name="analytics_hour_pm">%1$d PM</string>
     <string name="how_it_works">So funktioniert es</string>
+    <string name="analytics_no_activity">Keine Aktivität in diesem Zeitraum.</string>
+    <string name="analytics_parts_zero">%1$s: keine Zeit</string>
+    <string name="analytics_top_app">Meistgenutzte App</string>
 </resources>
