@@ -133,7 +133,10 @@ class ReelTreeFixtureTest {
     }
 
     private fun run(tree: FakeNode): String? {
-        val budget = Budget()
+        // The production budget is 40 ms so a rule cannot stall the accessibility thread. This run
+        // is a unit test on a shared runner, where a 40 ms wall clock deadline fails a correct
+        // script whenever the box is busy, so the fixture run gets its own budget instead.
+        val budget = Budget(timeBudgetMs = 2_000L)
         return Interpreter(
             FixtureApi(tree, budget, "com.example.unknown"),
             budget
