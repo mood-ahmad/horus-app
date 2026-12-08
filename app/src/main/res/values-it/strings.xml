@@ -333,11 +333,11 @@
         <item>Salti da una all\'altra|%2$d app aperte in pochi minuti. Cerchi qualcosa?</item>
         <item>Niente ti soddisfa?|Hai aperto %2$d app adesso. Forse è la noia che parla.</item>
         <item>%2$d app in 10 minuti|Forse il telefono non è quello che ti serve ora.</item>
-        <item>Irrequieto?|A volte il prurito è per una pausa, non per un\'app nuova.</item>
+        <item>Irrequieto?|A volte quella voglia è di una pausa, non di un\'app nuova.</item>
     </string-array>
     <string-array name="nudge_over_usual">
         <item>Una giornata normale|%3$s finora, più o meno il tuo solito. Il resto è extra.</item>
-        <item>%3$s oggi|Questo è già il tuo solito. Tieni leggero il resto?</item>
+        <item>%3$s oggi|Questo è già il tuo solito. Il resto, con calma?</item>
         <item>Solito completato|%3$s di schermo. Tutto il resto è bonus.</item>
     </string-array>
     <string-array name="nudge_way_over_usual">
@@ -347,19 +347,19 @@
         <item>Giornata lunga al telefono|Già %3$s. Domani può essere più leggero.</item>
     </string-array>
     <string-array name="nudge_bedtime_soon">
-        <item>A letto tra %2$d minuti|Buon momento per trovare un punto e fermarti.</item>
-        <item>Avviso|Mancano %2$d minuti alla nanna. Finisci questo e rallenta?</item>
+        <item>A letto tra %2$d minuti|Buon momento per chiudere e fermarti.</item>
+        <item>Avviso|Mancano %2$d minuti per andare a letto. Finisci questo e rallenta?</item>
         <item>Quasi ora di dormire|Telefono in carica tra %2$d minuti. Affare fatto?</item>
     </string-array>
     <string-array name="nudge_late_night">
         <item>Sono le %4$s|Il letto ti chiama. Telefono in carica?</item>
-        <item>Oltre la tua ora|Domani sarai stanco. Sii gentile con te di domani.</item>
+        <item>Oltre la tua ora|Domani sarai stanco. Sii gentile con il te di domani.</item>
         <item>Ora di rallentare|Luci spente, telefono via. Il resto può aspettare.</item>
         <item>Ehi, sono le %4$s|Niente qui vale la pena di perdere sonno.</item>
     </string-array>
     <string-array name="nudge_very_late_night">
         <item>Sono le %4$s|Ancora sveglio? Questo può aspettare domani.</item>
-        <item>Vai a dormire|Davvero. Domani ti ringrazierai.</item>
+        <item>Vai a dormire|Davvero. Domani starai meglio.</item>
         <item>Già le %4$s|Qualunque cosa sia, sarà ancora qui quando ti svegli.</item>
         <item>Ok, è davvero tardi|Telefono giù. Occhi chiusi. Ce la fai.</item>
     </string-array>
@@ -376,17 +376,17 @@
     <string-array name="nudge_win_listened">
         <item>SÌ!|L\'hai chiuso davvero. Sono orgoglioso di te in questo momento.</item>
         <item>Ok, wow|Hai ascoltato. Sinceramente non me lo aspettavo.</item>
-        <item>Questo è il mio umano|Vai a fare qualcosa di vero. Io sono qui.</item>
+        <item>Così mi piaci|Vai a fare qualcosa di vero. Io sono qui.</item>
         <item>Guardati|Visto? Il mondo ha continuato a girare senza il feed.</item>
         <item>Libertà!|Bevi dell\'acqua. Allungati. Guarda fuori dalla finestra.</item>
-        <item>Bello.|Sto facendo una piccola danza della gioia qui, in silenzio.</item>
+        <item>Bello.|Qui sto esultando in silenzio.</item>
         <item>Ce l\'hai fatta|Chiudere è la parte difficile. Hai appena fatto quella difficile.</item>
     </string-array>
     <string-array name="nudge_win_progress">
         <item>Sono %2$d oggi!|%2$d belle fermate oggi. Stai diventando bravo.</item>
         <item>Fermata numero %2$d|Ognuna rende più facile la prossima.</item>
         <item>Ancora!|È la %2$d volta oggi che lo posi. Mi piace.</item>
-        <item>%2$d per oggi|Sei in serie. Continua così.</item>
+        <item>%2$d per oggi|Stai andando bene. Continua così.</item>
     </string-array>
     <string-array name="nudge_win_milestone">
         <item>%2$d belle fermate!|Si sta formando un\'abitudine. Davvero orgoglioso di te.</item>
