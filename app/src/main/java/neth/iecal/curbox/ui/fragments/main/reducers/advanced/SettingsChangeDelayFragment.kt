@@ -77,6 +77,16 @@ class SettingsChangeDelayFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View {
         val view = inflater.inflate(R.layout.fragment_settings_change_delay, container, false)
+
+        val helpToggle = view.findViewById<android.view.View>(R.id.helpToggle)
+        val helpBody = view.findViewById<android.view.View>(R.id.helpBody)
+        val helpChevron = view.findViewById<android.view.View>(R.id.helpChevron)
+        helpToggle.setOnClickListener {
+            val show = helpBody.visibility != android.view.View.VISIBLE
+            helpBody.visibility = if (show) android.view.View.VISIBLE else android.view.View.GONE
+            helpChevron.rotation = if (show) 180f else 0f
+        }
+
         dataStore = DataStoreManager(requireContext())
 
         switchDelay = view.findViewById(R.id.switch_change_delay)
