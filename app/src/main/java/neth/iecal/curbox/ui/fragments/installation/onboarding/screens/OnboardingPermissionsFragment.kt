@@ -549,7 +549,7 @@ class OnboardingPermissionsFragment : Fragment() {
     ) {
         if (isEnabled) {
             icon.setImageResource(
-                R.drawable.baseline_done_24
+                R.drawable.ic_ui_check
             )
 
             icon.setColorFilter(
@@ -560,7 +560,7 @@ class OnboardingPermissionsFragment : Fragment() {
             )
         } else {
             icon.setImageResource(
-                R.drawable.baseline_close_24
+                R.drawable.ic_ui_close
             )
 
             icon.setColorFilter(

@@ -463,7 +463,7 @@ class AllAppsUsageViewModel(application: Application) : AndroidViewModel(applica
                 isSystemApp = false,
                 installDate = "",
                 lastUpdate = "",
-                icon = androidx.core.content.ContextCompat.getDrawable(getApplication(), neth.iecal.curbox.R.drawable.ic_synced_web),
+                icon = androidx.core.content.ContextCompat.getDrawable(getApplication(), neth.iecal.curbox.R.drawable.ic_ui_cloud),
             )
         }
         return appMetadataCache.computeIfAbsent(packageName) {

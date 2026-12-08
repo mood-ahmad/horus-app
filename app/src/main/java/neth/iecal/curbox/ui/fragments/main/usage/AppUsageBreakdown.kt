@@ -69,7 +69,7 @@ class AppUsageBreakdown(private val stat: AppUsageStat) : Fragment() {
                         title = group.name,
                         subtitle = getString(R.string.rule_type_app_blocker),
                         isActive = group.isActive,
-                        iconRes = R.drawable.ic_app_blocker_aesthetic,
+                        iconRes = R.drawable.ic_ui_apps,
                         onToggle = { active -> viewModel.toggleAppGroup(group.id, active) },
                         onClick = {
                             startActivity(Intent(requireContext(), FragmentActivity::class.java).apply {
@@ -86,7 +86,7 @@ class AppUsageBreakdown(private val stat: AppUsageStat) : Fragment() {
                         title = group.groupName,
                         subtitle = getString(R.string.rule_type_grayscale),
                         isActive = group.isActive,
-                        iconRes = R.drawable.ic_grayscale_aesthetic,
+                        iconRes = R.drawable.ic_ui_grayscale,
                         onToggle = { active -> viewModel.toggleGrayscaleGroup(group.groupId, active) },
                         onClick = {
                             startActivity(Intent(requireContext(), FragmentActivity::class.java).apply {

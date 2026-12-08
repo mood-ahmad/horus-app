@@ -18,7 +18,7 @@
             android:layout_height="?attr/actionBarSize"
             app:title="Logged Intents"
             app:titleTextAppearance="@style/TextAppearance.Material3.TitleLarge"
-            app:navigationIcon="@drawable/ic_back_arrow" />
+            app:navigationIcon="@drawable/ic_ui_chevron_left" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <LinearLayout
@@ -39,7 +39,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/hint_search_intents"
-                    app:startIconDrawable="@drawable/baseline_search_24">
+                    app:startIconDrawable="@drawable/ic_ui_search">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/search_edit"
@@ -61,7 +61,7 @@
                         android:layout_weight="1"
                         android:layout_marginEnd="8dp"
                         android:text="@string/label_all_time"
-                        app:icon="@drawable/ic_timer_aesthetic" />
+                        app:icon="@drawable/ic_ui_clock" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_clear_filters"
@@ -98,7 +98,7 @@
             <ImageView
                 android:layout_width="64dp"
                 android:layout_height="64dp"
-                android:src="@drawable/ic_intent_aesthetic"
+                android:src="@drawable/ic_ui_list"
                 app:tint="?attr/colorOutline"
                 android:layout_marginBottom="16dp"/>
             <TextView

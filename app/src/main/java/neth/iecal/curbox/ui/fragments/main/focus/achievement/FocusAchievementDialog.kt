@@ -367,7 +367,7 @@ class FocusAchievementDialog : DialogFragment() {
             }
             val inset = (6 * density).toInt()
             setPadding(inset, inset, inset, inset)
-            setImageResource(R.drawable.ic_rotate_right_24)
+            setImageResource(R.drawable.ic_ui_refresh)
             imageTintList = ColorStateList.valueOf(0xCCFFFFFF.toInt())
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
@@ -438,7 +438,7 @@ class FocusAchievementDialog : DialogFragment() {
                 if (theme.usesPhoto) {
                     val padding = (7 * density).toInt()
                     setPadding(padding, padding, padding, padding)
-                    setImageResource(R.drawable.ic_photo_camera_24)
+                    setImageResource(R.drawable.ic_ui_camera)
                     val isLight = ColorUtils.calculateLuminance(theme.background) > 0.5
                     imageTintList = ColorStateList.valueOf(if (isLight) 0xFF222222.toInt() else Color.WHITE)
                 }

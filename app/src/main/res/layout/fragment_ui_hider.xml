@@ -42,7 +42,7 @@
                         android:layout_width="48dp"
                         android:layout_height="48dp"
                         android:layout_alignParentEnd="true"
-                        app:icon="@drawable/baseline_question_mark_24"
+                        app:icon="@drawable/ic_ui_help"
                         app:iconTint="?attr/colorOnSurface" />
                 </RelativeLayout>
 
@@ -98,7 +98,7 @@
                             android:layout_width="24dp"
                             android:layout_height="24dp"
                             android:layout_gravity="center"
-                            android:src="@drawable/ic_terminal"
+                            android:src="@drawable/ic_ui_terminal"
                             app:tint="?attr/colorOnSurface" />
                     </com.google.android.material.card.MaterialCardView>
 
@@ -155,7 +155,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:text="@string/ui_hider_add_script"
-                app:icon="@drawable/ic_terminal"
+                app:icon="@drawable/ic_ui_terminal"
                 app:iconGravity="textStart"
                 app:cornerRadius="16dp"
                 style="@style/Widget.Material3.Button.TonalButton" />
@@ -166,7 +166,7 @@
                 android:layout_height="56dp"
                 android:layout_marginTop="12dp"
                 android:text="@string/node_picker_start"
-                app:icon="@drawable/baseline_search_24"
+                app:icon="@drawable/ic_ui_search"
                 app:iconGravity="textStart"
                 app:cornerRadius="16dp"
                 style="@style/Widget.Material3.Button.OutlinedButton" />

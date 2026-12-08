@@ -39,7 +39,7 @@
                     android:contentDescription="@string/focus_card_photo_change"
                     android:padding="10dp"
                     android:scaleType="fitCenter"
-                    android:src="@drawable/ic_photo_camera_24"
+                    android:src="@drawable/ic_ui_camera"
                     app:tint="#B3FFFFFF" />
 
                 <ImageButton
@@ -52,7 +52,7 @@
                     android:contentDescription="@string/focus_card_edit"
                     android:padding="10dp"
                     android:scaleType="fitCenter"
-                    android:src="@drawable/ic_edit_24"
+                    android:src="@drawable/ic_ui_pencil"
                     app:tint="#B3FFFFFF" />
             </FrameLayout>
         </FrameLayout>
@@ -76,7 +76,7 @@
                     android:layout_gravity="center_vertical|end"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/focus_card_done"
-                    android:src="@drawable/baseline_close_24"
+                    android:src="@drawable/ic_ui_close"
                     app:tint="#B3FFFFFF" />
             </FrameLayout>
 
@@ -146,7 +146,7 @@
                     android:layout_height="56dp"
                     android:layout_marginEnd="4dp"
                     android:contentDescription="@string/focus_card_save_gallery"
-                    app:icon="@drawable/baseline_file_download_24"
+                    app:icon="@drawable/ic_ui_download"
                     app:iconTint="#CCFFFFFF" />
 
                 <com.google.android.material.button.MaterialButton
@@ -156,7 +156,7 @@
                     android:layout_height="56dp"
                     android:layout_marginEnd="12dp"
                     android:contentDescription="@string/focus_card_save"
-                    app:icon="@drawable/ic_bookmark_24"
+                    app:icon="@drawable/ic_ui_bookmark"
                     app:iconTint="#CCFFFFFF" />
 
                 <com.google.android.material.button.MaterialButton
@@ -169,7 +169,7 @@
                     android:text="@string/focus_card_share"
                     android:textColor="#121212"
                     android:textSize="16sp"
-                    app:icon="@drawable/ic_share_24"
+                    app:icon="@drawable/ic_ui_share"
                     app:iconGravity="textStart"
                     app:iconTint="#121212" />
             </LinearLayout>

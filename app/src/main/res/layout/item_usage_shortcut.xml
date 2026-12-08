@@ -30,7 +30,7 @@
                 android:layout_height="24dp"
                 android:layout_gravity="center"
                 android:importantForAccessibility="no"
-                android:src="@drawable/baseline_lock_24"
+                android:src="@drawable/ic_ui_lock"
                 app:tint="?attr/colorOnSecondaryContainer" />
         </com.google.android.material.card.MaterialCardView>
 
@@ -69,7 +69,7 @@
             android:layout_height="16dp"
             android:layout_marginStart="8dp"
             android:padding="2dp"
-            android:src="@drawable/baseline_arrow_forward_ios_24"
+            android:src="@drawable/ic_ui_chevron_right"
             app:tint="?attr/colorOnSurfaceVariant" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

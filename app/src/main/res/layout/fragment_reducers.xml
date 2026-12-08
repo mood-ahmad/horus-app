@@ -35,7 +35,7 @@
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:layout_alignParentEnd="true"
-                app:icon="@drawable/baseline_question_mark_24"
+                app:icon="@drawable/ic_ui_help"
                 app:iconTint="?attr/colorOnSurfaceVariant" />
         </RelativeLayout>
 
@@ -67,7 +67,7 @@
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:layout_gravity="center"
-                        android:src="@drawable/ic_app_blocker_aesthetic"
+                        android:src="@drawable/ic_ui_apps"
                         app:tint="?attr/colorOnSecondaryContainer" />
                 </com.google.android.material.card.MaterialCardView>
 
@@ -98,7 +98,7 @@
                 <ImageView
                     android:layout_width="16dp"
                     android:layout_height="16dp"
-                    android:src="@drawable/baseline_arrow_forward_ios_24"
+                    android:src="@drawable/ic_ui_chevron_right"
                     app:tint="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -131,7 +131,7 @@
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:layout_gravity="center"
-                        android:src="@drawable/ic_block_aesthetic"
+                        android:src="@drawable/ic_ui_reels"
                         app:tint="?attr/colorOnSecondaryContainer" />
                 </com.google.android.material.card.MaterialCardView>
 
@@ -162,7 +162,7 @@
                 <ImageView
                     android:layout_width="16dp"
                     android:layout_height="16dp"
-                    android:src="@drawable/baseline_arrow_forward_ios_24"
+                    android:src="@drawable/ic_ui_chevron_right"
                     app:tint="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -195,7 +195,7 @@
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:layout_gravity="center"
-                        android:src="@drawable/ic_keywords_aesthetic"
+                        android:src="@drawable/ic_ui_globe"
                         app:tint="?attr/colorOnSecondaryContainer" />
                 </com.google.android.material.card.MaterialCardView>
 
@@ -226,7 +226,7 @@
                 <ImageView
                     android:layout_width="16dp"
                     android:layout_height="16dp"
-                    android:src="@drawable/baseline_arrow_forward_ios_24"
+                    android:src="@drawable/ic_ui_chevron_right"
                     app:tint="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -269,7 +269,7 @@
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:layout_gravity="center"
-                        android:src="@drawable/ic_timer_aesthetic"
+                        android:src="@drawable/ic_ui_clock"
                         app:tint="?attr/colorSecondary" />
                 </com.google.android.material.card.MaterialCardView>
 
@@ -293,7 +293,7 @@
                 <ImageView
                     android:layout_width="16dp"
                     android:layout_height="16dp"
-                    android:src="@drawable/baseline_arrow_forward_ios_24"
+                    android:src="@drawable/ic_ui_chevron_right"
                     app:tint="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -326,7 +326,7 @@
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:layout_gravity="center"
-                        android:src="@drawable/ic_intent_aesthetic"
+                        android:src="@drawable/ic_ui_prompt"
                         app:tint="?attr/colorSecondary" />
                 </com.google.android.material.card.MaterialCardView>
 
@@ -357,7 +357,7 @@
                 <ImageView
                     android:layout_width="16dp"
                     android:layout_height="16dp"
-                    android:src="@drawable/baseline_arrow_forward_ios_24"
+                    android:src="@drawable/ic_ui_chevron_right"
                     app:tint="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -390,7 +390,7 @@
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:layout_gravity="center"
-                        android:src="@drawable/ic_baseline_bar_chart_24"
+                        android:src="@drawable/ic_ui_chart"
                         app:tint="?attr/colorSecondary" />
                 </com.google.android.material.card.MaterialCardView>
 
@@ -420,7 +420,7 @@
                 <ImageView
                     android:layout_width="16dp"
                     android:layout_height="16dp"
-                    android:src="@drawable/baseline_arrow_forward_ios_24"
+                    android:src="@drawable/ic_ui_chevron_right"
                     app:tint="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -453,7 +453,7 @@
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:layout_gravity="center"
-                        android:src="@drawable/ic_chart_aesthetic"
+                        android:src="@drawable/ic_ui_gauge"
                         app:tint="?attr/colorSecondary" />
                 </com.google.android.material.card.MaterialCardView>
 
@@ -484,7 +484,7 @@
                 <ImageView
                     android:layout_width="16dp"
                     android:layout_height="16dp"
-                    android:src="@drawable/baseline_arrow_forward_ios_24"
+                    android:src="@drawable/ic_ui_chevron_right"
                     app:tint="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -517,7 +517,7 @@
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:layout_gravity="center"
-                        android:src="@drawable/ic_grayscale_aesthetic"
+                        android:src="@drawable/ic_ui_grayscale"
                         app:tint="?attr/colorSecondary" />
                 </com.google.android.material.card.MaterialCardView>
 
@@ -548,7 +548,7 @@
                 <ImageView
                     android:layout_width="16dp"
                     android:layout_height="16dp"
-                    android:src="@drawable/baseline_arrow_forward_ios_24"
+                    android:src="@drawable/ic_ui_chevron_right"
                     app:tint="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -591,7 +591,7 @@
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:layout_gravity="center"
-                        android:src="@drawable/ic_bell"
+                        android:src="@drawable/ic_ui_bell"
                         app:tint="?attr/colorOnSecondaryContainer" />
                 </com.google.android.material.card.MaterialCardView>
 
@@ -621,7 +621,7 @@
                 <ImageView
                     android:layout_width="16dp"
                     android:layout_height="16dp"
-                    android:src="@drawable/baseline_arrow_forward_ios_24"
+                    android:src="@drawable/ic_ui_chevron_right"
                     app:tint="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -654,7 +654,7 @@
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:layout_gravity="center"
-                        android:src="@drawable/ic_water_drop"
+                        android:src="@drawable/ic_ui_drop"
                         app:tint="?attr/colorSecondary" />
                 </com.google.android.material.card.MaterialCardView>
 
@@ -684,7 +684,7 @@
                 <ImageView
                     android:layout_width="16dp"
                     android:layout_height="16dp"
-                    android:src="@drawable/baseline_arrow_forward_ios_24"
+                    android:src="@drawable/ic_ui_chevron_right"
                     app:tint="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -717,7 +717,7 @@
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:layout_gravity="center"
-                        android:src="@drawable/ic_bell"
+                        android:src="@drawable/ic_ui_bell"
                         app:tint="?attr/colorOnSecondaryContainer" />
                 </com.google.android.material.card.MaterialCardView>
 
@@ -747,7 +747,7 @@
                 <ImageView
                     android:layout_width="16dp"
                     android:layout_height="16dp"
-                    android:src="@drawable/baseline_arrow_forward_ios_24"
+                    android:src="@drawable/ic_ui_chevron_right"
                     app:tint="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -780,7 +780,7 @@
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:layout_gravity="center"
-                        android:src="@drawable/ic_waves"
+                        android:src="@drawable/ic_ui_waves"
                         app:tint="?attr/colorSecondary" />
                 </com.google.android.material.card.MaterialCardView>
 
@@ -810,7 +810,7 @@
                 <ImageView
                     android:layout_width="16dp"
                     android:layout_height="16dp"
-                    android:src="@drawable/baseline_arrow_forward_ios_24"
+                    android:src="@drawable/ic_ui_chevron_right"
                     app:tint="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -843,7 +843,7 @@
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:layout_gravity="center"
-                        android:src="@drawable/ic_terminal"
+                        android:src="@drawable/ic_ui_terminal"
                         app:tint="?attr/colorSecondary" />
                 </com.google.android.material.card.MaterialCardView>
 
@@ -867,7 +867,7 @@
                 <ImageView
                     android:layout_width="16dp"
                     android:layout_height="16dp"
-                    android:src="@drawable/baseline_arrow_forward_ios_24"
+                    android:src="@drawable/ic_ui_chevron_right"
                     app:tint="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -901,7 +901,7 @@
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:layout_gravity="center"
-                        android:src="@drawable/ic_intent_aesthetic"
+                        android:src="@drawable/ic_ui_list"
                         app:tint="?attr/colorOnSecondaryContainer" />
                 </com.google.android.material.card.MaterialCardView>
 
@@ -931,7 +931,7 @@
                 <ImageView
                     android:layout_width="16dp"
                     android:layout_height="16dp"
-                    android:src="@drawable/baseline_arrow_forward_ios_24"
+                    android:src="@drawable/ic_ui_chevron_right"
                     app:tint="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -961,7 +961,7 @@
                 android:layout_width="16dp"
                 android:layout_height="16dp"
                 android:contentDescription="@null"
-                android:src="@drawable/baseline_arrow_forward_ios_24"
+                android:src="@drawable/ic_ui_chevron_right"
                 app:tint="?attr/colorOnSurfaceVariant" />
         </LinearLayout>
 
@@ -1000,7 +1000,7 @@
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:layout_gravity="center"
-                        android:src="@drawable/ic_terminal"
+                        android:src="@drawable/ic_ui_terminal"
                         app:tint="?attr/colorSecondary" />
                 </com.google.android.material.card.MaterialCardView>
 
@@ -1030,7 +1030,7 @@
                 <ImageView
                     android:layout_width="16dp"
                     android:layout_height="16dp"
-                    android:src="@drawable/baseline_arrow_forward_ios_24"
+                    android:src="@drawable/ic_ui_chevron_right"
                     app:tint="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -1063,7 +1063,7 @@
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:layout_gravity="center"
-                        android:src="@drawable/baseline_lock_24"
+                        android:src="@drawable/ic_ui_lock"
                         app:tint="?attr/colorSecondary" />
                 </com.google.android.material.card.MaterialCardView>
 
@@ -1093,7 +1093,7 @@
                 <ImageView
                     android:layout_width="16dp"
                     android:layout_height="16dp"
-                    android:src="@drawable/baseline_arrow_forward_ios_24"
+                    android:src="@drawable/ic_ui_chevron_right"
                     app:tint="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -1126,7 +1126,7 @@
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:layout_gravity="center"
-                        android:src="@drawable/ic_timer_aesthetic"
+                        android:src="@drawable/ic_ui_clock"
                         app:tint="?attr/colorSecondary" />
                 </com.google.android.material.card.MaterialCardView>
 
@@ -1156,7 +1156,7 @@
                 <ImageView
                     android:layout_width="16dp"
                     android:layout_height="16dp"
-                    android:src="@drawable/baseline_arrow_forward_ios_24"
+                    android:src="@drawable/ic_ui_chevron_right"
                     app:tint="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -1189,7 +1189,7 @@
                         android:layout_width="24dp"
                         android:layout_height="24dp"
                         android:layout_gravity="center"
-                        android:src="@drawable/baseline_lock_24"
+                        android:src="@drawable/ic_ui_lock"
                         app:tint="?attr/colorSecondary" />
                 </com.google.android.material.card.MaterialCardView>
 
@@ -1219,7 +1219,7 @@
                 <ImageView
                     android:layout_width="16dp"
                     android:layout_height="16dp"
-                    android:src="@drawable/baseline_arrow_forward_ios_24"
+                    android:src="@drawable/ic_ui_chevron_right"
                     app:tint="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

@@ -15,7 +15,7 @@
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            app:navigationIcon="@drawable/ic_back_arrow"
+            app:navigationIcon="@drawable/ic_ui_chevron_left"
             app:title="@string/advanced_analytics"
             app:titleTextAppearance="@style/TextAppearance.Material3.TitleLarge" />
     </com.google.android.material.appbar.AppBarLayout>
@@ -108,7 +108,7 @@
                     android:layout_height="64dp"
                     android:layout_marginBottom="16dp"
                     android:contentDescription="@null"
-                    android:src="@drawable/ic_chart_aesthetic"
+                    android:src="@drawable/ic_ui_chart"
                     app:tint="?attr/colorOutline" />
 
                 <TextView

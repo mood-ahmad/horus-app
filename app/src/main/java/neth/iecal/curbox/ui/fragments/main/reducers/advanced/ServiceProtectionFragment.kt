@@ -199,7 +199,7 @@ class ServiceProtectionFragment : Fragment() {
 
     private fun setRow(icon: ImageView, text: TextView, ok: Boolean, okText: String, badText: String) {
         text.text = if (ok) okText else badText
-        icon.setImageResource(if (ok) R.drawable.baseline_done_24 else R.drawable.baseline_warning_24)
+        icon.setImageResource(if (ok) R.drawable.ic_ui_check else R.drawable.ic_ui_warning)
         val tint = if (ok) {
             com.google.android.material.color.MaterialColors.getColor(icon, com.google.android.material.R.attr.colorPrimary)
         } else {

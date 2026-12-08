@@ -68,7 +68,7 @@
                 android:background="?android:attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/desc_refresh_stats"
                 android:padding="5dp"
-                android:src="@drawable/baseline_refresh_24"
+                android:src="@drawable/ic_ui_refresh"
                 android:tint="?android:attr/colorAccent" />
         </LinearLayout>
 

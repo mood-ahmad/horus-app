@@ -411,7 +411,7 @@ class FragmentActivity : AppCompatActivity() {
                                 )
 
                             setIcon(
-                                R.drawable.ic_nav_settings
+                                R.drawable.ic_ui_gear
                             )
                         }
                 }

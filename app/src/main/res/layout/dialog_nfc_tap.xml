@@ -12,7 +12,7 @@
     <ImageView
         android:layout_width="72dp"
         android:layout_height="72dp"
-        android:src="@drawable/baseline_nfc_24"
+        android:src="@drawable/ic_ui_nfc"
         android:contentDescription="@string/nfc_tap_title"
         app:tint="?attr/colorPrimary"
         xmlns:app="http://schemas.android.com/apk/res-auto" />

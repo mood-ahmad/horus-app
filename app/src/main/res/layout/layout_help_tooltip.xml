@@ -31,7 +31,7 @@
             android:text="@string/learn_more"
             android:textSize="12sp"
             android:visibility="gone"
-            app:icon="@drawable/baseline_arrow_forward_ios_24"
+            app:icon="@drawable/ic_ui_chevron_right"
             app:iconGravity="textEnd"
             app:iconSize="16dp" />
     </LinearLayout>

@@ -61,7 +61,7 @@
             style="@style/Widget.Material3.Button.IconButton"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            app:icon="@drawable/baseline_question_mark_24"
+            app:icon="@drawable/ic_ui_help"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
@@ -71,7 +71,7 @@
             android:layout_width="48dp"
             android:layout_height="48dp" android:layout_marginTop="8dp"
             android:contentDescription="@string/focus_nfc_write_title"
-            app:icon="@drawable/baseline_nfc_24"
+            app:icon="@drawable/ic_ui_nfc"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/btn_help" />
 
@@ -83,7 +83,7 @@
             android:layout_marginHorizontal="8dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/focus_stats"
-            android:src="@drawable/ic_baseline_bar_chart_24"
+            android:src="@drawable/ic_ui_chart"
             app:layout_constraintBottom_toBottomOf="@+id/btnStartConfig"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="@+id/btnStartConfig"

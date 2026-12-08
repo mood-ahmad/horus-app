@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Horus icon set: 24dp grid, 2dp stroke, round caps and joins, one family. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M10.65,5.6a1.35,1.35 0 1 0 2.7,0a1.35,1.35 0 1 0 -2.7,0z"
+        android:fillColor="#FF000000" />
+    <path
+        android:pathData="M10.65,12a1.35,1.35 0 1 0 2.7,0a1.35,1.35 0 1 0 -2.7,0z"
+        android:fillColor="#FF000000" />
+    <path
+        android:pathData="M10.65,18.4a1.35,1.35 0 1 0 2.7,0a1.35,1.35 0 1 0 -2.7,0z"
+        android:fillColor="#FF000000" />
+</vector>

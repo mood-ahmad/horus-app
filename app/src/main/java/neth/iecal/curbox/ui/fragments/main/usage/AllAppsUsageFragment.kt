@@ -644,7 +644,7 @@ class AllAppsUsageFragment : Fragment() {
                 binding.appIcon.setImageDrawable(
                     metadata.icon ?: ContextCompat.getDrawable(
                         binding.root.context,
-                        R.drawable.baseline_warning_24
+                        R.drawable.ic_ui_warning
                     )
                 )
                 binding.root.setOnClickListener {

@@ -47,7 +47,7 @@
         android:layout_height="48dp"
         android:background="?attr/selectableItemBackgroundBorderless"
         android:contentDescription="@string/desc_remove_interval"
-        app:srcCompat="@drawable/baseline_delete_24"
+        app:srcCompat="@drawable/ic_ui_trash"
         app:tint="?attr/colorError" />
 
 </LinearLayout>

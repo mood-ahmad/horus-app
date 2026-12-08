@@ -3,22 +3,22 @@
 
     <item
         android:id="@+id/nav_usage"
-        android:icon="@drawable/ic_nav_usage"
+        android:icon="@drawable/ic_ui_clock"
         android:title="@string/usage" />
 
     <item
         android:id="@+id/nav_focus"
-        android:icon="@drawable/ic_nav_focus"
+        android:icon="@drawable/ic_ui_target"
         android:title="@string/focus" />
 
     <item
         android:id="@+id/nav_reducers"
-        android:icon="@drawable/ic_nav_reducers"
+        android:icon="@drawable/ic_ui_leaf"
         android:title="@string/reducers" />
 
     <item
         android:id="@+id/nav_info"
-        android:icon="@drawable/ic_nav_info"
+        android:icon="@drawable/ic_ui_info"
         android:title="@string/info" />
 
 </menu>

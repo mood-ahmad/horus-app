@@ -298,7 +298,7 @@ class ScreentimeWidgetProvider : AppWidgetProvider() {
         if (packageName == SYNCED_WEB_PACKAGE) {
             return WidgetAppMetadata(
                 label = context.getString(R.string.synced_browsing),
-                icon = ContextCompat.getDrawable(context, R.drawable.ic_synced_web),
+                icon = ContextCompat.getDrawable(context, R.drawable.ic_ui_cloud),
             )
         }
 
@@ -311,7 +311,7 @@ class ScreentimeWidgetProvider : AppWidgetProvider() {
         } catch (e: PackageManager.NameNotFoundException) {
             WidgetAppMetadata(
                 label = packageName,
-                icon = ContextCompat.getDrawable(context, R.drawable.baseline_warning_24),
+                icon = ContextCompat.getDrawable(context, R.drawable.ic_ui_warning),
             )
         }
     }

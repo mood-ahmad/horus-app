@@ -63,7 +63,7 @@
                 android:id="@+id/btn_delete"
                 android:layout_width="24dp"
                 android:layout_height="24dp"
-                android:src="@drawable/baseline_delete_24"
+                android:src="@drawable/ic_ui_trash"
                 app:tint="?attr/colorError"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:clickable="true"

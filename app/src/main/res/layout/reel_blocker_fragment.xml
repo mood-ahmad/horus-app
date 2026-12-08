@@ -70,7 +70,7 @@
                 android:text="@string/configure_schedule"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 app:backgroundTint="?attr/colorSurfaceContainer"
-                app:icon="@drawable/ic_reducers"
+                app:icon="@drawable/ic_ui_sliders"
                 app:iconTint="?attr/colorOnSurfaceVariant" />
 
             <com.google.android.material.button.MaterialButton
@@ -81,7 +81,7 @@
                 android:text="@string/configure_group_usage"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 app:backgroundTint="?attr/colorSurfaceContainer"
-                app:icon="@drawable/ic_reducers"
+                app:icon="@drawable/ic_ui_sliders"
                 app:iconTint="?attr/colorOnSurfaceVariant" />
 
             <com.google.android.material.button.MaterialButton
@@ -92,7 +92,7 @@
                 android:text="@string/configure_reel_count_limit"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 app:backgroundTint="?attr/colorSurfaceContainer"
-                app:icon="@drawable/ic_reducers"
+                app:icon="@drawable/ic_ui_sliders"
                 app:iconTint="?attr/colorOnSurfaceVariant" />
 
             <com.google.android.material.button.MaterialButton
@@ -103,7 +103,7 @@
                 android:text="@string/reel_blocker_choose_apps"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 app:backgroundTint="?attr/colorSurfaceContainer"
-                app:icon="@drawable/baseline_app_shortcut_24"
+                app:icon="@drawable/ic_ui_apps"
                 app:iconTint="?attr/colorOnSurfaceVariant" />
 
             <!-- Nothing is blocked until he picks apps, so say so instead of looking configured. -->
@@ -137,7 +137,7 @@
                 android:text="@string/configure_warning_screen_1"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 app:backgroundTint="?attr/colorSurfaceContainer"
-                app:icon="@drawable/baseline_settings_24"
+                app:icon="@drawable/ic_ui_gear"
                 app:iconTint="?attr/colorOnSurfaceVariant" />
 
             <TextView
@@ -160,7 +160,7 @@
                 android:text="@string/reel_counter"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 app:backgroundTint="?attr/colorSurfaceContainer"
-                app:icon="@drawable/ic_chart_aesthetic"
+                app:icon="@drawable/ic_ui_gauge"
                 app:iconTint="?attr/colorOnSurfaceVariant" />
 
         </LinearLayout>

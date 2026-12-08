@@ -41,7 +41,7 @@
         android:layout_marginTop="2dp"
         android:paddingHorizontal="0dp"
         android:text="@string/add_time_range"
-        app:icon="@drawable/baseline_add_24" />
+        app:icon="@drawable/ic_ui_plus" />
 
     <com.google.android.material.divider.MaterialDivider
         android:layout_width="match_parent"

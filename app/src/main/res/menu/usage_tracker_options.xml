@@ -22,5 +22,5 @@
     <item
         android:id="@+id/action_help"
         android:title="@string/help"
-        android:icon="@drawable/baseline_question_mark_24" />
+        android:icon="@drawable/ic_ui_help" />
 </menu>

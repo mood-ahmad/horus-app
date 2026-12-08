@@ -498,7 +498,7 @@
                         android:layout_width="16dp"
                         android:layout_height="16dp"
                         android:contentDescription="@null"
-                        android:src="@drawable/baseline_arrow_forward_ios_24"
+                        android:src="@drawable/ic_ui_chevron_right"
                         app:tint="?attr/colorOnSurfaceVariant" />
                 </LinearLayout>
 
@@ -669,7 +669,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="8dp"
-                                app:icon="@drawable/ic_chevron_down"
+                                app:icon="@drawable/ic_ui_chevron_down"
                                 app:iconGravity="textEnd"
                                 app:iconPadding="4dp" />
                         </LinearLayout>
