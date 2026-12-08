@@ -234,7 +234,7 @@ class NudgeNotifier(private val context: Context) {
     private fun baseBuilder(title: String, body: String, group: String): NotificationCompat.Builder {
         ensureChannel()
         return NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.icon)
+            .setSmallIcon(R.drawable.ic_stat_horus)
             .setGroup(group)
             .setWhen(System.currentTimeMillis())
             .setShowWhen(true)

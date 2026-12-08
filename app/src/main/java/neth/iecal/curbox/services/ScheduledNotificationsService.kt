@@ -148,7 +148,7 @@ class ScheduledNotificationsService : NotificationListenerService() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.icon)
+            .setSmallIcon(R.drawable.ic_stat_horus)
             .setContentTitle(getString(R.string.scheduled_notifications_ping_title))
             .setContentText(
                 resources.getQuantityString(R.plurals.scheduled_notifications_ping_body, count, count)
