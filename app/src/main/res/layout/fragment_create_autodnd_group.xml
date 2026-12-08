@@ -47,10 +47,22 @@
                     app:iconSize="24dp" />
             </LinearLayout>
 
+            <com.google.android.material.card.MaterialCardView
+                style="?attr/materialCardViewOutlinedStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardCornerRadius="28dp"
+                app:strokeColor="?attr/colorOutlineVariant">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp">
+
             <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="24dp"
                 android:hint="@string/group_name"
                 app:boxBackgroundColor="?attr/colorSurfaceContainer"
                 app:boxCornerRadiusBottomEnd="16dp"
@@ -70,13 +82,16 @@
                 android:id="@+id/btn_configure_schedule"
                 android:layout_width="match_parent"
                 android:layout_height="60dp"
-                android:layout_marginBottom="24dp"
+                android:layout_marginTop="16dp"
                 android:text="@string/configure_schedule"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 app:backgroundTint="?attr/colorSurfaceContainer"
                 app:cornerRadius="16dp"
                 app:icon="@drawable/ic_ui_clock"
                 app:iconTint="?attr/colorOnSurfaceVariant" />
+
+            </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
         </LinearLayout>
     </ScrollView>
