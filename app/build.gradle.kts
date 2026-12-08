@@ -116,10 +116,13 @@ android {
         minSdk = 26
         targetSdk = 35
 
-        // Horus versioning: three numbers, each one digit 1-9, carrying at 9:
-        // 1.1.1 ... 1.1.9, then 1.2.1 ... 1.9.9, then 2.1.1. There is no 1.1.10.
-        // versionCode is derived from them: 100000 + major*10000 + minor*100 + patch, so it
-        // always climbs and installs over the build before it (1.1.1 = 110101).
+        // Horus versioning, set by the owner on 8 Dec 2026: the patch runs 0 to 9, then the minor
+        // increments and the patch resets: 1.3.9, then 1.4.0 ... 1.4.9, then 1.5.0 ... 1.9.9, then
+        // 2.0.0.
+        // versionCode is 100000 + major*10000 + minor*1000 + patch, the encoding this line uses
+        // from 1.3.1 on: 1.3.11 = 113011, 1.4.0 = 114000, 1.9.9 = 119009, 2.0.0 = 120000. It
+        // always climbs and installs over the build before it. The 1.1.x builds used minor*100
+        // instead (1.1.9 = 110109) and are left as they are.
         // 1.1.1 is the first official version. It carries the 1.2.190 tree plus the diagnostics
         // redaction and the removal of the F-Droid name.
         val horusBuild = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 0

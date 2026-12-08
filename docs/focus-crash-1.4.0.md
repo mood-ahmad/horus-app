@@ -103,8 +103,13 @@ phase did not advance. Both now compare through `activeFocusSession`, where the 
 ## Version numbering, as he set it at 03:23 EET on 8 Dec 2026
 
 The patch number runs 0 to 9. After 1.3.9 the next version is 1.4.0, then 1.4.1 through 1.4.9, then
-1.5.0, and so on up to 1.9.9, after which the next is 2.0.0. `versionCode` keeps the encoding the
-line already uses, 100000 + major*10000 + minor*100 + patch, so 1.4.0 is 114000, which is above
-113011 and installs over 1.3.11. This build was first dispatched as 1.3.12 (113012) before the rule
+1.5.0, and so on up to 1.9.9, after which the next is 2.0.0.
+
+`versionCode` is 100000 + major*10000 + minor*1000 + patch, which is the encoding this line actually
+uses from 1.3.1 on: 1.3.9 = 113009, 1.3.10 = 113010, 1.3.11 = 113011, 1.4.0 = 114000, 1.9.9 =
+119009, 2.0.0 = 120000. It always climbs, and 114000 is above 113011, so this build installs over
+1.3.11. The 1.1.x builds used a tighter form, 100000 + major*10000 + minor*100 + patch (1.1.9 =
+110109), which stopped fitting once the patch could pass 9; the numbers he already has are not
+changed. This build was first dispatched as 1.3.12 (113012) before the rule
 arrived; that number was never handed over and is replaced by 1.4.0, with the code unchanged. The
 1.3.10 and 1.3.11 numbers he already has came from the old counting and stay as they are.
