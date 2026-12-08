@@ -78,5 +78,6 @@ their evidence, so "nothing else is wrong" is a claim with something behind it.
 ## Verification
 
 The unit suite, the device matrix on API 26, 29, 33 and 35 and the overlay latch proof are the gates.
-The baseline run before these changes is 47951822175 on the 1.3.10 code; the run that builds 1.3.11 is the
-one this document ships with, and its numbers are in the handover.
+The baseline on the 1.3.10 code is run 47946603528 at 389e551f: 294 unit tests in 58 suites, no failures,
+lint 0 new blocking findings, and all six jobs green. The run that builds 1.3.11 is dispatched from the
+commit below this document's last change, and its numbers are in the handover.
