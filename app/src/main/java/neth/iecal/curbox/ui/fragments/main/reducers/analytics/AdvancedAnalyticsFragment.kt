@@ -240,7 +240,7 @@ class AdvancedAnalyticsFragment : Fragment() {
             averageText = getString(R.string.analytics_chart_average),
             emphasis = totals.lastIndex,
             legend = periodLabel(),
-            axisFormat = ::axisText
+            axisFormat = ::axisFormatter
         )
         fun showDay(index: Int) {
             val day = totals.getOrNull(index) ?: return
@@ -310,7 +310,7 @@ class AdvancedAnalyticsFragment : Fragment() {
             averageText = getString(R.string.analytics_chart_average),
             emphasis = LocalTime.now().hour,
             legend = getString(R.string.analytics_section_hours),
-            axisFormat = ::axisText
+            axisFormat = ::axisFormatter
         )
         fun showHour(hour: Int) {
             val total = report.hourly[hour]
@@ -482,7 +482,7 @@ class AdvancedAnalyticsFragment : Fragment() {
 
     private fun bindCategories(report: AdvancedAnalyticsReport) {
         binding.containerCategories.removeAllViews()
-        val colors = shareColors()
+        val colors = shareColors(offset = 2)
         bindShareBar(binding.barCategories, report.categories.map { it.totalTime }, colors, report.categories.size)
         report.categories.forEachIndexed { index, category ->
             addRow(
@@ -752,13 +752,16 @@ class AdvancedAnalyticsFragment : Fragment() {
     private fun shareDot(colors: List<Int>, index: Int): Int? =
         colors.getOrNull(index) ?: colors.lastOrNull()
 
-    /** Colours for a share bar, strongest first. */
-    private fun shareColors(): List<Int> {
+    /**
+     * Colours for a share bar, strongest first. [offset] rotates the palette so two bars on the
+     * same tab do not look like the same series.
+     */
+    private fun shareColors(offset: Int = 0): List<Int> {
         val root = requireView()
         val primary = MaterialColors.getColor(root, com.google.android.material.R.attr.colorPrimary)
         val tertiary = MaterialColors.getColor(root, com.google.android.material.R.attr.colorTertiary)
         val secondary = MaterialColors.getColor(root, com.google.android.material.R.attr.colorSecondary)
-        return listOf(
+        val palette = listOf(
             primary,
             tertiary,
             secondary,
@@ -766,17 +769,20 @@ class AdvancedAnalyticsFragment : Fragment() {
             ColorUtils.setAlphaComponent(tertiary, 150),
             ColorUtils.setAlphaComponent(secondary, 150)
         )
+        return palette.drop(offset % palette.size) + palette.take(offset % palette.size)
     }
 
-    /** A y-axis label in the unit the chart is drawn in, short enough to sit at the edge. */
-    private fun axisText(value: Float): String {
+    /**
+     * A y-axis label. Every label on one axis uses the same unit, chosen from the axis maximum, so
+     * a light day is not labelled "0 د" three times.
+     */
+    private fun axisFormatter(value: Float, axisMax: Float): String {
         val ms = value.toLong()
-        if (ms < 60_000L) return getString(R.string.analytics_duration_m, 0)
-        val minutes = ms / 60_000L
-        return if (minutes >= 60L) {
-            getString(R.string.analytics_duration_h, minutes / 60L)
-        } else {
-            getString(R.string.analytics_duration_m, minutes)
+        if (ms <= 0L) return "0"
+        return when {
+            axisMax < 60_000f -> getString(R.string.analytics_seconds, (ms / 1_000L).toInt())
+            axisMax < 3_600_000f -> getString(R.string.analytics_duration_m, ms / 60_000L)
+            else -> getString(R.string.analytics_duration_h, ms / 3_600_000L)
         }
     }
 

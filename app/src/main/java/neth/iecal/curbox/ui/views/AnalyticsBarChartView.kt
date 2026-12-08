@@ -15,12 +15,12 @@ import kotlin.math.pow
 
 /**
  * A bar chart that carries its own scale, the way a phone's battery screen does: a labelled y-axis
- * in the caller's units, a dashed average line with a chip naming it, the x labels under the bars,
- * the current bar marked, and a legend dot underneath.
+ * in the caller's units, a dashed average line, the x labels under the bars, the current bar marked,
+ * and a legend that names the series and the average instead of writing on the line.
  *
- * Every number is drawn from [setData]: the axis labels come from [axisFormat], the average chip
- * from [averageText], and the legend from [legend]. Nothing here computes a figure of its own, so
- * the chart cannot disagree with the rows beside it.
+ * Every number is drawn from [setData]: the axis labels come from [axisFormat], the average from
+ * [average], and the legend from [legend] and [averageText]. Nothing here computes a figure of its
+ * own, so the chart cannot disagree with the rows beside it.
  *
  * Only every [labelEvery] label is drawn so a 24 hour or 90 day chart stays readable, and a bar
  * that rounds to nothing still gets a visible minimum so an empty day reads as an empty day rather
@@ -40,7 +40,7 @@ class AnalyticsBarChartView @JvmOverloads constructor(
     private var average = -1f
     private var averageText: String? = null
     private var legendText: String? = null
-    private var axisFormat: ((Float) -> String)? = null
+    private var axisFormat: ((Float, Float) -> String)? = null
     private var onBarSelected: ((Int) -> Unit)? = null
 
     private val density = resources.displayMetrics.density
@@ -52,13 +52,11 @@ class AnalyticsBarChartView @JvmOverloads constructor(
     private val averagePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private val axisPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val chipPaint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val chipTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private val legendPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val legendDotPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val markPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val barRect = RectF()
-    private val chipRect = RectF()
+    private val markRect = RectF()
 
     private val labelArea = 24f * density
     private val legendArea = 22f * density
@@ -84,7 +82,7 @@ class AnalyticsBarChartView @JvmOverloads constructor(
         averageText: String? = null,
         emphasis: Int = -1,
         legend: String? = null,
-        axisFormat: ((Float) -> String)? = null
+        axisFormat: ((Float, Float) -> String)? = null
     ) {
         this.values = values
         this.labels = labels
@@ -109,7 +107,6 @@ class AnalyticsBarChartView @JvmOverloads constructor(
         val onSurface = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurface)
         val variant = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurfaceVariant)
         val track = MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurfaceContainerHighest)
-        val container = MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurfaceContainerHigh)
 
         barPaint.color = ColorUtils.setAlphaComponent(primary, 120)
         selectedBarPaint.color = primary
@@ -122,9 +119,6 @@ class AnalyticsBarChartView @JvmOverloads constructor(
         labelPaint.textSize = 11f * density
         axisPaint.color = ColorUtils.setAlphaComponent(variant, 200)
         axisPaint.textSize = 10f * density
-        chipPaint.color = container
-        chipTextPaint.color = variant
-        chipTextPaint.textSize = 10f * density
         legendPaint.color = variant
         legendPaint.textSize = 11f * density
         legendDotPaint.color = primary
@@ -147,6 +141,13 @@ class AnalyticsBarChartView @JvmOverloads constructor(
     private val isRtl: Boolean
         get() = layoutDirection == LAYOUT_DIRECTION_RTL
 
+    /**
+     * Where a bar sits. Arabic reads right to left, so the oldest value starts at the right edge
+     * and the newest, the day he is living in, sits at the end of the line on the left.
+     */
+    private fun barCenter(index: Int, plotLeft: Float, plotRight: Float, slot: Float): Float =
+        if (isRtl) plotRight - slot * index - slot / 2f else plotLeft + slot * index + slot / 2f
+
     private fun axisMax(): Float {
         val peak = (values.maxOrNull() ?: 0f).coerceAtLeast(average.coerceAtLeast(0f))
         if (peak <= 0f) return 1f
@@ -166,7 +167,8 @@ class AnalyticsBarChartView @JvmOverloads constructor(
         super.onDraw(canvas)
         if (values.isEmpty()) return
 
-        val axisTexts = listOf(0f, axisMax() / 2f, axisMax()).map { axisFormat?.invoke(it) ?: "" }
+        val max = axisMax()
+        val axisTexts = listOf(0f, max / 2f, max).map { axisFormat?.invoke(it, max) ?: "" }
         val axisWidth = (axisTexts.maxOfOrNull { axisPaint.measureText(it) } ?: 0f) + 8f * density
         val plotLeft = if (isRtl) paddingStart.toFloat() else paddingStart + axisWidth
         val plotRight = if (isRtl) width - paddingEnd - axisWidth else width - paddingEnd.toFloat()
@@ -175,7 +177,6 @@ class AnalyticsBarChartView @JvmOverloads constructor(
         val plotHeight = plotBottom - plotTop
         if (plotHeight <= 0f || plotRight <= plotLeft) return
 
-        val max = axisMax()
         val slot = (plotRight - plotLeft) / values.size
         val barWidth = (slot * 0.58f).coerceAtMost(26f * density)
         val radius = (barWidth / 2f).coerceAtMost(5f * density)
@@ -190,7 +191,7 @@ class AnalyticsBarChartView @JvmOverloads constructor(
         }
 
         values.forEachIndexed { index, value ->
-            val cx = plotLeft + slot * index + slot / 2f
+            val cx = barCenter(index, plotLeft, plotRight, slot)
             val paint = when {
                 value <= 0f -> emptyBarPaint
                 index == selectedIndex || index == emphasisIndex -> selectedBarPaint
@@ -203,12 +204,30 @@ class AnalyticsBarChartView @JvmOverloads constructor(
             val isMarked = index == selectedIndex || index == emphasisIndex
             if ((index % labelEvery == 0 || isMarked) && index < labels.size) {
                 val labelY = plotBottom + labelArea * 0.62f
-                if (index == emphasisIndex) {
-                    canvas.drawCircle(cx, labelY - 3.5f * density, 9f * density, markPaint)
+                val label = labels[index]
+                // A weekday name in Arabic is long enough to touch its neighbour, so a label that
+                // does not fit its slot is drawn smaller rather than overlapping the next one.
+                val baseSize = labelPaint.textSize
+                val labelWidth = labelPaint.measureText(label)
+                if (labelWidth > slot * 0.94f) {
+                    labelPaint.textSize = (baseSize * (slot * 0.94f) / labelWidth).coerceAtLeast(8f * density)
                 }
                 labelPaint.isFakeBoldText = isMarked
                 labelPaint.color = if (isMarked) selectedBarPaint.color else labelBaseColor
-                canvas.drawText(labels[index], cx, labelY, labelPaint)
+                if (index == emphasisIndex) {
+                    // The mark follows the label it marks, so a long name stays fully covered.
+                    val markWidth = labelPaint.measureText(label) + 10f * density
+                    val markHeight = 16f * density
+                    markRect.set(
+                        cx - markWidth / 2f,
+                        labelY - markHeight / 2f - 3.5f * density,
+                        cx + markWidth / 2f,
+                        labelY + markHeight / 2f - 3.5f * density
+                    )
+                    canvas.drawRoundRect(markRect, markHeight / 2f, markHeight / 2f, markPaint)
+                }
+                canvas.drawText(label, cx, labelY, labelPaint)
+                labelPaint.textSize = baseSize
             }
         }
 
@@ -216,27 +235,25 @@ class AnalyticsBarChartView @JvmOverloads constructor(
         if (average > 0f) {
             val y = plotBottom - plotHeight * (average / max)
             canvas.drawLine(plotLeft, y, plotRight, y, averagePaint)
-            val chip = averageText
-            if (!chip.isNullOrEmpty()) {
-                val textWidth = chipTextPaint.measureText(chip)
-                val chipWidth = textWidth + 12f * density
-                val chipHeight = 16f * density
-                // The chip sits at the end away from the axis, so it never covers an axis number.
-                val chipLeft = if (isRtl) plotLeft + 2f * density else plotRight - chipWidth - 2f * density
-                chipRect.set(chipLeft, y - chipHeight / 2f, chipLeft + chipWidth, y + chipHeight / 2f)
-                canvas.drawRoundRect(chipRect, chipHeight / 2f, chipHeight / 2f, chipPaint)
-                canvas.drawText(chip, chipRect.centerX(), y + 3.5f * density, chipTextPaint)
-            }
         }
 
-        // The legend: one dot and the series name, the same restraint the battery screen uses.
+        // The legend: the series, then the average drawn as the same dash the chart uses. Anything
+        // written on the line itself would land on a bar or on an axis number.
         legendText?.let { text ->
             val y = height - paddingBottom - legendArea / 2f + 3f * density
-            val dotX = if (isRtl) width - paddingEnd - 4f * density else paddingStart + 4f * density
-            canvas.drawCircle(dotX, y - 3.5f * density, 3.5f * density, legendDotPaint)
+            val step = if (isRtl) -1f else 1f
+            var cursor = if (isRtl) width - paddingEnd - 4f * density else paddingStart + 4f * density
             legendPaint.textAlign = if (isRtl) Paint.Align.RIGHT else Paint.Align.LEFT
-            val textX = if (isRtl) dotX - 10f * density else dotX + 10f * density
-            canvas.drawText(text, textX, y, legendPaint)
+            canvas.drawCircle(cursor, y - 3.5f * density, 3.5f * density, legendDotPaint)
+            cursor += step * 10f * density
+            canvas.drawText(text, cursor, y, legendPaint)
+            cursor += step * (legendPaint.measureText(text) + 18f * density)
+            val average = averageText
+            if (!average.isNullOrEmpty() && this.average > 0f) {
+                canvas.drawLine(cursor, y - 3.5f * density, cursor + step * 12f * density, y - 3.5f * density, averagePaint)
+                cursor += step * 18f * density
+                canvas.drawText(average, cursor, y, legendPaint)
+            }
         }
     }
 
@@ -248,7 +265,8 @@ class AnalyticsBarChartView @JvmOverloads constructor(
             val plotRight = if (isRtl) width - paddingEnd - axisWidth else width - paddingEnd.toFloat()
             val slot = (plotRight - plotLeft) / values.size
             if (slot <= 0f) return true
-            val index = ((event.x - plotLeft) / slot).toInt().coerceIn(0, values.lastIndex)
+            val raw = if (isRtl) (plotRight - event.x) / slot else (event.x - plotLeft) / slot
+            val index = raw.toInt().coerceIn(0, values.lastIndex)
             selectedIndex = index
             invalidate()
             onBarSelected?.invoke(index)
