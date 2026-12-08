@@ -7,9 +7,10 @@ import android.graphics.RenderEffect
 import android.graphics.Shader
 import android.os.Build
 import android.view.View
+import neth.iecal.curbox.ui.motion.HorusMotion
 
 object BlurFadeAnimator {
-    private const val PHASE_DURATION_MS = 250L
+    private const val PHASE_DURATION_MS = HorusMotion.BASE
     private const val MAX_BLUR_RADIUS = 40f
 
     fun fadeOut(view: View, onComplete: () -> Unit): ValueAnimator = animate(

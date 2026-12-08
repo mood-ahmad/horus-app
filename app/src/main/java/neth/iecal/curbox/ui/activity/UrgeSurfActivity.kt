@@ -226,7 +226,14 @@ class UrgeSurfActivity : AppCompatActivity() {
 
     private fun showStep(newStep: Int, animate: Boolean = true) {
         step = newStep
-        if (animate) TransitionManager.beginDelayedTransition(binding.root, Fade().setDuration(220))
+        if (animate && !neth.iecal.curbox.ui.motion.HorusMotion.reduceMotion(this)) {
+            TransitionManager.beginDelayedTransition(
+                binding.root,
+                Fade()
+                    .setDuration(neth.iecal.curbox.ui.motion.HorusMotion.BASE)
+                    .setInterpolator(neth.iecal.curbox.ui.motion.HorusMotion.standard)
+            )
+        }
 
         val isRating = step == STEP_RATE_BEFORE || step == STEP_RATE_AFTER
         binding.stepRate.visibility = if (isRating) View.VISIBLE else View.GONE

@@ -29,6 +29,7 @@ import java.time.format.TextStyle
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import neth.iecal.curbox.ui.motion.HorusMotion
 
 /**
  * A detailed look at how time is spent: daily and hourly patterns, a weekday by hour heatmap,
@@ -115,7 +116,8 @@ class AdvancedAnalyticsFragment : Fragment() {
                 if (report.hasUsage) {
                     bindReport(report)
                     binding.analyticsContent.alpha = 0f
-                    binding.analyticsContent.animate().alpha(1f).setDuration(250).start()
+                    binding.analyticsContent.animate().alpha(1f).setDuration(HorusMotion.BASE)
+                        .setInterpolator(HorusMotion.standard).start()
                 }
             }
         }
@@ -912,10 +914,16 @@ class AdvancedAnalyticsFragment : Fragment() {
     }
 
     private fun setupCollapsible(header: View, chevron: View, vararg bodies: View) {
+        // Every section header in analytics is a disclosure, so it opens on the same
+        // height animation and chevron turn as every other one in the app.
         header.setOnClickListener {
-            val expand = !bodies.first().isVisible
-            bodies.forEach { it.isVisible = expand }
-            chevron.animate().rotation(if (expand) 180f else 0f).setDuration(150).start()
+            bodies.forEach { body ->
+                neth.iecal.curbox.ui.motion.MotionExpand.toggle(
+                    header,
+                    body,
+                    if (body === bodies.first()) chevron else null
+                )
+            }
         }
         chevron.rotation = if (bodies.first().isVisible) 180f else 0f
     }

@@ -237,17 +237,15 @@ internal class WarningConfigFormController(
                 binding.focusGoalGroupLayout.error = null
             }
         }
-        binding.advancedSettingsHeader.setOnClickListener {
-            val isCurrentlyVisible = binding.advancedSettingsContent.isVisible
-            TransitionManager.beginDelayedTransition(
-                binding.mainContentContainer,
-                AutoTransition()
-            )
-            binding.advancedSettingsContent.isVisible = !isCurrentlyVisible
-            binding.advancedSettingsArrow.animate()
-                .rotation(if (isCurrentlyVisible) 0f else 90f)
-                .start()
-        }
+        // Advanced settings is a disclosure like every other one: height animation, chevron in
+        // step, on the system's timing. It used to be a stock AutoTransition plus a chevron that
+        // turned on ViewPropertyAnimator's defaults.
+        neth.iecal.curbox.ui.motion.MotionExpand.bind(
+            binding.advancedSettingsHeader,
+            binding.advancedSettingsContent,
+            binding.advancedSettingsArrow,
+            expandedDegrees = 90f
+        )
         binding.saveconfigs.setOnClickListener { onSave() }
     }
 

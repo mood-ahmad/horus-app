@@ -4,6 +4,7 @@ import android.animation.TimeInterpolator
 import android.animation.ValueAnimator
 import android.content.Context
 import android.os.Build
+import android.view.animation.LinearInterpolator
 import android.provider.Settings
 import androidx.core.view.animation.PathInterpolatorCompat
 import neth.iecal.curbox.ui.views.SpringInterpolator
@@ -24,6 +25,21 @@ object HorusMotion {
     /** A full screen change, a sheet settling. */
     const val SLOW = 340L
 
+    /** A switch travelling its whole track: further than a press, so one step longer. */
+    const val SWITCH = 300L
+
+    /** The achievement card arriving: the one moment the app is allowed to take its time. */
+    const val CELEBRATION = 520L
+
+    /** A drawing being revealed inside a celebration. */
+    const val REVEAL = 1200L
+
+    /** A looping loading animation, which runs until it is stopped. */
+    const val LOOP = 2600L
+
+    /** A slower stagger, for a celebration rather than a screen entrance. */
+    const val STAGGER_SLOW = 70L
+
     /** Gap between two neighbouring items of a staggered entrance. */
     const val STAGGER = 36L
 
@@ -35,6 +51,7 @@ object HorusMotion {
 
     /** How far a pressed control shrinks. */
     const val PRESS_SCALE = 0.96f
+    const val ROW_PRESS_SCALE = 0.985f
 
     /** How far a selected segment pops before settling. */
     const val SELECTION_SCALE = 1.04f
@@ -53,6 +70,9 @@ object HorusMotion {
 
     /** The damped spring the iOS switch already uses, shared with press and selection. */
     val spring: TimeInterpolator = SpringInterpolator()
+
+    /** For a reveal or a loop, where a curve would read as a pulse. */
+    val linear: TimeInterpolator = LinearInterpolator()
 
     /**
      * True when the system asks for less movement: the animator duration scale is zero, or the

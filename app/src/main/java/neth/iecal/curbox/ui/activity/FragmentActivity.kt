@@ -169,6 +169,7 @@ class FragmentActivity : AppCompatActivity() {
                     neth.iecal.curbox.ui.motion.MotionStagger.play(v)
                     neth.iecal.curbox.ui.motion.MotionPress.attach(v)
                     neth.iecal.curbox.ui.motion.MotionSelection.attach(v)
+                    attachPressToLists(v)
                 }
             },
             true
@@ -491,12 +492,14 @@ class FragmentActivity : AppCompatActivity() {
                             tab.animate()
                                 .scaleX(1.15f)
                                 .scaleY(1.15f)
-                                .setDuration(110L)
+                                .setDuration(neth.iecal.curbox.ui.motion.HorusMotion.FAST)
+                                .setInterpolator(neth.iecal.curbox.ui.motion.HorusMotion.standard)
                                 .withEndAction {
                                     tab.animate()
                                         .scaleX(1f)
                                         .scaleY(1f)
-                                        .setDuration(160L)
+                                        .setDuration(neth.iecal.curbox.ui.motion.HorusMotion.BASE)
+                                        .setInterpolator(neth.iecal.curbox.ui.motion.HorusMotion.standard)
                                         .start()
                                 }
                                 .start()
@@ -747,7 +750,8 @@ class FragmentActivity : AppCompatActivity() {
 
     private fun showTab(
         itemId: Int,
-        commitNow: Boolean = false
+        commitNow: Boolean = false,
+        withAnimation: Boolean = false
     ) {
         val tag =
             tabTags[itemId]
@@ -764,6 +768,17 @@ class FragmentActivity : AppCompatActivity() {
 
         val transaction =
             fm.beginTransaction()
+
+        if (withAnimation) {
+            // A tab change is a change between peers, so it is a fade through rather than a
+            // push: the incoming tab fades in and lifts the last few dp.
+            transaction.setCustomAnimations(
+                R.anim.tab_enter,
+                R.anim.tab_exit,
+                R.anim.tab_enter,
+                R.anim.tab_exit
+            )
+        }
 
         for (
             (id, otherTag) in
@@ -838,8 +853,25 @@ class FragmentActivity : AppCompatActivity() {
             }
         } else {
             showTab(
-                itemId
+                itemId,
+                withAnimation = true
             )
+        }
+    }
+
+    /**
+     * Lists build their rows after the screen is created, so a screen's lists are found once here
+     * and every row they build is wired as it attaches.
+     */
+    private fun attachPressToLists(root: android.view.View) {
+        if (root is androidx.recyclerview.widget.RecyclerView) {
+            neth.iecal.curbox.ui.motion.MotionPress.attachRecycler(root)
+            return
+        }
+        if (root is android.view.ViewGroup) {
+            for (i in 0 until root.childCount) {
+                attachPressToLists(root.getChildAt(i))
+            }
         }
     }
 

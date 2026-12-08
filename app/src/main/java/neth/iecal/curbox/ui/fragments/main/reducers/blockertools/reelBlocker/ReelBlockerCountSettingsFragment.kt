@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import androidx.fragment.app.activityViewModels
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import neth.iecal.curbox.R
 import neth.iecal.curbox.data.models.ReelCountConfig
 import neth.iecal.curbox.databinding.FragmentReelBlockerCountSettingsBinding
 import neth.iecal.curbox.databinding.ItemDayCountLimitBinding
@@ -23,6 +24,16 @@ class ReelBlockerCountSettingsFragment : BottomSheetDialogFragment() {
     )
 
     private val dayBindings = mutableMapOf<Int, ItemDayCountLimitBinding>()
+
+    // Same sheet treatment as every other bottom sheet in the app: the overlay theme gives the
+    // rounded surface, and MotionSheet adds the grabber and the drag.
+    override fun getTheme(): Int = R.style.ThemeOverlay_Horus_BottomSheet
+
+    override fun onStart() {
+        super.onStart()
+        (dialog as? com.google.android.material.bottomsheet.BottomSheetDialog)
+            ?.let { neth.iecal.curbox.ui.motion.MotionSheet.decorate(it) }
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?

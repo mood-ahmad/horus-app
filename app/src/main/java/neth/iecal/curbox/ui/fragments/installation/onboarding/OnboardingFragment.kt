@@ -17,6 +17,7 @@ import neth.iecal.curbox.ui.fragments.installation.onboarding.screens.EmpathyFra
 import neth.iecal.curbox.ui.fragments.installation.onboarding.screens.OnboardingPermissionsFragment
 import neth.iecal.curbox.ui.fragments.installation.onboarding.screens.ScreenTimeEstimateFragment
 import neth.iecal.curbox.ui.fragments.installation.onboarding.screens.TargetSelectionFragment
+import neth.iecal.curbox.ui.motion.HorusMotion
 
 class OnboardingFragment : Fragment() {
 
@@ -236,7 +237,7 @@ class OnboardingFragment : Fragment() {
                 viewPager.width
 
             val duration =
-                750L
+                HorusMotion.SLOW
 
             // Fake drag direction is mirrored in RTL, so flip the sign to
             // advance forward.
@@ -313,8 +314,7 @@ class OnboardingFragment : Fragment() {
                     duration
 
                 animator.interpolator =
-                    android.view.animation
-                        .AccelerateDecelerateInterpolator()
+                    HorusMotion.standard
 
                 animator.start()
             } else {

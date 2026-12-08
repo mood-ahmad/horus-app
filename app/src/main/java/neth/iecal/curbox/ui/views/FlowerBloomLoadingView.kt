@@ -10,6 +10,7 @@ import android.view.View
 import android.view.animation.LinearInterpolator
 import com.google.android.material.color.MaterialColors
 import kotlin.random.Random
+import neth.iecal.curbox.ui.motion.HorusMotion
 
 /**
  * A loading indicator that procedurally grows a fresh, randomized flower on every
@@ -89,9 +90,9 @@ class FlowerBloomLoadingView @JvmOverloads constructor(
         lastProgress = 0f
 
         animator = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = 2600
+            duration = HorusMotion.LOOP
             repeatCount = ValueAnimator.INFINITE
-            interpolator = LinearInterpolator()
+            interpolator = HorusMotion.linear
             addUpdateListener { anim ->
                 val progress = anim.animatedValue as Float
                 // A new cycle has started, grow a fresh flower.

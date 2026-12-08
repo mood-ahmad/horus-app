@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A tab change is a change between peers, not a push: the incoming tab fades in
+     and lifts the last few dp, and the outgoing one simply fades. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@interpolator/horus_standard">
+    <alpha
+        android:duration="240"
+        android:fromAlpha="0"
+        android:toAlpha="1" />
+    <translate
+        android:duration="240"
+        android:fromYDelta="12dp"
+        android:toYDelta="0" />
+</set>

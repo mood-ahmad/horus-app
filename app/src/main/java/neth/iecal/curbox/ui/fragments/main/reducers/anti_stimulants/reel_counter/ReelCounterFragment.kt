@@ -25,6 +25,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import neth.iecal.curbox.ui.motion.HorusMotion
 
 class ReelCounterFragment : Fragment() {
 
@@ -357,12 +358,14 @@ class ReelCounterFragment : Fragment() {
                 container.visibility = View.VISIBLE
             }
             if (animate) {
-                container.animate().alpha(1f).setDuration(200).start()
+                container.animate().alpha(1f).setDuration(HorusMotion.BASE)
+                    .setInterpolator(HorusMotion.standard).start()
             } else {
                 container.alpha = 1f
             }
         } else if (animate && container.visibility == View.VISIBLE) {
-            container.animate().alpha(0f).setDuration(160).withEndAction {
+            container.animate().alpha(0f).setDuration(HorusMotion.FAST)
+                .setInterpolator(HorusMotion.standard).withEndAction {
                 if (!binding.switchReelCheckpoints.isChecked) {
                     container.visibility = View.GONE
                 }

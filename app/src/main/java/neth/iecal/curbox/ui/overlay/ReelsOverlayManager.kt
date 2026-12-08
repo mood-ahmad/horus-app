@@ -13,6 +13,7 @@ import android.view.WindowManager.LayoutParams
 import neth.iecal.curbox.data.models.ReelCounterOverlayConfig
 import neth.iecal.curbox.utils.MainThread
 import neth.iecal.curbox.databinding.OverlayUsageStatBinding
+import neth.iecal.curbox.ui.motion.HorusMotion
 
 class ReelsOverlayManager(
     private val context: Context,
@@ -64,7 +65,10 @@ class ReelsOverlayManager(
         isExpanded = !isExpanded
         val view = binding?.reelCounter ?: return
         val scale = if (isExpanded) EXPANDED_SCALE else 1f
-        view.animate().scaleX(scale).scaleY(scale).setDuration(120).start()
+        view.animate().scaleX(scale).scaleY(scale)
+            .setDuration(HorusMotion.FAST)
+            .setInterpolator(HorusMotion.standard)
+            .start()
     }
 
     private companion object {

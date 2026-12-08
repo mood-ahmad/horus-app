@@ -11,7 +11,7 @@
         android:toXScale="1"
         android:toYScale="1" />
     <alpha
-        android:duration="200"
+        android:duration="240"
         android:fromAlpha="0"
         android:toAlpha="1" />
 </set>

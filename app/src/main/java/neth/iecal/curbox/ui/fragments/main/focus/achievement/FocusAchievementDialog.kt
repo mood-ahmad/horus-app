@@ -294,8 +294,8 @@ class FocusAchievementDialog : DialogFragment() {
         card.animate()
             .alpha(1f).scaleX(1f).scaleY(1f).translationY(0f)
             .setStartDelay(80)
-            .setDuration(520)
-            .setInterpolator(DecelerateInterpolator(2f))
+            .setDuration(neth.iecal.curbox.ui.motion.HorusMotion.CELEBRATION)
+            .setInterpolator(neth.iecal.curbox.ui.motion.HorusMotion.standard)
             .withStartAction {
                 val feedback = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                     HapticFeedbackConstants.CONFIRM
@@ -307,9 +307,9 @@ class FocusAchievementDialog : DialogFragment() {
             .start()
 
         revealAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = 1200
-            startDelay = 300
-            interpolator = LinearInterpolator()
+            duration = neth.iecal.curbox.ui.motion.HorusMotion.REVEAL
+            startDelay = neth.iecal.curbox.ui.motion.HorusMotion.SWITCH
+            interpolator = neth.iecal.curbox.ui.motion.HorusMotion.linear
             addUpdateListener { _binding?.achievementCard?.reveal = it.animatedValue as Float }
             start()
         }
@@ -320,9 +320,12 @@ class FocusAchievementDialog : DialogFragment() {
                 item.translationY = 16 * density
                 item.animate()
                     .alpha(1f).translationY(0f)
-                    .setStartDelay(300L + index * 70L)
-                    .setDuration(420)
-                    .setInterpolator(DecelerateInterpolator())
+                    .setStartDelay(
+                        neth.iecal.curbox.ui.motion.HorusMotion.SWITCH +
+                            index * neth.iecal.curbox.ui.motion.HorusMotion.STAGGER_SLOW
+                    )
+                    .setDuration(neth.iecal.curbox.ui.motion.HorusMotion.SLOW)
+                    .setInterpolator(neth.iecal.curbox.ui.motion.HorusMotion.standard)
                     .start()
             }
     }
@@ -464,7 +467,9 @@ class FocusAchievementDialog : DialogFragment() {
             )
             val scale = if (selected) 1.15f else 0.9f
             if (animate) {
-                swatch.animate().scaleX(scale).scaleY(scale).setDuration(200).start()
+                swatch.animate().scaleX(scale).scaleY(scale)
+                    .setDuration(neth.iecal.curbox.ui.motion.HorusMotion.FAST)
+                    .setInterpolator(neth.iecal.curbox.ui.motion.HorusMotion.standard).start()
             } else {
                 swatch.scaleX = scale
                 swatch.scaleY = scale
@@ -499,9 +504,11 @@ class FocusAchievementDialog : DialogFragment() {
         refreshSwatches(animate = true)
         val card = binding.achievementCard
         card.animate().cancel()
-        card.animate().alpha(0f).setDuration(110).withEndAction {
+        card.animate().alpha(0f).setDuration(neth.iecal.curbox.ui.motion.HorusMotion.FAST)
+            .setInterpolator(neth.iecal.curbox.ui.motion.HorusMotion.standard).withEndAction {
             card.theme = themes[index]
-            card.animate().alpha(1f).setDuration(220).start()
+            card.animate().alpha(1f).setDuration(neth.iecal.curbox.ui.motion.HorusMotion.BASE)
+                .setInterpolator(neth.iecal.curbox.ui.motion.HorusMotion.standard).start()
         }.start()
     }
 

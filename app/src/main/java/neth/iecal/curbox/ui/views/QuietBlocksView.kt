@@ -15,6 +15,7 @@ import com.google.android.material.color.MaterialColors
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.random.Random
+import neth.iecal.curbox.ui.motion.HorusMotion
 
 /**
  * A calm block placing puzzle used during urge surfing.
@@ -346,7 +347,7 @@ class QuietBlocksView @JvmOverloads constructor(
     private companion object {
         const val SIZE = 8
         const val TRAY_SLOTS = 3
-        const val FADE_MS = 350L
+        const val FADE_MS = HorusMotion.SLOW
 
         /** Each piece is a list of (row, column) cells. */
         val SHAPES: Array<Array<IntArray>> = arrayOf(

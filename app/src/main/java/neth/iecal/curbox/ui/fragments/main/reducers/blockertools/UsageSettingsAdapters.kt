@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import neth.iecal.curbox.databinding.AppBlockerUsageLimitItemBinding
+import neth.iecal.curbox.ui.motion.HorusMotion
 
 data class UsageDayItem(
     val name: String,
@@ -75,9 +76,11 @@ class UsageSettingsAdapter(
             
             if (isChecked) {
                 binding.timeInputContainer.visibility = View.VISIBLE
-                binding.timeInputContainer.animate().alpha(1f).setDuration(250).start()
+                binding.timeInputContainer.animate().alpha(1f).setDuration(HorusMotion.BASE)
+                    .setInterpolator(HorusMotion.standard).start()
             } else {
-                binding.timeInputContainer.animate().alpha(0f).setDuration(200).withEndAction {
+                binding.timeInputContainer.animate().alpha(0f).setDuration(HorusMotion.FAST)
+                    .setInterpolator(HorusMotion.standard).withEndAction {
                     binding.timeInputContainer.visibility = View.GONE
                     item.hours = 0
                     item.minutes = 0

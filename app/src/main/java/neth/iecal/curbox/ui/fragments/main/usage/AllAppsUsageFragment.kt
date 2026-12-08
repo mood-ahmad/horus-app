@@ -66,6 +66,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.util.Date
 import java.util.Locale
+import neth.iecal.curbox.ui.motion.HorusMotion
 
 class AllAppsUsageFragment : Fragment() {
 
@@ -436,20 +437,20 @@ class AllAppsUsageFragment : Fragment() {
                 b.main.animate().cancel()
 
                 if (isLoading) {
-                    b.loadingOverlay.animate().alpha(1f).setDuration(250).withStartAction {
+                    b.loadingOverlay.animate().alpha(1f).setDuration(HorusMotion.BASE).setInterpolator(HorusMotion.standard).withStartAction {
                         val bInner = _binding ?: return@withStartAction
                         bInner.loadingOverlay.visibility = View.VISIBLE
                     }
-                    b.main.animate().alpha(0f).setDuration(250).withEndAction {
+                    b.main.animate().alpha(0f).setDuration(HorusMotion.BASE).setInterpolator(HorusMotion.standard).withEndAction {
                         val bInner = _binding ?: return@withEndAction
                         bInner.main.visibility = View.INVISIBLE
                     }
                 } else {
-                    b.loadingOverlay.animate().alpha(0f).setDuration(350).withEndAction {
+                    b.loadingOverlay.animate().alpha(0f).setDuration(HorusMotion.SLOW).setInterpolator(HorusMotion.standard).withEndAction {
                         val bInner = _binding ?: return@withEndAction
                         bInner.loadingOverlay.visibility = View.GONE
                     }
-                    b.main.animate().alpha(1f).setDuration(350).withStartAction {
+                    b.main.animate().alpha(1f).setDuration(HorusMotion.SLOW).setInterpolator(HorusMotion.standard).withStartAction {
                         val bInner = _binding ?: return@withStartAction
                         bInner.main.visibility = View.VISIBLE
                     }

@@ -12,6 +12,7 @@ import android.view.View
 import android.view.animation.DecelerateInterpolator
 import androidx.core.content.ContextCompat
 import neth.iecal.curbox.R
+import neth.iecal.curbox.ui.motion.HorusMotion
 
 /**
  * Paints a switch the way iOS draws one: a 51x31dp pill track, a 27dp white
@@ -92,8 +93,8 @@ internal class IosSwitchPainter(private val view: View) {
         if (progress == target) return
         slideAnimator?.cancel()
         slideAnimator = ValueAnimator.ofFloat(progress, target).apply {
-            duration = 300L
-            interpolator = SpringInterpolator()
+            duration = HorusMotion.SWITCH
+            interpolator = HorusMotion.spring
             addUpdateListener {
                 progress = it.animatedValue as Float
                 view.invalidate()
@@ -107,8 +108,8 @@ internal class IosSwitchPainter(private val view: View) {
         if (stretch == target) return
         stretchAnimator?.cancel()
         stretchAnimator = ValueAnimator.ofFloat(stretch, target).apply {
-            duration = if (pressed) 130L else 220L
-            interpolator = DecelerateInterpolator()
+            duration = if (pressed) HorusMotion.FAST else HorusMotion.BASE
+            interpolator = HorusMotion.standard
             addUpdateListener {
                 stretch = it.animatedValue as Float
                 view.invalidate()
