@@ -2322,6 +2322,17 @@
     <string name="analytics_section_days">Day by day</string>
     <string name="analytics_section_focus">Focus and mindful pauses</string>
     <string name="analytics_section_hours">Hour by hour</string>
+    <string name="analytics_tab_overview">Overview</string>
+    <string name="analytics_tab_times">Times</string>
+    <string name="analytics_tab_apps">Apps</string>
+    <string name="analytics_duration_hm">%1$d h %2$d m</string>
+    <string name="analytics_duration_h">%1$d h</string>
+    <string name="analytics_duration_m">%1$d m</string>
+    <string name="analytics_duration_hm_long">%1$d hr %2$d min</string>
+    <string name="analytics_duration_h_long">%1$d hr</string>
+    <string name="analytics_duration_m_long">%1$d min</string>
+    <string name="analytics_hour_am">%1$d AM</string>
+    <string name="analytics_hour_pm">%1$d PM</string>
     <string name="analytics_section_overview">At a glance</string>
     <string name="analytics_section_reels">Short videos</string>
     <string name="analytics_section_websites">Websites</string>

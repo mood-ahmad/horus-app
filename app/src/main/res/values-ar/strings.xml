@@ -1400,6 +1400,17 @@
     <string name="analytics_section_days">يومًا بيوم</string>
     <string name="analytics_section_focus">التركيز والتوقفات الواعية</string>
     <string name="analytics_section_hours">ساعة بساعة</string>
+    <string name="analytics_tab_overview">نظرة عامة</string>
+    <string name="analytics_tab_times">الأوقات</string>
+    <string name="analytics_tab_apps">التطبيقات</string>
+    <string name="analytics_duration_hm">%1$d س %2$d د</string>
+    <string name="analytics_duration_h">%1$d س</string>
+    <string name="analytics_duration_m">%1$d د</string>
+    <string name="analytics_duration_hm_long">%1$d ساعة و%2$d دقيقة</string>
+    <string name="analytics_duration_h_long">%1$d ساعة</string>
+    <string name="analytics_duration_m_long">%1$d دقيقة</string>
+    <string name="analytics_hour_am">%1$d ص</string>
+    <string name="analytics_hour_pm">%1$d م</string>
     <string name="analytics_section_overview">نظرة سريعة</string>
     <string name="analytics_section_reels">مقاطع قصيرة</string>
     <string name="analytics_section_websites">المواقع</string>

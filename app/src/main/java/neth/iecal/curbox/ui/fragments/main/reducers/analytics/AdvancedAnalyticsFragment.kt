@@ -11,12 +11,12 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.google.android.material.tabs.TabLayout
 import kotlinx.coroutines.launch
 import neth.iecal.curbox.R
 import neth.iecal.curbox.databinding.FragmentAdvancedAnalyticsBinding
 import neth.iecal.curbox.databinding.ItemAnalyticsRowBinding
 import neth.iecal.curbox.databinding.ItemAnalyticsStatBinding
-import neth.iecal.curbox.utils.TimeTools
 import java.time.DayOfWeek
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -38,6 +38,12 @@ class AdvancedAnalyticsFragment : Fragment() {
 
     private var showAllApps = false
 
+    private val appLocale: Locale
+        get() = resources.configuration.locales[0]
+
+    private val shortDayFormat by lazy { DateTimeFormatter.ofPattern("d MMM", appLocale) }
+    private val fullDayFormat by lazy { DateTimeFormatter.ofPattern("d MMMM", appLocale) }
+
     private val rangeChips by lazy {
         mapOf(
             R.id.chip_7_days to 7,
@@ -57,6 +63,9 @@ class AdvancedAnalyticsFragment : Fragment() {
         binding.toolbar.setNavigationOnClickListener {
             requireActivity().onBackPressedDispatcher.onBackPressed()
         }
+
+        setupTabs()
+        setupCollapsibles()
 
         rangeChips.entries.firstOrNull { it.value == viewModel.rangeDays }?.let {
             binding.chipGroupRange.check(it.key)
@@ -131,19 +140,19 @@ class AdvancedAnalyticsFragment : Fragment() {
             listOf(
                 Tile(formatDuration(report.totalTime), getString(R.string.analytics_total_time)),
                 Tile(formatDuration(report.dailyAverage), getString(R.string.analytics_daily_average)),
-                Tile(changeValue, getString(R.string.analytics_change), changeDetail),
-                Tile(getString(R.string.analytics_days_of, report.activeDays, report.dayCount), getString(R.string.analytics_active_days)),
+                Tile(hourLabel(report.peakHour), getString(R.string.analytics_peak_hour)),
                 Tile(report.launches.toString(), getString(R.string.analytics_app_opens),
                     getString(R.string.analytics_per_day, opensPerDay.toString())),
+                Tile(getString(R.string.analytics_days_of, report.activeDays, report.dayCount), getString(R.string.analytics_active_days)),
                 Tile(formatDuration(report.averageSession), getString(R.string.analytics_average_visit)),
-                Tile(hourLabel(report.peakHour), getString(R.string.analytics_peak_hour)),
-                Tile(report.appsUsed.toString(), getString(R.string.analytics_apps_used))
+                Tile(report.appsUsed.toString(), getString(R.string.analytics_apps_used)),
+                Tile(changeValue, getString(R.string.analytics_change), changeDetail)
             )
         )
 
         val dayShare = (report.dailyAverage * 100f / DAY_MS).roundToInt()
         val lines = mutableListOf(
-            getString(R.string.analytics_summary_total, formatDuration(report.totalTime), formatDuration(report.dailyAverage), dayShare)
+            getString(R.string.analytics_summary_total, formatDurationLong(report.totalTime), formatDurationLong(report.dailyAverage), dayShare)
         )
         if (report.apps.size > 3) {
             lines += getString(R.string.analytics_summary_top_three, (report.topThreeShare * 100).roundToInt())
@@ -476,14 +485,87 @@ class AdvancedAnalyticsFragment : Fragment() {
     private fun joinDetails(vararg parts: String?): String =
         parts.filterNot { it.isNullOrEmpty() }.joinToString(getString(R.string.analytics_detail_separator))
 
-    private fun formatDuration(ms: Long): String =
-        if (ms < 60_000L) getString(R.string.analytics_under_minute) else TimeTools.formatTime(ms, showSeconds = false)
+    private fun formatDuration(ms: Long): String = durationText(ms, full = false)
 
-    private fun hourLabel(hour: Int): String =
-        if (hour < 0) getString(R.string.analytics_none) else LocalTime.of(hour, 0).format(hourFormat)
+    private fun formatDurationLong(ms: Long): String = durationText(ms, full = true)
+
+    /**
+     * TimeTools.formatTime hardcodes English units ("1 hr 28 mins"), which read wrong inside an
+     * Arabic sentence, so this screen builds its durations from string resources instead.
+     */
+    private fun durationText(ms: Long, full: Boolean): String {
+        if (ms < 60_000L) return getString(R.string.analytics_under_minute)
+        val totalMinutes = ms / 60_000L
+        val hours = totalMinutes / 60
+        val minutes = totalMinutes % 60
+        return when {
+            hours > 0L && minutes > 0L -> getString(
+                if (full) R.string.analytics_duration_hm_long else R.string.analytics_duration_hm,
+                hours,
+                minutes
+            )
+            hours > 0L -> getString(
+                if (full) R.string.analytics_duration_h_long else R.string.analytics_duration_h,
+                hours
+            )
+            else -> getString(
+                if (full) R.string.analytics_duration_m_long else R.string.analytics_duration_m,
+                minutes
+            )
+        }
+    }
+
+    private fun hourLabel(hour: Int): String {
+        if (hour < 0) return getString(R.string.analytics_none)
+        val twelve = when {
+            hour == 0 -> 12
+            hour > 12 -> hour - 12
+            else -> hour
+        }
+        return getString(if (hour < 12) R.string.analytics_hour_am else R.string.analytics_hour_pm, twelve)
+    }
 
     private fun percentOf(part: Long, total: Long): Int =
         if (total <= 0L) 0 else (part * 100f / total).roundToInt()
+
+    private fun setupTabs() {
+        binding.analyticsTabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: TabLayout.Tab) {
+                showTab(tab.position)
+            }
+
+            override fun onTabUnselected(tab: TabLayout.Tab) = Unit
+
+            override fun onTabReselected(tab: TabLayout.Tab) = Unit
+        })
+        showTab(binding.analyticsTabs.selectedTabPosition.coerceAtLeast(0))
+    }
+
+    private fun showTab(position: Int) {
+        binding.tabOverview.isVisible = position == 0
+        binding.tabTimes.isVisible = position == 1
+        binding.tabApps.isVisible = position == 2
+    }
+
+    private fun setupCollapsibles() {
+        setupCollapsible(binding.headerDays, binding.chevronDays, binding.cardDays)
+        setupCollapsible(binding.headerHours, binding.chevronHours, binding.cardHours)
+        setupCollapsible(binding.headerWeek, binding.chevronWeek, binding.cardWeek)
+        setupCollapsible(binding.headerFocus, binding.chevronFocus, binding.containerFocusStats, binding.cardIntents)
+        setupCollapsible(binding.headerApps, binding.chevronApps, binding.cardApps)
+        setupCollapsible(binding.headerCategories, binding.chevronCategories, binding.cardCategories)
+        setupCollapsible(binding.headerWebsites, binding.chevronWebsites, binding.cardWebsites)
+        setupCollapsible(binding.headerReels, binding.chevronReels, binding.containerReelStats, binding.cardReels)
+    }
+
+    private fun setupCollapsible(header: View, chevron: View, vararg bodies: View) {
+        header.setOnClickListener {
+            val expand = !bodies.first().isVisible
+            bodies.forEach { it.isVisible = expand }
+            chevron.animate().rotation(if (expand) 180f else 0f).setDuration(150).start()
+        }
+        chevron.rotation = if (bodies.first().isVisible) 180f else 0f
+    }
 
     override fun onDestroyView() {
         super.onDestroyView()
@@ -496,10 +578,7 @@ class AdvancedAnalyticsFragment : Fragment() {
         private const val WEBSITES_COUNT = 25
         private const val DAY_MS = 24 * 60 * 60 * 1000L
 
-        private val hourFormat = DateTimeFormatter.ofPattern("h a")
         private val weekdayFormat = DateTimeFormatter.ofPattern("EEE")
         private val dayNumberFormat = DateTimeFormatter.ofPattern("d")
-        private val shortDayFormat = DateTimeFormatter.ofPattern("MMM d")
-        private val fullDayFormat = DateTimeFormatter.ofPattern("EEE, MMM d")
     }
 }
