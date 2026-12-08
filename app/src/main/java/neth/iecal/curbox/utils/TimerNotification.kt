@@ -45,7 +45,6 @@ class TimerNotification(
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setLargeIcon(neth.iecal.curbox.utils.NotifIcons.large(context.applicationContext))
     }
 
     private val timerDispatcher = Dispatchers.Default

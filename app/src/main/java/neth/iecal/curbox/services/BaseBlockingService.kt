@@ -113,8 +113,11 @@ open class BaseBlockingService : AccessibilityService() {
         }
 
         val className = this::class.simpleName
+        // No large icon on purpose. The bitmap that used to fill it was drawn from
+        // R.drawable.logo, which is the old MOOD AHMAD shield and not the Horus mark,
+        // so the shade showed a crest that belongs to nothing this app is. The small
+        // icon is the Horus eye and is the only image the notification needs.
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
-        .setLargeIcon(neth.iecal.curbox.utils.NotifIcons.large(this))
             .setContentTitle(getString(R.string.blocking_service_notification_title, className))
             .setContentText(getString(R.string.blocking_service_notification_text))
             .setSmallIcon(R.drawable.ic_stat_horus)

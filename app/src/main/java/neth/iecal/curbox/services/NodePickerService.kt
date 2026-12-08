@@ -89,7 +89,6 @@ class NodePickerService : Service() {
         )
 
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
-        .setLargeIcon(neth.iecal.curbox.utils.NotifIcons.large(this))
             .setContentTitle(getString(R.string.node_picker_notif_title))
             .setContentText(getString(R.string.node_picker_notif_text))
             .setSmallIcon(R.drawable.ic_stat_horus)
