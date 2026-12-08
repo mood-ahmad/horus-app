@@ -103,3 +103,21 @@ Free tier: Durable Object SQLite is on the free plan. The free plan allows 100,0
 requests a day, 100,000 rows written a day and 5 GB of storage. 30 s heartbeats are about 2,900
 writes per device per day; the login guard and the audit log add a handful of writes per action and
 the log is capped at 2000 rows, so one person's use stays far inside the free allowance.
+
+## The console's own view of a request (why a list can look empty)
+
+A decision the console makes is stored as JSON text under `rd:<requestId>` and the list merges those
+decisions into the rows it builds from the event log. That read used to treat the stored text as an
+object, so no decision was ever merged: every request rendered as pending with `decidedAt: 0`, a cancel
+answered 200 and changed nothing visible, and a reload put the row back. The read now parses the stored
+text and skips a value it cannot parse instead of dropping the whole map.
+
+The Alerts feed is a chronological log for alerts, ready notices and links. A removal request shows
+there once per phone, the newest one; a cancelled request is not shown there at all. The Removals tab
+shows a cancelled request as DECLINED with no approve or cancel action, so a decision never blanks the
+page, and `GET /api/removals` reports `count` (rows held) and `hidden` (cancelled ones) beside the rows.
+A read that fails answers 500 with the reason rather than an empty 200.
+
+Pruning normalises timestamps: older builds wrote seconds, newer ones milliseconds, and a seconds value
+read as milliseconds looks like 1970. `normTs` accepts both and returns 0 for anything it cannot read,
+and every prune skips a row whose timestamp it cannot read rather than deleting it.

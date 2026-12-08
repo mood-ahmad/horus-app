@@ -202,7 +202,7 @@ async function loadDevices(){
 // ---- Alerts ----------------------------------------------------------------
 function alertsHtml(){
   return '<div class="card"><div class="row"><div class="name">Alerts and events</div></div>'
-    +'<div class="note">Newest first. Alerts, ready notices, links and removal requests. Anything older than '+RETAIN_DAYS+' days is deleted on its own.</div>'
+    +'<div class="note">Newest first. Alerts, ready notices and links are a chronological log. A removal request shows once per phone, the newest one, the same as the Removals tab; a cancelled request is not shown at all. Anything older than '+RETAIN_DAYS+' days is deleted on its own.</div>'
     +'<div class="bar"><label class="chk"><input type="checkbox" id="eall">Select all</label><button id="edelsel">Delete selected</button></div>'
     +'<div id="elist" class="audit"></div>'
     +'<div class="foot"><select id="edays" aria-label="Older than">'
@@ -213,7 +213,8 @@ function alertsHtml(){
 const EK={alert:["ALERT","off"],ready:["READY","on"],links:["LINKS",""],removal:["REMOVAL","sp"],foreign:["BLOCKED","blk"],enroll:["KEY","on"]};
 const ET={alert:"Protection alert",ready:"Remote control ready",links:"Access links",removal:"Removal request",foreign:"Blocked request from another device",enroll:"Device key issued"};
 function remBadge(requestId,deviceId){
-  const st=(remState[requestId]||"pending");
+  const st=remState[requestId];
+  if(!st)return ' <span class="badge sp">NOT IN THE LIST</span>';
   if(st==="approved")return ' <span class="badge on">APPROVED</span>';
   if(st==="declined")return ' <span class="badge blk">DECLINED</span>';
   if(st==="superseded")return ' <span class="badge sp">SUPERSEDED</span>';
@@ -228,8 +229,12 @@ function evRow(e){
   else if(e.kind==="removal")extra=(e.device?esc(e.device)+" (the phone that asked)":"unknown phone")+(e.requestId?" request "+esc(e.requestId):"")+(e.requestId?remBadge(e.requestId,e.deviceId||""):"");
   else if(e.kind==="foreign")extra=esc(e.sub||"request")+(e.deviceId?" from "+esc(e.deviceId):"")+(e.requestId?" · request "+esc(e.requestId):"");
   const links=[e.localUrl?'<a href="'+esc(e.localUrl)+'" target="_blank" rel="noopener">Local link</a>':"",e.publicUrl?'<a href="'+esc(e.publicUrl)+'" target="_blank" rel="noopener">Public link</a>':""].filter(Boolean).join(" · ");
-  const pick=e.seq?'<input type="checkbox" class="pick" data-pick-seq="'+esc(e.seq)+'">':"";
-  const del=e.seq?'<button class="del" data-del-seq="'+esc(e.seq)+'">Delete</button>':"";
+  const pick=e.kind==="removal"&&e.deviceId
+    ?('<input type="checkbox" class="pick" data-pick-dev="'+esc(e.deviceId)+'">')
+    :(e.seq?'<input type="checkbox" class="pick" data-pick-seq="'+esc(e.seq)+'">':"");
+  const del=e.kind==="removal"&&e.deviceId
+    ?('<button class="del" data-pick-dev="'+esc(e.deviceId)+'">Delete</button>')
+    :(e.seq?'<button class="del" data-del-seq="'+esc(e.seq)+'">Delete</button>':"");
   return '<div'+(e.kind==="foreign"?' class="blk"':'')+'>'+pick+'<span class="ev">'+esc(ET[e.kind]||e.kind)+'</span><span class="badge '+k[1]+'">'+k[0]+'</span><br><span class="when">'+who+' · '+when(e.at||e.t)+(extra?' · '+extra:'')+'</span>'+(links?'<br>'+links:'')+(del?'<br>'+del:'')+'</div>';
 }
 async function loadAlerts(){
@@ -258,10 +263,24 @@ async function deleteEvents(seqs,btn){
   else if(r.keptPending)alert("Deleted "+r.deleted+". Kept "+r.keptPending+" that are still pending.");
   await loadAlerts();
 }
-function deleteSelectedEvents(){
-  const seqs=[...document.querySelectorAll("#elist input.pick:checked")].map(c=>Number(c.dataset.pickSeq)).filter(Boolean);
-  if(!seqs.length){alert("Tick at least one alert first.");return}
-  return deleteEvents(seqs);
+async function deleteSelectedEvents(){
+  const seqs=[...document.querySelectorAll("#elist input.pick[data-pick-seq]:checked")].map(c=>Number(c.dataset.pickSeq)).filter(Boolean);
+  const devs=[...document.querySelectorAll("#elist input.pick[data-pick-dev]:checked")].map(c=>c.dataset.pickDev).filter(Boolean);
+  const total=seqs.length+devs.length;
+  if(!total){alert("Tick at least one alert first.");return}
+  if(!confirm("Delete "+total+" row"+(total===1?"":"s")+"? They are removed from the relay, not just hidden here. A removal request takes that phone's request history with it."))return;
+  let deleted=0,kept=0,failed="";
+  if(seqs.length){
+    const r=await api("/api/events/delete",{method:"POST",body:JSON.stringify({seqs})});
+    if(r&&r.ok){deleted+=r.deleted||0;kept+=r.keptPending||0}else{failed+=((r&&r.error)||"error")+" "}
+  }
+  if(devs.length){
+    const r=await api("/api/removals/delete",{method:"POST",body:JSON.stringify({deviceIds:devs})});
+    if(r&&r.ok){deleted+=r.deleted||0;kept+=r.keptPending||0}else{failed+=((r&&r.error)||"error")+" "}
+  }
+  if(failed)alert("Not deleted: "+failed.trim());
+  else if(kept)alert("Deleted "+deleted+". Kept "+kept+" that are still pending.");
+  await loadAlerts();
 }
 async function pruneEvents(){
   const d=days($("edays")&&$("edays").value);
@@ -455,6 +474,7 @@ $("view").addEventListener("click",async e=>{
   if(b.id==="rdelsel")return deleteSelectedRemovals();
   if(b.classList.contains("del")){
     if(b.dataset.delSeq)return deleteEvents([Number(b.dataset.delSeq)],b);
+    if(b.dataset.pickDev&&$("rlist"))return deleteRemovals([b.dataset.pickDev],b);
     if(b.dataset.pickDev)return deleteRemovals([b.dataset.pickDev],b);
     return;
   }
