@@ -25,6 +25,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:ellipsize="end"
             android:includeFontPadding="true"
             android:maxLines="2"
             android:paddingTop="14dp"
@@ -66,16 +67,15 @@
         android:gravity="center"
         android:paddingStart="24dp"
         android:paddingEnd="24dp"
-        android:paddingBottom="56dp"
         android:text="@string/label_no_keyword_groups"
         android:textColor="?attr/colorOnSurfaceVariant"
         android:textSize="15sp"
         android:visibility="gone"
         app:drawableTint="?attr/colorOnSurfaceVariant"
-        app:layout_constraintBottom_toBottomOf="@+id/rv_keyword_groups"
+        app:layout_constraintBottom_toTopOf="@+id/fab_add_group"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/rv_keyword_groups" />
+        app:layout_constraintTop_toBottomOf="@+id/header_row" />
 
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         android:id="@+id/fab_add_group"
@@ -94,7 +94,6 @@
         app:iconTint="?attr/colorOnPrimary"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/rv_keyword_groups" />
+        app:layout_constraintStart_toStartOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
