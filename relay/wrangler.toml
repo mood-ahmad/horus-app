@@ -5,7 +5,11 @@ compatibility_date = "2024-11-01"
 [assets]
 directory = "./public"
 binding = "ASSETS"
-run_worker_first = ["/api/*"]
+# Every request runs the Worker, because the Worker is what sets the content type on the
+# asset responses: a path outside run_worker_first is answered straight from the asset store
+# with the type recorded at upload, which is how /vendor/leaflet.css used to reach a browser
+# as application/octet-stream. /api/* is unchanged.
+run_worker_first = ["/*"]
 
 [[durable_objects.bindings]]
 name = "HUB"
