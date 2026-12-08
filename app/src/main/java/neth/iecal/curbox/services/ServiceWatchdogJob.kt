@@ -116,6 +116,7 @@ class ServiceWatchdogJob : JobService() {
                 )
 
                 val notification: Notification = NotificationCompat.Builder(context, CHANNEL_ID)
+                .setLargeIcon(neth.iecal.curbox.utils.NotifIcons.large(context))
                     .setContentTitle(context.getString(R.string.service_protection_down_title))
                     .setContentText(context.getString(R.string.service_protection_down_text))
                     .setSmallIcon(R.drawable.ic_stat_horus)

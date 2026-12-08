@@ -1,19 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The Horus mark at notification size: the same two paths as the launcher foreground, drawn
-  white on transparent. A status-bar small icon is tinted by the system and must be a solid
-  shape with no colour of its own, so this is a vector rather than the old coloured bitmap.
+  The Horus mark at notification size: the shield and the C from logo.xml, drawn as one white
+  silhouette. A status-bar small icon is tinted by the system and must be a solid shape with no
+  colour of its own, so the shield is a thick outline and the C is filled, which stays readable at
+  24dp where a filled shield with the C cut out turns to mush.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108"
+    android:viewportWidth="800"
+    android:viewportHeight="800"
     android:tint="#FFFFFFFF">
     <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M73,43 C76,43 78,41 78,38 C78,35 76,33 73,33 C70,33 68,35 68,38 C68,41 70,43 73,43 Z M35,43 C38,43 40,41 40,38 C40,35 38,33 35,33 C32,33 30,35 30,38 C30,41 32,43 35,43 Z M54,74 C69,74 81,66 84,54 L24,54 C27,66 39,74 54,74 Z" />
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="46"
+        android:strokeLineJoin="round"
+        android:pathData="M140,190 Q400,70 660,190 L660,420 C660,580 520,660 400,720 C280,660 140,580 140,420 Z" />
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M54,26 C63,26 71,29 77,34 L83,28 C84,27 86,27 87,28 C88,29 88,31 87,32 L81,38 C88,43 92,50 93,58 L15,58 C16,50 20,43 27,38 L21,32 C20,31 20,29 21,28 C22,27 24,27 25,28 L31,34 C37,29 45,26 54,26 Z" />
+        android:pathData="M420.2 602.4Q354.4 602.4 317.5 567.4Q280.6 532.5 280.6 470.5Q280.6 403.4 315.8 368.5Q351.1 333.6 420 333.6Q465.5 333.6 514.4 346.7L515.5 409.6H497.9L492.5 371.7Q466.7 354.1 432.5 354.1Q387.2 354.1 366.3 382.4Q345.4 410.6 345.4 470Q345.4 524.8 367.3 553.5Q389.2 582.3 431 582.3Q453 582.3 469.5 576.4Q486 570.5 495.4 562.5L501.7 519.6H519.4L518.3 586Q500.7 592.8 472.6 597.6Q444.4 602.4 420.2 602.4Z" />
 </vector>

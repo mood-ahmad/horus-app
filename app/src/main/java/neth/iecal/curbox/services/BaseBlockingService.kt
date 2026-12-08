@@ -114,6 +114,7 @@ open class BaseBlockingService : AccessibilityService() {
 
         val className = this::class.simpleName
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
+        .setLargeIcon(neth.iecal.curbox.utils.NotifIcons.large(this))
             .setContentTitle(getString(R.string.blocking_service_notification_title, className))
             .setContentText(getString(R.string.blocking_service_notification_text))
             .setSmallIcon(R.drawable.ic_stat_horus)

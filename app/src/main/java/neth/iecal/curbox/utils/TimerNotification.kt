@@ -12,7 +12,13 @@ import kotlinx.coroutines.flow.*
 
 class TimerNotification(
     private val context: Context,
-    private val notificationId: Int = 1001
+    private val notificationId: Int = 1001,
+    /**
+     * Which blocker owns this notification. It goes into the log line, so the next dump names the
+     * caller instead of only the emitter, and each blocker has its own id so one blocker's stop
+     * cannot wipe another blocker's countdown.
+     */
+    private val owner: String = "timer"
 ) {
 
     enum class TimerState { IDLE, RUNNING, FINISHED }
@@ -39,6 +45,7 @@ class TimerNotification(
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setLargeIcon(neth.iecal.curbox.utils.NotifIcons.large(context.applicationContext))
     }
 
     private val timerDispatcher = Dispatchers.Default
@@ -46,6 +53,15 @@ class TimerNotification(
     private var timerJob: Job? = null
 
     private var currentTimerId = ""
+
+    /**
+     * True while our notification is actually in the shade. Every cancel is guarded by this: the
+     * screen used to cancel on every stopTimer() call, and stopTimer() runs on paths that repeat
+     * several times inside one second, so the same id was cancelled dozens of times a second and
+     * the shade flickered.
+     */
+    @Volatile
+    private var notificationPosted = false
 
     init {
         createNotificationChannel()
@@ -66,7 +82,7 @@ class TimerNotification(
             return
         }
 
-        stopTimer() // Cleans up any old state safely
+        stopTimer("restart") // Cleans up any old state safely
 
         currentTimerId = timerId
         _timerState.value = TimerState.RUNNING
@@ -93,23 +109,24 @@ class TimerNotification(
             } finally {
                 if (currentTimerId == timerId) {
                     currentTimerId = ""
-                    dismissNotification()
+                    dismissNotification("finished")
                 }
             }
         }
     }
 
-    fun stopTimer() {
+    /** Stops the timer. [reason] names the path in the log, so a dump shows what asked for it. */
+    fun stopTimer(reason: String = "stop") {
         timerJob?.cancel()
         timerJob = null
         currentTimerId = ""
-        dismissNotification()
+        dismissNotification(reason)
         _timerState.value = TimerState.IDLE
         _elapsedMillis.value = 0L
     }
 
     fun release() {
-        stopTimer()
+        stopTimer("release")
         scope.cancel()
     }
 
@@ -154,14 +171,26 @@ class TimerNotification(
                 .setWhen(if (isCountdown) now + totalMillis else now)
                 .build()
 
-            neth.iecal.curbox.utils.NotifLog.post(context, notificationManager, notificationId, notification, "TimerNotification.showNotification")
+            neth.iecal.curbox.utils.NotifLog.post(
+                context, notificationManager, notificationId, notification,
+                "TimerNotification.show[$owner]"
+            )
+            notificationPosted = true
         }.onFailure { exception ->
             Log.e(TAG, "Failed to show notification: ${exception.message}", exception)
         }
     }
 
-    private fun dismissNotification() {
-        runCatching { neth.iecal.curbox.utils.NotifLog.cancel(context, notificationManager, notificationId, "TimerNotification.dismiss") }
+    /** Cancels only when the notification is actually showing, so a stop with nothing up is a no-op. */
+    private fun dismissNotification(reason: String) {
+        if (!notificationPosted) return
+        notificationPosted = false
+        runCatching {
+            neth.iecal.curbox.utils.NotifLog.cancel(
+                context, notificationManager, notificationId,
+                "TimerNotification.dismiss[$owner:$reason]"
+            )
+        }
     }
 
     private fun createNotificationChannel() {

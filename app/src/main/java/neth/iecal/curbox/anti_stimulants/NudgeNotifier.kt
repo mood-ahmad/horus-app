@@ -235,6 +235,7 @@ class NudgeNotifier(private val context: Context) {
     private fun baseBuilder(title: String, body: String, group: String): NotificationCompat.Builder {
         ensureChannel()
         return NotificationCompat.Builder(context, CHANNEL_ID)
+        .setLargeIcon(neth.iecal.curbox.utils.NotifIcons.large(context))
             .setSmallIcon(R.drawable.ic_stat_horus)
             .setGroup(group)
             .setWhen(System.currentTimeMillis())

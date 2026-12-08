@@ -191,7 +191,7 @@ class ReelBlocker : BaseBlocker() {
     fun setupBlocker(service: BaseBlockingService) {
         this.service = service
 
-        notificationManager = TimerNotification(service)
+        notificationManager = TimerNotification(service, 1003, "reel")
 
         settingsJob?.cancel()
         countJob?.cancel()

@@ -350,7 +350,7 @@ class KeywordBlocker : BaseBlocker() {
         this.browserBlocker = BrowserBlocker(service)
         this.prefs = service.getSharedPreferences("keyword_blocker_prefs", Context.MODE_PRIVATE)
         if (!::notificationManager.isInitialized) {
-            notificationManager = TimerNotification(service, COOLDOWN_NOTIFICATION_ID)
+            notificationManager = TimerNotification(service, COOLDOWN_NOTIFICATION_ID, "keyword")
         }
         loadPersistedData()
 
@@ -396,7 +396,7 @@ class KeywordBlocker : BaseBlocker() {
                 } else {
                     observationJob?.cancel()
                     observationJob = null
-                    notificationManager.stopTimer()
+                    notificationManager.stopTimer("off")
                     notifiedCooldownGroupId = null
                 }
             }
@@ -441,7 +441,7 @@ class KeywordBlocker : BaseBlocker() {
         }
         if (notifiedCooldownGroupId == id && ::notificationManager.isInitialized) {
             notifiedCooldownGroupId = null
-            notificationManager.stopTimer()
+            notificationManager.stopTimer("cooldown_removed")
             Handler(Looper.getMainLooper()).postDelayed(
                 { showNextCooldownNotification() },
                 100L
@@ -478,7 +478,7 @@ class KeywordBlocker : BaseBlocker() {
             .minByOrNull { it.value }
 
         if (nextCooldown == null) {
-            notificationManager.stopTimer()
+            notificationManager.stopTimer("no_cooldown")
             notifiedCooldownGroupId = null
             return
         }

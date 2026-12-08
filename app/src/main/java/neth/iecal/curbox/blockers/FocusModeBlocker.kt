@@ -148,7 +148,7 @@ class FocusModeBlocker : BaseBlocker() {
             service.dataStoreManager.setManualFocusStateToInactive()
             soundPlayer.play(FocusModeSoundPlayer.Effect.FOCUS_COMPLETE)
         }
-        notificationManager.stopTimer()
+        notificationManager.stopTimer("session_complete")
         updateSuspendedPackages(service)
     }
 
@@ -328,7 +328,7 @@ class FocusModeBlocker : BaseBlocker() {
         crashLogger = CrashLogger(service)
         keywordBlocker.setupBlocker(service, watchSettings = false)
         if (!this::notificationManager.isInitialized) {
-            notificationManager = TimerNotification(service)
+            notificationManager = TimerNotification(service, 1002, "focus")
         }
         if (!this::soundPlayer.isInitialized) {
             soundPlayer = FocusModeSoundPlayer(service)
@@ -426,14 +426,14 @@ class FocusModeBlocker : BaseBlocker() {
             } else {
                 focusModeData = null
                 withContext(Dispatchers.Main) {
-                    notificationManager.stopTimer()
+                    notificationManager.stopTimer("no_session")
                 }
                 requestPhaseTransition(endTimeInMillis)
             }
         } else {
             focusModeData = null
             withContext(Dispatchers.Main) {
-                notificationManager.stopTimer()
+                notificationManager.stopTimer("no_session")
             }
         }
 

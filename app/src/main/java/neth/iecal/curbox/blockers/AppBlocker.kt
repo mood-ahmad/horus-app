@@ -179,7 +179,7 @@ class AppBlocker : BaseBlocker() {
                     continue
                 }
 
-                notificationManager.stopTimer()
+                notificationManager.stopTimer("schedule")
 
                 showWarningScreen(
                     packageName,
@@ -240,7 +240,7 @@ class AppBlocker : BaseBlocker() {
                     usageLimitMillis - currentUsage
 
                 if (remainingUsage <= 0) {
-                    notificationManager.stopTimer()
+                    notificationManager.stopTimer("usage_limit")
 
                     showWarningScreen(
                         packageName,
@@ -335,7 +335,7 @@ class AppBlocker : BaseBlocker() {
         this.service = service
 
         notificationManager =
-            TimerNotification(service)
+            TimerNotification(service, 1001, "app_blocker")
 
         prefs =
             service.getSharedPreferences(
@@ -610,7 +610,7 @@ class AppBlocker : BaseBlocker() {
                 .minByOrNull { it.value }
 
         if (next == null) {
-            notificationManager.stopTimer()
+            notificationManager.stopTimer("no_cooldown")
             return
         }
 
@@ -709,7 +709,7 @@ class AppBlocker : BaseBlocker() {
             "Showing warning screen for $packageName"
         )
 
-        notificationManager.stopTimer()
+        notificationManager.stopTimer("warning")
 
         service.pressHome()
 
