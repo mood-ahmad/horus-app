@@ -47,7 +47,7 @@
                     style="@style/Widget.Material3.Button.IconButton"
                     android:layout_width="40dp"
                     android:layout_height="40dp"
-                    app:icon="@drawable/outline_more_vert_24"
+                    app:icon="@drawable/ic_ui_more_vert"
                     app:iconTint="?attr/colorOnSurfaceVariant" />
             </LinearLayout>
 
@@ -198,7 +198,7 @@
                                 android:layout_gravity="center"
                                 android:contentDescription="@null"
                                 android:scaleType="centerInside"
-                                android:src="@drawable/ic_timer_aesthetic"
+                                android:src="@drawable/ic_ui_clock"
                                 app:tint="?attr/colorOnPrimaryContainer" />
                         </com.google.android.material.card.MaterialCardView>
 
@@ -251,7 +251,7 @@
                                 android:layout_gravity="center"
                                 android:contentDescription="@null"
                                 android:scaleType="centerInside"
-                                android:src="@drawable/ic_reducers"
+                                android:src="@drawable/ic_ui_gauge"
                                 app:tint="?attr/colorOnPrimaryContainer" />
                         </com.google.android.material.card.MaterialCardView>
 
@@ -304,7 +304,7 @@
                                 android:layout_gravity="center"
                                 android:contentDescription="@null"
                                 android:scaleType="centerInside"
-                                android:src="@drawable/baseline_lock_24"
+                                android:src="@drawable/ic_ui_lock"
                                 app:tint="?attr/colorOnPrimaryContainer" />
                         </com.google.android.material.card.MaterialCardView>
 
@@ -350,7 +350,7 @@
             android:textSize="15sp"
             app:backgroundTint="?attr/colorPrimary"
             app:cornerRadius="16dp"
-            app:icon="@drawable/baseline_done_24"
+            app:icon="@drawable/ic_ui_check"
             app:iconGravity="textStart"
             app:iconTint="?attr/colorOnPrimary" />
     </LinearLayout>
