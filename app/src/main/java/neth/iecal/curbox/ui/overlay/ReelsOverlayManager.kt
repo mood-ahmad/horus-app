@@ -206,8 +206,14 @@ class ReelsOverlayManager(
 
     private fun hide() {
         if (overlayView != null && windowManager != null) {
-            main.run {
-                windowManager?.removeView(overlayView)
+            try {
+                main.run {
+                    windowManager?.removeView(overlayView)
+                }
+            } catch (_: Exception) {
+                // The window can already be gone when the service is being torn down or its token
+                // died with it, and removeView then throws. The state below has to reset either
+                // way: leaving it up is what makes the counter refuse to come back.
             }
             overlayView = null
             binding = null

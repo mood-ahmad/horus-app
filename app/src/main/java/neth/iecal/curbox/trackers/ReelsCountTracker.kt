@@ -1098,11 +1098,16 @@ class ReelsCountTracker {
     }
 
     fun onDestroy() {
+        // Nothing may run against a destroyed service: the leave check is delayed by five seconds and
+        // the settings collector lives on the scope, so both are stopped here rather than left to fire
+        // into a service that is gone.
+        mainHandler.removeCallbacks(leaveCheck)
         postOverlayUpdate {
             overlayManager.removeOverlay()
             overlayManager.binding = null
         }
         try { service.unregisterReceiver(refreshReceiver) } catch (_: Exception) {}
+        scope.cancel()
     }
 
     /** Hides the floating counter. The session and its Live update stay. */

@@ -14,6 +14,12 @@ import java.util.Locale
 
 class CrashLogger(private val context: Context) : Thread.UncaughtExceptionHandler {
 
+    private companion object {
+        /** Trim the log past this size, and keep this much of the newest part. */
+        const val MAX_LOG_BYTES = 512 * 1024
+        const val KEEP_LOG_BYTES = 256 * 1024
+    }
+
     private val logFile = File(context.filesDir, "crash_log.txt")
     private val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
 
@@ -42,7 +48,19 @@ class CrashLogger(private val context: Context) : Thread.UncaughtExceptionHandle
         android.os.Process.killProcess(android.os.Process.myPid())
         System.exit(10)
     }
+    /** The crash log is trimmed past this size, keeping the newest part, so it cannot grow forever. */
+    private fun trimIfNeeded() {
+        try {
+            if (logFile.length() <= MAX_LOG_BYTES) return
+            val bytes = logFile.readBytes()
+            if (bytes.size <= KEEP_LOG_BYTES) return
+            logFile.writeBytes(bytes.copyOfRange(bytes.size - KEEP_LOG_BYTES, bytes.size))
+        } catch (_: Exception) {
+        }
+    }
+
     fun logNonFatalError(exception: Exception) {
+        trimIfNeeded()
         try {
             val timeStamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date())
             val writer = FileWriter(logFile, true) // Append mode
