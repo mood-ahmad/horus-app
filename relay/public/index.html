@@ -51,6 +51,12 @@ button.live{background:var(--blue);color:#fff;margin-top:10px;width:100%}
 button.del{color:var(--red)}
 .foot{display:flex;gap:8px;align-items:center;margin-top:12px}
 .foot button{flex:none;padding:8px 12px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 2px}
+.bar button{flex:none;padding:7px 10px;font-size:13px}
+.chk{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--sub);font-weight:600}
+.chk input{width:17px;height:17px;margin:0;flex:none}
+.audit>div{position:relative;padding-left:26px}
+.audit input.pick{position:absolute;left:0;top:9px;width:17px;height:17px;margin:0}
 /* Tab strip: five views, one at a time. Below 600 px the title block owns its line and
    the strip sits under it, scrolling sideways so five tabs never squeeze or overlap. */
 .tabs{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
@@ -96,9 +102,15 @@ let lmap=null,layer=null,lastView="",lastSig="";
 let remState={},remRows=[],trust=[],shipOn=true;
 
 async function api(path,opt={}){
-  const r=await fetch(path,{...opt,headers:{...(opt.headers||{}),authorization:"Bearer "+(tok()||""),"content-type":"application/json"}});
-  if(r.status===401){localStorage.removeItem("horus_tok");route();throw 0}
-  return r.json();
+  let r;
+  try{
+    r=await fetch(path,{...opt,headers:{...(opt.headers||{}),authorization:"Bearer "+(tok()||""),"content-type":"application/json"}});
+  }catch(e){return {ok:false,error:"the console could not reach the relay"}}
+  if(r.status===401){localStorage.removeItem("horus_tok");route();return {ok:false,error:"signed out"}}
+  let j=null;
+  try{j=await r.json()}catch(e){}
+  if(!r.ok)return {ok:false,error:(j&&j.error)||("the relay answered "+r.status+" and nothing else")};
+  return j||{ok:false,error:"the relay answered nothing"};
 }
 function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 function ago(ms){const s=Math.round((Date.now()-ms)/1000);if(s<0)return "just now";if(s<60)return s+"s ago";if(s<3600)return Math.round(s/60)+" min ago";if(s<86400)return Math.round(s/3600)+" h ago";return Math.round(s/86400)+" d ago"}
@@ -191,6 +203,7 @@ async function loadDevices(){
 function alertsHtml(){
   return '<div class="card"><div class="row"><div class="name">Alerts and events</div></div>'
     +'<div class="note">Newest first. Alerts, ready notices, links and removal requests. Anything older than '+RETAIN_DAYS+' days is deleted on its own.</div>'
+    +'<div class="bar"><label class="chk"><input type="checkbox" id="eall">Select all</label><button id="edelsel">Delete selected</button></div>'
     +'<div id="elist" class="audit"></div>'
     +'<div class="foot"><select id="edays" aria-label="Older than">'
     +[7,14,30].map(d=>'<option value="'+d+'"'+(d===RETAIN_DAYS?" selected":"")+'>Older than '+d+' days</option>').join("")
@@ -215,8 +228,9 @@ function evRow(e){
   else if(e.kind==="removal")extra=(e.device?esc(e.device)+" (the phone that asked)":"unknown phone")+(e.requestId?" request "+esc(e.requestId):"")+(e.requestId?remBadge(e.requestId,e.deviceId||""):"");
   else if(e.kind==="foreign")extra=esc(e.sub||"request")+(e.deviceId?" from "+esc(e.deviceId):"")+(e.requestId?" · request "+esc(e.requestId):"");
   const links=[e.localUrl?'<a href="'+esc(e.localUrl)+'" target="_blank" rel="noopener">Local link</a>':"",e.publicUrl?'<a href="'+esc(e.publicUrl)+'" target="_blank" rel="noopener">Public link</a>':""].filter(Boolean).join(" · ");
+  const pick=e.seq?'<input type="checkbox" class="pick" data-pick-seq="'+esc(e.seq)+'">':"";
   const del=e.seq?'<button class="del" data-del-seq="'+esc(e.seq)+'">Delete</button>':"";
-  return '<div'+(e.kind==="foreign"?' class="blk"':'')+'><span class="ev">'+esc(ET[e.kind]||e.kind)+'</span><span class="badge '+k[1]+'">'+k[0]+'</span><br><span class="when">'+who+' · '+when(e.at||e.t)+(extra?' · '+extra:'')+'</span>'+(links?'<br>'+links:'')+(del?'<br>'+del:'')+'</div>';
+  return '<div'+(e.kind==="foreign"?' class="blk"':'')+'>'+pick+'<span class="ev">'+esc(ET[e.kind]||e.kind)+'</span><span class="badge '+k[1]+'">'+k[0]+'</span><br><span class="when">'+who+' · '+when(e.at||e.t)+(extra?' · '+extra:'')+'</span>'+(links?'<br>'+links:'')+(del?'<br>'+del:'')+'</div>';
 }
 async function loadAlerts(){
   const el=$("elist");if(!el)return;
@@ -230,16 +244,24 @@ async function loadAlerts(){
     if(blk.length)h+='<div class="blkhead">Blocked, waiting for your approval ('+blk.length+')</div>'+blk.map(evRow).join("");
     h+=rest.length?rest.map(evRow).join(""):(blk.length?"":'<div class="when">Nothing yet. Alerts from the phone show up here.</div>');
     el.innerHTML=h;
+    const all=$("eall");if(all)all.checked=false;
   }catch(e){
     el.innerHTML='<div class="when">Could not load the alerts.</div>';
   }
 }
-async function deleteEvent(seq,btn){
-  if(!confirm("Delete this alert? It is removed from the relay, not just hidden here."))return;
-  btn.disabled=true;
-  const r=await api("/api/events/delete",{method:"POST",body:JSON.stringify({seq:Number(seq)})});
+async function deleteEvents(seqs,btn){
+  if(!seqs.length)return;
+  if(!confirm("Delete "+seqs.length+" alert"+(seqs.length===1?"":"s")+"? They are removed from the relay, not just hidden here."))return;
+  if(btn)btn.disabled=true;
+  const r=await api("/api/events/delete",{method:"POST",body:JSON.stringify({seqs})});
   if(!r||!r.ok)alert("Not deleted: "+((r&&r.error)||"error"));
+  else if(r.keptPending)alert("Deleted "+r.deleted+". Kept "+r.keptPending+" that are still pending.");
   await loadAlerts();
+}
+function deleteSelectedEvents(){
+  const seqs=[...document.querySelectorAll("#elist input.pick:checked")].map(c=>Number(c.dataset.pickSeq)).filter(Boolean);
+  if(!seqs.length){alert("Tick at least one alert first.");return}
+  return deleteEvents(seqs);
 }
 async function pruneEvents(){
   const d=days($("edays")&&$("edays").value);
@@ -252,7 +274,8 @@ async function pruneEvents(){
 // ---- Removals --------------------------------------------------------------
 function removalsHtml(){
   return '<div class="card"><div class="row"><div class="name">Removal requests</div></div>'
-    +'<div class="note">Every request the phone sent, newest first. The phone keeps one request at a time, so a newer request from the same phone replaces the older ones: those are marked SUPERSEDED and cannot be approved. Approve signs the newest request for that phone; Cancel refuses a request for good. A decided request is deleted on its own after '+RETAIN_DAYS+' days; a pending one is never deleted for you.</div>'
+    +'<div class="note">One row per phone. The phone keeps one request at a time, so a newer request from the same phone updates this row instead of adding another, and the ids it replaced stay on the relay behind it. Approve signs the newest request for that phone. Cancel refuses the request and the row leaves this page. A decided request is deleted on its own after '+RETAIN_DAYS+' days; a pending one is never deleted for you.</div>'
+    +'<div class="bar"><label class="chk"><input type="checkbox" id="rall">Select all</label><button id="rdelsel">Delete selected</button></div>'
     +'<div id="rlist" class="audit"></div>'
     +'<div class="foot"><select id="rdays" aria-label="Older than">'
     +[7,14,30].map(d=>'<option value="'+d+'"'+(d===RETAIN_DAYS?" selected":"")+'>Decided before '+d+' days</option>').join("")
@@ -268,10 +291,12 @@ function remRow(e){
   const until=(st==="approved"&&e.expiresAt)?' · signed until '+esc(new Date(e.expiresAt*1000).toLocaleTimeString()):"";
   const approve=(st==="pending"&&!sup)?('<button class="rapp" data-dev="'+esc(e.deviceId||"")+'" data-req="'+rid+'">Approve</button>'):"";
   const cancel=(st==="pending")?('<button class="rcan" data-dev="'+esc(e.deviceId||"")+'" data-req="'+rid+'">Cancel</button>'):"";
-  const del=(st!=="pending")?('<button class="del" data-req="'+rid+'">Delete</button>'):"";
+  const del=(st!=="pending")?('<button class="del" data-pick-dev="'+esc(e.deviceId||"")+'">Delete</button>'):"";
+  const pick='<input type="checkbox" class="pick" data-pick-dev="'+esc(e.deviceId||"")+'">';
   const why=sup?'<div class="when">A newer request from this phone replaced this one, so it cannot be approved. Cancel it to close it out.</div>':"";
-  return '<div><span class="ev">Removal request</span>'+badge+'<br><span class="when">'+dev+' · '+when(e.at)+' · request '+rid+until+'</span><br>'
-    +approve+cancel+del+why+'</div>';
+  const hist=(e.history&&e.history.length)?('<div class="when">'+e.history.length+' older request'+(e.history.length===1?"":"s")+' from this phone are kept on the relay behind this row.</div>'):"";
+  return '<div>'+pick+'<span class="ev">Removal request</span>'+badge+'<br><span class="when">'+dev+' · '+when(e.at)+' · request '+rid+until+'</span><br>'
+    +approve+cancel+del+why+hist+'</div>';
 }
 async function loadRemovals(quiet){
   try{
@@ -282,6 +307,7 @@ async function loadRemovals(quiet){
     if(quiet)return;
     const el=$("rlist");if(!el)return;
     el.innerHTML=remRows.length?remRows.map(remRow).join(""):'<div class="when">No removal request yet.</div>';
+    const all=$("rall");if(all)all.checked=false;
   }catch(err){
     if(!quiet){const el=$("rlist");if(el)el.innerHTML='<div class="when">Could not load: '+esc(err&&err.message||err)+'</div>'}
   }
@@ -296,12 +322,19 @@ async function remAct(kind,dev,req,btn){
   if(!r||!r.ok)alert("Not "+(kind==="approve"?"approved":"cancelled")+": "+((r&&r.error)||"error"));
   await loadRemovals();
 }
-async function deleteRemoval(req,btn){
-  if(!confirm("Delete this decided request from the list? It is removed from the relay, not just hidden here."))return;
-  btn.disabled=true;
-  const r=await api("/api/removals/delete",{method:"POST",body:JSON.stringify({requestId:req})});
+async function deleteRemovals(devs,btn){
+  if(!devs.length)return;
+  if(!confirm("Delete "+devs.length+" request row"+(devs.length===1?"":"s")+"? The row and the request history behind it are removed from the relay."))return;
+  if(btn)btn.disabled=true;
+  const r=await api("/api/removals/delete",{method:"POST",body:JSON.stringify({deviceIds:devs})});
   if(!r||!r.ok)alert("Not deleted: "+((r&&r.error)||"error"));
+  else if(r.keptPending)alert("Deleted "+r.deleted+". Kept "+r.keptPending+" that are still pending.");
   await loadRemovals();
+}
+function deleteSelectedRemovals(){
+  const devs=[...document.querySelectorAll("#rlist input.pick:checked")].map(c=>c.dataset.pickDev).filter(Boolean);
+  if(!devs.length){alert("Tick at least one request first.");return}
+  return deleteRemovals(devs);
 }
 async function pruneRemovals(){
   const d=days($("rdays")&&$("rdays").value);
@@ -410,12 +443,19 @@ function route(){view=viewFromHash();paint()}
 window.addEventListener("hashchange",route);
 $("out").onclick=()=>{localStorage.removeItem("horus_tok");route()};
 $("sx").onclick=()=>$("sheet").classList.add("hide");
+$("view").addEventListener("change",e=>{
+  const t=e.target;
+  if(t.id==="eall")document.querySelectorAll("#elist input.pick").forEach(c=>{c.checked=t.checked});
+  if(t.id==="rall")document.querySelectorAll("#rlist input.pick").forEach(c=>{c.checked=t.checked});
+});
 $("view").addEventListener("click",async e=>{
   const b=e.target.closest("button");
   if(!b||b.disabled)return;
+  if(b.id==="edelsel")return deleteSelectedEvents();
+  if(b.id==="rdelsel")return deleteSelectedRemovals();
   if(b.classList.contains("del")){
-    if(b.dataset.delSeq)return deleteEvent(b.dataset.delSeq,b);
-    if(b.dataset.req)return deleteRemoval(b.dataset.req,b);
+    if(b.dataset.delSeq)return deleteEvents([Number(b.dataset.delSeq)],b);
+    if(b.dataset.pickDev)return deleteRemovals([b.dataset.pickDev],b);
     return;
   }
   if(b.classList.contains("appr")||b.classList.contains("rapp"))return remAct("approve",b.dataset.dev,b.dataset.req,b);

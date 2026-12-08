@@ -69,6 +69,10 @@ the console's own decision for each one. `state` is `pending`, `approved` or `de
 POST /api/removal/approve { requestId }  -> signs the removal for the phone
 POST /api/removal/cancel  { requestId }  -> declines it for good
 
+One row per device: the newest request for that device is the row, and the ids it replaced are that
+row's `history`, kept on the relay but never a row of their own. A declined request is not listed at all,
+so Cancel makes the row leave the page while the decision stays stored and an approve of it is refused.
+
 A row is `superseded` when a newer request from the same device exists. The phone keeps one pending
 request at a time, so an older one can never pass its own check (it answers WRONG_REQUEST) and the
 relay refuses an approve on it with 409 rather than signing something the phone will reject. Cancel
@@ -81,7 +85,8 @@ same request is refused with 409 and nothing is signed. Approving a request that
 is refused the same way. The device keeps its protection throughout.
 
 ## Deleting and retention (session token)
-POST /api/events/delete {seq}          -> deletes one event row
+POST /api/events/delete {seq}|{seqs}   -> deletes one event row, or every ticked one
+POST /api/removals/delete {deviceIds}  -> deletes those rows and the request history behind them
 POST /api/events/prune  {days}         -> deletes events older than days (7/14/30 in the console)
 POST /api/removals/delete {requestId}  -> deletes one decided request (409 while it is pending)
 POST /api/removals/prune  {days}       -> deletes decided requests older than days
