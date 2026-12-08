@@ -51,7 +51,10 @@ object MotionStagger {
     }
 
     private fun firstScrollable(view: View): ViewGroup? {
-        if (view is NestedScrollView || view is ScrollView) return view
+        // Two separate checks, not one: Kotlin does not narrow `is A || is B` to a common
+        // supertype, so the combined condition left the return type as View.
+        if (view is NestedScrollView) return view
+        if (view is ScrollView) return view
         if (view is ViewGroup) {
             for (child in view.children) {
                 firstScrollable(child)?.let { return it }
