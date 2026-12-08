@@ -428,6 +428,10 @@ jobs:
 
       - name: Run the overlay latch proof on an emulator
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          # Maven Central answered 429 to this job once and the run went red for it. Retry the
+          # fetch instead of reporting a code failure the code did not cause.
+          GRADLE_OPTS: "-Dorg.gradle.internal.repository.max.tentatives=5 -Dorg.gradle.internal.repository.initial.backoff=2000"
         with:
           api-level: 34
           target: google_apis
@@ -492,6 +496,8 @@ jobs:
 
       - name: Run the instrumentation suite on this Android version
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          GRADLE_OPTS: "-Dorg.gradle.internal.repository.max.tentatives=5 -Dorg.gradle.internal.repository.initial.backoff=2000"
         with:
           api-level: ${{ matrix.api-level }}
           target: google_apis

@@ -73,6 +73,11 @@ class StatusBarInsetTest {
                 scenario.onActivity { it.window.decorView.requestLayout() }
                 instrumentation.waitForIdleSync()
                 instrumentation.waitForIdleSync()
+                // And one more frame boundary, so a layout that a posted callback scheduled has
+                // certainly been drawn before anything is measured.
+                val settled = java.util.concurrent.CountDownLatch(1)
+                scenario.onActivity { it.window.decorView.post { settled.countDown() } }
+                settled.await(5, java.util.concurrent.TimeUnit.SECONDS)
                 scenario.onActivity { activity ->
                     val insets = ViewCompat.getRootWindowInsets(activity.window.decorView)
                     if (insets == null) {
@@ -98,6 +103,13 @@ class StatusBarInsetTest {
                         return@onActivity
                     }
                     if (topmost.top < statusTop) {
+                        val loc = IntArray(2)
+                        root.getLocationInWindow(loc)
+                        val rootY = loc[1]
+                        holder.getLocationInWindow(loc)
+                        val holderY = loc[1]
+                        activity.window.decorView.getLocationInWindow(loc)
+                        val decorY = loc[1]
                         failures += buildString {
                             append("$id: the top title row starts at ${topmost.top}px, above the ")
                             append("bottom of the status bar at ${statusTop}px. ")
@@ -106,7 +118,10 @@ class StatusBarInsetTest {
                             append("insetTag=${root.getTag(R.id.fragment_holder)} ")
                             append("navTag=${root.getTag(R.id.main)} ")
                             append("highestText=\"${topmost.text}\" ")
-                            append("in ${topmost.where}")
+                            append("in ${topmost.where} ")
+                            append("rootY=$rootY holderY=$holderY decorY=$decorY ")
+                            append("rootAttached=${root.isAttachedToWindow}")
+                            append(topmost.chain)
                         }
                     }
                 }
@@ -118,7 +133,12 @@ class StatusBarInsetTest {
         )
     }
 
-    private class TopText(val top: Int, val text: String, val where: String)
+    private class TopText(
+        val top: Int,
+        val text: String,
+        val where: String,
+        val chain: String
+    )
 
     /** The highest text-bearing view the screen draws, in window coordinates. */
     private fun topmostText(root: View): TopText? {
@@ -136,7 +156,8 @@ class StatusBarInsetTest {
                         top,
                         view.text.toString().take(24),
                         "${view.id.let { if (it == View.NO_ID) "no-id" else resourcesName(it) }}" +
-                            " in ${view.javaClass.simpleName}"
+                            " in ${view.javaClass.simpleName}",
+                        chainOf(view)
                     )
                 }
             }
@@ -147,6 +168,34 @@ class StatusBarInsetTest {
 
         visit(root)
         return best
+    }
+
+    /**
+     * Every ancestor from the text up to the window, with the numbers that decide where it lands:
+     * window y, its top inside its parent, translation, top padding, alpha and whether it is
+     * attached. A title at 0px with a padded root can only be explained by one of these.
+     */
+    private fun chainOf(view: View): String {
+        val out = StringBuilder()
+        val loc = IntArray(2)
+        var current: View? = view
+        var depth = 0
+        while (current != null && depth < 10) {
+            val v: View = current
+            v.getLocationInWindow(loc)
+            val name = if (v.id == View.NO_ID) v.javaClass.simpleName else resourcesName(v.id)
+            out.append("\n      ")
+            out.append(name)
+            out.append(" y=").append(loc[1])
+            out.append(" top=").append(v.top)
+            out.append(" ty=").append(v.translationY)
+            out.append(" pt=").append(v.paddingTop)
+            out.append(" a=").append(v.alpha)
+            out.append(" att=").append(v.isAttachedToWindow)
+            current = v.parent as? View
+            depth++
+        }
+        return out.toString()
     }
 
     private fun resourcesName(id: Int): String = try {

@@ -40,14 +40,18 @@ object MotionStagger {
         }
     }
 
-    /** The list a screen's items live in: the first scroll container, else the root itself. */
+    /**
+     * The list a screen's items live in, or null when the screen has no list to stagger.
+     *
+     * It must never fall back to the screen root: the root's own children are the screen's
+     * chrome - the title row, the empty state, the floating action button - and a title that
+     * starts at zero alpha and twelve dp low, waiting its turn in the wave, is the title being
+     * drawn in the wrong place. Only real list items move.
+     */
     private fun contentContainer(root: View): ViewGroup? {
-        val scroll = firstScrollable(root)
-        if (scroll != null) {
-            val inner = scroll.getChildAt(0)
-            if (inner is ViewGroup && inner.childCount > 0) return inner
-        }
-        return root as? ViewGroup
+        val scroll = firstScrollable(root) ?: return null
+        val inner = scroll.getChildAt(0)
+        return if (inner is ViewGroup && inner.childCount > 0) inner else null
     }
 
     private fun firstScrollable(view: View): ViewGroup? {
