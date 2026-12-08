@@ -132,10 +132,23 @@ class FragmentActivity : AppCompatActivity() {
                     v: android.view.View,
                     savedInstanceState: Bundle?
                 ) {
-                    v.post {
-                        applyNavClearance(v)
-                        neth.iecal.curbox.ui.views.TopFade.applyTopInset(v, lastSystemTop)
+                    v.post { applyNavClearance(v) }
+                    // The screen reads the current insets for itself. A screen that is opened as
+                    // its own activity has its view created in onCreate, before this activity's
+                    // first inset dispatch, so a value captured at creation time is always zero
+                    // and the one dispatch that follows finds no fragment view to correct.
+                    ViewCompat.setOnApplyWindowInsetsListener(v) { view, insets ->
+                        val top = insets.getInsets(
+                            WindowInsetsCompat.Type.systemBars() or
+                                WindowInsetsCompat.Type.displayCutout()
+                        ).top
+                        lastSystemTop = top
+                        if (!neth.iecal.curbox.ui.views.TopFade.hasOwnAppBar(view)) {
+                            neth.iecal.curbox.ui.views.TopFade.applyTopInset(view, top)
+                        }
+                        insets
                     }
+                    ViewCompat.requestApplyInsets(v)
                 }
             },
             true
@@ -254,7 +267,9 @@ class FragmentActivity : AppCompatActivity() {
             supportFragmentManager.fragments.forEach { f ->
                 f.view?.let {
                     applyNavClearance(it)
-                    neth.iecal.curbox.ui.views.TopFade.applyTopInset(it, lastSystemTop)
+                    if (!neth.iecal.curbox.ui.views.TopFade.hasOwnAppBar(it)) {
+                        neth.iecal.curbox.ui.views.TopFade.applyTopInset(it, lastSystemTop)
+                    }
                 }
             }
 

@@ -110,6 +110,19 @@ object TopFade {
      * known. Safe to call again when the inset changes: the amount applied
      * before is removed first.
      */
+    /**
+     * True when the screen brings its own material app bar. A MaterialToolbar inside an
+     * AppBarLayout applies the status bar inset itself, so padding the screen root as well
+     * would push its title down twice.
+     */
+    fun hasOwnAppBar(root: View): Boolean {
+        if (root !is androidx.coordinatorlayout.widget.CoordinatorLayout) return false
+        for (i in 0 until root.childCount) {
+            if (root.getChildAt(i) is com.google.android.material.appbar.AppBarLayout) return true
+        }
+        return false
+    }
+
     fun applyTopInset(root: View, inset: Int) {
         if (root !is ViewGroup) return
         root.doOnLayout { applyNow(root, inset) }
