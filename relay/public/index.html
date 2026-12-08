@@ -42,8 +42,23 @@ input{width:100%;font-size:17px;padding:12px;border-radius:10px;border:1px solid
 .banner.off{border:1px solid var(--orange)}
 .audit{margin-top:6px}.audit>div{font-size:13px;padding:7px 0;border-top:1px solid var(--sep);line-height:1.3}.audit .ev{font-weight:600}.audit .when{color:var(--sub)}
 button.live{background:var(--blue);color:#fff;margin-top:10px;width:100%}.audit a{color:var(--blue);text-decoration:none}.audit>div.blk{background:rgba(255,59,48,.10);border-left:3px solid var(--red);border-radius:8px;padding:8px 10px;margin:6px 0}.badge.blk{background:var(--red)}.audit .blkhead{font-weight:700;color:var(--red);padding:10px 0 2px}
+/* Narrow screens: the title block owns its own line and the tab row sits under it,
+   so five tabs can never overlap the heading. Desktop keeps title left, tabs right. */
+header{flex-wrap:wrap;row-gap:8px;column-gap:12px}
+header .head{min-width:0}
+.tabs{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+.tabs button{padding:7px 10px;font-size:14px;flex:none}
+@media(max-width:600px){
+  header{display:block;padding:12px 14px 8px}
+  header .head{width:100%}
+  h1{font-size:24px}
+  .tabs{margin:8px 0 0;justify-content:flex-start;gap:5px}
+  .tabs button{padding:6px 9px;font-size:13px}
+  main{padding:0 10px}
+  #mapbox{height:220px}
+}
 </style></head><body>
-<header><div><h1>Devices</h1><div class="sub" id="meta"></div></div><div style="display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end"><button id="events" style="padding:7px 10px;font-size:14px" class="hide">Alerts</button><button id="trust" style="padding:7px 10px;font-size:14px" class="hide">Trusted</button><button id="audit" style="padding:7px 10px;font-size:14px" class="hide">Activity</button><button id="rem" style="padding:7px 10px;font-size:14px" class="hide">Removals</button><button id="out" style="padding:7px 10px;font-size:14px" class="hide">Sign out</button></div></header>
+<header><div class="head"><h1>Devices</h1><div class="sub" id="meta"></div></div><div class="tabs"><button id="events" class="hide">Alerts</button><button id="trust" class="hide">Trusted</button><button id="audit" class="hide">Activity</button><button id="rem" class="hide">Removals</button><button id="out" class="hide">Sign out</button></div></header>
 <main>
 <div id="banner"></div>
 <div id="login" class="card hide"><div class="name">Sign in</div><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><button id="go">Sign in</button><div class="note" id="err"></div></div>
@@ -52,7 +67,7 @@ button.live{background:var(--blue);color:#fff;margin-top:10px;width:100%}.audit 
 <div id="list"></div>
 <div id="activity" class="card hide"><div class="row"><div class="name">Activity</div><button id="auditclose" style="flex:none;padding:6px 12px">Close</button></div><div class="note">Sign-ins only, newest first. Last 2000 events.</div><div id="alist" class="audit"></div></div>
 <div id="devents" class="card hide"><div class="row"><div class="name">Alerts and events</div><button id="eventsclose" style="flex:none;padding:6px 12px">Close</button></div><div class="note">Newest first. Alerts, ready notices, links and removal requests.</div><div id="elist" class="audit"></div></div>
-<div id="rembox" class="card hide"><div class="row"><div class="name">Removal requests</div><button id="remclose" style="flex:none;padding:6px 12px">Close</button></div><div class="note">Every request the phone sent, newest first. Approve signs one for that phone; Cancel refuses it for good. The state here is what the relay holds, so it survives a refresh.</div><div id="rlist" class="audit"></div></div>
+<div id="rembox" class="card hide"><div class="row"><div class="name">Removal requests</div><button id="remclose" style="flex:none;padding:6px 12px">Close</button></div><div class="note">Every request the phone sent, newest first. The phone keeps one request at a time, so a newer request from the same phone replaces the older ones: those are marked SUPERSEDED and cannot be approved. Approve signs the newest request for that phone; Cancel refuses a request for good. The state here is what the relay holds, so it survives a refresh.</div><div id="rlist" class="audit"></div></div>
 <div id="trustbox" class="card hide"><div class="row"><div class="name">Trusted device</div><button id="trustclose" style="flex:none;padding:6px 12px">Close</button></div><div class="note">Only these device ids may register or send requests. Anything else is blocked and listed as pending approval.</div><div id="tlist" class="audit"></div><div class="note" id="shipstate"></div><button id="shiptog" style="margin-top:6px">Shipped key writes: on</button><input id="tid" placeholder="Device id to trust" autocapitalize="off" autocorrect="off" spellcheck="false"><button id="tadd">Add device</button><div class="note" id="terr"></div></div>
 </main>
 <div id="sheet" class="sheet hide"><div><div class="name" id="sname"></div><div class="sub">Open control with</div><div id="slinks"></div><button id="sx">Cancel</button></div></div>
@@ -161,26 +176,31 @@ function remBadge(requestId, deviceId){
   const st=(remState[requestId]||"pending");
   if(st==="approved")return ' <span class="badge on">APPROVED</span>';
   if(st==="declined")return ' <span class="badge blk">DECLINED</span>';
+  if(st==="superseded")return ' <span class="badge sp">SUPERSEDED</span>';
   return ' <button class="appr" data-dev="'+esc(deviceId||"")+'" data-req="'+esc(requestId)+'">Approve removal</button>';
 }
 function remRow(e){
   const st=e.state||"pending";
+  const sup=!!e.superseded;
   const dev=esc(e.device||e.deviceId||"unknown device");
   const when=esc(new Date(e.at||0).toLocaleString());
   const rid=esc(e.requestId||"");
-  const badge=st==="approved"?'<span class="badge on">APPROVED</span>':st==="declined"?'<span class="badge blk">DECLINED</span>':'<span class="badge sp">PENDING</span>';
+  const badge=st==="approved"?'<span class="badge on">APPROVED</span>':st==="declined"?'<span class="badge blk">DECLINED</span>':(sup?'<span class="badge sp">SUPERSEDED</span>':'<span class="badge sp">PENDING</span>');
   const until=(st==="approved"&&e.expiresAt)?' \u00b7 signed until '+esc(new Date(e.expiresAt*1000).toLocaleTimeString()):"";
   const dis=st==="pending"?"":" disabled";
+  const canApprove=(st==="pending"&&!sup);
+  const approve=canApprove?('<button class="rapp" data-dev="'+esc(e.deviceId||"")+'" data-req="'+rid+'"'+dis+'>Approve</button> '):"";
+  const why=sup?'<div class="when">A newer request from this phone replaced this one, so it cannot be approved. Cancel it to close it out.</div>':"";
   return '<div><span class="ev">Removal request</span>'+badge+'<br><span class="when">'+dev+' \u00b7 '+when+' \u00b7 request '+rid+until+'</span><br>'
-    +'<button class="rapp" data-dev="'+esc(e.deviceId||"")+'" data-req="'+rid+'"'+dis+'>Approve</button> '
-    +'<button class="rcan" data-dev="'+esc(e.deviceId||"")+'" data-req="'+rid+'"'+dis+'>Cancel</button></div>';
+    +approve
+    +'<button class="rcan" data-dev="'+esc(e.deviceId||"")+'" data-req="'+rid+'"'+dis+'>Cancel</button>'+why+'</div>';
 }
 async function loadRemovals(quiet){
   try{
     const r=await api("/api/removals");
     remRows=(r&&r.requests)||[];
     remState={};
-    remRows.forEach(e=>{remState[e.requestId]=e.state||"pending"});
+    remRows.forEach(e=>{remState[e.requestId]=e.superseded?"superseded":(e.state||"pending")});
     if(quiet)return;
     $("rlist").innerHTML=remRows.length?remRows.map(remRow).join(""):'<div class="when">No removal request yet.</div>';
   }catch(err){

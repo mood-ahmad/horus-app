@@ -13,8 +13,8 @@
    "sha256": "b131d385a3fcb841cfd359b76c45371bcba55b34a4a62abf8afdf308acd0b088"
   },
   "/index.html": {
-   "bytes": 26257,
-   "sha256": "f973e9e3b717b78bae7e804f85e3519a04035a164f337192686bb987371ba7d7"
+   "bytes": 27276,
+   "sha256": "f0b1c7fdc2eae99d6de5fea80544787b568b2daac220eb334a23de183ad4fa28"
   },
   "/manifest.webmanifest": {
    "bytes": 515,
@@ -53,7 +53,7 @@
    "sha256": "db49d009c841f5ca34a888c96511ae936fd9f5533e90d8b2c4d57596f4e5641a"
   }
  },
- "deployed_at": "2026-12-08T07:24:56+02:00",
+ "deployed_at": "2026-12-08T07:29:08+02:00",
  "note": "Exactly the asset set deployed to horus-relay. wrangler deploy uploads ./public, so this tree and this list must match what the worker serves.",
- "worker_version": "77237131-df69-4fde-8add-cbfd59f615c1"
+ "worker_version": "db436f31-fd11-41b5-a291-c07dbcbea523"
 }

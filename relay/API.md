@@ -69,6 +69,11 @@ the console's own decision for each one. `state` is `pending`, `approved` or `de
 POST /api/removal/approve { requestId }  -> signs the removal for the phone
 POST /api/removal/cancel  { requestId }  -> declines it for good
 
+A row is `superseded` when a newer request from the same device exists. The phone keeps one pending
+request at a time, so an older one can never pass its own check (it answers WRONG_REQUEST) and the
+relay refuses an approve on it with 409 rather than signing something the phone will reject. Cancel
+stays available on a superseded request while it is still pending.
+
 Cancel has no counterpart in the phone's protocol, so what it does is defined here: the relay stores
 `state: "declined"` for that request, clears the stored `approval` if it was that request, and sends
 the phone nothing. No signature exists, so the phone cannot act on the request; a later approve of the
