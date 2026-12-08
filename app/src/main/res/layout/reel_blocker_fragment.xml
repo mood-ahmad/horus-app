@@ -8,161 +8,295 @@
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+        android:clipToPadding="false"
+        android:scrollbars="none">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:paddingStart="20dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="32dp">
 
-            <neth.iecal.curbox.ui.views.IosSwitch
-                android:id="@+id/switch_enable_blocker"
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="32dp"
-                android:layout_marginBottom="24dp"
-                android:text="@string/reel_blocker_title"
-                android:textAlignment="textStart"
-                android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
-                android:textSize="25sp"
-                android:textStyle="bold" />
+                android:layout_marginTop="0dp"
+                app:cardBackgroundColor="?attr/colorSurfaceContainer"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp">
+
+                <neth.iecal.curbox.ui.views.IosSwitch
+                    android:id="@+id/switch_enable_blocker"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="64dp"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="12dp"
+                    android:text="@string/reel_blocker_title"
+                    android:textAlignment="textStart"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
             <TextView
                 android:id="@+id/text_temporary_disable_status"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="-16dp"
-                android:layout_marginBottom="20dp"
+                android:layout_marginTop="8dp"
+                android:paddingStart="4dp"
                 android:textColor="?attr/colorPrimary"
-                android:textSize="14sp"
+                android:textSize="13sp"
                 android:textStyle="bold"
                 android:visibility="gone" />
 
-            <!-- The switch is the opt-in. With it off nothing is blocked, so the screen says that
-                 instead of looking like a configured blocker that does nothing. -->
             <TextView
                 android:id="@+id/text_blocker_off"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="-12dp"
-                android:layout_marginBottom="20dp"
+                android:layout_marginTop="6dp"
+                android:lineSpacingExtra="2dp"
+                android:paddingStart="4dp"
                 android:text="@string/reel_blocker_off_hint"
-                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
                 android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="13sp"
                 android:visibility="gone" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                android:letterSpacing="0.1"
+                android:layout_marginTop="20dp"
+                android:layout_marginBottom="8dp"
+                android:letterSpacing="0.08"
+                android:paddingStart="4dp"
                 android:text="@string/blocking_configuration"
-                android:textAllCaps="true"
-                android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
-                android:textColor="?android:attr/textColorSecondary" />
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="12sp" />
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="0dp"
+                app:cardBackgroundColor="?attr/colorSurfaceContainer"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_configure_schedule"
-                style="@style/Widget.Material3.Button"
+                style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="match_parent"
-                android:layout_height="60dp"
+                android:layout_height="56dp"
+                android:gravity="start|center_vertical"
+                android:insetBottom="0dp"
+                android:insetTop="0dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="12dp"
                 android:text="@string/configure_schedule"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                app:backgroundTint="?attr/colorSurfaceContainer"
-                app:icon="@drawable/ic_ui_sliders"
+                android:textAlignment="viewStart"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="14sp"
+                app:backgroundTint="@android:color/transparent"
+                app:icon="@drawable/ic_ui_chevron_left"
+                app:iconGravity="end"
                 app:iconTint="?attr/colorOnSurfaceVariant" />
-
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginStart="16dp"
+                android:background="?attr/colorOutlineVariant" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_configure_usage"
-                style="@style/Widget.Material3.Button.TonalButton"
+                style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="match_parent"
-                android:layout_height="60dp" android:layout_marginTop="8dp"
+                android:layout_height="56dp"
+                android:gravity="start|center_vertical"
+                android:insetBottom="0dp"
+                android:insetTop="0dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="12dp"
                 android:text="@string/configure_group_usage"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                app:backgroundTint="?attr/colorSurfaceContainer"
-                app:icon="@drawable/ic_ui_sliders"
+                android:textAlignment="viewStart"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="14sp"
+                app:backgroundTint="@android:color/transparent"
+                app:icon="@drawable/ic_ui_chevron_left"
+                app:iconGravity="end"
                 app:iconTint="?attr/colorOnSurfaceVariant" />
-
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginStart="16dp"
+                android:background="?attr/colorOutlineVariant" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_configure_count"
-                style="@style/Widget.Material3.Button.TonalButton"
+                style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="match_parent"
-                android:layout_height="60dp" android:layout_marginTop="8dp"
+                android:layout_height="56dp"
+                android:gravity="start|center_vertical"
+                android:insetBottom="0dp"
+                android:insetTop="0dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="12dp"
                 android:text="@string/configure_reel_count_limit"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                app:backgroundTint="?attr/colorSurfaceContainer"
-                app:icon="@drawable/ic_ui_sliders"
+                android:textAlignment="viewStart"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="14sp"
+                app:backgroundTint="@android:color/transparent"
+                app:icon="@drawable/ic_ui_chevron_left"
+                app:iconGravity="end"
                 app:iconTint="?attr/colorOnSurfaceVariant" />
-
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginStart="16dp"
+                android:background="?attr/colorOutlineVariant" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_allowed_apps"
-                style="@style/Widget.Material3.Button.TonalButton"
+                style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="match_parent"
-                android:layout_height="60dp" android:layout_marginTop="8dp"
+                android:layout_height="56dp"
+                android:gravity="start|center_vertical"
+                android:insetBottom="0dp"
+                android:insetTop="0dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="12dp"
                 android:text="@string/reel_blocker_choose_apps"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                app:backgroundTint="?attr/colorSurfaceContainer"
-                app:icon="@drawable/ic_ui_apps"
+                android:textAlignment="viewStart"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="14sp"
+                app:backgroundTint="@android:color/transparent"
+                app:icon="@drawable/ic_ui_chevron_left"
+                app:iconGravity="end"
                 app:iconTint="?attr/colorOnSurfaceVariant" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
-            <!-- Nothing is blocked until he picks apps, so say so instead of looking configured. -->
             <TextView
                 android:id="@+id/text_no_blocked_apps"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingHorizontal="8dp"
-                android:paddingBottom="8dp"
+                android:layout_marginTop="6dp"
+                android:paddingStart="4dp"
                 android:text="@string/reel_blocker_no_apps_selected"
-                android:textAppearance="@style/TextAppearance.Material3.BodySmall"
                 android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="12sp"
                 android:visibility="gone" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                app:cardBackgroundColor="?attr/colorSurfaceContainer"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp">
 
             <com.google.android.material.checkbox.MaterialCheckBox
                 android:id="@+id/checkbox_allow_instagram_dm_reels"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:layout_marginBottom="16dp"
-                android:minHeight="48dp"
-                android:paddingHorizontal="4dp"
-                android:text="@string/allow_instagram_reels_from_dm_inbox" />
-
+                android:layout_height="56dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="16dp"
+                android:text="@string/allow_instagram_reels_from_dm_inbox"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="13sp" />
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginStart="16dp"
+                android:background="?attr/colorOutlineVariant" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_warning_config"
-                style="@style/Widget.Material3.Button.TonalButton"
+                style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="match_parent"
-                android:layout_height="60dp"
-                android:layout_marginBottom="12dp"
+                android:layout_height="56dp"
+                android:gravity="start|center_vertical"
+                android:insetBottom="0dp"
+                android:insetTop="0dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="12dp"
                 android:text="@string/configure_warning_screen_1"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                app:backgroundTint="?attr/colorSurfaceContainer"
-                app:icon="@drawable/ic_ui_gear"
+                android:textAlignment="viewStart"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="14sp"
+                app:backgroundTint="@android:color/transparent"
+                app:icon="@drawable/ic_ui_chevron_left"
+                app:iconGravity="end"
                 app:iconTint="?attr/colorOnSurfaceVariant" />
-
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:layout_marginBottom="12dp"
-                android:letterSpacing="0.1"
+                android:layout_marginTop="20dp"
+                android:layout_marginBottom="8dp"
+                android:letterSpacing="0.08"
+                android:paddingStart="4dp"
                 android:text="@string/mindful_sections"
-                android:textAllCaps="true"
-                android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
-                android:textColor="?android:attr/textColorSecondary" />
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="12sp" />
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="0dp"
+                app:cardBackgroundColor="?attr/colorSurfaceContainer"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingTop="4dp"
+                    android:paddingBottom="4dp">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_reel_counter"
-                style="@style/Widget.Material3.Button.TonalButton"
+                style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="match_parent"
-                android:layout_height="60dp"
-                android:layout_marginBottom="32dp"
+                android:layout_height="56dp"
+                android:gravity="start|center_vertical"
+                android:insetBottom="0dp"
+                android:insetTop="0dp"
+                android:paddingStart="16dp"
+                android:paddingEnd="12dp"
                 android:text="@string/reel_counter"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                app:backgroundTint="?attr/colorSurfaceContainer"
-                app:icon="@drawable/ic_ui_gauge"
+                android:textAlignment="viewStart"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="14sp"
+                app:backgroundTint="@android:color/transparent"
+                app:icon="@drawable/ic_ui_chevron_left"
+                app:iconGravity="end"
                 app:iconTint="?attr/colorOnSurfaceVariant" />
-
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
