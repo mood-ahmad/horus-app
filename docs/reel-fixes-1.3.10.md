@@ -7,12 +7,13 @@ that app has been seen here, so the rule is a guess about what it draws.
 
 ## Status
 
-Seventeen items, sixteen resolved and documented, one NOT RESOLVED. The open one is the fold case in
-"What the evidence is worth": a feed video that fills its whole list inside a tappable row. It cannot be
-refused without also refusing the one real reel we hold, because a tappable player and a tappable
-container are structurally identical without an identifier. It stays open and it is named here rather
-than in a table. What would close it: a capture of a feed video on a fold's inner screen, or of a reel
-whose player is not tappable.
+Seventeen items, sixteen resolved and documented, one accepted by the owner as a known risk. That one is
+the fold case in "What the evidence is worth": a feed video that fills its whole list inside a tappable
+row. It cannot be refused without also refusing the one real reel we hold, because a tappable player and
+a tappable container are structurally identical without an identifier. Mohamad decided on 8 December 2026
+at 02:13 to leave it as it is and not chase it, so it stays counted, the test that pins it stays, and no
+code change is planned. What would close it later: a capture of a feed video on a fold's inner screen, or
+of a reel whose player is not tappable.
 
 Items 3, 5, 9 and 11 carry UNPROVEN parts that are named in place.
 
@@ -192,7 +193,8 @@ Known risks, in the words they deserve:
   feeds and miss some reels, and the first thing he would notice is a feed getting blocked. Requiring
   all three signals biases toward not counting rather than counting wrongly, which is the side to err
   on.
-- NOT RESOLVED, and this is the one that matters: a feed video that fills the whole feed list on a short
+- ACCEPTED BY OWNER as a known risk, decided by Mohamad at 02:13 on 8 December 2026: leave it, do not
+  chase it, keep the deliberate test as the record. The case: a feed video that fills the whole feed list on a short
   or wide screen, inside a tappable row, which the other project refuses because its player sits inside
   a tappable container. We cannot refuse it. In our own capture the player is itself tappable and
   carries a full-size overlay child, so the tappable node is sometimes the player and sometimes the
