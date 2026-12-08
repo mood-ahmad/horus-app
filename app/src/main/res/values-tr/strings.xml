@@ -1441,4 +1441,20 @@
     <string name="notif_log_refresh">Yenile</string>
     <string name="notif_log_clear">Temizle</string>
     <string name="mindful_sections">Bölümler</string>
+    <string name="mindful_message_placeholder">Görmek istediğin mesajı yaz</string>
+    <string name="mindful_variables_title">Kullanabileceğin değişkenler</string>
+    <string name="mindful_variables_group_note">Social adlı engel grubu için {group_usage_today:Social} veya {group_usage_yesterday:Social} kullan.</string>
+    <string name="action_add_group">Grup ekle</string>
+    <string name="analytics_tab_overview">Genel bakış</string>
+    <string name="analytics_tab_times">Saatler</string>
+    <string name="analytics_tab_apps">Uygulamalar</string>
+    <string name="analytics_duration_hm">%1$d sa %2$d dk</string>
+    <string name="analytics_duration_h">%1$d sa</string>
+    <string name="analytics_duration_m">%1$d dk</string>
+    <string name="analytics_duration_hm_long">%1$d saat %2$d dk</string>
+    <string name="analytics_duration_h_long">%1$d saat</string>
+    <string name="analytics_duration_m_long">%1$d dk</string>
+    <string name="analytics_hour_am">%1$d AM</string>
+    <string name="analytics_hour_pm">%1$d PM</string>
+    <string name="how_it_works">Nasıl çalışır</string>
 </resources>

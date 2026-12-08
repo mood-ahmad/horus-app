@@ -1277,4 +1277,20 @@
     <string name="notif_log_refresh">更新</string>
     <string name="notif_log_clear">消去</string>
     <string name="mindful_sections">セクション</string>
+    <string name="mindful_message_placeholder">表示したいメッセージを書く</string>
+    <string name="mindful_variables_title">使える変数</string>
+    <string name="mindful_variables_group_note">「Social」という名前のブロックグループには {group_usage_today:Social} か {group_usage_yesterday:Social} を使います。</string>
+    <string name="action_add_group">グループを追加</string>
+    <string name="analytics_tab_overview">概要</string>
+    <string name="analytics_tab_times">時間帯</string>
+    <string name="analytics_tab_apps">アプリ</string>
+    <string name="analytics_duration_hm">%1$d時間%2$d分</string>
+    <string name="analytics_duration_h">%1$d時間</string>
+    <string name="analytics_duration_m">%1$d分</string>
+    <string name="analytics_duration_hm_long">%1$d時間%2$d分</string>
+    <string name="analytics_duration_h_long">%1$d時間</string>
+    <string name="analytics_duration_m_long">%1$d分</string>
+    <string name="analytics_hour_am">午前%1$d時</string>
+    <string name="analytics_hour_pm">午後%1$d時</string>
+    <string name="how_it_works">使い方</string>
 </resources>

@@ -1279,4 +1279,20 @@
     <string name="notif_log_refresh">刷新</string>
     <string name="notif_log_clear">清除</string>
     <string name="mindful_sections">分区</string>
+    <string name="mindful_message_placeholder">写下你想看到的消息</string>
+    <string name="mindful_variables_title">可以使用的变量</string>
+    <string name="mindful_variables_group_note">对于名为 Social 的屏蔽分组，使用 {group_usage_today:Social} 或 {group_usage_yesterday:Social}。</string>
+    <string name="action_add_group">添加分组</string>
+    <string name="analytics_tab_overview">概览</string>
+    <string name="analytics_tab_times">时间</string>
+    <string name="analytics_tab_apps">应用</string>
+    <string name="analytics_duration_hm">%1$d小时%2$d分</string>
+    <string name="analytics_duration_h">%1$d小时</string>
+    <string name="analytics_duration_m">%1$d分</string>
+    <string name="analytics_duration_hm_long">%1$d小时%2$d分钟</string>
+    <string name="analytics_duration_h_long">%1$d小时</string>
+    <string name="analytics_duration_m_long">%1$d分钟</string>
+    <string name="analytics_hour_am">上午%1$d时</string>
+    <string name="analytics_hour_pm">下午%1$d时</string>
+    <string name="how_it_works">工作原理</string>
 </resources>

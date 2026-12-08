@@ -2157,4 +2157,20 @@
     <string name="notif_log_refresh">Làm mới</string>
     <string name="notif_log_clear">Xóa</string>
     <string name="mindful_sections">Mục</string>
+    <string name="mindful_message_placeholder">Viết tin nhắn bạn muốn thấy</string>
+    <string name="mindful_variables_title">Biến bạn có thể dùng</string>
+    <string name="mindful_variables_group_note">Với nhóm chặn tên Social, dùng {group_usage_today:Social} hoặc {group_usage_yesterday:Social}.</string>
+    <string name="action_add_group">Thêm nhóm</string>
+    <string name="analytics_tab_overview">Tổng quan</string>
+    <string name="analytics_tab_times">Thời gian</string>
+    <string name="analytics_tab_apps">Ứng dụng</string>
+    <string name="analytics_duration_hm">%1$d giờ %2$d phút</string>
+    <string name="analytics_duration_h">%1$d giờ</string>
+    <string name="analytics_duration_m">%1$d phút</string>
+    <string name="analytics_duration_hm_long">%1$d giờ %2$d phút</string>
+    <string name="analytics_duration_h_long">%1$d giờ</string>
+    <string name="analytics_duration_m_long">%1$d phút</string>
+    <string name="analytics_hour_am">%1$d AM</string>
+    <string name="analytics_hour_pm">%1$d PM</string>
+    <string name="how_it_works">Cách hoạt động</string>
 </resources>

@@ -341,9 +341,6 @@
     <string name="target_apps">TARGET APPS</string>
     <string name="messages_label">MESSAGES</string>
     <string name="messages_hint">Variables: {app_name}, {app_usage_today}, {app_usage_yesterday}, {app_opens_today}, {screentime_today}, {screentime_yesterday}, {mindful_apps_usage_today}, {live_session_duration}, {reel_count}. For a blocker group named Social, use {group_usage_today:Social} or {group_usage_yesterday:Social}.</string>
-    <string name="mindful_message_placeholder">Write the message you want to see</string>
-    <string name="mindful_variables_title">Variables you can use</string>
-    <string name="mindful_variables_group_note">For a block group named Social use {group_usage_today:Social} or {group_usage_yesterday:Social}.</string>
     <string name="overlay_position">OVERLAY POSITION</string>
     <string name="position_top">Top</string>
     <string name="position_center">Center</string>
@@ -552,8 +549,6 @@
     <string name="desc_delete_group">Delete group</string>
     <string name="desc_refresh_stats">Refresh stats</string>
     <string name="desc_delete">Delete</string>
-    <string name="action_add_group">Add group</string>
-    <string name="how_it_works">How it works</string>
     <string name="desc_add_group">Add Group</string>
     <string name="desc_remove">Remove</string>
     <string name="desc_remove_interval">Remove interval</string>
@@ -2324,17 +2319,6 @@
     <string name="analytics_section_days">Day by day</string>
     <string name="analytics_section_focus">Focus and mindful pauses</string>
     <string name="analytics_section_hours">Hour by hour</string>
-    <string name="analytics_tab_overview">Overview</string>
-    <string name="analytics_tab_times">Times</string>
-    <string name="analytics_tab_apps">Apps</string>
-    <string name="analytics_duration_hm">%1$d h %2$d m</string>
-    <string name="analytics_duration_h">%1$d h</string>
-    <string name="analytics_duration_m">%1$d m</string>
-    <string name="analytics_duration_hm_long">%1$d hr %2$d min</string>
-    <string name="analytics_duration_h_long">%1$d hr</string>
-    <string name="analytics_duration_m_long">%1$d min</string>
-    <string name="analytics_hour_am">%1$d AM</string>
-    <string name="analytics_hour_pm">%1$d PM</string>
     <string name="analytics_section_overview">At a glance</string>
     <string name="analytics_section_reels">Short videos</string>
     <string name="analytics_section_websites">Websites</string>
@@ -2353,4 +2337,20 @@
     <string name="notif_log_refresh">Refresh</string>
     <string name="notif_log_clear">Clear</string>
     <string name="mindful_sections">Sections</string>
+    <string name="mindful_message_placeholder">Write the message you want to see</string>
+    <string name="mindful_variables_title">Variables you can use</string>
+    <string name="mindful_variables_group_note">For a block group named Social use {group_usage_today:Social} or {group_usage_yesterday:Social}.</string>
+    <string name="action_add_group">Add group</string>
+    <string name="how_it_works">How it works</string>
+    <string name="analytics_tab_overview">Overview</string>
+    <string name="analytics_tab_times">Times</string>
+    <string name="analytics_tab_apps">Apps</string>
+    <string name="analytics_duration_hm">%1$d h %2$d m</string>
+    <string name="analytics_duration_h">%1$d h</string>
+    <string name="analytics_duration_m">%1$d m</string>
+    <string name="analytics_duration_hm_long">%1$d hr %2$d min</string>
+    <string name="analytics_duration_h_long">%1$d hr</string>
+    <string name="analytics_duration_m_long">%1$d min</string>
+    <string name="analytics_hour_am">%1$d AM</string>
+    <string name="analytics_hour_pm">%1$d PM</string>
 </resources>

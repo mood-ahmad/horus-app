@@ -1296,4 +1296,20 @@
     <string name="notif_log_refresh">Actualizar</string>
     <string name="notif_log_clear">Borrar</string>
     <string name="mindful_sections">Secciones</string>
+    <string name="mindful_message_placeholder">Escribe el mensaje que quieres ver</string>
+    <string name="mindful_variables_title">Variables que puedes usar</string>
+    <string name="mindful_variables_group_note">Para un grupo de bloqueo llamado Social usa {group_usage_today:Social} o {group_usage_yesterday:Social}.</string>
+    <string name="action_add_group">Añadir grupo</string>
+    <string name="analytics_tab_overview">Vista general</string>
+    <string name="analytics_tab_times">Horarios</string>
+    <string name="analytics_tab_apps">Apps</string>
+    <string name="analytics_duration_hm">%1$d h %2$d min</string>
+    <string name="analytics_duration_h">%1$d h</string>
+    <string name="analytics_duration_m">%1$d min</string>
+    <string name="analytics_duration_hm_long">%1$d h %2$d min</string>
+    <string name="analytics_duration_h_long">%1$d h</string>
+    <string name="analytics_duration_m_long">%1$d min</string>
+    <string name="analytics_hour_am">%1$d a. m.</string>
+    <string name="analytics_hour_pm">%1$d p. m.</string>
+    <string name="how_it_works">Cómo funciona</string>
 </resources>

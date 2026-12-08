@@ -1325,4 +1325,20 @@
     <string name="notif_log_refresh">Обновить</string>
     <string name="notif_log_clear">Очистить</string>
     <string name="mindful_sections">Разделы</string>
+    <string name="mindful_message_placeholder">Напиши сообщение, которое хочешь видеть</string>
+    <string name="mindful_variables_title">Переменные, которые можно использовать</string>
+    <string name="mindful_variables_group_note">Для группы блокировки с именем Social используй {group_usage_today:Social} или {group_usage_yesterday:Social}.</string>
+    <string name="action_add_group">Добавить группу</string>
+    <string name="analytics_tab_overview">Обзор</string>
+    <string name="analytics_tab_times">Время</string>
+    <string name="analytics_tab_apps">Приложения</string>
+    <string name="analytics_duration_hm">%1$d ч %2$d мин</string>
+    <string name="analytics_duration_h">%1$d ч</string>
+    <string name="analytics_duration_m">%1$d мин</string>
+    <string name="analytics_duration_hm_long">%1$d ч %2$d мин</string>
+    <string name="analytics_duration_h_long">%1$d ч</string>
+    <string name="analytics_duration_m_long">%1$d мин</string>
+    <string name="analytics_hour_am">%1$d AM</string>
+    <string name="analytics_hour_pm">%1$d PM</string>
+    <string name="how_it_works">Как это работает</string>
 </resources>

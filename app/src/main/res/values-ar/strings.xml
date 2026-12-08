@@ -265,9 +265,6 @@
     <string name="target_apps">التطبيقات المستهدفة</string>
     <string name="messages_label">الرسائل</string>
     <string name="messages_hint">المتغيرات: {app_name}، {app_usage_today}، {app_usage_yesterday}، {app_opens_today}، {screentime_today}، {screentime_yesterday}، {mindful_apps_usage_today}، {live_session_duration}، {reel_count}. لمجموعة حظر اسمها Social استخدم {group_usage_today:Social} أو {group_usage_yesterday:Social}.</string>
-    <string name="mindful_message_placeholder">اكتب الرسالة التي تظهر لك</string>
-    <string name="mindful_variables_title">المتغيرات التي تقدر تستخدمها</string>
-    <string name="mindful_variables_group_note">ولمجموعة حظر اسمها Social استخدم {group_usage_today:Social} أو {group_usage_yesterday:Social}.</string>
     <string name="overlay_position">موضع النافذة العائمة</string>
     <string name="position_top">أعلى</string>
     <string name="position_center">المنتصف</string>
@@ -433,8 +430,6 @@
     <string name="desc_delete_group">حذف المجموعة</string>
     <string name="desc_refresh_stats">تحديث الإحصاءات</string>
     <string name="desc_delete">حذف</string>
-    <string name="action_add_group">إضافة مجموعة</string>
-    <string name="how_it_works">كيف تعمل</string>
     <string name="desc_add_group">إضافة مجموعة</string>
     <string name="desc_remove">إزالة</string>
     <string name="desc_remove_interval">إزالة الفترة الزمنية</string>
@@ -1402,17 +1397,6 @@
     <string name="analytics_section_days">يومًا بيوم</string>
     <string name="analytics_section_focus">التركيز والتوقفات الواعية</string>
     <string name="analytics_section_hours">ساعة بساعة</string>
-    <string name="analytics_tab_overview">نظرة عامة</string>
-    <string name="analytics_tab_times">الأوقات</string>
-    <string name="analytics_tab_apps">التطبيقات</string>
-    <string name="analytics_duration_hm">%1$d س %2$d د</string>
-    <string name="analytics_duration_h">%1$d س</string>
-    <string name="analytics_duration_m">%1$d د</string>
-    <string name="analytics_duration_hm_long">%1$d ساعة و%2$d دقيقة</string>
-    <string name="analytics_duration_h_long">%1$d ساعة</string>
-    <string name="analytics_duration_m_long">%1$d دقيقة</string>
-    <string name="analytics_hour_am">%1$d ص</string>
-    <string name="analytics_hour_pm">%1$d م</string>
     <string name="analytics_section_overview">نظرة سريعة</string>
     <string name="analytics_section_reels">مقاطع قصيرة</string>
     <string name="analytics_section_websites">المواقع</string>
@@ -1431,4 +1415,20 @@
     <string name="notif_log_refresh">تحديث</string>
     <string name="notif_log_clear">مسح</string>
     <string name="mindful_sections">أقسام</string>
+    <string name="mindful_message_placeholder">اكتب الرسالة التي تظهر لك</string>
+    <string name="mindful_variables_title">المتغيرات التي تقدر تستخدمها</string>
+    <string name="mindful_variables_group_note">ولمجموعة حظر اسمها Social استخدم {group_usage_today:Social} أو {group_usage_yesterday:Social}.</string>
+    <string name="action_add_group">إضافة مجموعة</string>
+    <string name="how_it_works">كيف تعمل</string>
+    <string name="analytics_tab_overview">نظرة عامة</string>
+    <string name="analytics_tab_times">الأوقات</string>
+    <string name="analytics_tab_apps">التطبيقات</string>
+    <string name="analytics_duration_hm">%1$d س %2$d د</string>
+    <string name="analytics_duration_h">%1$d س</string>
+    <string name="analytics_duration_m">%1$d د</string>
+    <string name="analytics_duration_hm_long">%1$d ساعة و%2$d دقيقة</string>
+    <string name="analytics_duration_h_long">%1$d ساعة</string>
+    <string name="analytics_duration_m_long">%1$d دقيقة</string>
+    <string name="analytics_hour_am">%1$d ص</string>
+    <string name="analytics_hour_pm">%1$d م</string>
 </resources>

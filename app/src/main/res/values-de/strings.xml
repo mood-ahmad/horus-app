@@ -2206,4 +2206,20 @@ Beachte, dass das Blockieren von Webseiten nur in unterstützten Browsern (wie C
     <string name="notif_log_refresh">Aktualisieren</string>
     <string name="notif_log_clear">Leeren</string>
     <string name="mindful_sections">Bereiche</string>
+    <string name="mindful_message_placeholder">Schreib die Nachricht, die du sehen willst</string>
+    <string name="mindful_variables_title">Variablen, die du nutzen kannst</string>
+    <string name="mindful_variables_group_note">Für eine Blockier-Gruppe namens Social nutze {group_usage_today:Social} oder {group_usage_yesterday:Social}.</string>
+    <string name="action_add_group">Gruppe hinzufügen</string>
+    <string name="analytics_tab_overview">Übersicht</string>
+    <string name="analytics_tab_times">Zeiten</string>
+    <string name="analytics_tab_apps">Apps</string>
+    <string name="analytics_duration_hm">%1$d Std. %2$d Min.</string>
+    <string name="analytics_duration_h">%1$d Std.</string>
+    <string name="analytics_duration_m">%1$d Min.</string>
+    <string name="analytics_duration_hm_long">%1$d Std. %2$d Min.</string>
+    <string name="analytics_duration_h_long">%1$d Std.</string>
+    <string name="analytics_duration_m_long">%1$d Min.</string>
+    <string name="analytics_hour_am">%1$d AM</string>
+    <string name="analytics_hour_pm">%1$d PM</string>
+    <string name="how_it_works">So funktioniert es</string>
 </resources>
