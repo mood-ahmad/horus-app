@@ -98,7 +98,7 @@
                     </com.google.android.material.textfield.TextInputLayout>
                 </LinearLayout>
 
-                <LinearLayout
+                <LinearLayout android:orientation="horizontal"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp">
@@ -185,7 +185,7 @@
                         android:hint="@string/enter_group_name" />
                 </com.google.android.material.textfield.TextInputLayout>
 
-                <LinearLayout
+                <LinearLayout android:orientation="horizontal"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:layout_marginTop="8dp">
@@ -212,7 +212,7 @@
 
                 </LinearLayout>
 
-                <LinearLayout
+                <LinearLayout android:orientation="horizontal"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:layout_marginTop="4dp">

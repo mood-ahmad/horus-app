@@ -74,7 +74,7 @@
                 android:gravity="center"
                 android:lineSpacingMultiplier="1.2"
                 android:text="@string/you_arent_lazy_and_your_willpower"
-                android:textAlignment="viewStart"
+                android:textAlignment="center"
                 android:textColor="?attr/colorOnSurfaceVariant" />
 
             <com.google.android.material.button.MaterialButton

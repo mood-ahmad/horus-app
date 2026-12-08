@@ -51,7 +51,7 @@
             android:layout_marginTop="24dp"
             android:gravity="center"
             android:text="@string/how_many_hours_a_day_do"
-            android:textAlignment="textStart"
+            android:textAlignment="center"
             android:textColor="?attr/colorOnSurface"
             android:textAppearance="@style/TextAppearance.Material3.DisplayLarge" />
 

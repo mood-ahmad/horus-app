@@ -89,7 +89,7 @@
             android:textColor="?android:attr/textColorPrimary"
             android:textStyle="bold" />
 
-        <LinearLayout
+        <LinearLayout android:orientation="horizontal"
             android:id="@+id/app_row_1"
             style="@style/UsageWidgetAppRow"
             android:visibility="gone">
@@ -107,7 +107,7 @@
                 style="@style/UsageWidgetAppTime" />
         </LinearLayout>
 
-        <LinearLayout
+        <LinearLayout android:orientation="horizontal"
             android:id="@+id/app_row_2"
             style="@style/UsageWidgetAppRow"
             android:visibility="gone">
@@ -125,7 +125,7 @@
                 style="@style/UsageWidgetAppTime" />
         </LinearLayout>
 
-        <LinearLayout
+        <LinearLayout android:orientation="horizontal"
             android:id="@+id/app_row_3"
             style="@style/UsageWidgetAppRow"
             android:visibility="gone">
@@ -143,7 +143,7 @@
                 style="@style/UsageWidgetAppTime" />
         </LinearLayout>
 
-        <LinearLayout
+        <LinearLayout android:orientation="horizontal"
             android:id="@+id/app_row_4"
             style="@style/UsageWidgetAppRow"
             android:visibility="gone">
@@ -161,7 +161,7 @@
                 style="@style/UsageWidgetAppTime" />
         </LinearLayout>
 
-        <LinearLayout
+        <LinearLayout android:orientation="horizontal"
             android:id="@+id/app_row_5"
             style="@style/UsageWidgetAppRow"
             android:visibility="gone">
@@ -179,7 +179,7 @@
                 style="@style/UsageWidgetAppTime" />
         </LinearLayout>
 
-        <LinearLayout
+        <LinearLayout android:orientation="horizontal"
             android:id="@+id/app_row_6"
             style="@style/UsageWidgetAppRow"
             android:visibility="gone">
@@ -197,7 +197,7 @@
                 style="@style/UsageWidgetAppTime" />
         </LinearLayout>
 
-        <LinearLayout
+        <LinearLayout android:orientation="horizontal"
             android:id="@+id/app_row_7"
             style="@style/UsageWidgetAppRow"
             android:visibility="gone">
@@ -215,7 +215,7 @@
                 style="@style/UsageWidgetAppTime" />
         </LinearLayout>
 
-        <LinearLayout
+        <LinearLayout android:orientation="horizontal"
             android:id="@+id/app_row_8"
             style="@style/UsageWidgetAppRow"
             android:visibility="gone">

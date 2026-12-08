@@ -20,7 +20,7 @@
             app:cardElevation="0dp"
             app:strokeWidth="0dp">
 
-            <LinearLayout
+            <LinearLayout android:orientation="horizontal"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
@@ -107,7 +107,7 @@
             android:layout_marginTop="24dp"
             android:paddingHorizontal="4dp" />
 
-        <LinearLayout
+        <LinearLayout android:orientation="horizontal"
             android:id="@+id/week_navigation_layout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

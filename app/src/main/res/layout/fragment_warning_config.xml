@@ -176,7 +176,7 @@
                     android:text="@string/label_qr_auth"
                     style="@style/TextAppearance.Material3.TitleMedium" />
 
-                <LinearLayout
+                <LinearLayout android:orientation="horizontal"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
@@ -240,7 +240,7 @@
                     android:text="@string/label_nfc_auth"
                     style="@style/TextAppearance.Material3.TitleMedium" />
 
-                <LinearLayout
+                <LinearLayout android:orientation="horizontal"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
@@ -491,7 +491,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
-                <LinearLayout
+                <LinearLayout android:orientation="horizontal"
                     android:id="@+id/advanced_settings_header"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

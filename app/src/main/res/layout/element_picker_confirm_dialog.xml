@@ -148,7 +148,7 @@
                 android:layout_marginTop="6dp"
                 android:scrollbars="none">
 
-                <LinearLayout
+                <LinearLayout android:orientation="horizontal"
                     android:id="@+id/modifierChipsContainer"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content" />
@@ -175,7 +175,7 @@
                 android:textColorHint="#555555"
                 android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
 
-            <LinearLayout
+            <LinearLayout android:orientation="horizontal"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="end"

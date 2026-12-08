@@ -20,7 +20,7 @@
             android:orientation="vertical"
             android:paddingBottom="100dp">
 
-            <LinearLayout
+            <LinearLayout android:orientation="horizontal"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="32dp"
