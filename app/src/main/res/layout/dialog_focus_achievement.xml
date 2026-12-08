@@ -107,7 +107,7 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/inter"
                 android:textColor="#99FFFFFF"
-                android:textSize="13sp" />
+                android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
 
         </LinearLayout>
 
@@ -156,7 +156,6 @@
                 android:fontFamily="@font/inter"
                 android:text="@string/focus_card_share"
                 android:textColor="#121212"
-                android:textSize="16sp"
                 app:icon="@drawable/ic_ui_share"
                 app:iconGravity="textStart"
                 app:iconTint="#121212" />

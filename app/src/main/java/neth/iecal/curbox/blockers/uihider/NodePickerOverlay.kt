@@ -185,21 +185,21 @@ class NodePickerOverlay(
 
         content.addView(TextView(service).apply {
             text = service.getString(R.string.node_picker_hint)
+            setTextAppearance(R.style.TextAppearance_Material3_BodySmall)
             setTextColor(Color.argb(180, 255, 255, 255))
-            textSize = 12f
         })
 
         selectorText = TextView(service).apply {
+            setTextAppearance(R.style.TextAppearance_Material3_BodySmall)
             setTextColor(Color.rgb(0x9E, 0xC1, 0xFF))
-            textSize = 13f
             typeface = Typeface.MONOSPACE
             setPadding(0, dp(6), 0, dp(6))
         }
         content.addView(selectorText)
 
         infoText = TextView(service).apply {
+            setTextAppearance(R.style.TextAppearance_Material3_BodySmall)
             setTextColor(Color.argb(230, 255, 255, 255))
-            textSize = 12f
             typeface = Typeface.MONOSPACE
             setTextIsSelectable(true)
             setPadding(0, dp(4), 0, dp(4))
@@ -266,7 +266,7 @@ class NodePickerOverlay(
     private fun button(label: String, onClick: () -> Unit): Button = Button(service).apply {
         text = label
         isAllCaps = false
-        textSize = 13f
+        setTextAppearance(R.style.TextAppearance_Material3_LabelLarge)
         setTextColor(Color.WHITE)
         background = GradientDrawable().apply {
             setColor(Color.rgb(0x3A, 0x3A, 0x3C))

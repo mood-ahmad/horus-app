@@ -38,9 +38,7 @@
     <style name="Horus.NavNoIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
         <item name="android:color">@android:color/transparent</item>
     </style>
-    <style name="Horus.NavLabel" parent="TextAppearance.Material3.LabelSmall">
-        <item name="android:textSize">10sp</item>
-    </style>
+    <style name="Horus.NavLabel" parent="TextAppearance.Material3.LabelSmall" />
     <style name="ShapeAppearanceOverlay.Horus.Circle" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">50%</item>
@@ -90,6 +88,13 @@
         can be the base of the Material3 names below - every layout in the app references one of
         those names, so the whole app moves together and no screen is redesigned.
     -->
+    <style name="TextAppearance.Horus.DisplayLarge" parent="">
+        <item name="android:textSize">56sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:lineSpacingMultiplier">1.0</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
     <style name="TextAppearance.Horus.DisplayMedium" parent="">
         <item name="android:textSize">40sp</item>
         <item name="android:textStyle">bold</item>
@@ -182,6 +187,7 @@
         <item name="android:textColor">?attr/colorOnSurface</item>
     </style>
     <!-- The names the layouts actually use resolve to the scale above. -->
+    <style name="TextAppearance.Material3.DisplayLarge" parent="@style/TextAppearance.Horus.DisplayLarge" />
     <style name="TextAppearance.Material3.DisplayMedium" parent="@style/TextAppearance.Horus.DisplayMedium" />
     <style name="TextAppearance.Material3.HeadlineLarge" parent="@style/TextAppearance.Horus.HeadlineLarge" />
     <style name="TextAppearance.Material3.HeadlineMedium" parent="@style/TextAppearance.Horus.HeadlineMedium" />

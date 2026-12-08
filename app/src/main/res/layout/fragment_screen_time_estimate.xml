@@ -41,7 +41,7 @@
         android:layout_height="wrap_content"
         android:gravity="start"
         android:orientation="vertical"
-        android:padding="24dp"
+        android:padding="20dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
@@ -53,8 +53,7 @@
             android:text="@string/how_many_hours_a_day_do"
             android:textAlignment="textStart"
             android:textColor="?attr/colorOnSurface"
-            android:textSize="55sp"
-            android:textStyle="bold" />
+            android:textAppearance="@style/TextAppearance.Material3.DisplayLarge" />
 
         <TextView
             android:id="@+id/tv_hours_display"
@@ -63,8 +62,7 @@
             android:layout_marginTop="16dp"
             android:text="@string/sample_usage_4_hours"
             android:textColor="?attr/colorPrimary"
-            android:textSize="24sp"
-            android:textStyle="bold" />
+            android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall" />
 
         <com.google.android.material.slider.Slider
             android:id="@+id/hours_slider"
@@ -88,8 +86,7 @@
             android:textAlignment="textStart"
             android:textAllCaps="false"
             android:textColor="?attr/colorOnSurfaceVariant"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+            android:textAppearance="@style/TextAppearance.Material3.TitleLarge" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_action"

@@ -32,8 +32,7 @@
             android:paddingBottom="12dp"
             android:text="@string/label_keyword_blocker_title"
             android:textColor="?attr/colorOnSurface"
-            android:textSize="22sp"
-            android:textStyle="bold" />
+            android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall" />
 
         <ImageButton
             android:id="@+id/btn_menu"
@@ -89,7 +88,6 @@
         android:contentDescription="@string/desc_add_group"
         android:text="@string/action_add_group"
         android:textColor="?attr/colorOnPrimary"
-        android:textSize="15sp"
         app:backgroundTint="?attr/colorPrimary"
         app:cornerRadius="16dp"
         app:elevation="0dp"

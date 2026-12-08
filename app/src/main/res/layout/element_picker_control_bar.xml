@@ -13,7 +13,7 @@
         android:paddingBottom="8dp"
         android:text="@string/picker_control_tap_to_select"
         android:textColor="#FFFFFF"
-        android:textSize="13sp" />
+        android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
 
     <LinearLayout
         android:id="@+id/buttonRow"
@@ -30,8 +30,7 @@
             android:paddingHorizontal="8dp"
             android:paddingVertical="6dp"
             android:text="@string/btn_deeper"
-            android:textAllCaps="false"
-            android:textSize="11sp" />
+            android:textAllCaps="false" />
 
         <Button
             android:id="@+id/shallowerBtn"
@@ -42,8 +41,7 @@
             android:paddingHorizontal="8dp"
             android:paddingVertical="6dp"
             android:text="@string/btn_parent"
-            android:textAllCaps="false"
-            android:textSize="11sp" />
+            android:textAllCaps="false" />
 
         <Button
             android:id="@+id/blockBtn"
@@ -54,8 +52,7 @@
             android:paddingHorizontal="8dp"
             android:paddingVertical="6dp"
             android:text="@string/btn_block"
-            android:textAllCaps="false"
-            android:textSize="11sp" />
+            android:textAllCaps="false" />
 
         <Button
             android:id="@+id/blockAllBtn"
@@ -66,8 +63,7 @@
             android:paddingHorizontal="8dp"
             android:paddingVertical="6dp"
             android:text="@string/btn_all"
-            android:textAllCaps="false"
-            android:textSize="11sp" />
+            android:textAllCaps="false" />
 
         <Button
             android:id="@+id/moveBtn"
@@ -78,8 +74,7 @@
             android:paddingHorizontal="8dp"
             android:paddingVertical="6dp"
             android:text="@string/btn_move"
-            android:textAllCaps="false"
-            android:textSize="11sp" />
+            android:textAllCaps="false" />
 
         <Button
             android:id="@+id/cancelBtn"
@@ -90,7 +85,6 @@
             android:paddingHorizontal="8dp"
             android:paddingVertical="6dp"
             android:text="@string/close"
-            android:textAllCaps="false"
-            android:textSize="11sp" />
+            android:textAllCaps="false" />
     </LinearLayout>
 </LinearLayout>

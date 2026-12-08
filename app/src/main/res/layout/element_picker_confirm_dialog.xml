@@ -23,8 +23,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/picker_dialog_block_element"
                 android:textColor="#FFFFFF"
-                android:textSize="20sp"
-                android:textStyle="bold" />
+                android:textAppearance="@style/TextAppearance.Material3.TitleLarge" />
 
             <TextView
                 android:id="@+id/selectorInfoText"
@@ -34,8 +33,8 @@
                 android:background="#1AFFFFFF"
                 android:padding="12dp"
                 android:textColor="#BBBBBB"
-                android:textSize="12sp"
-                android:fontFamily="monospace" />
+                android:fontFamily="monospace"
+                android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -43,8 +42,7 @@
                 android:layout_marginTop="16dp"
                 android:text="@string/picker_dialog_generated_rule"
                 android:textColor="#FFFFFF"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:textAppearance="@style/TextAppearance.Material3.LabelMedium" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -52,7 +50,7 @@
                 android:layout_marginTop="2dp"
                 android:text="@string/picker_dialog_rule_desc"
                 android:textColor="#888888"
-                android:textSize="11sp" />
+                android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
 
             <EditText
                 android:id="@+id/ruleQueryInput"
@@ -67,8 +65,8 @@
                 android:padding="10dp"
                 android:textColor="#EEFFFF"
                 android:textColorHint="#555555"
-                android:textSize="13sp"
-                android:fontFamily="monospace" />
+                android:fontFamily="monospace"
+                android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -76,8 +74,7 @@
                 android:layout_marginTop="16dp"
                 android:text="@string/picker_dialog_element_properties"
                 android:textColor="#90CAF9"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                android:textAppearance="@style/TextAppearance.Material3.LabelSmall" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -85,7 +82,7 @@
                 android:layout_marginTop="2dp"
                 android:text="@string/picker_dialog_properties_desc"
                 android:textColor="#777777"
-                android:textSize="10sp" />
+                android:textAppearance="@style/TextAppearance.Material3.LabelSmall" />
 
             <HorizontalScrollView
                 android:layout_width="match_parent"
@@ -105,8 +102,7 @@
                 android:layout_marginTop="14dp"
                 android:text="@string/picker_dialog_blocking_action"
                 android:textColor="#CE93D8"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                android:textAppearance="@style/TextAppearance.Material3.LabelSmall" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -114,7 +110,7 @@
                 android:layout_marginTop="2dp"
                 android:text="@string/picker_dialog_action_desc"
                 android:textColor="#777777"
-                android:textSize="10sp" />
+                android:textAppearance="@style/TextAppearance.Material3.LabelSmall" />
 
             <HorizontalScrollView
                 android:layout_width="match_parent"
@@ -134,8 +130,7 @@
                 android:layout_marginTop="14dp"
                 android:text="@string/picker_dialog_advanced"
                 android:textColor="#A5D6A7"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                android:textAppearance="@style/TextAppearance.Material3.LabelSmall" />
 
             <TextView
                 android:layout_width="match_parent"
@@ -143,7 +138,7 @@
                 android:layout_marginTop="2dp"
                 android:text="@string/picker_dialog_advanced_desc"
                 android:textColor="#777777"
-                android:textSize="10sp" />
+                android:textAppearance="@style/TextAppearance.Material3.LabelSmall" />
 
             <HorizontalScrollView
                 android:layout_width="match_parent"
@@ -163,8 +158,7 @@
                 android:layout_marginTop="16dp"
                 android:text="@string/picker_dialog_label_optional"
                 android:textColor="#DDDDDD"
-                android:textSize="12sp"
-                android:textStyle="bold" />
+                android:textAppearance="@style/TextAppearance.Material3.LabelSmall" />
 
             <EditText
                 android:id="@+id/commentInput"
@@ -177,7 +171,7 @@
                 android:padding="10dp"
                 android:textColor="#EEFFFF"
                 android:textColorHint="#555555"
-                android:textSize="13sp" />
+                android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -193,7 +187,6 @@
                     android:background="#00000000"
                     android:text="@string/dialog_question_mark"
                     android:textColor="#80DEEA"
-                    android:textSize="16sp"
                     android:textStyle="bold" />
 
                 <Button
@@ -204,8 +197,7 @@
                     android:background="#00000000"
                     android:text="@string/cancel"
                     android:textAllCaps="false"
-                    android:textColor="#AAAAAA"
-                    android:textSize="14sp" />
+                    android:textColor="#AAAAAA" />
 
                 <Button
                     android:id="@+id/confirmBtn"
@@ -216,7 +208,6 @@
                     android:text="@string/btn_block"
                     android:textAllCaps="false"
                     android:textColor="#FFFFFF"
-                    android:textSize="14sp"
                     android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>

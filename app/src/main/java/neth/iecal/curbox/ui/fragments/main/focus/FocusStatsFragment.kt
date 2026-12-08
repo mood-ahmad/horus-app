@@ -290,7 +290,7 @@ class FocusStatsFragment : Fragment() {
                     name,
                     count
                 )
-                textSize = 15f
+                setTextAppearance(R.style.TextAppearance_Material3_BodyMedium)
                 layoutParams = android.widget.LinearLayout.LayoutParams(
                     android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
                     android.widget.LinearLayout.LayoutParams.WRAP_CONTENT

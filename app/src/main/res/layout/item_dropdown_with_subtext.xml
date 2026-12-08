@@ -47,8 +47,7 @@
             android:paddingVertical="2dp"
             android:text="@string/label_recommended"
             android:textAllCaps="true"
-            android:textSize="10sp"
-            android:textStyle="bold"
-            android:textColor="?attr/colorOnPrimaryContainer" />
+            android:textColor="?attr/colorOnPrimaryContainer"
+            android:textAppearance="@style/TextAppearance.Material3.LabelSmall" />
     </com.google.android.material.card.MaterialCardView>
 </LinearLayout>

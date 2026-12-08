@@ -48,8 +48,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/group_name"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+                android:textAppearance="@style/TextAppearance.Material3.TitleMedium" />
 
             <TextView
                 android:id="@+id/tv_group_details"
@@ -58,7 +57,7 @@
                 android:layout_marginTop="4dp"
                 android:text="@string/desc_10_apps_usage_based"
                 android:textColor="@color/md_theme_onSurfaceVariant"
-                android:textSize="13sp" />
+                android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
 
             <TextView
                 android:id="@+id/tv_group_remaining"
@@ -66,9 +65,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:textColor="?attr/colorPrimary"
-                android:textSize="13sp"
-                android:textStyle="bold"
-                android:visibility="gone" />
+                android:visibility="gone"
+                android:textAppearance="@style/TextAppearance.Material3.LabelMedium" />
         </LinearLayout>
 
         <neth.iecal.curbox.ui.views.IosSwitchCompat

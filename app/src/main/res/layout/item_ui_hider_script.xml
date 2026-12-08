@@ -18,6 +18,7 @@
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/item_icon_tile"
+                android:textAppearance="@style/TextAppearance.Material3.BodySmall"
             android:layout_width="34dp"
             android:layout_height="34dp"
             android:layout_marginEnd="12dp"
@@ -51,7 +52,6 @@
                 android:maxLines="3"
                 android:textColor="?attr/colorOnSurface"
                 android:textDirection="locale"
-                android:textSize="13.5sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -63,7 +63,7 @@
                 android:maxLines="1"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 android:textDirection="ltr"
-                android:textSize="11sp" />
+                android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
         </LinearLayout>
 
         <neth.iecal.curbox.ui.views.IosSwitch

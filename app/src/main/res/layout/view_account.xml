@@ -11,19 +11,18 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/account_sync_title"
-        android:textSize="28sp"
-        android:textStyle="bold"
-        android:textColor="?attr/colorOnSurface" />
+        android:textColor="?attr/colorOnSurface"
+        android:textAppearance="@style/TextAppearance.Material3.HeadlineMedium" />
 
     <TextView
         android:id="@+id/text_subtitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:textSize="15sp"
         android:lineSpacingMultiplier="1.15"
         android:textColor="?attr/colorOnSurfaceVariant"
-        android:text="@string/account_sync_desc" />
+        android:text="@string/account_sync_desc"
+        android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
 
     <TextView
         android:id="@+id/text_message"
@@ -33,8 +32,8 @@
         android:visibility="gone"
         android:padding="12dp"
         android:background="?attr/colorSurfaceContainerHighest"
-        android:textSize="13sp"
-        android:textColor="?attr/colorOnSurface" />
+        android:textColor="?attr/colorOnSurface"
+        android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
 
     <!-- Shown whenever a button below is waiting on a network call -->
     <com.google.android.material.progressindicator.LinearProgressIndicator
@@ -61,7 +60,7 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:textColor="?attr/colorOnSurfaceVariant"
-            android:textSize="13sp" />
+            android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
@@ -84,7 +83,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/sync_paywall_body"
                     android:textColor="?attr/colorOnSurface"
-                    android:textSize="15sp" />
+                    android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -92,7 +91,7 @@
                     android:layout_marginTop="16dp"
                     android:text="@string/sync_paywall_feature_devices"
                     android:textColor="?attr/colorOnSurface"
-                    android:textSize="14sp" />
+                    android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -100,7 +99,7 @@
                     android:layout_marginTop="10dp"
                     android:text="@string/sync_paywall_feature_private"
                     android:textColor="?attr/colorOnSurface"
-                    android:textSize="14sp" />
+                    android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -108,7 +107,7 @@
                     android:layout_marginTop="10dp"
                     android:text="@string/sync_paywall_feature_cancel"
                     android:textColor="?attr/colorOnSurface"
-                    android:textSize="14sp" />
+                    android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
 
                 <TextView
                     android:id="@+id/text_paywall_price"
@@ -116,8 +115,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="20dp"
                     android:textColor="?attr/colorOnSurface"
-                    android:textSize="20sp"
-                    android:textStyle="bold" />
+                    android:textAppearance="@style/TextAppearance.Material3.TitleLarge" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_subscribe"
@@ -133,7 +131,7 @@
                     android:gravity="center"
                     android:text="@string/sync_paywall_renewal_note"
                     android:textColor="?attr/colorOnSurfaceVariant"
-                    android:textSize="12sp" />
+                    android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_restore_purchase"
@@ -186,7 +184,7 @@
                 android:gravity="center"
                 android:text="@string/account_google_fast_hint"
                 android:textColor="?attr/colorOnSurfaceVariant"
-                android:textSize="12sp" />
+                android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
@@ -259,8 +257,8 @@
                 android:padding="6dp"
                 android:text="@string/account_forgot_password"
                 android:textColor="?attr/colorPrimary"
-                android:textSize="14sp"
-                android:visibility="visible" />
+                android:visibility="visible"
+                android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -275,7 +273,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/account_new_here"
                     android:textColor="?attr/colorOnSurfaceVariant"
-                    android:textSize="14sp" />
+                    android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
 
                 <TextView
                     android:id="@+id/btn_toggle_mode"
@@ -284,8 +282,7 @@
                     android:padding="6dp"
                     android:text="@string/account_create_account"
                     android:textColor="?attr/colorPrimary"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
+                    android:textAppearance="@style/TextAppearance.Material3.LabelLarge" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>
@@ -312,7 +309,7 @@
                 android:inputType="number"
                 android:maxLength="8"
                 android:letterSpacing="0.3"
-                android:textSize="20sp" />
+                android:textAppearance="@style/TextAppearance.Material3.TitleLarge" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.button.MaterialButton
@@ -462,9 +459,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
-            android:textSize="13sp"
             android:textColor="?attr/colorOnSurfaceVariant"
-            android:text="@string/account_pair_desc" />
+            android:text="@string/account_pair_desc"
+            android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
 
         <com.google.android.material.textfield.TextInputLayout
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
@@ -578,7 +575,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/account_usage_filter_desc"
                 android:textColor="?attr/colorOnSurfaceVariant"
-                android:textSize="12sp" />
+                android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
             <LinearLayout
                 android:id="@+id/device_filter_list"
                 android:layout_width="match_parent"
@@ -605,9 +602,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            android:textSize="12sp"
             android:textColor="?attr/colorOnSurfaceVariant"
-            android:text="@string/account_pairing_warning" />
+            android:text="@string/account_pairing_warning"
+            android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_force_sync"

@@ -115,7 +115,7 @@
                             android:layout_weight="1"
                             android:text="@string/nudge_channel_name"
                             android:textColor="?attr/colorOnSurface"
-                            android:textSize="14sp" />
+                            android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
 
                         <ImageView
                             android:layout_width="18dp"
@@ -168,7 +168,7 @@
                             android:layout_weight="1"
                             android:text="@string/urge_surf"
                             android:textColor="?attr/colorOnSurface"
-                            android:textSize="14sp" />
+                            android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
 
                         <ImageView
                             android:layout_width="18dp"
@@ -236,7 +236,7 @@
                         android:layout_weight="1"
                         android:text="@string/select_apps_0"
                         android:textColor="?attr/colorOnSurface"
-                        android:textSize="14sp" />
+                        android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
 
                     <ImageView
                         android:layout_width="18dp"
@@ -278,7 +278,7 @@
                     android:padding="16dp"
                     android:textColor="?attr/colorOnSurface"
                     android:textColorHint="?attr/colorOnSurfaceVariant"
-                    android:textSize="14sp" />
+                    android:textAppearance="@style/TextAppearance.Material3.BodyLarge" />
             </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
@@ -322,7 +322,6 @@
                             android:clickable="false"
                             android:focusable="false"
                             android:text="{app_name}"
-                            android:textSize="11sp"
                             app:chipMinHeight="26dp"
                             app:chipMinTouchTargetSize="0dp" />
 
@@ -334,7 +333,6 @@
                             android:clickable="false"
                             android:focusable="false"
                             android:text="{app_usage_today}"
-                            android:textSize="11sp"
                             app:chipMinHeight="26dp"
                             app:chipMinTouchTargetSize="0dp" />
 
@@ -346,7 +344,6 @@
                             android:clickable="false"
                             android:focusable="false"
                             android:text="{app_usage_yesterday}"
-                            android:textSize="11sp"
                             app:chipMinHeight="26dp"
                             app:chipMinTouchTargetSize="0dp" />
 
@@ -358,7 +355,6 @@
                             android:clickable="false"
                             android:focusable="false"
                             android:text="{app_opens_today}"
-                            android:textSize="11sp"
                             app:chipMinHeight="26dp"
                             app:chipMinTouchTargetSize="0dp" />
 
@@ -370,7 +366,6 @@
                             android:clickable="false"
                             android:focusable="false"
                             android:text="{screentime_today}"
-                            android:textSize="11sp"
                             app:chipMinHeight="26dp"
                             app:chipMinTouchTargetSize="0dp" />
 
@@ -382,7 +377,6 @@
                             android:clickable="false"
                             android:focusable="false"
                             android:text="{screentime_yesterday}"
-                            android:textSize="11sp"
                             app:chipMinHeight="26dp"
                             app:chipMinTouchTargetSize="0dp" />
 
@@ -394,7 +388,6 @@
                             android:clickable="false"
                             android:focusable="false"
                             android:text="{mindful_apps_usage_today}"
-                            android:textSize="11sp"
                             app:chipMinHeight="26dp"
                             app:chipMinTouchTargetSize="0dp" />
 
@@ -406,7 +399,6 @@
                             android:clickable="false"
                             android:focusable="false"
                             android:text="{live_session_duration}"
-                            android:textSize="11sp"
                             app:chipMinHeight="26dp"
                             app:chipMinTouchTargetSize="0dp" />
 
@@ -418,7 +410,6 @@
                             android:clickable="false"
                             android:focusable="false"
                             android:text="{reel_count}"
-                            android:textSize="11sp"
                             app:chipMinHeight="26dp"
                             app:chipMinTouchTargetSize="0dp" />
                     </com.google.android.material.chip.ChipGroup>
@@ -467,7 +458,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/text_size_label"
                         android:textColor="?attr/colorOnSurface"
-                        android:textSize="14sp" />
+                        android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
 
                     <com.google.android.material.slider.Slider
                         android:id="@+id/sliderTextSize"
@@ -490,7 +481,7 @@
                         android:layout_marginTop="14dp"
                         android:text="@string/text_opacity_label"
                         android:textColor="?attr/colorOnSurface"
-                        android:textSize="14sp" />
+                        android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
 
                     <com.google.android.material.slider.Slider
                         android:id="@+id/sliderTextOpacity"
@@ -522,7 +513,7 @@
                             android:layout_weight="1"
                             android:text="@string/background_color"
                             android:textColor="?attr/colorOnSurface"
-                            android:textSize="14sp" />
+                            android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
 
                         <TextView
                             android:id="@+id/tvBackgroundColorHex"
@@ -565,7 +556,7 @@
                             android:layout_weight="1"
                             android:text="@string/text_color"
                             android:textColor="?attr/colorOnSurface"
-                            android:textSize="14sp" />
+                            android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
 
                         <TextView
                             android:id="@+id/tvTextColorHex"
@@ -599,7 +590,7 @@
                         android:layout_marginTop="14dp"
                         android:text="@string/opacity_label"
                         android:textColor="?attr/colorOnSurface"
-                        android:textSize="14sp" />
+                        android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
 
                     <com.google.android.material.slider.Slider
                         android:id="@+id/sliderOpacity"
@@ -627,7 +618,7 @@
                             android:layout_height="wrap_content"
                             android:text="@string/position_label"
                             android:textColor="?attr/colorOnSurface"
-                            android:textSize="14sp" />
+                            android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
 
                         <TextView
                             android:layout_width="match_parent"
@@ -644,7 +635,6 @@
                             android:layout_width="match_parent"
                             android:layout_height="46dp"
                             android:text="@string/btn_set_position"
-                            android:textSize="14sp"
                             app:cornerRadius="12dp" />
                     </LinearLayout>
                 </LinearLayout>

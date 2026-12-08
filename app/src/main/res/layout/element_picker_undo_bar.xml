@@ -14,7 +14,7 @@
         android:layout_weight="1"
         android:singleLine="true"
         android:textColor="#FFFFFF"
-        android:textSize="13sp" />
+        android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
 
     <Button
         android:id="@+id/undoBtn"
@@ -23,6 +23,5 @@
         android:background="@android:color/transparent"
         android:text="@string/btn_undo"
         android:textAllCaps="true"
-        android:textColor="#33B5E5"
-        android:textSize="13sp" />
+        android:textColor="#33B5E5" />
 </LinearLayout>

@@ -33,7 +33,7 @@
         android:gravity="center"
         android:text="@string/sip_stretch_break_title"
         android:textColor="?attr/colorOnSurface"
-        android:textSize="32sp" />
+        android:textAppearance="@style/TextAppearance.Material3.HeadlineLarge" />
 
     <TextView
         android:id="@+id/tvCountdown"

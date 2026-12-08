@@ -33,7 +33,7 @@
             android:lineSpacingMultiplier="0.85"
             android:singleLine="false"
             android:text="@string/ascii_key"
-            android:textSize="11sp" />
+        android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
 
     </HorizontalScrollView>
 
@@ -42,7 +42,7 @@
         android:layout_height="0dp"
         android:clipToPadding="false"
         android:overScrollMode="never"
-        android:padding="24dp"
+        android:padding="20dp"
         android:scrollbars="none"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintTop_toTopOf="parent">

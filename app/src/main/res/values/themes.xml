@@ -51,6 +51,7 @@
         <item name="android:fontFamily">@font/inter</item>
         <item name="fontFamily">@font/inter</item>
         <item name="android:windowAnimationStyle">@style/Animation.Horus.Activity</item>
+        <item name="textAppearanceDisplayLarge">@style/TextAppearance.Horus.DisplayLarge</item>
         <item name="textAppearanceDisplayMedium">@style/TextAppearance.Horus.DisplayMedium</item>
         <item name="textAppearanceHeadlineLarge">@style/TextAppearance.Horus.HeadlineLarge</item>
         <item name="textAppearanceHeadlineMedium">@style/TextAppearance.Horus.HeadlineMedium</item>

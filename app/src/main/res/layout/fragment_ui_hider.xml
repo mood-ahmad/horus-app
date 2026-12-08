@@ -49,8 +49,7 @@
                             android:layout_weight="1"
                             android:text="@string/ui_hider_title"
                             android:textColor="?attr/colorOnSurface"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
+                            android:textAppearance="@style/TextAppearance.Material3.TitleMedium" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btn_help"
@@ -122,8 +121,7 @@
                             android:layout_height="wrap_content"
                             android:text="@string/enable_ui_hider"
                             android:textColor="?attr/colorOnSurface"
-                            android:textSize="15sp"
-                            android:textStyle="bold" />
+                            android:textAppearance="@style/TextAppearance.Material3.LabelLarge" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -131,7 +129,7 @@
                             android:layout_marginTop="2dp"
                             android:text="@string/ui_hider_enable_subtitle"
                             android:textColor="?attr/colorOnSurfaceVariant"
-                            android:textSize="12sp" />
+                            android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
                     </LinearLayout>
 
                     <neth.iecal.curbox.ui.views.IosSwitch

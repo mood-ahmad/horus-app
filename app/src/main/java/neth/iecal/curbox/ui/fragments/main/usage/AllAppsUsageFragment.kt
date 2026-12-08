@@ -714,7 +714,7 @@ class AllAppsUsageFragment : Fragment() {
                             if (i == top5.size - 1 && browserWebsites.size <= 5 && reelUsage == null) "└" else "├"
                         val tv = TextView(binding.root.context).apply {
                             text = "$prefix  $domain • ${TimeTools.formatDuration(time)}"
-                            textSize = 13f
+                            setTextAppearance(R.style.TextAppearance_Material3_BodySmall)
                             setTextColor(
                                 MaterialColors.getColor(
                                     binding.root,
@@ -735,7 +735,7 @@ class AllAppsUsageFragment : Fragment() {
                             } else {
                                 "├  See more websites..."
                             }
-                            textSize = 13f
+                            setTextAppearance(R.style.TextAppearance_Material3_BodySmall)
                             setTextColor(
                                 MaterialColors.getColor(
                                     binding.root,
@@ -781,7 +781,7 @@ class AllAppsUsageFragment : Fragment() {
                         val prefix = if (index == shortFormVideoRows.lastIndex) "└" else "├"
                         val reelText = TextView(binding.root.context).apply {
                             text = "$prefix  $row"
-                            textSize = 13f
+                            setTextAppearance(R.style.TextAppearance_Material3_BodySmall)
                             setTextColor(
                                 MaterialColors.getColor(
                                     binding.root,

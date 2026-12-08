@@ -686,7 +686,7 @@ class AdvancedAnalyticsFragment : Fragment() {
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT
                 ).apply { if (index > 0) topMargin = gap }
-                textSize = 14f
+                setTextAppearance(R.style.TextAppearance_Material3_BodyMedium)
                 setLineSpacing(0f, 1.15f)
                 setTextColor(muted)
                 this.text = text

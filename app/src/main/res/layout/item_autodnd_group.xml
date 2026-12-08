@@ -46,8 +46,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/group_name"
                 android:textColor="?attr/colorOnSurface"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                android:textAppearance="@style/TextAppearance.Material3.TitleMedium" />
 
             <TextView
                 android:id="@+id/tv_group_details"
@@ -56,7 +55,7 @@
                 android:layout_marginTop="4dp"
                 android:text="@string/desc_10_apps_included"
                 android:textColor="?attr/colorOnSurfaceVariant"
-                android:textSize="14sp" />
+                android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
         </LinearLayout>
 
         <ImageView

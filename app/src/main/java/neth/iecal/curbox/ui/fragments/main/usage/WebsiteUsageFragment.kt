@@ -135,7 +135,7 @@ class WebsiteUsageFragment : Fragment() {
                 val tv = TextView(binding.root.context).apply {
                     val path = stat.urlIdentifier.removePrefix(domain)
                     text = "$prefix  ${if (path.isEmpty()) "/" else path} • ${TimeTools.formatDuration(stat.totalTime)}"
-                    textSize = 13f
+                    setTextAppearance(R.style.TextAppearance_Material3_BodySmall)
                     setPadding(0, (6 * resources.displayMetrics.density).toInt(), 0, (6 * resources.displayMetrics.density).toInt())
                     setTextColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurfaceVariant))
                     maxLines = 1

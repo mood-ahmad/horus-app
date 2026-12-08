@@ -353,7 +353,7 @@ class FocusAchievementDialog : DialogFragment() {
                 gravity = android.view.Gravity.CENTER
                 setPadding((12 * density).toInt(), 0, (12 * density).toInt(), 0)
                 setText(option.label)
-                textSize = 13f
+                setTextAppearance(R.style.TextAppearance_Material3_LabelMedium)
                 typeface = androidx.core.content.res.ResourcesCompat.getFont(requireContext(), R.font.inter)
                 setOnClickListener { selectFormat(option) }
             }

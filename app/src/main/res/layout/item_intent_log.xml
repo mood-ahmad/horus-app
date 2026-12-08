@@ -47,16 +47,15 @@
                     android:id="@+id/app_name"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textStyle="bold"
-                    android:textSize="16sp"
-                    android:textColor="?attr/colorOnSurface" />
+                    android:textColor="?attr/colorOnSurface"
+                    android:textAppearance="@style/TextAppearance.Material3.TitleMedium" />
 
                 <TextView
                     android:id="@+id/time_text"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textSize="13sp"
-                    android:textColor="?attr/colorOnSurfaceVariant" />
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
             </LinearLayout>
 
             <ImageView
@@ -94,9 +93,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:textColor="?attr/colorSecondary"
-            android:textSize="13sp"
-            android:textStyle="bold"
-            android:gravity="end" />
+            android:gravity="end"
+            android:textAppearance="@style/TextAppearance.Material3.LabelMedium" />
 
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

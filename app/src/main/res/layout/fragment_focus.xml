@@ -51,10 +51,10 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="32dp"
             android:text="@string/label_mins"
-            android:textSize="20sp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@+id/tvMinutes"
-            app:layout_constraintTop_toTopOf="@+id/tvMinutes" />
+            app:layout_constraintTop_toTopOf="@+id/tvMinutes"
+            android:textAppearance="@style/TextAppearance.Material3.BodyLarge" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_help"

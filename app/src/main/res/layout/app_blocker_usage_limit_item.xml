@@ -12,7 +12,6 @@
         android:layout_height="wrap_content"
         android:layout_marginEnd="16dp"
         android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
-        android:textSize="18sp"
         app:layout_constraintBottom_toBottomOf="@+id/daySwitch"
         app:layout_constraintEnd_toStartOf="@+id/daySwitch"
         app:layout_constraintStart_toStartOf="parent"

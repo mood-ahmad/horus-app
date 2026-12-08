@@ -21,8 +21,7 @@
             android:text="@string/terms_consent_title"
             android:textAlignment="viewStart"
             android:textColor="?attr/colorOnSurface"
-            android:textSize="30sp"
-            android:textStyle="bold" />
+            android:textAppearance="@style/TextAppearance.Material3.HeadlineLarge" />
 
         <TextView
             style="@style/TextAppearance.Material3.BodyLarge"
@@ -46,8 +45,7 @@
             android:paddingBottom="8dp"
             android:text="@string/terms_consent_terms_link"
             android:textColor="?attr/colorPrimary"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+            android:textAppearance="@style/TextAppearance.Material3.TitleMedium" />
 
         <TextView
             android:id="@+id/privacy_link"
@@ -59,8 +57,7 @@
             android:paddingBottom="8dp"
             android:text="@string/terms_consent_privacy_link"
             android:textColor="?attr/colorPrimary"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+            android:textAppearance="@style/TextAppearance.Material3.TitleMedium" />
 
         <TextView
             style="@style/TextAppearance.Material3.BodyMedium"

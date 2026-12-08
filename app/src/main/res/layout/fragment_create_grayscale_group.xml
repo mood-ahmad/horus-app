@@ -31,8 +31,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/create_grayscale_group"
-                    android:textSize="25sp"
-                    android:textStyle="bold" />
+                    android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_delete_group"

@@ -19,8 +19,7 @@
         android:includeFontPadding="false"
         android:maxLines="1"
         android:textColor="?attr/colorPrimary"
-        android:textSize="46sp"
-        android:textStyle="bold" />
+        android:textAppearance="@style/TextAppearance.Material3.DisplayMedium" />
 
     <TextView
         android:id="@+id/hero_label"

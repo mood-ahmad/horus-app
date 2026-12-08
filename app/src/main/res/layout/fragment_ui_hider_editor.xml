@@ -17,8 +17,7 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
             android:text="@string/ui_hider_editor_title"
-            android:textSize="22sp"
-            android:textStyle="bold" />
+            android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall" />
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
@@ -111,10 +110,10 @@
                 android:padding="16dp"
                 android:background="@null"
                 android:fontFamily="monospace"
-                android:textSize="13sp"
                 android:inputType="textMultiLine|textNoSuggestions"
                 android:hint="@string/ui_hider_source_hint"
-                android:importantForAutofill="no" />
+                android:importantForAutofill="no"
+                android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
         </com.google.android.material.card.MaterialCardView>
 
         <TextView
@@ -127,7 +126,7 @@
             android:background="?attr/colorErrorContainer"
             android:textColor="?attr/colorOnErrorContainer"
             android:fontFamily="monospace"
-            android:textSize="12sp" />
+            android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
 
         <TextView
             android:id="@+id/text_preset_note"

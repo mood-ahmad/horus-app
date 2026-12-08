@@ -14,8 +14,7 @@
         android:layout_gravity="center"
         android:gravity="center"
         android:padding="8dp"
-        android:textSize="24sp"
-        android:textStyle="bold" />
+        android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall" />
 
     <TextView
         android:id="@+id/proceeds_left"

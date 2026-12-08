@@ -159,7 +159,7 @@ class UrgeSurfActivity : AppCompatActivity() {
             val button = MaterialButton(this).apply {
                 text = String.format(Locale.getDefault(), "%d", rating)
                 contentDescription = getString(R.string.urge_surf_rating_description, rating)
-                textSize = 18f
+                setTextAppearance(R.style.TextAppearance_Material3_LabelLarge)
                 minWidth = 0
                 minimumWidth = 0
                 insetTop = 0

@@ -24,13 +24,13 @@ object LargeHeader {
 
         val tv = existing?.apply {
             tag = TAG
-            textSize = 34f
+            setTextAppearance(R.style.TextAppearance_Material3_HeadlineLarge)
             setTypeface(typeface, android.graphics.Typeface.BOLD)
             pivotX = 0f
         } ?: TextView(root.context).apply {
             tag = TAG
             text = title
-            textSize = 34f
+            setTextAppearance(R.style.TextAppearance_Material3_HeadlineLarge)
             setTypeface(typeface, android.graphics.Typeface.BOLD)
             letterSpacing = -0.01f
             setTextColor(MaterialColors.getColor(root, MaterialR.attr.colorOnSurface))

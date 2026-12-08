@@ -29,7 +29,6 @@
             android:layout_height="wrap_content"
             android:layout_gravity="end"
             android:text="@string/learn_more"
-            android:textSize="12sp"
             android:visibility="gone"
             app:icon="@drawable/ic_ui_chevron_right"
             app:iconGravity="textEnd"

@@ -48,8 +48,8 @@ object OverlayDragHelper {
 
         scrim.addView(TextView(fragment.requireContext()).apply {
             text = fragment.getString(R.string.position_hint)
+            setTextAppearance(R.style.TextAppearance_Material3_BodyMedium)
             setTextColor(Color.WHITE)
-            textSize = 14f
             setPadding(32, 0, 32, 0)
         }, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.WRAP_CONTENT,
