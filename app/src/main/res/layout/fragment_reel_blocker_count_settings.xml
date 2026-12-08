@@ -11,66 +11,71 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <TextView
+        <!-- One card per idea: the limits, with the heading inside the card. -->
+        <com.google.android.material.card.MaterialCardView
+            style="?attr/materialCardViewOutlinedStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="8dp"
-            android:layout_marginBottom="16dp"
-            android:letterSpacing="0.1"
-            android:text="@string/reel_limits"
-            android:textAllCaps="true"
-            android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
-            android:textColor="?android:attr/textColorSecondary" />
-            
-        <neth.iecal.curbox.ui.views.IosSwitch
-            android:id="@+id/switch_every_day"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="8dp"
-            android:layout_marginBottom="8dp"
-            android:text="@string/apply_same_limit_to_every_day"
-            android:textAppearance="@style/TextAppearance.Material3.BodyLarge" />
+            app:cardCornerRadius="28dp"
+            app:strokeColor="?attr/colorOutlineVariant">
 
-        <LinearLayout
-            android:id="@+id/everydayContainer"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="8dp"
-            android:orientation="vertical"
-            android:visibility="gone">
-
-            <com.google.android.material.textfield.TextInputLayout
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:hint="@string/maximum_reels_allowed">
+                android:orientation="vertical"
+                android:padding="20dp">
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/et_everyday_limit"
+                <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="number" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:text="@string/reel_limits"
+                    android:textAppearance="@style/TextAppearance.Material3.TitleMedium" />
 
-            <com.google.android.material.divider.MaterialDivider
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:layout_marginBottom="8dp" />
-        </LinearLayout>
+                <neth.iecal.curbox.ui.views.IosSwitch
+                    android:id="@+id/switch_every_day"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/apply_same_limit_to_every_day"
+                    android:textAppearance="@style/TextAppearance.Material3.BodyLarge" />
 
-        <LinearLayout
-            android:id="@+id/daysListContainer"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical" />
+                <LinearLayout
+                    android:id="@+id/everydayContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:hint="@string/maximum_reels_allowed">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/et_everyday_limit"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="number" />
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/daysListContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="vertical" />
+
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <Button
             android:id="@+id/btn_save"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
+            android:layout_marginTop="16dp"
             android:padding="16dp"
             android:text="@string/save_limits" />
 
