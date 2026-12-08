@@ -54,10 +54,10 @@
                 android:layout_marginBottom="24dp"
                 android:hint="@string/group_name"
                 app:boxBackgroundColor="?attr/colorSurfaceContainer"
-                app:boxCornerRadiusBottomEnd="16dp"
-                app:boxCornerRadiusBottomStart="16dp"
-                app:boxCornerRadiusTopEnd="16dp"
-                app:boxCornerRadiusTopStart="16dp"
+                app:boxCornerRadiusBottomEnd="@dimen/radius_control"
+                app:boxCornerRadiusBottomStart="@dimen/radius_control"
+                app:boxCornerRadiusTopEnd="@dimen/radius_control"
+                app:boxCornerRadiusTopStart="@dimen/radius_control"
                 app:boxStrokeWidth="0dp">
 
                 <com.google.android.material.textfield.TextInputEditText
@@ -84,7 +84,7 @@
                 android:text="@string/select_apps_0"
                 android:textColor="?attr/colorOnSurface"
                 app:backgroundTint="?attr/colorSurfaceContainer"
-                app:cornerRadius="16dp"
+                app:cornerRadius="@dimen/radius_control"
                 app:icon="@drawable/ic_ui_apps"
                 app:iconTint="?attr/colorPrimary" />
 
@@ -106,7 +106,7 @@
                 android:text="@string/configure_group_schedule"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 app:backgroundTint="?attr/colorSurfaceContainer"
-                app:cornerRadius="16dp"
+                app:cornerRadius="@dimen/radius_control"
                 app:icon="@drawable/ic_ui_clock"
                 app:iconTint="?attr/colorOnSurfaceVariant" />
 
@@ -118,7 +118,7 @@
                 android:text="@string/configure_group_usage"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 app:backgroundTint="?attr/colorSurfaceContainer"
-                app:cornerRadius="16dp"
+                app:cornerRadius="@dimen/radius_control"
                 app:icon="@drawable/ic_ui_sliders"
                 app:iconTint="?attr/colorOnSurfaceVariant" />
 
@@ -140,7 +140,7 @@
                 android:text="@string/group_websites"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 app:backgroundTint="?attr/colorSurfaceContainer"
-                app:cornerRadius="16dp"
+                app:cornerRadius="@dimen/radius_control"
                 app:icon="@drawable/ic_ui_cloud"
                 app:iconTint="?attr/colorOnSurfaceVariant" />
 
@@ -152,7 +152,7 @@
                 android:text="@string/configure_warning_screen_1"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 app:backgroundTint="?attr/colorSurfaceContainer"
-                app:cornerRadius="16dp"
+                app:cornerRadius="@dimen/radius_control"
                 app:icon="@drawable/ic_ui_lock"
                 app:iconTint="?attr/colorOnSurfaceVariant" />
 

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Press feedback for a row that sits on the card system: the ripple is masked to the
+     same curve as the card, so a tap never paints a square corner over a rounded one. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="?attr/colorControlHighlight">
+    <item android:id="@android:id/mask">
+        <shape android:shape="rectangle">
+            <solid android:color="#FFFFFFFF" />
+            <corners android:radius="@dimen/radius_control" />
+        </shape>
+    </item>
+</ripple>

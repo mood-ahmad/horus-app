@@ -283,4 +283,19 @@
         <item name="android:textAllCaps">false</item>
         <item name="android:minHeight">52dp</item>
     </style>
+
+    <!-- A control that sits on the card system: one fill, one radius, no stroke. -->
+    <style name="Widget.Horus.Button.CardAction" parent="Widget.Material3.Button">
+        <item name="backgroundTint">?attr/colorSurfaceContainerHigh</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="iconTint">?attr/colorPrimary</item>
+        <item name="cornerRadius">@dimen/radius_control</item>
+        <item name="strokeWidth">0dp</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+
+    <style name="ShapeAppearanceOverlay.Horus.Control" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/radius_control</item>
+    </style>
 </resources>

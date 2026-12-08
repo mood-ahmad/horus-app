@@ -111,7 +111,7 @@
                     android:text="@string/nudges_ignored_apps_0"
                     android:textColor="?attr/colorOnSurface"
                     app:backgroundTint="?attr/colorSurfaceContainerHigh"
-                    app:cornerRadius="16dp"
+                    app:cornerRadius="@dimen/radius_control"
                     app:icon="@drawable/ic_ui_bell"
                     app:iconTint="?attr/colorPrimary" />
 
@@ -154,13 +154,16 @@
                             android:textColor="?attr/colorOnSurfaceVariant" />
 
                         <com.google.android.material.textfield.TextInputLayout
-                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                            style="@style/Widget.Material3.TextInputLayout.FilledBox"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:hint="@string/nudges_reason_hint"
+                            app:boxBackgroundColor="?attr/colorSurfaceContainerHighest"
+                            app:boxStrokeWidth="0dp"
+                            app:boxStrokeWidthFocused="0dp"
                             app:counterEnabled="true"
                             app:counterMaxLength="80"
-                            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium">
+                            app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.Horus.Control">
 
                             <com.google.android.material.textfield.TextInputEditText
                                 android:id="@+id/etReason"
@@ -219,7 +222,7 @@
                     android:text="@string/nudges_preview"
                     android:textColor="?attr/colorOnSurface"
                     app:backgroundTint="?attr/colorSurfaceContainerHigh"
-                    app:cornerRadius="16dp"
+                    app:cornerRadius="@dimen/radius_control"
                     app:icon="@drawable/ic_ui_bell"
                     app:iconTint="?attr/colorPrimary" />
             </LinearLayout>

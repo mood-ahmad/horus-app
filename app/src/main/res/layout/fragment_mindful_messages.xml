@@ -82,7 +82,7 @@
                         android:id="@+id/btnNudgesSection"
                         android:layout_width="match_parent"
                         android:layout_height="64dp"
-                        android:background="?attr/selectableItemBackground"
+                        android:background="@drawable/bg_ripple_rounded"
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center_vertical"
@@ -135,7 +135,7 @@
                         android:id="@+id/btnUrgeSurfSection"
                         android:layout_width="match_parent"
                         android:layout_height="64dp"
-                        android:background="?attr/selectableItemBackground"
+                        android:background="@drawable/bg_ripple_rounded"
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center_vertical"
@@ -202,7 +202,7 @@
                     android:id="@+id/btnSelectApps"
                     android:layout_width="match_parent"
                     android:layout_height="64dp"
-                    android:background="?attr/selectableItemBackground"
+                    android:background="@drawable/bg_ripple_rounded"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center_vertical"
@@ -501,7 +501,7 @@
                         android:id="@+id/rowBackgroundColor"
                         android:layout_width="match_parent"
                         android:layout_height="56dp"
-                        android:background="?attr/selectableItemBackground"
+                        android:background="@drawable/bg_ripple_rounded"
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center_vertical"
@@ -544,7 +544,7 @@
                         android:id="@+id/rowTextColor"
                         android:layout_width="match_parent"
                         android:layout_height="56dp"
-                        android:background="?attr/selectableItemBackground"
+                        android:background="@drawable/bg_ripple_rounded"
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center_vertical"
@@ -635,7 +635,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="46dp"
                             android:text="@string/btn_set_position"
-                            app:cornerRadius="12dp" />
+                            app:cornerRadius="@dimen/radius_control" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

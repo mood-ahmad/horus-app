@@ -65,10 +65,10 @@
                 android:layout_height="wrap_content"
                 android:hint="@string/group_name"
                 app:boxBackgroundColor="?attr/colorSurfaceContainer"
-                app:boxCornerRadiusBottomEnd="16dp"
-                app:boxCornerRadiusBottomStart="16dp"
-                app:boxCornerRadiusTopEnd="16dp"
-                app:boxCornerRadiusTopStart="16dp"
+                app:boxCornerRadiusBottomEnd="@dimen/radius_control"
+                app:boxCornerRadiusBottomStart="@dimen/radius_control"
+                app:boxCornerRadiusTopEnd="@dimen/radius_control"
+                app:boxCornerRadiusTopStart="@dimen/radius_control"
                 app:boxStrokeWidth="0dp">
 
                 <com.google.android.material.textfield.TextInputEditText
@@ -86,7 +86,7 @@
                 android:text="@string/configure_schedule"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 app:backgroundTint="?attr/colorSurfaceContainer"
-                app:cornerRadius="16dp"
+                app:cornerRadius="@dimen/radius_control"
                 app:icon="@drawable/ic_ui_clock"
                 app:iconTint="?attr/colorOnSurfaceVariant" />
 

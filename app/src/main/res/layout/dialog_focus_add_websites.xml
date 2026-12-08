@@ -27,10 +27,10 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             app:boxBackgroundColor="?attr/colorSurfaceContainer"
-            app:boxCornerRadiusBottomEnd="16dp"
-            app:boxCornerRadiusBottomStart="16dp"
-            app:boxCornerRadiusTopEnd="16dp"
-            app:boxCornerRadiusTopStart="16dp"
+            app:boxCornerRadiusBottomEnd="@dimen/radius_control"
+            app:boxCornerRadiusBottomStart="@dimen/radius_control"
+            app:boxCornerRadiusTopEnd="@dimen/radius_control"
+            app:boxCornerRadiusTopStart="@dimen/radius_control"
             app:boxStrokeWidth="0dp"
             app:boxStrokeWidthFocused="1dp"
             app:hintEnabled="false">
@@ -55,7 +55,7 @@
             android:minHeight="56dp"
             android:text="@string/add"
             android:textAllCaps="false"
-            app:cornerRadius="16dp" />
+            app:cornerRadius="@dimen/radius_control" />
     </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView

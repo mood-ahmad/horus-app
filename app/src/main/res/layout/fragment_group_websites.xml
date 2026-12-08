@@ -47,10 +47,10 @@
                     android:layout_marginEnd="8dp"
                     android:layout_weight="1"
                     app:boxBackgroundColor="?attr/colorSurfaceContainer"
-                    app:boxCornerRadiusBottomEnd="16dp"
-                    app:boxCornerRadiusBottomStart="16dp"
-                    app:boxCornerRadiusTopEnd="16dp"
-                    app:boxCornerRadiusTopStart="16dp"
+                    app:boxCornerRadiusBottomEnd="@dimen/radius_control"
+                    app:boxCornerRadiusBottomStart="@dimen/radius_control"
+                    app:boxCornerRadiusTopEnd="@dimen/radius_control"
+                    app:boxCornerRadiusTopStart="@dimen/radius_control"
                     app:boxStrokeWidth="0dp">
 
                     <com.google.android.material.textfield.TextInputEditText

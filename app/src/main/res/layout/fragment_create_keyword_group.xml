@@ -136,7 +136,7 @@
                         android:paddingStart="18dp"
                         android:paddingEnd="18dp"
                         android:text="@string/add"
-                        app:cornerRadius="12dp" />
+                        app:cornerRadius="@dimen/radius_control" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -175,7 +175,7 @@
                         android:id="@+id/btn_configure_schedule"
                         android:layout_width="match_parent"
                         android:layout_height="64dp"
-                        android:background="?attr/selectableItemBackground"
+                        android:background="@drawable/bg_ripple_rounded"
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center_vertical"
@@ -228,7 +228,7 @@
                         android:id="@+id/btn_configure_usage"
                         android:layout_width="match_parent"
                         android:layout_height="64dp"
-                        android:background="?attr/selectableItemBackground"
+                        android:background="@drawable/bg_ripple_rounded"
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center_vertical"
@@ -281,7 +281,7 @@
                         android:id="@+id/btn_configure_warning_screen"
                         android:layout_width="match_parent"
                         android:layout_height="64dp"
-                        android:background="?attr/selectableItemBackground"
+                        android:background="@drawable/bg_ripple_rounded"
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center_vertical"
@@ -347,7 +347,7 @@
             android:text="@string/done"
             android:textColor="?attr/colorOnPrimary"
             app:backgroundTint="?attr/colorPrimary"
-            app:cornerRadius="16dp"
+            app:cornerRadius="@dimen/radius_control"
             app:icon="@drawable/ic_ui_check"
             app:iconGravity="textStart"
             app:iconTint="?attr/colorOnPrimary" />

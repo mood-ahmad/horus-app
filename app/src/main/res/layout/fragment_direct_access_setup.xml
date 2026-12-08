@@ -83,7 +83,7 @@
                     android:layout_height="56dp"
                     android:layout_marginTop="20dp"
                     android:text="@string/dax_009"
-                    app:cornerRadius="16dp" />
+                    app:cornerRadius="@dimen/radius_control" />
  
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/pairingCodeLayout"
@@ -93,10 +93,10 @@
                     android:layout_marginTop="16dp"
                     android:hint="@string/account_pairing_code_desc"
                     app:boxBackgroundColor="?attr/colorSurfaceContainerHigh"
-                    app:boxCornerRadiusBottomEnd="16dp"
-                    app:boxCornerRadiusBottomStart="16dp"
-                    app:boxCornerRadiusTopEnd="16dp"
-                    app:boxCornerRadiusTopStart="16dp"
+                    app:boxCornerRadiusBottomEnd="@dimen/radius_control"
+                    app:boxCornerRadiusBottomStart="@dimen/radius_control"
+                    app:boxCornerRadiusTopEnd="@dimen/radius_control"
+                    app:boxCornerRadiusTopStart="@dimen/radius_control"
                     app:boxStrokeWidth="0dp"
                     app:boxStrokeWidthFocused="0dp"
                     android:visibility="gone">
@@ -118,7 +118,7 @@
                     android:layout_height="56dp"
                     android:layout_marginTop="16dp"
                     android:text="@string/dax_008"
-                    app:cornerRadius="16dp" />
+                    app:cornerRadius="@dimen/radius_control" />
  
             </LinearLayout>
  
@@ -158,7 +158,7 @@
             android:layout_marginTop="24dp"
             android:enabled="false"
             android:text="@string/dax_087"
-            app:cornerRadius="16dp" />
+            app:cornerRadius="@dimen/radius_control" />
  
     </LinearLayout>
  

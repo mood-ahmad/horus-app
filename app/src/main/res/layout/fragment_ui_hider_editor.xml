@@ -43,10 +43,10 @@
             app:boxBackgroundColor="?attr/colorSurfaceContainerHigh"
             app:boxStrokeWidth="0dp"
             app:boxStrokeWidthFocused="0dp"
-            app:boxCornerRadiusTopStart="16dp"
-            app:boxCornerRadiusTopEnd="16dp"
-            app:boxCornerRadiusBottomStart="16dp"
-            app:boxCornerRadiusBottomEnd="16dp"
+            app:boxCornerRadiusTopStart="@dimen/radius_control"
+            app:boxCornerRadiusTopEnd="@dimen/radius_control"
+            app:boxCornerRadiusBottomStart="@dimen/radius_control"
+            app:boxCornerRadiusBottomEnd="@dimen/radius_control"
             >
 
             <com.google.android.material.textfield.TextInputEditText
@@ -65,10 +65,10 @@
             app:boxBackgroundColor="?attr/colorSurfaceContainerHigh"
             app:boxStrokeWidth="0dp"
             app:boxStrokeWidthFocused="0dp"
-            app:boxCornerRadiusTopStart="16dp"
-            app:boxCornerRadiusTopEnd="16dp"
-            app:boxCornerRadiusBottomStart="16dp"
-            app:boxCornerRadiusBottomEnd="16dp"
+            app:boxCornerRadiusTopStart="@dimen/radius_control"
+            app:boxCornerRadiusTopEnd="@dimen/radius_control"
+            app:boxCornerRadiusBottomStart="@dimen/radius_control"
+            app:boxCornerRadiusBottomEnd="@dimen/radius_control"
             >
 
             <com.google.android.material.textfield.TextInputEditText
@@ -145,7 +145,7 @@
             android:layout_height="56dp"
             android:layout_marginBottom="8dp"
             android:text="@string/save"
-            app:cornerRadius="16dp" />
+            app:cornerRadius="@dimen/radius_control" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_delete"

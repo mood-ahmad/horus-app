@@ -169,22 +169,22 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_add_script"
-                style="@style/Widget.Material3.Button.TonalButton"
+                style="@style/Widget.Horus.Button.CardAction"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
                 android:text="@string/ui_hider_add_script"
-                app:cornerRadius="16dp"
+                app:cornerRadius="@dimen/radius_control"
                 app:icon="@drawable/ic_ui_terminal"
                 app:iconGravity="textStart" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_start_node_picker"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="@style/Widget.Horus.Button.CardAction"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
                 android:layout_marginTop="12dp"
                 android:text="@string/node_picker_start"
-                app:cornerRadius="16dp"
+                app:cornerRadius="@dimen/radius_control"
                 app:icon="@drawable/ic_ui_search"
                 app:iconGravity="textStart" />
         </LinearLayout>

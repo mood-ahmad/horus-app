@@ -491,7 +491,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/set_reel_counter_position"
-                    app:cornerRadius="12dp" />
+                    app:cornerRadius="@dimen/radius_control" />
 
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

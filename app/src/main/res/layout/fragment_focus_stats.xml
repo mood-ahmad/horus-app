@@ -39,10 +39,10 @@
                 android:layout_marginBottom="16dp"
                 app:boxBackgroundColor="?attr/colorSurfaceContainerLow"
                 app:boxStrokeWidth="0dp"
-                app:boxCornerRadiusTopStart="14dp"
-                app:boxCornerRadiusTopEnd="14dp"
-                app:boxCornerRadiusBottomStart="14dp"
-                app:boxCornerRadiusBottomEnd="14dp">
+                app:boxCornerRadiusTopStart="@dimen/radius_control"
+                app:boxCornerRadiusTopEnd="@dimen/radius_control"
+                app:boxCornerRadiusBottomStart="@dimen/radius_control"
+                app:boxCornerRadiusBottomEnd="@dimen/radius_control">
 
                 <AutoCompleteTextView
                     android:id="@+id/spinGroups"

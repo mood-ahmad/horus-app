@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- One radius for every control that sits on the card system: buttons, rows and fields.
+         Cards are 28dp, so a control inside a card follows the card's own curve instead of
+         inventing a tighter one of its own. -->
+    <dimen name="radius_control">28dp</dimen>
+</resources>
