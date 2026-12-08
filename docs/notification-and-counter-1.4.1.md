@@ -1,8 +1,9 @@
 # 1.4.1: the status bar icon and the counter that starts again
 
 Two reports from the same evening, both about the same kind of event: something is torn down and put
-back, and the user sees the seam. Each section gives the cause with file and line, the change, and
-what proves it. What is not proven on a device is said at the end.
+back, and the user sees the seam. The third section is a detection miss found while checking real
+captures: a reel that stopped counting once its caption sheet was open. Each section gives the cause
+with file and line, the change, and what proves it. What is not proven on a device is said at the end.
 
 ## 1. The status bar icon
 
@@ -114,8 +115,77 @@ instead of blinking out and back.
 - UNVERIFIED ON A DEVICE: that a reconnect now shows the last number instead of zero. It is proven in
   code and by the build gates, not observed on his phone.
 
+## 3. A reel with its caption sheet open
+
+### Cause
+
+`hardcoded/ReelAppConfig.kt`, in `structuralScript()`, refused a reel in two places. The direct-message
+check refused any reply-shaped clickable bar below the player, and the story check refused a
+reply-shaped bar near the bottom plus a progress row near the top. Instagram draws a progress row
+across the top of a reel and a comment composer inside the caption sheet, so opening the comments on
+a reel moved the tree from counted to refused. That is the miss he hit.
+
+### Change
+
+`hardcoded/ReelAppConfig.kt`, in the script only; no runtime change was needed:
+
+- a new helper `insidePage(node, container)` compares node paths, which the script already exposes.
+- the direct-message check and the story check now require their bar to lie inside the page that holds
+  the video. A composer in a container beside that page refuses nothing; a bar that is a child of the
+  page still refuses both.
+- pinned by `aReelWithItsCaptionSheetOpenStillCounts`. `aDirectMessageWithAReplyBarBelowThePlayerIsNotAReel`
+  and `aStoryWithAReplyBarAndAProgressRowIsNotAReel` still refuse, so the narrowing did not open the
+  two shapes it guards.
+
+### Evidence
+
+Five fixtures under `app/src/test/resources/fixtures/`, derived from real captures in other open
+projects (the provenance and the licence position are in each file header; the taktik-bot trees are
+GPL v3, so nothing was copied verbatim, only the rule and the fixtures were derived from them):
+
+- `instagram-reels-ig447-reel.txt`, `instagram-reels-ig447-caption-sheet-reel.txt`,
+  `instagram-home-feed-ig447-not-reel.txt`, `tiktok-for-you-tt4703-reel.txt`,
+  `tiktok-for-you-tt4693-reel.txt`.
+
+Each fixture registers itself by filename, so the unit suite runs the real script over every one of
+them. Verdicts, before and after the narrowing:
+
+| tree | before | after |
+| --- | --- | --- |
+| instagram reels 447 | counted | counted |
+| instagram reels 410 en | counted | counted |
+| instagram reels 410 paused | counted | counted |
+| instagram reel, caption sheet open | refused | counted |
+| instagram home feed video | refused | refused |
+| envoy instagram reel viewer | counted | counted |
+| tiktok for you 47.0.3 | counted | counted |
+| tiktok for you 46.9.3 | counted | counted |
+| kobiton tiktok for you | counted | counted |
+| facebook katana reel | counted | counted |
+| facebook lite reel | counted | counted |
+| facebook lite feed video | refused | refused |
+| facebook katana feed video | counted (accepted false positive) | counted |
+
+One verdict changed. The table was measured with a Python model of the script, checked against the
+four fixtures already committed before it was used; the unit suite over the five fixtures above is
+what proves the real script agrees, and that run is the one in this build's CI.
+
+`docs/detection-evidence.md` holds the captures with their repos and commits, and these limits.
+
+### Not proven
+
+- The direct-message side of the narrowing has no real capture. A bar inside the page still refuses by
+  construction and by test, but no real direct-message tree was available to confirm it.
+- The home feed is refused at 0.763 of its list against the 0.8 floor, a margin of 0.037. His reel sits
+  at 0.848. That margin is thin and is recorded as measured, not settled.
+- Snapchat Spotlight still has no tree: the dumps read are chat, camera and login screens.
+- Our Facebook fixture carries no click flags, so the tappable-container claim is only testable on a
+  synthetic node.
+
 ## What this build does not change
 
 - The fold case stays the accepted owner risk, with its test.
 - The scrim fade (`fadePx = 28dp`) is untouched; he asked for the margins and the padding instead.
-- No new strings, so no locale work: the two notifications keep their existing titles and text.
+- No new strings in any of the three fixes, so no locale work: the notifications keep their titles
+  and text, and the detection change adds none.
+
