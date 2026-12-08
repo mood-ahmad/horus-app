@@ -1922,18 +1922,18 @@ Beachte, dass das Blockieren von Webseiten nur in unterstützten Browsern (wie C
         <item>Wieder da?|%2$d Entsperrungen in dieser Stunde. Was hoffst du zu finden?</item>
         <item>%2$d Entsperrungen in einer Stunde|Nichts Neues drin. Vielleicht mal mit dem Display nach unten hinlegen.</item>
         <item>Handy-Check Nummer %2$d|Langeweile oder wartest du auf etwas?</item>
-        <item>%2$d Entsperrungen diese Stunde|Versuch es mal in einem anderen Zimmer liegen zu lassen.</item>
+        <item>%2$d Entsperrungen diese Stunde|Lass es eine Weile in einem anderen Zimmer liegen.</item>
         <item>Hey, du|Bevor du etwas öffnest: Was brauchst du eigentlich?</item>
     </string-array>
     <string-array name="nudge_bounce">
         <item>Viel Herumspringen|%2$d App-Starts in ein paar Minuten. Suchst du etwas?</item>
-        <item>Nichts trifft es?|Du hast gerade %2$d Apps geöffnet. Das könnte Langeweile sein.</item>
+        <item>Nichts dabei, das passt?|Du hast gerade %2$d Apps geöffnet. Das könnte Langeweile sein.</item>
         <item>%2$d Apps in 10 Minuten|Vielleicht ist das Handy gerade nicht, was du brauchst.</item>
-        <item>Unruhig?|Manchmal ist der Juckreiz nach einer Pause, nicht nach einer neuen App.</item>
+        <item>Unruhig?|Manchmal juckt es nach einer Pause, nicht nach einer neuen App.</item>
     </string-array>
     <string-array name="nudge_over_usual">
         <item>Ein normaler Tag|Bisher %3$s, etwa wie sonst. Der Rest ist extra.</item>
-        <item>%3$s heute|Das ist schon dein Übliches. Den Rest leicht halten?</item>
+        <item>%3$s heute|Das ist schon dein Übliches. Den Rest ruhig angehen?</item>
         <item>Normales Tagespensum geschafft|%3$s Bildschirmzeit. Alles darüber ist Bonus.</item>
     </string-array>
     <string-array name="nudge_way_over_usual">
@@ -1943,7 +1943,7 @@ Beachte, dass das Blockieren von Webseiten nur in unterstützten Browsern (wie C
         <item>Langer Tag am Handy|Schon %3$s. Morgen darf es weniger sein.</item>
     </string-array>
     <string-array name="nudge_bedtime_soon">
-        <item>Schlafenszeit in %2$d Minuten|Guter Moment, um einen Punkt zu finden.</item>
+        <item>Schlafenszeit in %2$d Minuten|Guter Moment für einen Schlussstrich.</item>
         <item>Kurzer Hinweis|Noch %2$d Minuten bis zum Bett. Das hier beenden und runterkommen?</item>
         <item>Fast Schlafenszeit|Handy in %2$d Minuten an den Lader. Abgemacht?</item>
     </string-array>
@@ -1951,7 +1951,7 @@ Beachte, dass das Blockieren von Webseiten nur in unterstützten Browsern (wie C
         <item>Es ist %4$s|Das Bett ruft. Handy an den Lader?</item>
         <item>Über deiner Schlafenszeit|Morgen wirst du müde sein. Sei nett zu dir von morgen.</item>
         <item>Zeit runterzukommen|Licht aus, Handy weg. Der Rest kann warten.</item>
-        <item>Hey, es ist %4$s|Nichts hier ist es wert, dafür Schlaf zu verlieren.</item>
+        <item>Hey, es ist %4$s|Hier ist nichts wichtig genug, um dafür Schlaf zu opfern.</item>
     </string-array>
     <string-array name="nudge_very_late_night">
         <item>Es ist %4$s|Noch wach? Das kann bis morgen warten.</item>
@@ -1972,7 +1972,7 @@ Beachte, dass das Blockieren von Webseiten nur in unterstützten Browsern (wie C
     <string-array name="nudge_win_listened">
         <item>JAAA|Du hast es wirklich geschlossen. Ich bin gerade richtig stolz auf dich.</item>
         <item>Okay, wow|Du hast gehört. Ehrlich, damit habe ich nicht gerechnet.</item>
-        <item>Das ist mein Mensch|Geh was Echtes machen. Ich bin hier.</item>
+        <item>So kenne ich dich|Geh was Echtes machen. Ich bin hier.</item>
         <item>Schau dich an|Siehst du? Die Welt dreht sich auch ohne den Feed weiter.</item>
         <item>Freiheit!|Hol dir Wasser. Streck dich. Schau aus dem Fenster.</item>
         <item>Schön.|Ich mache hier leise einen kleinen Freudentanz.</item>
@@ -1982,7 +1982,7 @@ Beachte, dass das Blockieren von Webseiten nur in unterstützten Browsern (wie C
         <item>Das sind %2$d heute!|%2$d gute Stopps heute. Du wirst richtig gut darin.</item>
         <item>Stopp Nummer %2$d|Jeder macht den nächsten leichter.</item>
         <item>Wieder!|Das ist %2$d Mal heute, dass du es weggelegt hast. Finde ich super.</item>
-        <item>%2$d für heute|Du bist auf einer Rolle. Bleib dran.</item>
+        <item>%2$d für heute|Du bist gerade gut dabei. Bleib dran.</item>
     </string-array>
     <string-array name="nudge_win_milestone">
         <item>%2$d gute Stopps!|Da bildet sich eine Gewohnheit. Ich bin wirklich stolz auf dich.</item>
@@ -1990,7 +1990,7 @@ Beachte, dass das Blockieren von Webseiten nur in unterstützten Browsern (wie C
         <item>Wow. %2$d.|%2$d gute Stopps seit wir uns kennen. Das ist alles du.</item>
     </string-array>
     <string-array name="nudge_win_kept_word">
-        <item>Ein Mensch mit Wort|Du sagtest 5 und meintest 5. Respekt.</item>
+        <item>Wort gehalten|Du sagtest 5 und meintest 5. Respekt.</item>
         <item>Pünktlich auf die Minute|Ehrlich? Beeindruckend. Die meisten bitten um mehr.</item>
         <item>Schau, wer sein Versprechen gehalten hat|Ich. Ich schaue dich an. Stolz.</item>
     </string-array>
@@ -2003,13 +2003,13 @@ Beachte, dass das Blockieren von Webseiten nur in unterstützten Browsern (wie C
         <item>Comeback!|Zweimal aufzuhören ist schwerer als einmal. Stark.</item>
         <item>Da bist du ja|Abrutschen ist normal. Zurückkommen ist die eigentliche Kunst.</item>
         <item>Okay, ich verzeihe dir|So macht man das. Genieß deine Pause.</item>
-        <item>Erlösung!|Du hast es geschlossen. Darauf kommt es an.</item>
+        <item>Zurück im Spiel!|Du hast es geschlossen. Darauf kommt es an.</item>
     </string-array>
     <string-array name="nudge_relapse">
         <item>Neiiin|Wir waren so gut. %1$s? Wirklich?</item>
         <item>Moment. Was.|Du hast einen Feed geschlossen und %1$s %3$s später geöffnet.</item>
         <item>Ich hab das gesehen|Schon %1$s? Ist okay. Schließ es und wir tun, als wäre nichts gewesen.</item>
-        <item>Oh, komm schon|Die Pause hat %3$s gehalten. Ich habe mitgezählt.</item>
+        <item>Oh, komm schon|Die Pause war %3$s lang. Ich habe mitgezählt.</item>
         <item>Nein, nicht %1$s|Ich bin nicht wütend. Nur ein bisschen traurig.</item>
         <item>Halt|Wir waren uns einig. Schließ %1$s mit mir?</item>
     </string-array>
