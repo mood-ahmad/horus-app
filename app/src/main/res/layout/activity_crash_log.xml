@@ -28,9 +28,10 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         app:cardCornerRadius="28dp"
-        app:strokeWidth="1dp"
+        app:strokeWidth="0dp"
         app:strokeColor="?attr/colorOutlineVariant"
-        app:cardBackgroundColor="?attr/colorSurfaceContainerLow">
+        app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
+            app:cardElevation="0dp">
 
         <ScrollView
             android:layout_width="match_parent"
