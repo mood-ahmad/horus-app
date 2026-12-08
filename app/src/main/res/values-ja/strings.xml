@@ -973,7 +973,7 @@
         <item>それは多い|%1$s に %2$d 分。%5$s くらいの長さです。</item>
         <item>%2$d 分が消えました|戻ってはきません。次の分は残せます。</item>
         <item>また私です|%1$s に %2$d 分。スクロールをやめたら、聞くのもやめます。</item>
-        <item>本音|%1$s には、あなたをここに留めるためのチームがいます。出るのに必要なのは1タップだけ。</item>
+        <item>本音|%1$s には、あなたを引き留めるために大勢の人が働いています。出るのに必要なのは1タップだけ。</item>
         <item>豆知識|%1$s は「終わった」と感じさせないように作られています。終わりを決めるのはあなたです。</item>
     </string-array>
     <string-array name="nudge_reels">
@@ -986,7 +986,7 @@
     <string-array name="nudge_reels_again">
         <item>今 %2$d 本|どれもスクロールを続けさせるために選ばれています。それでも止められます。</item>
         <item>まだスクロール？|%2$d 本。親指は元気でも、頭は疲れています。</item>
-        <item>%2$d 本|最高の1本は来ません。永遠に来ません。</item>
+        <item>%2$d 本|最高の1本は来ません。来ることはありません。</item>
         <item>はい、%2$d 本|2分だけ置いて、気分を見てみましょう。</item>
     </string-array>
     <string-array name="nudge_reason">
@@ -1004,7 +1004,7 @@
     </string-array>
     <string-array name="nudge_bounce">
         <item>あちこち移動|数分で %2$d 個のアプリ。何か探していますか？</item>
-        <item>しっくりこない？|たった今 %2$d 個のアプリを開きました。退屈さが話しているのかも。</item>
+        <item>しっくりこない？|たった今 %2$d 個のアプリを開きました。それは退屈のせいかもしれません。</item>
         <item>10分で %2$d 個|今必要なのはスマホではないかもしれません。</item>
         <item>落ち着かない？|そのムズムズは、新しいアプリではなく休憩を求めているのかも。</item>
     </string-array>
@@ -1025,10 +1025,10 @@
         <item>もうすぐ就寝|%2$d 分後にスマホを充電へ。いいですか？</item>
     </string-array>
     <string-array name="nudge_late_night">
-        <item>%4$s です|ベッドが呼んでいます。スマホを充電しますか？</item>
+        <item>%4$s です|そろそろ寝る時間です。スマホを充電しますか？</item>
         <item>就寝時間を過ぎました|明日は疲れます。明日の自分にやさしく。</item>
         <item>ゆっくりする時間|電気を消して、スマホを置いて。残りは待てます。</item>
-        <item>%4$s です|ここに睡眠を失う価値のあるものはありません。</item>
+        <item>%4$s です|ここに、眠る時間を削る価値はありません。</item>
     </string-array>
     <string-array name="nudge_very_late_night">
         <item>%4$s です|まだ起きていますか？これは朝まで待てます。</item>
@@ -1049,10 +1049,10 @@
     <string-array name="nudge_win_listened">
         <item>すごい！|本当に閉じました。今、心から誇りに思います。</item>
         <item>おお|聞いてくれましたね。正直、予想していませんでした。</item>
-        <item>さすがです|何か本物のことをしてきてください。私はここにいます。</item>
+        <item>さすがです|本物のことをしに行きましょう。私はここにいます。</item>
         <item>見てください|ほら、フィードがなくても世界は回っています。</item>
         <item>自由！|水を飲んで、伸びをして、窓の外を見て。</item>
-        <item>いいね。|ここで静かに小さな喜びのダンスを踊っています。</item>
+        <item>いいね。|ここで静かに喜んでいます。</item>
         <item>やりましたね|閉じるのが一番難しい。その一番難しいことをやりました。</item>
     </string-array>
     <string-array name="nudge_win_progress">
@@ -1063,13 +1063,13 @@
     </string-array>
     <string-array name="nudge_win_milestone">
         <item>%2$d 回のストップ！|習慣になってきています。本当に誇りに思います。</item>
-        <item>節目: %2$d|大事なところで %2$d 回アプリを閉じました。</item>
+        <item>節目：%2$d|大事なところで %2$d 回アプリを閉じました。</item>
         <item>すごい。%2$d。|知り合ってから %2$d 回。全部あなたの力です。</item>
     </string-array>
     <string-array name="nudge_win_kept_word">
-        <item>約束を守る人|5分と言って、5分でした。敬意を。</item>
+        <item>約束を守る人|5分と言って、5分でした。敬意を表します。</item>
         <item>時間どおり|正直、見事です。ほとんどの人はもっと欲しがります。</item>
-        <item>約束を守った人|私です。あなたを見ています。誇らしく。</item>
+        <item>約束を守った人|私です。誇らしい気持ちであなたを見ています。</item>
     </string-array>
     <string-array name="nudge_win_goodnight">
         <item>おやすみなさい！|次は画面も、ですよ。スマホを置いて、目を閉じて。</item>
@@ -1077,7 +1077,7 @@
         <item>誇りに思います|よく眠ってください。本気です。</item>
     </string-array>
     <string-array name="nudge_win_comeback">
-        <item>カムバック！|2回止めるのは1回より難しい。いいですね。</item>
+        <item>戻ってきましたね！|2回止めるのは1回より難しい。いいですね。</item>
         <item>そこです|つい滑るのは普通です。戻ってくるのが本当の力。</item>
         <item>はい、許します|そうやるんです。休憩を楽しんで。</item>
         <item>挽回！|閉じました。それが大事です。</item>
