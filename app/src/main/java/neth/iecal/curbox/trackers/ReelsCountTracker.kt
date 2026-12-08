@@ -245,7 +245,11 @@ class ReelsCountTracker {
                 isOnDisplayCounter = settings.isReelCounterOn
                 overlayConfig = settings.reelCounterOverlayConfig
                 postOverlayUpdate {
-                    overlayManager.binding?.reelCounter?.text = getSessionCount().toString()
+                    // The day's total, which is what the count path (:1065-1072) and the attach
+                    // path (:650) both write. This line used to write the open's tally, and that
+                    // tally is zeroed by endSession(), so any settings emission after a session
+                    // ended painted a 0 on the pill until the next reel corrected it.
+                    overlayManager.binding?.reelCounter?.text = getTodayCount().toString()
                     overlayManager.setCounterVisible(shouldShowCounter())
                 }
             }

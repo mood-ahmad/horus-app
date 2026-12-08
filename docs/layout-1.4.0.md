@@ -105,6 +105,42 @@ Change:
 Blast radius: six switches on four screens changed. Every other switch in the app already used
 `IosSwitch` or `IosSwitchCompat`, which share `IosSwitchPainter`, and are unchanged.
 
+## L7 - the reel counter can show 0 mid-scroll. Fixed.
+
+`ReelsCountTracker.kt:246-252`, the settings collector, wrote `getSessionCount()` into the counter,
+while the other two writers use the day's total: the count path at `:1065-1072` and the attach path
+at `:650`. `getSessionCount()` reads `sessionCounts[pkg]`, which `endSession()` (`:886-907`) sets to
+0. So any settings emission after a session ended painted a 0 on the pill, and the next counted reel
+rewrote it with the day's total. That is the "shows zero for a moment and then continues counting".
+
+Change: that one line writes `getTodayCount()`, the same number as the other two writers. Nothing
+else about the counter changed.
+
+## Not changed: the counter disappearing mid-scroll, and the status bar icon.
+
+The counter is not a notification. It is a `TYPE_ACCESSIBILITY_OVERLAY` window
+(`ReelsOverlayManager.kt:107-115`), and nothing on the reel-count path posts or cancels a
+notification (`ReelsCountTracker.kt:626-628`). The app's only notification sites are the foreground
+service notification (`BaseBlockingService.kt:106-111`), the nudge and win notifications
+(`NudgeNotifier.kt:105-108`, `:148-155`), the timer notification (`TimerNotification.kt:157`,
+`:164`), the scheduled ping (`ScheduledNotificationsService.kt:159`), the node picker
+(`NodePickerService.kt:93-95`) and the Direct ADB return fallback (`AppBlockerService.kt:780`).
+
+What takes the pill off the screen and puts it back:
+- `endSession()` (`:886-907`) fades it through `hideCounterSurface()` (`:1113-1117`), and the
+  confirmed-leave path also removes the window (`:704`).
+- the next counted reel calls `showCounterSurface()` (`:628-652`), which re-adds the window and
+  repaints the number from `getTodayCount()`.
+- with checkpoints on, `ReelCounterOverlayConfig.shouldShowAtCount` (`:16-20`) hides the pill except
+  on multiples of the interval. That one is by design.
+
+Measured on his 25 second recording, all 2124 frames: the status bar icon at x=283..293, y=17..26 is
+present and pixel-identical in every frame (49-56 orange pixels, 42-44 white), so no notification
+appears or disappears in that clip. That icon is also not Horus's: `ic_stat_horus.png` is the Eye of
+Horus line art with a transparent background (alpha 0 in 29813 of its 36864 pixels), which the
+status bar would draw as a white eye, not an orange square. No Horus icon appears in the status bar
+anywhere in the clip.
+
 ## What is not verified without a device
 
 Every change here is an attribute or one element, and each follows from the layout rather than from
