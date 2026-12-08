@@ -129,7 +129,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginStart="66dp"
-                        android:background="?attr/colorOutlineVariant" />
+                        android:background="@drawable/bg_pill" />
 
                     <LinearLayout
                         android:id="@+id/btnUrgeSurfSection"
@@ -481,7 +481,7 @@
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="?attr/colorOutlineVariant" />
+                        android:background="@drawable/bg_pill" />
 
                     <TextView
                         android:id="@+id/tvTextOpacityLabel"
@@ -504,7 +504,7 @@
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="?attr/colorOutlineVariant" />
+                        android:background="@drawable/bg_pill" />
 
                     <LinearLayout
                         android:id="@+id/rowBackgroundColor"
@@ -546,7 +546,7 @@
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="?attr/colorOutlineVariant" />
+                        android:background="@drawable/bg_pill" />
 
                     <LinearLayout
                         android:id="@+id/rowTextColor"
@@ -588,7 +588,7 @@
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="?attr/colorOutlineVariant" />
+                        android:background="@drawable/bg_pill" />
 
                     <TextView
                         android:id="@+id/tvOpacityLabel"
@@ -611,7 +611,7 @@
                     <View
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
-                        android:background="?attr/colorOutlineVariant" />
+                        android:background="@drawable/bg_pill" />
 
                     <LinearLayout
                         android:layout_width="match_parent"

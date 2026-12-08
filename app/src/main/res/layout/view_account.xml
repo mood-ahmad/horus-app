@@ -38,6 +38,7 @@
 
     <!-- Shown whenever a button below is waiting on a network call -->
     <com.google.android.material.progressindicator.LinearProgressIndicator
+        app:trackCornerRadius="4dp"
         android:id="@+id/progress_account"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

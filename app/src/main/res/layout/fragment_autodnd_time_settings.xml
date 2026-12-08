@@ -13,7 +13,7 @@
         android:layout_height="4dp"
         android:layout_gravity="center_horizontal"
         android:layout_marginTop="12dp"
-        android:background="?attr/colorOutlineVariant"
+        android:background="@drawable/bg_pill"
         android:backgroundTint="?attr/colorOutlineVariant" />
 
     <androidx.core.widget.NestedScrollView

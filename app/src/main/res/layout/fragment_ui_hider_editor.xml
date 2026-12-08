@@ -43,7 +43,12 @@
             android:hint="@string/ui_hider_package_hint"
             app:boxBackgroundColor="?attr/colorSurfaceContainerHigh"
             app:boxStrokeWidth="0dp"
-            app:boxStrokeWidthFocused="0dp">
+            app:boxStrokeWidthFocused="0dp"
+            app:boxCornerRadiusTopStart="16dp"
+            app:boxCornerRadiusTopEnd="16dp"
+            app:boxCornerRadiusBottomStart="16dp"
+            app:boxCornerRadiusBottomEnd="16dp"
+            >
 
             <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/edit_package"
@@ -60,7 +65,12 @@
             android:hint="@string/ui_hider_label_hint"
             app:boxBackgroundColor="?attr/colorSurfaceContainerHigh"
             app:boxStrokeWidth="0dp"
-            app:boxStrokeWidthFocused="0dp">
+            app:boxStrokeWidthFocused="0dp"
+            app:boxCornerRadiusTopStart="16dp"
+            app:boxCornerRadiusTopEnd="16dp"
+            app:boxCornerRadiusBottomStart="16dp"
+            app:boxCornerRadiusBottomEnd="16dp"
+            >
 
             <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/edit_label"

@@ -223,7 +223,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginStart="66dp"
-                        android:background="?attr/colorOutlineVariant" />
+                        android:background="@drawable/bg_pill" />
 
                     <LinearLayout
                         android:id="@+id/btn_configure_usage"
@@ -276,7 +276,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginStart="66dp"
-                        android:background="?attr/colorOutlineVariant" />
+                        android:background="@drawable/bg_pill" />
 
                     <LinearLayout
                         android:id="@+id/btn_configure_warning_screen"

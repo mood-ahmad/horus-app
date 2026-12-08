@@ -63,17 +63,25 @@
         <item name="colorSurfaceContainerHigh">@color/glass_dialog_fill</item>
     </style>
 
-    <style name="ShapeAppearance.Horus.Small" parent="ShapeAppearance.Material3.SmallComponent">
+    <style name="ShapeAppearance.Horus.ExtraSmall" parent="ShapeAppearance.Material3.ExtraSmallComponent">
         <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">12dp</item>
+        <item name="cornerSize">16dp</item>
     </style>
-    <style name="ShapeAppearance.Horus.Medium" parent="ShapeAppearance.Material3.MediumComponent">
+    <style name="ShapeAppearance.Horus.Small" parent="ShapeAppearance.Material3.SmallComponent">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">20dp</item>
     </style>
-    <style name="ShapeAppearance.Horus.Large" parent="ShapeAppearance.Material3.LargeComponent">
+    <style name="ShapeAppearance.Horus.Medium" parent="ShapeAppearance.Material3.MediumComponent">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">24dp</item>
+    </style>
+    <style name="ShapeAppearance.Horus.Large" parent="ShapeAppearance.Material3.LargeComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">28dp</item>
+    </style>
+    <style name="ShapeAppearance.Horus.ExtraLarge" parent="ShapeAppearance.Material3.ExtraLargeComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">28dp</item>
     </style>
 
     <!--

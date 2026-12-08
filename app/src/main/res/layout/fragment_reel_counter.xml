@@ -286,7 +286,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginVertical="12dp"
-                    android:background="?attr/colorOutlineVariant" />
+                    android:background="@drawable/bg_pill" />
 
                 <TextView
                     android:id="@+id/tvReelTextOpacityLabel"
@@ -309,7 +309,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginVertical="12dp"
-                    android:background="?attr/colorOutlineVariant" />
+                    android:background="@drawable/bg_pill" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -420,7 +420,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginVertical="12dp"
-                    android:background="?attr/colorOutlineVariant" />
+                    android:background="@drawable/bg_pill" />
 
                 <TextView
                     android:id="@+id/tvReelOpacityLabel"

@@ -211,7 +211,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginStart="16dp"
-                    android:background="?attr/colorOutlineVariant" />
+                    android:background="@drawable/bg_pill" />
 <com.google.android.material.card.MaterialCardView
                 android:id="@+id/card_mode_timed"
                 android:layout_width="match_parent"
@@ -286,7 +286,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginStart="16dp"
-                    android:background="?attr/colorOutlineVariant" />
+                    android:background="@drawable/bg_pill" />
 <com.google.android.material.card.MaterialCardView
                 android:id="@+id/card_mode_cooldown"
                 android:layout_width="match_parent"

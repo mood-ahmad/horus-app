@@ -122,7 +122,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:layout_marginStart="16dp"
-                android:background="?attr/colorOutlineVariant" />
+                android:background="@drawable/bg_pill" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_configure_usage"
                 style="@style/Widget.Material3.Button.TextButton"
@@ -145,7 +145,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:layout_marginStart="16dp"
-                android:background="?attr/colorOutlineVariant" />
+                android:background="@drawable/bg_pill" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_configure_count"
                 style="@style/Widget.Material3.Button.TextButton"
@@ -168,7 +168,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:layout_marginStart="16dp"
-                android:background="?attr/colorOutlineVariant" />
+                android:background="@drawable/bg_pill" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_allowed_apps"
                 style="@style/Widget.Material3.Button.TextButton"
@@ -230,7 +230,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:layout_marginStart="16dp"
-                android:background="?attr/colorOutlineVariant" />
+                android:background="@drawable/bg_pill" />
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_warning_config"
                 style="@style/Widget.Material3.Button.TextButton"

@@ -65,6 +65,16 @@
         <item name="textAppearanceLabelLarge">@style/TextAppearance.Horus.LabelLarge</item>
         <item name="textAppearanceLabelMedium">@style/TextAppearance.Horus.LabelMedium</item>
         <item name="textAppearanceLabelSmall">@style/TextAppearance.Horus.LabelSmall</item>
+        <item name="shapeAppearanceCornerExtraSmall">@style/ShapeAppearance.Horus.ExtraSmall</item>
+        <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.Horus.Small</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.Horus.Medium</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.Horus.Large</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/ShapeAppearance.Horus.ExtraLarge</item>
+        <item name="shapeAppearanceExtraSmallComponent">@style/ShapeAppearance.Horus.ExtraSmall</item>
+        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.Horus.Small</item>
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.Horus.Medium</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.Horus.Large</item>
+        <item name="shapeAppearanceExtraLargeComponent">@style/ShapeAppearance.Horus.ExtraLarge</item>
         <item name="materialCardViewElevatedStyle">@style/Widget.Horus.Card.Elevated</item>
         <item name="materialCardViewFilledStyle">@style/Widget.Horus.Card.Filled</item>
         <item name="materialCardViewOutlinedStyle">@style/Widget.Horus.Card.Outlined</item>
@@ -74,9 +84,6 @@
         <item name="sliderStyle">@style/Widget.Horus.Slider</item>
         <item name="popupMenuStyle">@style/Widget.Horus.PopupMenu</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.Horus.Dialog</item>
-        <item name="shapeAppearanceSmallComponent">@style/ShapeAppearance.Horus.Small</item>
-        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.Horus.Medium</item>
-        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.Horus.Large</item>
     </style>
 
 </resources>
