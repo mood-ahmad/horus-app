@@ -136,7 +136,6 @@
         <item name="trackDecorationTint">@android:color/transparent</item>
         <item name="thumbIcon">@null</item>
         <item name="thumbIconTint">@android:color/transparent</item>
-        <item name="android:thumb">@drawable/ios_thumb_round</item>
     </style>
 
     <style name="Widget.Horus.SwitchMaterial" parent="Widget.Material3.CompoundButton.Switch">

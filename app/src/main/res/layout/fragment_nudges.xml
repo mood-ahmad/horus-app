@@ -40,7 +40,7 @@
                 android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
                 android:textColor="?attr/colorOnSurfaceVariant" />
 
-            <com.google.android.material.materialswitch.MaterialSwitch
+            <neth.iecal.curbox.ui.views.IosSwitch
                 android:id="@+id/switchIsEnabled"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -188,7 +188,7 @@
                         android:orientation="vertical"
                         android:padding="20dp">
 
-                        <com.google.android.material.materialswitch.MaterialSwitch
+                        <neth.iecal.curbox.ui.views.IosSwitch
                             android:id="@+id/switchLateNight"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"

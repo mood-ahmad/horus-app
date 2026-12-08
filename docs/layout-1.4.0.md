@@ -77,6 +77,34 @@ edge sat 12dp above the heading, which makes them read as one shape.
 Not verified without a device: whether rounding the corners is enough to stop that reading. If it
 is not, the one-attribute change is the preview's `layout_marginBottom` from 12dp to 20dp.
 
+## L6 - the switches on four screens are deformed. One widget, four screens. Fixed.
+
+Reported from Urge Surfing, Nudges, Sip & Stretch and Scheduled Notifications: the white thumb is
+an ellipse that overhangs a short, squashed track.
+
+The app has two switch implementations and the screens disagree about which one they use. The
+custom `neth.iecal.curbox.ui.views.IosSwitch` paints its own 51x31dp pill and a 27dp thumb
+(`IosSwitchPainter.kt:30-33`) and replaces both host drawables with empty placeholders of the right
+size (`IosSwitch.kt:31-32`), so nothing the theme says about thumb or track can affect it. 24
+layouts use it, including the screen he named as the reference, Mindful Messages
+(`fragment_mindful_messages.xml:35`).
+
+Six switches in four layouts used a plain `MaterialSwitch` instead, and the theme handed that widget
+a thumb it cannot lay out: `values/widget_styles.xml:133-141` `Widget.Horus.Switch` overrode
+`android:thumb` with `@drawable/ios_thumb_round`, a fixed 27dp oval. That is what produced the
+ellipse overhanging the track on exactly those four screens.
+
+Change:
+- the six `MaterialSwitch` elements became `IosSwitch`, the same widget as the reference:
+  `fragment_urge_surf.xml:43` and `:51`, `fragment_nudges.xml:43` and `:191`,
+  `fragment_sip_stretch.xml:43`, `fragment_scheduled_notifications.xml:43`. Only `isChecked` and
+  `setOnCheckedChangeListener` are used on them in Kotlin, so the binding type change is safe.
+- the `android:thumb` override is gone from `Widget.Horus.Switch` and `ios_thumb_round.xml` with it,
+  so no plain switch can be handed a thumb it cannot lay out again. The style keeps its tints.
+
+Blast radius: six switches on four screens changed. Every other switch in the app already used
+`IosSwitch` or `IosSwitchCompat`, which share `IosSwitchPainter`, and are unchanged.
+
 ## What is not verified without a device
 
 Every change here is an attribute or one element, and each follows from the layout rather than from
