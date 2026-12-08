@@ -2,5 +2,5 @@
 <!-- A filter chip shows its selection as a fill: no frame, no tick. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_checked="true" android:color="?attr/colorPrimaryContainer" />
-    <item android:color="?attr/colorSurfaceContainerHigh" />
+    <item android:color="?attr/colorSurfaceContainerHighest" />
 </selector>

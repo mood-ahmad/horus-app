@@ -150,6 +150,9 @@
     <color name="glass_nav_fill">#E61C1C1C</color>
     <color name="glass_card_fill">#F2151515</color>
     <!-- The app background gradient: one soft vertical wash behind every screen. -->
+    <!-- A field gains contrast when it is focused, without a border. -->
+    <color name="field_fill">#1C1C1C</color>
+    <color name="field_fill_focused">#282828</color>
     <color name="app_gradient_top">#0B0B0B</color>
     <color name="app_gradient_bottom">#000000</color>
     <color name="glass_stroke">#2EFFFFFF</color>

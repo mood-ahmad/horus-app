@@ -2,6 +2,6 @@
 <!-- The track a segmented control sits in: one fill, one radius, no stroke. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="?attr/colorSurfaceContainer" />
+    <solid android:color="?attr/colorSurfaceContainerHighest" />
     <corners android:radius="@dimen/radius_control" />
 </shape>
