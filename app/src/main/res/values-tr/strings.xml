@@ -1460,4 +1460,14 @@
     <string name="analytics_no_activity">Bu dönemde etkinlik yok.</string>
     <string name="analytics_parts_zero">%1$s: süre yok</string>
     <string name="analytics_top_app">En çok kullanılan uygulama</string>
+    <string-array name="nudge_comparisons">
+        <item>0|kısa bir tur yürüyüşü</item>
+        <item>18|kısa bir şekerleme</item>
+        <item>25|bir dizi bölümü</item>
+        <item>40|tam bir antrenman</item>
+        <item>55|arkadaşla uzun bir telefon</item>
+        <item>75|filmin çoğu</item>
+        <item>100|bir film</item>
+        <item>150|uzun bir yürüyüş</item>
+    </string-array>
 </resources>

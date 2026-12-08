@@ -1344,4 +1344,14 @@
     <string name="analytics_no_activity">Активности за этот период нет.</string>
     <string name="analytics_parts_zero">%1$s: времени нет</string>
     <string name="analytics_top_app">Самое используемое приложение</string>
+    <string-array name="nudge_comparisons">
+        <item>0|короткая прогулка вокруг дома</item>
+        <item>18|короткий сон</item>
+        <item>25|серия сериала</item>
+        <item>40|полная тренировка</item>
+        <item>55|долгий звонок другу</item>
+        <item>75|большая часть фильма</item>
+        <item>100|целый фильм</item>
+        <item>150|долгая прогулка</item>
+    </string-array>
 </resources>

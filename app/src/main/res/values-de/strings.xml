@@ -2225,4 +2225,14 @@ Beachte, dass das Blockieren von Webseiten nur in unterstützten Browsern (wie C
     <string name="analytics_no_activity">Keine Aktivität in diesem Zeitraum.</string>
     <string name="analytics_parts_zero">%1$s: keine Zeit</string>
     <string name="analytics_top_app">Meistgenutzte App</string>
+    <string-array name="nudge_comparisons">
+        <item>0|ein kurzer Spaziergang um den Block</item>
+        <item>18|ein Powernap</item>
+        <item>25|eine Serienfolge</item>
+        <item>40|ein volles Workout</item>
+        <item>55|ein langes Telefonat mit einem Freund</item>
+        <item>75|der größte Teil eines Films</item>
+        <item>100|ein ganzer Film</item>
+        <item>150|eine lange Wanderung</item>
+    </string-array>
 </resources>

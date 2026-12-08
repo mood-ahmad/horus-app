@@ -1298,4 +1298,14 @@
     <string name="analytics_no_activity">此时间段内没有活动。</string>
     <string name="analytics_parts_zero">%1$s：无时间</string>
     <string name="analytics_top_app">最常用的应用</string>
+    <string-array name="nudge_comparisons">
+        <item>0|绕街区走一圈</item>
+        <item>18|小睡一会儿</item>
+        <item>25|一集剧</item>
+        <item>40|一次完整的锻炼</item>
+        <item>55|和朋友的长时间通话</item>
+        <item>75|大半部电影</item>
+        <item>100|一整部电影</item>
+        <item>150|一次长途徒步</item>
+    </string-array>
 </resources>

@@ -2176,4 +2176,14 @@
     <string name="analytics_no_activity">Không có hoạt động trong khoảng thời gian này.</string>
     <string name="analytics_parts_zero">%1$s: không có thời gian</string>
     <string name="analytics_top_app">Ứng dụng dùng nhiều nhất</string>
+    <string-array name="nudge_comparisons">
+        <item>0|một vòng đi bộ quanh khu nhà</item>
+        <item>18|một giấc ngủ ngắn</item>
+        <item>25|một tập phim</item>
+        <item>40|một buổi tập đầy đủ</item>
+        <item>55|một cuộc gọi dài với bạn</item>
+        <item>75|phần lớn một bộ phim</item>
+        <item>100|cả một bộ phim</item>
+        <item>150|một chuyến đi bộ dài</item>
+    </string-array>
 </resources>

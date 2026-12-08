@@ -1296,4 +1296,14 @@
     <string name="analytics_no_activity">この期間のアクティビティはありません。</string>
     <string name="analytics_parts_zero">%1$s：時間なし</string>
     <string name="analytics_top_app">最も使ったアプリ</string>
+    <string-array name="nudge_comparisons">
+        <item>0|近所を一回りする散歩</item>
+        <item>18|短い昼寝</item>
+        <item>25|ドラマ1話</item>
+        <item>40|しっかりした筋トレ1回</item>
+        <item>55|友人との長電話</item>
+        <item>75|映画の大半</item>
+        <item>100|映画1本</item>
+        <item>150|長めのハイキング</item>
+    </string-array>
 </resources>

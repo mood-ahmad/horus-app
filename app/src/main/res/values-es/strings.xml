@@ -1315,4 +1315,14 @@
     <string name="analytics_no_activity">Sin actividad en este periodo.</string>
     <string name="analytics_parts_zero">%1$s: sin tiempo</string>
     <string name="analytics_top_app">App más usada</string>
+    <string-array name="nudge_comparisons">
+        <item>0|un paseo corto a la manzana</item>
+        <item>18|una siesta corta</item>
+        <item>25|un capítulo de serie</item>
+        <item>40|un entrenamiento completo</item>
+        <item>55|una llamada larga con un amigo</item>
+        <item>75|casi una película</item>
+        <item>100|una película entera</item>
+        <item>150|una caminata larga</item>
+    </string-array>
 </resources>
