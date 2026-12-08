@@ -639,4 +639,5 @@
         <item>100|un film intero</item>
         <item>150|un'escursione lunga</item>
     </string-array>
+    <string name="analytics_chart_average">Media</string>
 </resources>

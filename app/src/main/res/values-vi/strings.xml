@@ -2186,4 +2186,5 @@
         <item>100|cả một bộ phim</item>
         <item>150|một chuyến đi bộ dài</item>
     </string-array>
+    <string name="analytics_chart_average">TB</string>
 </resources>

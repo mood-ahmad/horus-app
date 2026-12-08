@@ -1354,4 +1354,5 @@
         <item>100|целый фильм</item>
         <item>150|долгая прогулка</item>
     </string-array>
+    <string name="analytics_chart_average">Сред.</string>
 </resources>

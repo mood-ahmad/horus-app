@@ -1306,4 +1306,5 @@
         <item>100|映画1本</item>
         <item>150|長めのハイキング</item>
     </string-array>
+    <string name="analytics_chart_average">平均</string>
 </resources>

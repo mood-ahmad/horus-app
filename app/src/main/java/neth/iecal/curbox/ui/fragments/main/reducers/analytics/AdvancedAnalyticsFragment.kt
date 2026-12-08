@@ -1,16 +1,19 @@
 package neth.iecal.curbox.ui.fragments.main.reducers.analytics
 
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.tabs.TabLayout
 import kotlinx.coroutines.launch
 import neth.iecal.curbox.R
@@ -18,6 +21,7 @@ import neth.iecal.curbox.databinding.FragmentAdvancedAnalyticsBinding
 import neth.iecal.curbox.databinding.ItemAnalyticsPartRowBinding
 import neth.iecal.curbox.databinding.ItemAnalyticsRowBinding
 import neth.iecal.curbox.databinding.ViewAnalyticsHeroBinding
+import neth.iecal.curbox.ui.views.ShareBarView
 import java.time.DayOfWeek
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -232,7 +236,11 @@ class AdvancedAnalyticsFragment : Fragment() {
             labels = totals.map { it.date.format(labelFormat) },
             labelEvery = labelEvery,
             selected = totals.lastIndex,
-            average = report.dailyAverage.toFloat()
+            average = report.dailyAverage.toFloat(),
+            averageText = getString(R.string.analytics_chart_average),
+            emphasis = totals.lastIndex,
+            legend = periodLabel(),
+            axisFormat = ::axisText
         )
         fun showDay(index: Int) {
             val day = totals.getOrNull(index) ?: return
@@ -297,7 +305,12 @@ class AdvancedAnalyticsFragment : Fragment() {
             values = report.hourly.map { it.toFloat() },
             labels = (0 until 24).map { hourLabel(it) },
             labelEvery = 6,
-            selected = initial
+            selected = initial,
+            average = if (report.hourly.isEmpty()) 0f else report.hourly.average().toFloat(),
+            averageText = getString(R.string.analytics_chart_average),
+            emphasis = LocalTime.now().hour,
+            legend = getString(R.string.analytics_section_hours),
+            axisFormat = ::axisText
         )
         fun showHour(hour: Int) {
             val total = report.hourly[hour]
@@ -407,9 +420,10 @@ class AdvancedAnalyticsFragment : Fragment() {
             binding.containerApps.removeAllViews()
             binding.textAppsSelected.isVisible = false
             binding.textAppsSelected.text = null
-            val max = report.apps.firstOrNull()?.totalTime?.coerceAtLeast(1L) ?: 1L
             val visible = if (showAllApps) report.apps else report.apps.take(APPS_PREVIEW_COUNT)
-            visible.forEach { app ->
+            val colors = shareColors()
+            bindShareBar(binding.barApps, report.apps.map { it.totalTime }, colors, report.apps.size)
+            visible.forEachIndexed { index, app ->
                 val info = viewModel.appInfo(app.packageName)
                 val perDay = app.totalTime / report.dayCount.coerceAtLeast(1)
                 // One compact line on the row. The rest waits behind a tap, like the chart readouts.
@@ -445,10 +459,11 @@ class AdvancedAnalyticsFragment : Fragment() {
                     binding.containerApps,
                     info.label,
                     preciseDuration(app.totalTime),
-                    progress = app.totalTime.toFloat() / max,
+                    progress = null,
                     detail = compact,
                     icon = info.icon ?: requireContext().getDrawable(R.drawable.logo),
-                    detailSingleLine = true
+                    detailSingleLine = true,
+                    dotColor = shareDot(colors, index)
                 )
                 rowView.setOnClickListener {
                     binding.textAppsSelected.text = readout
@@ -467,17 +482,19 @@ class AdvancedAnalyticsFragment : Fragment() {
 
     private fun bindCategories(report: AdvancedAnalyticsReport) {
         binding.containerCategories.removeAllViews()
-        val max = report.categories.firstOrNull()?.totalTime?.coerceAtLeast(1L) ?: 1L
-        report.categories.forEach { category ->
+        val colors = shareColors()
+        bindShareBar(binding.barCategories, report.categories.map { it.totalTime }, colors, report.categories.size)
+        report.categories.forEachIndexed { index, category ->
             addRow(
                 binding.containerCategories,
                 category.category,
                 preciseDuration(category.totalTime),
-                progress = category.totalTime.toFloat() / max,
+                progress = null,
                 detail = joinDetails(
                     getString(R.string.analytics_share_of_time, (category.share * 100).roundToInt()),
                     resources.getQuantityString(R.plurals.analytics_apps_count, category.apps, category.apps)
-                )
+                ),
+                dotColor = shareDot(colors, index)
             )
         }
     }
@@ -488,18 +505,20 @@ class AdvancedAnalyticsFragment : Fragment() {
             addMessage(binding.containerWebsites, getString(R.string.analytics_no_websites))
             return
         }
-        val max = report.websites.first().totalTime.coerceAtLeast(1L)
-        report.websites.take(WEBSITES_COUNT).forEach { site ->
+        val colors = shareColors()
+        bindShareBar(binding.barWebsites, report.websites.map { it.totalTime }, colors, report.websites.size)
+        report.websites.take(WEBSITES_COUNT).forEachIndexed { index, site ->
             addRow(
                 binding.containerWebsites,
                 site.domain,
                 preciseDuration(site.totalTime),
-                progress = site.totalTime.toFloat() / max,
+                progress = null,
                 detail = joinDetails(
                     getString(R.string.analytics_share_of_browsing, (site.share * 100).roundToInt()),
                     getString(R.string.analytics_visited_on_days, site.daysVisited, report.dayCount),
                     if (site.peakHour >= 0) getString(R.string.analytics_busiest_around, hourLabel(site.peakHour)) else null
-                )
+                ),
+                dotColor = shareDot(colors, index)
             )
         }
     }
@@ -582,16 +601,18 @@ class AdvancedAnalyticsFragment : Fragment() {
             addMessage(binding.containerReels, getString(R.string.analytics_no_reels))
             return
         }
-        val max = report.reelApps.first().totalTime.coerceAtLeast(1L)
-        report.reelApps.forEach { reel ->
+        val colors = shareColors()
+        bindShareBar(binding.barReels, report.reelApps.map { it.totalTime }, colors, report.reelApps.size)
+        report.reelApps.forEachIndexed { index, reel ->
             val info = viewModel.appInfo(reel.packageName)
             addRow(
                 binding.containerReels,
                 info.label,
                 preciseDuration(reel.totalTime),
-                progress = reel.totalTime.toFloat() / max,
+                progress = null,
                 detail = resources.getQuantityString(R.plurals.analytics_videos_count, reel.count, reel.count),
-                icon = info.icon
+                icon = info.icon,
+                dotColor = shareDot(colors, index)
             )
         }
     }
@@ -688,9 +709,17 @@ class AdvancedAnalyticsFragment : Fragment() {
         progress: Float? = null,
         detail: String? = null,
         icon: android.graphics.drawable.Drawable? = null,
-        detailSingleLine: Boolean = false
+        detailSingleLine: Boolean = false,
+        dotColor: Int? = null
     ): View {
         val row = ItemAnalyticsRowBinding.inflate(layoutInflater, container, false)
+        row.rowDot.isVisible = dotColor != null
+        dotColor?.let { color ->
+            row.rowDot.background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(color)
+            }
+        }
         row.rowLabel.text = label
         row.rowValue.text = value
         row.rowProgress.isVisible = progress != null
@@ -702,6 +731,61 @@ class AdvancedAnalyticsFragment : Fragment() {
         row.rowIcon.setImageDrawable(icon)
         container.addView(row.root)
         return row.root
+    }
+
+    /**
+     * One bar split by share, the way a storage screen shows what takes the space, and a dot per
+     * row in the same colour so the bar and the list are read together. [count] segments are
+     * drawn; anything past the palette is folded into one last segment so the bar always adds up.
+     */
+    private fun bindShareBar(view: ShareBarView, times: List<Long>, colors: List<Int>, count: Int) {
+        val shown = times.take(MAX_SHARE_SEGMENTS)
+        val rest = times.drop(MAX_SHARE_SEGMENTS).sum()
+        val segments = shown.mapIndexed { index, time ->
+            ShareBarView.Segment(time.toFloat(), shareDot(colors, index) ?: colors.first())
+        }.toMutableList()
+        if (rest > 0L) segments += ShareBarView.Segment(rest.toFloat(), colors[colors.lastIndex])
+        view.isVisible = segments.any { it.value > 0f } && count > 0
+        view.setSegments(segments)
+    }
+
+    private fun shareDot(colors: List<Int>, index: Int): Int? =
+        colors.getOrNull(index) ?: colors.lastOrNull()
+
+    /** Colours for a share bar, strongest first. */
+    private fun shareColors(): List<Int> {
+        val root = requireView()
+        val primary = MaterialColors.getColor(root, com.google.android.material.R.attr.colorPrimary)
+        val tertiary = MaterialColors.getColor(root, com.google.android.material.R.attr.colorTertiary)
+        val secondary = MaterialColors.getColor(root, com.google.android.material.R.attr.colorSecondary)
+        return listOf(
+            primary,
+            tertiary,
+            secondary,
+            ColorUtils.setAlphaComponent(primary, 150),
+            ColorUtils.setAlphaComponent(tertiary, 150),
+            ColorUtils.setAlphaComponent(secondary, 150)
+        )
+    }
+
+    /** A y-axis label in the unit the chart is drawn in, short enough to sit at the edge. */
+    private fun axisText(value: Float): String {
+        val ms = value.toLong()
+        if (ms < 60_000L) return getString(R.string.analytics_duration_m, 0)
+        val minutes = ms / 60_000L
+        return if (minutes >= 60L) {
+            getString(R.string.analytics_duration_h, minutes / 60L)
+        } else {
+            getString(R.string.analytics_duration_m, minutes)
+        }
+    }
+
+    /** The legend under a chart names the range it is drawing, the same words as the chips. */
+    private fun periodLabel(): String = when (viewModel.rangeDays) {
+        14 -> getString(R.string.analytics_range_14)
+        30 -> getString(R.string.analytics_range_30)
+        90 -> getString(R.string.analytics_range_90)
+        else -> getString(R.string.analytics_range_7)
     }
 
     private fun addMessage(container: LinearLayout, message: String) {
@@ -837,6 +921,9 @@ class AdvancedAnalyticsFragment : Fragment() {
     companion object {
         const val FRAGMENT_ID = "advanced_analytics_fragment"
         private const val APPS_PREVIEW_COUNT = 10
+
+        /** One segment per app or category the share bar can name; the rest fold into the last. */
+        private const val MAX_SHARE_SEGMENTS = 6
         private const val WEBSITES_COUNT = 25
         private const val DAY_MS = 24 * 60 * 60 * 1000L
 

@@ -1444,4 +1444,5 @@
         <item>100|فيلم كامل</item>
         <item>150|طلعة طويلة</item>
     </string-array>
+    <string name="analytics_chart_average">المتوسط</string>
 </resources>

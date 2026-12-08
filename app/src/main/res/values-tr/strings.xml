@@ -1470,4 +1470,5 @@
         <item>100|bir film</item>
         <item>150|uzun bir yürüyüş</item>
     </string-array>
+    <string name="analytics_chart_average">Ort.</string>
 </resources>

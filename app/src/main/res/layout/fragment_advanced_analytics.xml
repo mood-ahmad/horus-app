@@ -643,6 +643,13 @@
                                 android:textColor="?attr/colorOnSurface"
                                 android:visibility="gone" />
 
+                            <neth.iecal.curbox.ui.views.ShareBarView
+                                android:id="@+id/bar_apps"
+                                android:layout_width="match_parent"
+                                android:layout_height="10dp"
+                                android:layout_marginTop="6dp"
+                                android:layout_marginBottom="8dp" />
+
                             <LinearLayout
                                 android:id="@+id/container_apps"
                                 android:layout_width="match_parent"
@@ -704,6 +711,13 @@
                             android:orientation="vertical"
                             android:padding="0dp">
 
+                            <neth.iecal.curbox.ui.views.ShareBarView
+                                android:id="@+id/bar_categories"
+                                android:layout_width="match_parent"
+                                android:layout_height="10dp"
+                                android:layout_marginTop="6dp"
+                                android:layout_marginBottom="8dp" />
+
                             <LinearLayout
                                 android:id="@+id/container_categories"
                                 android:layout_width="match_parent"
@@ -756,6 +770,13 @@
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
                             android:padding="0dp">
+
+                            <neth.iecal.curbox.ui.views.ShareBarView
+                                android:id="@+id/bar_websites"
+                                android:layout_width="match_parent"
+                                android:layout_height="10dp"
+                                android:layout_marginTop="6dp"
+                                android:layout_marginBottom="8dp" />
 
                             <LinearLayout
                                 android:id="@+id/container_websites"
@@ -822,6 +843,19 @@
                                 android:layout_height="wrap_content"
                                 android:orientation="vertical"
                                 android:padding="0dp">
+
+                                <neth.iecal.curbox.ui.views.ShareBarView
+
+                                    android:id="@+id/bar_reels"
+
+                                    android:layout_width="match_parent"
+
+                                    android:layout_height="10dp"
+
+                                    android:layout_marginTop="6dp"
+
+                                    android:layout_marginBottom="8dp" />
+
 
                                 <LinearLayout
                                     android:id="@+id/container_reels"

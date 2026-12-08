@@ -2235,4 +2235,5 @@ Beachte, dass das Blockieren von Webseiten nur in unterstützten Browsern (wie C
         <item>100|ein ganzer Film</item>
         <item>150|eine lange Wanderung</item>
     </string-array>
+    <string name="analytics_chart_average">Ø</string>
 </resources>

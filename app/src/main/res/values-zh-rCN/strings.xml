@@ -1308,4 +1308,5 @@
         <item>100|一整部电影</item>
         <item>150|一次长途徒步</item>
     </string-array>
+    <string name="analytics_chart_average">平均</string>
 </resources>

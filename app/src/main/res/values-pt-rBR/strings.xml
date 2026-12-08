@@ -1325,4 +1325,5 @@
         <item>100|um filme inteiro</item>
         <item>150|uma caminhada longa</item>
     </string-array>
+    <string name="analytics_chart_average">Média</string>
 </resources>
