@@ -1884,14 +1884,14 @@
     </string-array>
     <string-array name="nudge_bounce">
         <item>Nhảy nhiều quá|%2$d ứng dụng trong vài phút. Đang tìm gì à?</item>
-        <item>Không có gì vừa ý?|Bạn vừa mở %2$d ứng dụng. Có thể là sự chán đang nói.</item>
+        <item>Không có gì vừa ý?|Bạn vừa mở %2$d ứng dụng. Có thể chỉ là chán thôi.</item>
         <item>%2$d ứng dụng trong 10 phút|Có lẽ điện thoại không phải thứ bạn cần lúc này.</item>
-        <item>Bồn chồn à?|Đôi khi cái ngứa đó là muốn nghỉ, không phải muốn ứng dụng mới.</item>
+        <item>Bồn chồn à?|Đôi khi cái cảm giác đó là muốn nghỉ, không phải muốn ứng dụng mới.</item>
     </string-array>
     <string-array name="nudge_over_usual">
-        <item>Một ngày bình thường|%3$s đến giờ, gần như mức thường ngày. Phần còn lại là thêm.</item>
-        <item>Hôm nay %3$s|Đó đã là mức thường ngày. Giữ phần còn lại nhẹ nhàng nhé?</item>
-        <item>Xong mức thường ngày|%3$s thời gian màn hình. Hơn nữa là thêm.</item>
+        <item>Một ngày bình thường|%3$s đến giờ, gần như mức thường ngày. Phần còn lại là dư ra.</item>
+        <item>Hôm nay %3$s|Đó đã là mức thường ngày. Phần còn lại nhẹ nhàng thôi nhé?</item>
+        <item>Xong mức thường ngày|%3$s thời gian màn hình. Hơn nữa là dư ra.</item>
     </string-array>
     <string-array name="nudge_way_over_usual">
         <item>Hôm nay %3$s|Vượt xa mức thường ngày. Hôm nay khó khăn à?</item>
@@ -1900,13 +1900,13 @@
         <item>Một ngày dài với điện thoại|Đã %3$s. Mai có thể nhẹ hơn.</item>
     </string-array>
     <string-array name="nudge_bedtime_soon">
-        <item>%2$d phút nữa đến giờ ngủ|Đây là lúc tốt để tìm điểm dừng.</item>
+        <item>%2$d phút nữa đến giờ ngủ|Đây là lúc tốt để dừng lại.</item>
         <item>Nhắc nhẹ|Còn %2$d phút nữa là ngủ. Làm xong cái này rồi thư giãn nhé?</item>
         <item>Sắp đến giờ ngủ|%2$d phút nữa điện thoại lên sạc. Đồng ý không?</item>
     </string-array>
     <string-array name="nudge_late_night">
-        <item>Đã %4$s|Giường đang gọi. Điện thoại lên sạc nhé?</item>
-        <item>Đã qua giờ ngủ|Mai bạn sẽ mệt. Hãy tử tế với bạn của ngày mai.</item>
+        <item>Đã %4$s|Đến giờ lên giường rồi. Điện thoại lên sạc nhé?</item>
+        <item>Đã qua giờ ngủ|Mai bạn sẽ mệt. Hãy thương bản thân của ngày mai.</item>
         <item>Đến lúc thư giãn|Tắt đèn, cất điện thoại. Phần còn lại chờ được.</item>
         <item>Này, đã %4$s|Không gì ở đây đáng để mất giấc ngủ.</item>
     </string-array>
@@ -1929,10 +1929,10 @@
     <string-array name="nudge_win_listened">
         <item>TUYỆT!|Bạn thật sự đóng nó. Tôi rất tự hào về bạn lúc này.</item>
         <item>Chà|Bạn nghe lời. Thật lòng tôi không nghĩ tới.</item>
-        <item>Đúng là người của tôi|Đi làm gì đó thật đi. Tôi ở đây.</item>
+        <item>Được lắm|Đi làm gì đó thật đi. Tôi ở đây.</item>
         <item>Nhìn bạn kìa|Thấy chưa? Thế giới vẫn quay khi không có bảng tin.</item>
         <item>Tự do!|Uống nước đi. Vươn vai. Nhìn ra cửa sổ.</item>
-        <item>Hay lắm.|Tôi đang lặng lẽ nhảy một điệu vui ở đây.</item>
+        <item>Hay lắm.|Tôi đang lặng lẽ vui ở đây.</item>
         <item>Bạn làm được rồi|Đóng lại là phần khó. Bạn vừa làm phần khó.</item>
     </string-array>
     <string-array name="nudge_win_progress">
@@ -1949,7 +1949,7 @@
     <string-array name="nudge_win_kept_word">
         <item>Người giữ lời|Bạn nói 5 và đúng 5. Nể thật.</item>
         <item>Đúng giờ|Thật lòng? Ấn tượng đấy. Hầu hết mọi người xin thêm.</item>
-        <item>Xem ai giữ lời hứa|Tôi. Tôi đang nhìn bạn. Đầy tự hào.</item>
+        <item>Xem ai giữ lời hứa|Là tôi. Tôi đang nhìn bạn đầy tự hào.</item>
     </string-array>
     <string-array name="nudge_win_goodnight">
         <item>Chúc ngủ ngon!|Giờ đến màn hình nữa nhé? Điện thoại xuống, nhắm mắt lại.</item>
@@ -1983,7 +1983,7 @@
     <string-array name="nudge_relapse_late_night">
         <item>Khônggg, đã %4$s|Lại %1$s à? Giường ngay đó.</item>
         <item>Này. Này.|Tôi vừa chúc ngủ ngon xong. Sao lại ở %1$s?</item>
-        <item>Bắt được rồi|%1$s lúc %4$s. Bạn của ngày mai sẽ rất mệt.</item>
+        <item>Bắt được rồi|%1$s lúc %4$s. Ngày mai bạn sẽ rất mệt.</item>
     </string-array>
     <string name="nudges">Lời nhắc</string>
     <string name="group_websites">Trang web</string>
