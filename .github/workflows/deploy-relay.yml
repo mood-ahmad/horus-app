@@ -43,16 +43,18 @@ jobs:
             echo "::error::CLOUDFLARE_API_TOKEN is not set on this repository"
             exit 1
           fi
+          # A benign authenticated read of the script itself. The /tokens/verify endpoint answers
+          # "Invalid API Token" for account-owned tokens even when they work, so it is useless here.
           code=$(curl -sS -o /tmp/verify.json -w '%{http_code}' \
             -H "Authorization: Bearer $CF_API_TOKEN" \
-            "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT/tokens/verify")
+            "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT/workers/scripts/$SCRIPT/settings")
           echo "verify http $code"
           cat /tmp/verify.json
           if [ "$code" != "200" ] || ! jq -e '.success == true' /tmp/verify.json > /dev/null 2>&1; then
-            echo "::error::Cloudflare did not accept this token for account $ACCOUNT. The secret is wrong or the token is revoked or expired. Nothing was deployed."
+            echo "::error::Cloudflare did not accept this token for account $ACCOUNT on a plain read of the script. The token is wrong, revoked, expired, or lacks Workers Scripts:Edit. Nothing was deployed."
             exit 1
           fi
-          echo "Token is active for this account. If the upload below still answers 403 code 10000, the token is valid but lacks the Workers Scripts:Edit permission."
+          echo "Token reads the script on this account, so it is valid and scoped for Workers Scripts."
 
       - name: Upload relay/worker.js, keeping the live assets and the existing secrets
         env:
@@ -79,7 +81,7 @@ jobs:
             "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT/workers/scripts/$SCRIPT" \
             -H "Authorization: Bearer $CF_API_TOKEN" \
             -F "metadata=@/tmp/metadata.json;type=application/json" \
-            -F "worker.js=@relay/worker.js;type=application/javascript")
+            -F "worker.js=@relay/worker.js;type=application/javascript+module")
           echo "upload http $code"
           cat /tmp/upload.json
           if [ "$code" = "403" ] && jq -e '.errors[]? | select(.code == 10000)' /tmp/upload.json > /dev/null 2>&1; then
@@ -101,7 +103,8 @@ jobs:
           curl -sS -H "Authorization: Bearer $CF_API_TOKEN" \
             "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT/workers/scripts/$SCRIPT/settings" \
             | jq -r '.result.bindings[] | "\(.type)\t\(.name)"' | tee /tmp/bindings.txt
-          for n in ASSETS AUTH HUB DEVICE_KEY DIAG_KEY EVENT_TOKEN PAGE_PASSWORD PER_DEVICE_SECRET SESSION_SECRET SHIPPED_KEY_WRITES; do
+          for n in AUTH HUB DEVICE_KEY DIAG_KEY EVENT_TOKEN PAGE_PASSWORD PER_DEVICE_SECRET SESSION_SECRET SHIPPED_KEY_WRITES; do
             awk -v n="$n" '$2==n{f=1} END{exit f?0:1}' /tmp/bindings.txt || { echo "MISSING BINDING: $n"; exit 1; }
           done
-          echo "all ten bindings present"
+          test "$(jq -r ".result.has_assets" /tmp/upload.json)" = "true" || { echo "MISSING: assets are no longer attached to the script"; exit 1; }
+          echo "all nine bindings present and assets still attached"
