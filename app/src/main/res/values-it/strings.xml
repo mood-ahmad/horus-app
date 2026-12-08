@@ -630,14 +630,14 @@
     <string name="analytics_parts_zero">%1$s: nessun tempo</string>
     <string name="analytics_top_app">App più usata</string>
     <string-array name="nudge_comparisons">
-        <item>0|un giro breve all'isolato</item>
+        <item>0|un giro breve all\'isolato</item>
         <item>18|un pisolino</item>
         <item>25|un episodio di una serie</item>
         <item>40|un allenamento completo</item>
         <item>55|una lunga chiamata con un amico</item>
         <item>75|quasi un film</item>
         <item>100|un film intero</item>
-        <item>150|un'escursione lunga</item>
+        <item>150|un\'escursione lunga</item>
     </string-array>
     <string name="analytics_chart_average">Media</string>
 </resources>
