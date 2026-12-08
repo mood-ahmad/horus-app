@@ -121,3 +121,9 @@ A read that fails answers 500 with the reason rather than an empty 200.
 Pruning normalises timestamps: older builds wrote seconds, newer ones milliseconds, and a seconds value
 read as milliseconds looks like 1970. `normTs` accepts both and returns 0 for anything it cannot read,
 and every prune skips a row whose timestamp it cannot read rather than deleting it.
+
+The Removals tab shows only open requests. When nothing is open it says so and names how many decided
+requests the relay still holds, with a link to a decided view (`#removals/decided`) where a decided
+request shows as APPROVED or DECLINED and can only be deleted. The Alerts feed never goes blank without
+saying why. `GET /api/removals` therefore answers `requests` (open), `decided` (held decisions), `count`
+(all held) and `hidden` (decided), so the console can say what it is not showing.
