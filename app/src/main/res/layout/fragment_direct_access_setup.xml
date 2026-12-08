@@ -40,24 +40,24 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
-            style="?attr/materialCardViewOutlinedStyle"
+            android:layout_marginTop="16dp"
+            app:cardBackgroundColor="?attr/colorSurfaceContainer"
             app:cardCornerRadius="28dp"
-            app:strokeColor="?attr/colorOutlineVariant">
+            app:cardElevation="0dp"
+            app:strokeWidth="0dp">
  
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="24dp">
+                android:padding="20dp">
  
                 <TextView
-                    style="@style/TextAppearance.Material3.TitleLarge"
+                    style="@style/TextAppearance.Material3.TitleMedium"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/dax_084"
-                    android:textColor="?attr/colorOnSurface"
-                    android:textStyle="bold" />
+                    android:textColor="?attr/colorOnSurface" />
  
                 <TextView
                     style="@style/TextAppearance.Material3.BodyMedium"
@@ -78,7 +78,7 @@
  
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/openWirelessDebuggingButton"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    style="@style/Widget.Material3.Button.TonalButton"
                     android:layout_width="match_parent"
                     android:layout_height="56dp"
                     android:layout_marginTop="20dp"
@@ -87,11 +87,18 @@
  
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/pairingCodeLayout"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    style="@style/Widget.Material3.TextInputLayout.FilledBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:hint="Pairing code"
+                    android:hint="@string/account_pairing_code_desc"
+                    app:boxBackgroundColor="?attr/colorSurfaceContainerHigh"
+                    app:boxCornerRadiusBottomEnd="16dp"
+                    app:boxCornerRadiusBottomStart="16dp"
+                    app:boxCornerRadiusTopEnd="16dp"
+                    app:boxCornerRadiusTopStart="16dp"
+                    app:boxStrokeWidth="0dp"
+                    app:boxStrokeWidthFocused="0dp"
                     android:visibility="gone">
  
                     <com.google.android.material.textfield.TextInputEditText
@@ -126,13 +133,13 @@
 
  
         <com.google.android.material.progressindicator.LinearProgressIndicator
-        app:trackCornerRadius="4dp"
             android:id="@+id/progressIndicator"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:indeterminate="true"
-            android:visibility="gone" />
+            android:visibility="gone"
+            app:trackCornerRadius="4dp" />
  
         <TextView
             android:id="@+id/statusText"

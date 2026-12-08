@@ -214,16 +214,21 @@ object GuidanceCards {
         val primary = MaterialColors.getColor(context, androidx.appcompat.R.attr.colorPrimary, 0xFF3D7BFF.toInt())
         val onPrimary = MaterialColors.getColor(context, com.google.android.material.R.attr.colorOnPrimary, 0xFF000000.toInt())
 
-        val cardView = MaterialCardView(
-            context,
-            null,
-            com.google.android.material.R.attr.materialCardViewOutlinedStyle
-        ).apply {
+        val cardView = MaterialCardView(context).apply {
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply { topMargin = dp(context, 16) }
             radius = dp(context, 28).toFloat()
+            setCardBackgroundColor(
+                MaterialColors.getColor(
+                    context,
+                    com.google.android.material.R.attr.colorSurfaceContainer,
+                    0xFF1C1C1E.toInt()
+                )
+            )
+            cardElevation = 0f
+            strokeWidth = 0
         }
 
         val column = LinearLayout(context).apply {
@@ -233,9 +238,8 @@ object GuidanceCards {
 
         column.addView(TextView(context).apply {
             setText(spec.title)
-            textSize = 18f
+            setTextAppearance(R.style.TextAppearance_Material3_TitleMedium)
             setTextColor(onSurface)
-            setTypeface(typeface, android.graphics.Typeface.BOLD)
             textAlignment = View.TEXT_ALIGNMENT_VIEW_START
         })
 
@@ -250,7 +254,7 @@ object GuidanceCards {
             row.addView(TextView(context).apply {
                 text = (index + 1).toString()
                 gravity = Gravity.CENTER
-                textSize = 13f
+                setTextAppearance(R.style.TextAppearance_Material3_LabelMedium)
                 setTextColor(onPrimary)
                 setTypeface(typeface, android.graphics.Typeface.BOLD)
                 background = android.graphics.drawable.GradientDrawable().apply {
@@ -263,7 +267,7 @@ object GuidanceCards {
             })
             row.addView(TextView(context).apply {
                 setText(stepRes)
-                textSize = 15f
+                setTextAppearance(R.style.TextAppearance_Material3_BodyMedium)
                 setTextColor(onSurfaceVariant)
                 textAlignment = View.TEXT_ALIGNMENT_VIEW_START
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
