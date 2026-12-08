@@ -2328,4 +2328,8 @@
     <string name="removal_request_approval_check">Check</string>
     <string name="removal_request_approved">Approved. Uninstall protection is off.</string>
     <string name="removal_request_rejected">Not accepted: %1$s</string>
+    <string name="removal_request_sent_title">Request sent</string>
+    <string name="removal_request_sent_waiting">Waiting for the owner to approve it. The phone lifts the protection by itself as soon as the approval comes back; nothing else is needed here.</string>
+    <string name="removal_request_failed_title">Request not sent</string>
+    <string name="removal_request_failed_body">The request did not go through (%1$s). Try again in a moment.</string>
 </resources>

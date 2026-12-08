@@ -181,10 +181,11 @@ class ReducersFragment : Fragment() {
             val appContext = requireContext().applicationContext
             val deviceId = neth.iecal.curbox.remotecontrol.ProtectionRemoval.deviceId(appContext)
             val requestId = neth.iecal.curbox.remotecontrol.ProtectionRemoval.newRequest(appContext)
-            val block = "Device: " + deviceId + "\nRequest: " + requestId
             viewLifecycleOwner.lifecycleScope.launch {
                 // The relay carries the request, authenticated with the same device key the
-                // heartbeat uses. Mail is not an option: the release build ships no credentials.
+                // heartbeat uses. The approval comes back on that heartbeat and the phone applies
+                // it, so there is nothing here to copy out or paste back: the phone only has to say
+                // that the request went and that it is waiting.
                 val result = try {
                     neth.iecal.curbox.remotecontrol.RemovalRequestRelay
                         .send(deviceId, requestId)
@@ -193,16 +194,10 @@ class ReducersFragment : Fragment() {
                         .Failed(t.javaClass.simpleName)
                 }
                 when (result) {
-                    is neth.iecal.curbox.remotecontrol.RelayNotifier.Result.Sent -> {
-                        // "Sent" on its own left the person with nothing to hand over, so the values
-                        // are shown here too: the request can then reach the owner by chat even when
-                        // the relay never carries an approval back.
-                        showRemovalRequestBlock(block, sent = true)
-                    }
-                    is neth.iecal.curbox.remotecontrol.RelayNotifier.Result.Failed -> {
-                        // Say what actually went wrong, and hand him the request so it is never lost.
-                        showRemovalRequestBlock(block, result.reason)
-                    }
+                    is neth.iecal.curbox.remotecontrol.RelayNotifier.Result.Sent ->
+                        showRemovalRequestSent()
+                    is neth.iecal.curbox.remotecontrol.RelayNotifier.Result.Failed ->
+                        showRemovalRequestFailed(result.reason)
                 }
             }
         }
@@ -223,55 +218,23 @@ class ReducersFragment : Fragment() {
     }
 
     /**
-     * Shows the identifiers a signed approval has to echo, copies them, and takes an approval back.
-     *
-     * Shown after a failed send and after a successful one. The approval is verified and applied by
-     * the same code the relay heartbeat uses, so this is a second way in, not a second rule.
+     * The request is on its way. One line, nothing to copy and nothing to type: the owner approves
+     * it on the console, the approval comes back on the next heartbeat and the phone applies it.
      */
-    private fun showRemovalRequestBlock(block: String, reason: String = "", sent: Boolean = false) {
-        val context = requireContext()
-        val input = android.widget.EditText(context).apply {
-            hint = context.getString(R.string.removal_request_approval_hint)
-            minLines = 3
-            gravity = android.view.Gravity.TOP or android.view.Gravity.START
-            setPadding(32, 32, 32, 32)
-        }
-        val message = if (sent) {
-            getString(R.string.removal_request_sent_body, block)
-        } else {
-            getString(R.string.removal_request_manual_body, reason, block)
-        }
-        androidx.appcompat.app.AlertDialog.Builder(context)
-            .setTitle(R.string.removal_request_manual_title)
-            .setMessage(message)
-            .setView(input)
-            .setPositiveButton(R.string.removal_request_approval_check) { _, _ ->
-                val approval = input.text?.toString().orEmpty()
-                viewLifecycleOwner.lifecycleScope.launch {
-                    val verdict = neth.iecal.curbox.remotecontrol.ProtectionRemoval
-                        .consume(context.applicationContext, approval)
-                    val valid = verdict == neth.iecal.curbox.remotecontrol.ProtectionRemoval.Verdict.VALID
-                    val text = if (valid) {
-                        getString(R.string.removal_request_approved)
-                    } else {
-                        getString(R.string.removal_request_rejected, verdict.name)
-                    }
-                    android.widget.Toast.makeText(context, text, android.widget.Toast.LENGTH_LONG).show()
-                }
-            }
-            .setNeutralButton(R.string.removal_request_copy) { _, _ ->
-                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE)
-                    as android.content.ClipboardManager
-                clipboard.setPrimaryClip(
-                    android.content.ClipData.newPlainText("Horus protection removal", block)
-                )
-                android.widget.Toast.makeText(
-                    context,
-                    R.string.removal_request_copied,
-                    android.widget.Toast.LENGTH_SHORT
-                ).show()
-            }
-            .setNegativeButton(android.R.string.cancel, null)
+    private fun showRemovalRequestSent() {
+        androidx.appcompat.app.AlertDialog.Builder(requireContext())
+            .setTitle(R.string.removal_request_sent_title)
+            .setMessage(R.string.removal_request_sent_waiting)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
+    }
+
+    /** The request did not reach the relay. Say so plainly, with no identifiers to handle. */
+    private fun showRemovalRequestFailed(reason: String) {
+        androidx.appcompat.app.AlertDialog.Builder(requireContext())
+            .setTitle(R.string.removal_request_failed_title)
+            .setMessage(getString(R.string.removal_request_failed_body, reason))
+            .setPositiveButton(android.R.string.ok, null)
             .show()
     }
 }

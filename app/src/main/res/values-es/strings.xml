@@ -1287,4 +1287,8 @@
     <string name="removal_request_approval_check">Comprobar</string>
     <string name="removal_request_approved">Aprobado. La protección contra desinstalación está desactivada.</string>
     <string name="removal_request_rejected">No aceptada: %1$s</string>
+    <string name="removal_request_sent_title">Solicitud enviada</string>
+    <string name="removal_request_sent_waiting">Esperando a que el propietario la apruebe. El teléfono quita la protección por sí solo en cuanto llega la aprobación; aquí no hace falta nada más.</string>
+    <string name="removal_request_failed_title">Solicitud no enviada</string>
+    <string name="removal_request_failed_body">La solicitud no se envió (%1$s). Inténtalo de nuevo en un momento.</string>
 </resources>

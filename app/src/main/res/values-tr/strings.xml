@@ -1432,4 +1432,8 @@
     <string name="removal_request_approval_check">Denetle</string>
     <string name="removal_request_approved">Onaylandı. Kaldırma koruması kapalı.</string>
     <string name="removal_request_rejected">Kabul edilmedi: %1$s</string>
+    <string name="removal_request_sent_title">İstek gönderildi</string>
+    <string name="removal_request_sent_waiting">Sahibin onayı bekleniyor. Onay geldiğinde telefon korumayı kendisi kaldırır; burada başka bir şey yapmanız gerekmiyor.</string>
+    <string name="removal_request_failed_title">İstek gönderilmedi</string>
+    <string name="removal_request_failed_body">İstek iletilemedi (%1$s). Birazdan tekrar deneyin.</string>
 </resources>

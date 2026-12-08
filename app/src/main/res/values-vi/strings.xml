@@ -2148,4 +2148,8 @@
     <string name="removal_request_approval_check">Kiểm tra</string>
     <string name="removal_request_approved">Đã phê duyệt. Bảo vệ chống gỡ cài đặt đã tắt.</string>
     <string name="removal_request_rejected">Không được chấp nhận: %1$s</string>
+    <string name="removal_request_sent_title">Đã gửi yêu cầu</string>
+    <string name="removal_request_sent_waiting">Đang chờ chủ sở hữu phê duyệt. Khi phê duyệt đến, điện thoại sẽ tự gỡ bỏ bảo vệ; ở đây không cần làm gì thêm.</string>
+    <string name="removal_request_failed_title">Chưa gửi được yêu cầu</string>
+    <string name="removal_request_failed_body">Yêu cầu chưa gửi được (%1$s). Hãy thử lại sau một lát.</string>
 </resources>

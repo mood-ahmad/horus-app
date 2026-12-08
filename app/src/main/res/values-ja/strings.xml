@@ -1268,4 +1268,8 @@
     <string name="removal_request_approval_check">確認</string>
     <string name="removal_request_approved">承認されました。アンインストール保護はオフです。</string>
     <string name="removal_request_rejected">受け付けられません: %1$s</string>
+    <string name="removal_request_sent_title">リクエストを送信しました</string>
+    <string name="removal_request_sent_waiting">所有者の承認を待っています。承認が届くと端末が自動的に保護を解除します。ここで必要な操作はありません。</string>
+    <string name="removal_request_failed_title">リクエストは送信されませんでした</string>
+    <string name="removal_request_failed_body">リクエストを送信できませんでした（%1$s）。しばらくしてからもう一度お試しください。</string>
 </resources>

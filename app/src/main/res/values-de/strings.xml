@@ -2197,4 +2197,8 @@ Beachte, dass das Blockieren von Webseiten nur in unterstützten Browsern (wie C
     <string name="removal_request_approval_check">Prüfen</string>
     <string name="removal_request_approved">Freigegeben. Der Schutz gegen Deinstallation ist aus.</string>
     <string name="removal_request_rejected">Nicht akzeptiert: %1$s</string>
+    <string name="removal_request_sent_title">Anfrage gesendet</string>
+    <string name="removal_request_sent_waiting">Warte auf die Freigabe durch den Besitzer. Sobald die Freigabe zurückkommt, hebt das Telefon den Schutz von selbst auf; hier ist nichts weiter nötig.</string>
+    <string name="removal_request_failed_title">Anfrage nicht gesendet</string>
+    <string name="removal_request_failed_body">Die Anfrage ging nicht durch (%1$s). Versuche es gleich noch einmal.</string>
 </resources>

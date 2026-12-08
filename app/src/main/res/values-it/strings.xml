@@ -601,4 +601,8 @@
     <string name="removal_request_approval_check">Verifica</string>
     <string name="removal_request_approved">Approvata. La protezione dalla disinstallazione è disattivata.</string>
     <string name="removal_request_rejected">Non accettata: %1$s</string>
+    <string name="removal_request_sent_title">Richiesta inviata</string>
+    <string name="removal_request_sent_waiting">In attesa dell\'approvazione del proprietario. Il telefono rimuove la protezione da solo appena arriva l\'approvazione; qui non serve altro.</string>
+    <string name="removal_request_failed_title">Richiesta non inviata</string>
+    <string name="removal_request_failed_body">La richiesta non è passata (%1$s). Riprova tra poco.</string>
 </resources>

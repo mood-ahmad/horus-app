@@ -1316,4 +1316,8 @@
     <string name="removal_request_approval_check">Проверить</string>
     <string name="removal_request_approved">Одобрено. Защита от удаления отключена.</string>
     <string name="removal_request_rejected">Не принято: %1$s</string>
+    <string name="removal_request_sent_title">Запрос отправлен</string>
+    <string name="removal_request_sent_waiting">Ожидание одобрения владельца. Как только одобрение придёт, телефон сам снимет защиту; здесь больше ничего не нужно.</string>
+    <string name="removal_request_failed_title">Запрос не отправлен</string>
+    <string name="removal_request_failed_body">Запрос не прошёл (%1$s). Повторите попытку чуть позже.</string>
 </resources>
