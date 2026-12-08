@@ -114,6 +114,15 @@ class ReelsCountTracker {
         private const val KEY_COUNT = "count"
         private const val KEY_UPDATED_AT = "updated_at"
         private const val KEY_LAST_REEL = "last_reel"
+
+        /**
+         * The day total lives in its own file. A session ending clears the session file, and the
+         * day's number has to survive that, a service restart, and a fresh process: it is what the
+         * pill paints before the database answers.
+         */
+        private const val DAY_PREFS = "reel_counter_day"
+        private const val KEY_DAY_DATE = "day"
+        private const val KEY_DAY_COUNT = "day_count"
     }
 
     private lateinit var service: BaseBlockingService
@@ -220,6 +229,10 @@ class ReelsCountTracker {
     private val sessionPrefs by lazy {
         service.getSharedPreferences(SESSION_PREFS, Context.MODE_PRIVATE)
     }
+
+    private val dayPrefs by lazy {
+        service.getSharedPreferences(DAY_PREFS, Context.MODE_PRIVATE)
+    }
     fun setup(
         service: BaseBlockingService,
         overlayManager: ReelsOverlayManager,
@@ -240,15 +253,21 @@ class ReelsCountTracker {
         val db = AppDatabase.getInstance(service)
         this.reelStatsDao = db.reelStatsDao()
 
+        // The number this phone was last showing today, read from disk before anything can paint.
+        // Without it the first paint after a reconnect is zero, which is not the count: todayCount
+        // started at 0 and only the database read filled it in, asynchronously. A stored date that
+        // is not today means the day rolled over, and zero is then the truth.
+        todayCount = readStoredDayCount()
+
         scope.launch {
             service.dataStoreManager.settings.collectLatest { settings ->
                 isOnDisplayCounter = settings.isReelCounterOn
                 overlayConfig = settings.reelCounterOverlayConfig
                 postOverlayUpdate {
-                    // The day's total, which is what the count path (:1065-1072) and the attach
-                    // path (:650) both write. This line used to write the open's tally, and that
-                    // tally is zeroed by endSession(), so any settings emission after a session
-                    // ended painted a 0 on the pill until the next reel corrected it.
+                    // The day's total, which is what the count path (:1125) and the attach path
+                    // (:678) both write. This line used to write the open's tally, and that tally
+                    // is zeroed by endSession(), so any settings emission after a session ended
+                    // painted a 0 on the pill until the next reel corrected it.
                     overlayManager.binding?.reelCounter?.text = getTodayCount().toString()
                     overlayManager.setCounterVisible(shouldShowCounter())
                 }
@@ -258,9 +277,14 @@ class ReelsCountTracker {
         scope.launch {
             try {
                 lastDateStr = TimeTools.getCurrentDate()
-                todayCount = reelStatsDao.getCount(lastDateStr) ?: 0
+                // The database is the record; the stored number is what this phone last showed.
+                // The larger of the two is taken, so a count the database has not caught up with
+                // is never replaced by a lower number, and never by a zero.
+                val stored = readStoredDayCount()
+                todayCount = maxOf(reelStatsDao.getCount(lastDateStr) ?: 0, stored)
+                storeDayCount()
             } catch (_: Exception) {
-                todayCount = 0
+                // Keep the number already on screen rather than dropping it to zero.
             }
         }
 
@@ -927,6 +951,33 @@ class ReelsCountTracker {
         false
     }
 
+    /**
+     * The day total as this phone last showed it, or zero when the stored day is not today.
+     *
+     * Read on the calling thread on purpose: it is one int out of SharedPreferences, and it is what
+     * keeps the first paint after a restart from being a zero that is not the count.
+     */
+    private fun readStoredDayCount(): Int {
+        return try {
+            val prefs = dayPrefs
+            val storedDate = prefs.getString(KEY_DAY_DATE, null)
+            if (storedDate == TimeTools.getCurrentDate()) prefs.getInt(KEY_DAY_COUNT, 0) else 0
+        } catch (_: Throwable) {
+            0
+        }
+    }
+
+    /** Writes the day total down, so a recreated service paints it before the database answers. */
+    private fun storeDayCount() {
+        try {
+            dayPrefs.edit()
+                .putString(KEY_DAY_DATE, TimeTools.getCurrentDate())
+                .putInt(KEY_DAY_COUNT, todayCount)
+                .apply()
+        } catch (_: Throwable) {
+        }
+    }
+
     private fun clearPersistedSession() {
         try {
             sessionPrefs.edit().clear().apply()
@@ -1043,6 +1094,7 @@ class ReelsCountTracker {
             lastDateStr = date
         }
         todayCount++
+        storeDayCount()
         val sessionCount = (sessionCounts[packageName] ?: 0) + 1
         sessionCounts[packageName] = sessionCount
         // The report reads this field, not the map. It used to be written only from
