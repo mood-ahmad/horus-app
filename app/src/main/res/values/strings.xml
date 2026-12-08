@@ -2277,7 +2277,7 @@
     <string name="analytics_summary_total">You spent %1$s on your phone. That is about %2$s a day, or %3$d%% of every day.</string>
     <string name="analytics_summary_weekend_less">On weekends you use it %1$s less each day than on weekdays.</string>
     <string name="analytics_summary_weekend_more">On weekends you use it %1$s more each day than on weekdays.</string>
-    <string name="analytics_time_unlocked">Time unlocked after</string>
+    <string name="analytics_time_unlocked">Time gained from pauses</string>
     <string name="analytics_total_time">Total screen time</string>
     <string name="analytics_trend_down">Down %1$s from before</string>
     <string name="analytics_trend_new">Not used before this</string>

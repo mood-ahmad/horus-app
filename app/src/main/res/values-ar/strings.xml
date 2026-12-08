@@ -1290,8 +1290,8 @@
     <string name="analytics_app_opens">فتحات التطبيقات</string>
     <string name="analytics_apps_used">التطبيقات المستخدمة</string>
     <string name="analytics_average_visit">متوسط الزيارة</string>
-    <string name="analytics_busiest_around">الأكثر انشغالًا حول %1$s</string>
-    <string name="analytics_busiest_day">أكثر يوم انشغالًا</string>
+    <string name="analytics_busiest_around">أكثر استخدامًا حول %1$s</string>
+    <string name="analytics_busiest_day">اليوم الأكثر استخدامًا</string>
     <string name="analytics_category_other">أخرى</string>
     <string name="analytics_change">مقارنة بما قبل</string>
     <string name="analytics_change_detail">عن %1$d يومًا قبله</string>
@@ -1320,7 +1320,7 @@
     <string name="analytics_part_evening">المساء، من ٦ مساءً إلى منتصف الليل</string>
     <string name="analytics_part_morning">الصباح، من ٦ صباحًا إلى الظهر</string>
     <string name="analytics_part_night">الليل، من منتصف الليل إلى ٦ صباحًا</string>
-    <string name="analytics_peak_hour">أكثر ساعة انشغالًا</string>
+    <string name="analytics_peak_hour">أكثر ساعة استخدامًا</string>
     <string name="analytics_per_day">%1$s يوميًا</string>
     <string name="analytics_percent">%1$d%%</string>
     <string name="analytics_quietest_day">أهدأ يوم</string>
@@ -1339,7 +1339,7 @@
     <string name="analytics_summary_total">أمضيت %1$s على هاتفك. أي نحو %2$s يوميًا، أو %3$d%% من كل يوم.</string>
     <string name="analytics_summary_weekend_less">في عطلة نهاية الأسبوع تستخدمه أقل بـ%1$s يوميًا من أيام العمل.</string>
     <string name="analytics_summary_weekend_more">في عطلة نهاية الأسبوع تستخدمه أكثر بـ%1$s يوميًا من أيام العمل.</string>
-    <string name="analytics_time_unlocked">الوقت بعد فتح الشاشة</string>
+    <string name="analytics_time_unlocked">وقت إضافي مكتسب</string>
     <string name="analytics_total_time">إجمالي وقت الشاشة</string>
     <string name="analytics_trend_down">أقل بـ%1$s من قبل</string>
     <string name="analytics_trend_new">لم يُستخدم قبل ذلك</string>
@@ -1432,6 +1432,6 @@
     <string name="analytics_hour_am">%1$d ص</string>
     <string name="analytics_hour_pm">%1$d م</string>
     <string name="analytics_no_activity">لا نشاط في هذه الفترة.</string>
-    <string name="analytics_parts_zero">بلا وقت: %1$s</string>
+    <string name="analytics_parts_zero">%1$s: بلا وقت</string>
     <string name="analytics_top_app">أكثر تطبيق استخدامًا</string>
 </resources>
