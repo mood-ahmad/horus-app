@@ -34,7 +34,7 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/desc_remove"
             android:scaleType="centerInside"
-            android:src="@drawable/baseline_close_24"
+            android:src="@drawable/ic_ui_close"
             app:tint="?attr/colorOnSurfaceVariant" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
