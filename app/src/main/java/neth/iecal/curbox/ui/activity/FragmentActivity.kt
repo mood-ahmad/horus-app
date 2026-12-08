@@ -138,10 +138,15 @@ class FragmentActivity : AppCompatActivity() {
                     // first inset dispatch, so a value captured at creation time is always zero
                     // and the one dispatch that follows finds no fragment view to correct.
                     ViewCompat.setOnApplyWindowInsetsListener(v) { view, insets ->
-                        val top = insets.getInsets(
+                        val dispatched = insets.getInsets(
                             WindowInsetsCompat.Type.systemBars() or
                                 WindowInsetsCompat.Type.displayCutout()
                         ).top
+                        // A dispatch that lands before the status bar has a height reports 0,
+                        // and on a fresh launch that can be the only dispatch this view ever
+                        // gets. The window's own root insets are the authority the test reads,
+                        // so fall back to them rather than trusting the dispatch alone.
+                        val top = if (dispatched > 0) dispatched else statusBarTopNow()
                         if (top > 0) {
                             lastSystemTop = top
                             neth.iecal.curbox.ui.views.TopFade.applyTopInset(view, top)
@@ -155,8 +160,21 @@ class FragmentActivity : AppCompatActivity() {
                         object : android.view.View.OnAttachStateChangeListener {
                             override fun onViewAttachedToWindow(view: android.view.View) {
                                 ViewCompat.requestApplyInsets(view)
-                                if (lastSystemTop > 0) {
-                                    neth.iecal.curbox.ui.views.TopFade.applyTopInset(view, lastSystemTop)
+                                // Posted, and posted again once if the window still reports no
+                                // status bar: at attach time the decor has not been laid out yet
+                                // on a cold launch, so the first read can legitimately be zero.
+                                view.post {
+                                    val first = statusBarTopNow()
+                                    if (first > 0) {
+                                        neth.iecal.curbox.ui.views.TopFade.applyTopInset(view, first)
+                                    } else {
+                                        view.post {
+                                            val second = statusBarTopNow()
+                                            if (second > 0) {
+                                                neth.iecal.curbox.ui.views.TopFade.applyTopInset(view, second)
+                                            }
+                                        }
+                                    }
                                 }
                             }
 
@@ -873,6 +891,22 @@ class FragmentActivity : AppCompatActivity() {
                 attachPressToLists(root.getChildAt(i))
             }
         }
+    }
+
+    /**
+     * The status bar height as the window itself reports it right now, which is what the
+     * StatusBarInsetTest measures. A dispatch can arrive before the bar has a height, so this is
+     * the authority the padding falls back to; [lastSystemTop] is the last value seen so far.
+     */
+    private fun statusBarTopNow(): Int {
+        val insets = ViewCompat.getRootWindowInsets(window.decorView)
+            ?: return lastSystemTop
+        val top = insets.getInsets(
+            WindowInsetsCompat.Type.systemBars() or
+                WindowInsetsCompat.Type.displayCutout()
+        ).top
+        if (top > 0) lastSystemTop = top
+        return if (top > 0) top else lastSystemTop
     }
 
     private var lastSystemBottom = 0

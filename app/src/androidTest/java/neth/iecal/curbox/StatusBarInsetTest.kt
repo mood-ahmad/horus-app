@@ -64,7 +64,15 @@ class StatusBarInsetTest {
         val failures = mutableListOf<String>()
         for (id in screens) {
             launch(id).use { scenario ->
-                InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+                val instrumentation = InstrumentationRegistry.getInstrumentation()
+                instrumentation.waitForIdleSync()
+                // The inset padding is applied inside a layout pass, and setting it schedules
+                // another pass. Measuring before that second pass reads the old geometry while
+                // the padding is already correct, which is what this test did at first. Ask for
+                // the layout, let the looper drain it, then measure.
+                scenario.onActivity { it.window.decorView.requestLayout() }
+                instrumentation.waitForIdleSync()
+                instrumentation.waitForIdleSync()
                 scenario.onActivity { activity ->
                     val insets = ViewCompat.getRootWindowInsets(activity.window.decorView)
                     if (insets == null) {

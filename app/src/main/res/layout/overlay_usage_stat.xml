@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- This window is added over other apps, from a context that need not carry the app
+     theme, so nothing here may resolve through ?attr: a text appearance whose colour is a
+     theme attribute throws UnsupportedOperationException while inflating. Sizes and
+     colours are explicit. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
@@ -7,7 +11,6 @@
 
     <TextView
         android:id="@+id/reel_counter"
-        style="@style/TextAppearance.Material3.HeadlineLarge"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:textColor="#FFFFFF"
@@ -21,6 +24,6 @@
         android:layout_height="wrap_content"
         android:textColor="#FFFFFF"
         android:alpha="0.8"
-        android:textAppearance="@style/TextAppearance.Material3.BodyLarge" />
+        android:textSize="16sp" />
 
 </LinearLayout>
