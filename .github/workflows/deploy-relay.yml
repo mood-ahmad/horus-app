@@ -10,6 +10,9 @@ name: Deploy relay
 # console page with the older file. The upload below keeps the live assets and the existing
 # secrets and replaces only the script.
 #
+# keep_assets keeps the asset files but NOT the ASSETS binding: it must be declared explicitly
+# in bindings below, or env.ASSETS is undefined and any unmatched path answers 500 instead of 404.
+#
 # The seven secrets are never in this repo and never in this workflow. keep_bindings inherits
 # them by name from the deployed version: DEVICE_KEY, DIAG_KEY, EVENT_TOKEN, PAGE_PASSWORD,
 # PER_DEVICE_SECRET, SESSION_SECRET, SHIPPED_KEY_WRITES. APPROVAL_KEY is set by hand in the
@@ -39,6 +42,7 @@ jobs:
         run: |
           set -euo pipefail
           ACCOUNT=10dd0e5cd33f04006bb273b9c4896d01
+          SCRIPT=horus-relay
           if [ -z "${CF_API_TOKEN:-}" ]; then
             echo "::error::CLOUDFLARE_API_TOKEN is not set on this repository"
             exit 1
@@ -72,6 +76,7 @@ jobs:
             "keep_assets": true,
             "keep_bindings": ["secret_text"],
             "bindings": [
+              { "type": "assets", "name": "ASSETS" },
               { "type": "durable_object_namespace", "name": "AUTH", "class_name": "Auth", "namespace_id": "07a1925769824464a97f399727e4096c" },
               { "type": "durable_object_namespace", "name": "HUB", "class_name": "Hub", "namespace_id": "ab309b79e28e4173a1e99e39648fc64d" }
             ]
@@ -81,7 +86,7 @@ jobs:
             "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT/workers/scripts/$SCRIPT" \
             -H "Authorization: Bearer $CF_API_TOKEN" \
             -F "metadata=@/tmp/metadata.json;type=application/json" \
-            -F "worker.js=@relay/worker.js;type=application/javascript+module")
+            -F "worker.js=@relay/worker.js;filename=worker.js;type=application/javascript+module")
           echo "upload http $code"
           cat /tmp/upload.json
           if [ "$code" = "403" ] && jq -e '.errors[]? | select(.code == 10000)' /tmp/upload.json > /dev/null 2>&1; then
@@ -103,8 +108,28 @@ jobs:
           curl -sS -H "Authorization: Bearer $CF_API_TOKEN" \
             "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT/workers/scripts/$SCRIPT/settings" \
             | jq -r '.result.bindings[] | "\(.type)\t\(.name)"' | tee /tmp/bindings.txt
-          for n in AUTH HUB DEVICE_KEY DIAG_KEY EVENT_TOKEN PAGE_PASSWORD PER_DEVICE_SECRET SESSION_SECRET SHIPPED_KEY_WRITES; do
+          for n in AUTH HUB ASSETS DEVICE_KEY DIAG_KEY EVENT_TOKEN PAGE_PASSWORD PER_DEVICE_SECRET SESSION_SECRET SHIPPED_KEY_WRITES; do
             awk -v n="$n" '$2==n{f=1} END{exit f?0:1}' /tmp/bindings.txt || { echo "MISSING BINDING: $n"; exit 1; }
           done
           test "$(jq -r ".result.has_assets" /tmp/upload.json)" = "true" || { echo "MISSING: assets are no longer attached to the script"; exit 1; }
-          echo "all nine bindings present and assets still attached"
+          echo "all ten bindings present and assets still attached"
+
+      - name: Prove the live relay answers exactly as before
+        run: |
+          set -euo pipefail
+          BASE=https://horus-relay.horus-relay.workers.dev
+          code=$(curl -sS -o /tmp/root.html -w '%{http_code}' "$BASE/")
+          echo "/ -> $code, $(wc -c < /tmp/root.html) bytes"
+          test "$code" = "200"
+          code=$(curl -sS -o /dev/null -w '%{http_code}' "$BASE/live.html")
+          echo "/live.html -> $code"
+          # The asset layer owns this path and answers 404. A 500 here means env.ASSETS is missing
+          # from the uploaded version, which is exactly how the first deploy went wrong.
+          test "$code" = "404" || { echo "REGRESSION: /live.html answered $code, expected 404 (env.ASSETS missing). Roll back."; exit 1; }
+          code=$(curl -sS -o /tmp/status.json -w '%{http_code}' "$BASE/api/status")
+          echo "/api/status -> $code $(cat /tmp/status.json)"
+          test "$code" = "200"
+          code=$(curl -sS -o /dev/null -w '%{http_code}' -X POST -H 'content-type: application/json' -d '{}' "$BASE/api/removal/approve")
+          echo "POST /api/removal/approve -> $code"
+          test "$code" = "401" || { echo "REGRESSION: approve route answered $code, expected 401 signed out"; exit 1; }
+          echo "relay behaves as before: / 200, /live.html 404, /api/status 200, approve 401 signed out"
