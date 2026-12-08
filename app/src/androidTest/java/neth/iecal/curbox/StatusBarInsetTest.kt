@@ -176,7 +176,9 @@ class StatusBarInsetTest {
      * attached. A title at 0px with a padded root can only be explained by one of these.
      */
     private fun chainOf(view: View): String {
-        val out = StringBuilder()
+        // One line on purpose: a multi-line assertion message can be cut out of a CI log,
+        // and this is the line that decides the fix.
+        val out = StringBuilder(" chain: ")
         val loc = IntArray(2)
         var current: View? = view
         var depth = 0
@@ -184,14 +186,13 @@ class StatusBarInsetTest {
             val v: View = current
             v.getLocationInWindow(loc)
             val name = if (v.id == View.NO_ID) v.javaClass.simpleName else resourcesName(v.id)
-            out.append("\n      ")
             out.append(name)
-            out.append(" y=").append(loc[1])
-            out.append(" top=").append(v.top)
-            out.append(" ty=").append(v.translationY)
-            out.append(" pt=").append(v.paddingTop)
-            out.append(" a=").append(v.alpha)
-            out.append(" att=").append(v.isAttachedToWindow)
+            out.append("[y=").append(loc[1])
+            out.append(",top=").append(v.top)
+            out.append(",ty=").append(v.translationY)
+            out.append(",pt=").append(v.paddingTop)
+            out.append(",a=").append(v.alpha)
+            out.append(",att=").append(v.isAttachedToWindow).append("] ")
             current = v.parent as? View
             depth++
         }

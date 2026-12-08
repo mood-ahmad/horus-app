@@ -169,8 +169,14 @@ object TopFade {
         val applied = view.getTag(appliedKey) as? Int ?: 0
         val base = view.paddingTop - applied
         if (clipToPadding) (view as? ViewGroup)?.clipToPadding = false
+        val before = view.paddingTop
         view.setPadding(view.paddingLeft, base + inset, view.paddingRight, view.paddingBottom)
         view.setTag(appliedKey, inset)
+        // This runs from inside a layout pass (doOnLayout), and a padding change requested there
+        // can be swallowed by the pass that is already running: the screen keeps its old geometry
+        // while its padding reads correct. Asking again on the next frame guarantees one pass that
+        // sees the new padding, which is exactly what the inset test measures.
+        if (view.paddingTop != before) view.post { view.requestLayout() }
     }
 
     /** Removes an inset this function applied to [root] before, when the inset now belongs elsewhere. */
