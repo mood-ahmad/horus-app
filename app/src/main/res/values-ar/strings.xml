@@ -1401,4 +1401,9 @@
     <string name="analytics_section_reels">مقاطع قصيرة</string>
     <string name="analytics_section_websites">المواقع</string>
     <string name="analytics_section_week">أسبوعك</string>
+    <string name="removal_request_sent_body">الطلب اتبعت. ابعت القيم دي للمالك، والموافقة لازم تكون بنفس القيم بالظبط.\n\n%1$s</string>
+    <string name="removal_request_approval_hint">الصق الموافقة هنا</string>
+    <string name="removal_request_approval_check">تحقق</string>
+    <string name="removal_request_approved">اتوافق عليها. حماية إلغاء التثبيت اتشالت.</string>
+    <string name="removal_request_rejected">مش مقبولة: %1$s</string>
 </resources>

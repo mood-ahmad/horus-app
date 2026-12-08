@@ -1282,4 +1282,9 @@
     <string name="analytics_section_reels">Vídeos curtos</string>
     <string name="analytics_section_websites">Sites</string>
     <string name="analytics_section_week">Sua semana</string>
+    <string name="removal_request_sent_body">O pedido foi enviado. Envie estes valores ao proprietário; a aprovação deve repeti-los exatamente.\n\n%1$s</string>
+    <string name="removal_request_approval_hint">Cole a aprovação aqui</string>
+    <string name="removal_request_approval_check">Verificar</string>
+    <string name="removal_request_approved">Aprovado. A proteção contra desinstalação está desativada.</string>
+    <string name="removal_request_rejected">Não aceita: %1$s</string>
 </resources>

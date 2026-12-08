@@ -1265,4 +1265,9 @@
     <string name="analytics_section_reels">短视频</string>
     <string name="analytics_section_websites">网站</string>
     <string name="analytics_section_week">你的一周</string>
+    <string name="removal_request_sent_body">请求已发送。把这些值发给所有者；批准必须与它们完全一致。\n\n%1$s</string>
+    <string name="removal_request_approval_hint">在此粘贴批准</string>
+    <string name="removal_request_approval_check">检查</string>
+    <string name="removal_request_approved">已批准。防卸载保护已关闭。</string>
+    <string name="removal_request_rejected">未接受：%1$s</string>
 </resources>

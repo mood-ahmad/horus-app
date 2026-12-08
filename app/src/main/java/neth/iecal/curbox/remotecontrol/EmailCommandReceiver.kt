@@ -499,47 +499,16 @@ object EmailCommandReceiver {
             return
         }
 
-        val verdict = ProtectionRemoval.verify(
-            approval = ProtectionRemoval.parseApproval(body),
-            ownDeviceId = ProtectionRemoval.deviceId(context),
-            pendingRequestId = ProtectionRemoval.pendingRequestId(context),
-            issuedAtSec = ProtectionRemoval.pendingIssuedAt(context),
-            nowSec = System.currentTimeMillis() / 1000
-        )
+        // The same verifier and the same apply step every other intake uses. It logs the verdict
+        // itself, so this path only has to record the message and move on.
+        scope.launch {
+            ProtectionRemoval.consume(context, body)
+        }
 
         if (messageId != null) {
             rememberProcessedMessage(context = context, messageId = messageId)
         }
         markSeen(message)
-
-        if (verdict != ProtectionRemoval.Verdict.VALID) {
-            EventLogger.logEmail(
-                event = "UNLOCK_REJECTED",
-                details = "reason=${verdict.name}"
-            )
-            return
-        }
-
-        ProtectionRemoval.clearPending(context)
-
-        val appContext = context.applicationContext
-        scope.launch {
-            try {
-                neth.iecal.curbox.utils.DataStoreManager(appContext)
-                    .updateAntiUninstallConfig { it.copy(isEnabled = false) }
-                try {
-                    neth.iecal.curbox.utils.ServiceProtectionManager
-                        .removeDeviceAdmin(appContext)
-                } catch (_: Throwable) {
-                }
-                EventLogger.logEmail(event = "UNLOCK_APPLIED")
-            } catch (t: Throwable) {
-                EventLogger.logEmail(
-                    event = "UNLOCK_FAILED",
-                    details = "type=${t.javaClass.simpleName}"
-                )
-            }
-        }
     }
 
     private fun extractText(part: javax.mail.Part): String {

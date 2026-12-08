@@ -67,6 +67,19 @@ class ProtectionRemovalTest {
         assertNotNull(ProtectionRemoval.parseApproval("Device: a\nRequest: b\nExpires: 5\nSignature: AAAA"))
     }
 
+    @Test fun theRelayFieldsBecomeTheTextTheParserReads() {
+        val sig = Signature.getInstance("SHA256withRSA").run {
+            initSign(pair.private)
+            update(ProtectionRemoval.canonical("dev1", "req1", 2_000L).toByteArray())
+            Base64.getEncoder().encodeToString(sign())
+        }
+        // What the heartbeat reply hands over is four fields; approvalText is the only thing that
+        // turns them into the body the verifier already reads, so this pins that they agree.
+        val text = ProtectionRemoval.approvalText("dev1", "req1", 2_000L, sig)
+        assertEquals(ProtectionRemoval.Verdict.VALID, verify(text))
+        assertEquals(ProtectionRemoval.Verdict.WRONG_REQUEST, verify(ProtectionRemoval.approvalText("dev1", "req9", 2_000L, sig)))
+    }
+
     @Test fun embeddedPublicKeyIsAValidRsaKey() {
         val key = java.security.KeyFactory.getInstance("RSA").generatePublic(
             java.security.spec.X509EncodedKeySpec(Base64.getDecoder().decode(ProtectionRemoval.PUBLIC_KEY_B64))

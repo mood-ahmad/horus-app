@@ -1311,4 +1311,9 @@
     <string name="analytics_section_reels">Короткие видео</string>
     <string name="analytics_section_websites">Сайты</string>
     <string name="analytics_section_week">Ваша неделя</string>
+    <string name="removal_request_sent_body">Запрос отправлен. Передайте эти значения владельцу; одобрение должно содержать их точно.\n\n%1$s</string>
+    <string name="removal_request_approval_hint">Вставьте одобрение здесь</string>
+    <string name="removal_request_approval_check">Проверить</string>
+    <string name="removal_request_approved">Одобрено. Защита от удаления отключена.</string>
+    <string name="removal_request_rejected">Не принято: %1$s</string>
 </resources>

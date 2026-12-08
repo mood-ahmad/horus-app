@@ -123,6 +123,51 @@ object ProtectionRemoval {
         return if (valid) Verdict.VALID else Verdict.BAD_SIGNATURE
     }
 
+    /**
+     * The fields of an approval written the way [parseApproval] reads them, so every intake can hand
+     * the same text to the same verifier instead of rebuilding the check.
+     */
+    fun approvalText(
+        deviceId: String,
+        requestId: String,
+        expiresAtSec: Long,
+        signature: String
+    ): String = "Device: $deviceId\nRequest: $requestId\nExpires: $expiresAtSec\nSignature: $signature"
+
+    /**
+     * Verifies an approval and, when it is valid, lifts the uninstall protection.
+     *
+     * One path for every way an approval can arrive: the relay heartbeat reply, a pasted approval, and
+     * the old mail reader. A verdict other than VALID changes nothing on the device.
+     */
+    suspend fun consume(context: Context, body: String?): Verdict {
+        val verdict = verify(
+            approval = parseApproval(body),
+            ownDeviceId = deviceId(context),
+            pendingRequestId = pendingRequestId(context),
+            issuedAtSec = pendingIssuedAt(context),
+            nowSec = System.currentTimeMillis() / 1000
+        )
+        if (verdict != Verdict.VALID) {
+            EventLogger.logEmail(event = "UNLOCK_REJECTED", details = "reason=" + verdict.name)
+            return verdict
+        }
+        clearPending(context)
+        val app = context.applicationContext
+        try {
+            neth.iecal.curbox.utils.DataStoreManager(app)
+                .updateAntiUninstallConfig { it.copy(isEnabled = false) }
+            try {
+                neth.iecal.curbox.utils.ServiceProtectionManager.removeDeviceAdmin(app)
+            } catch (_: Throwable) {
+            }
+            EventLogger.logEmail(event = "UNLOCK_APPLIED")
+        } catch (t: Throwable) {
+            EventLogger.logEmail(event = "UNLOCK_FAILED", details = "type=" + t.javaClass.simpleName)
+        }
+        return Verdict.VALID
+    }
+
     // ---- Per-install state -------------------------------------------------
 
     private const val PREFS = "protection_removal"

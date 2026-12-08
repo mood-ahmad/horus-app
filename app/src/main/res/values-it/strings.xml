@@ -596,4 +596,9 @@
     <string name="analytics_section_reels">Video brevi</string>
     <string name="analytics_section_websites">Siti web</string>
     <string name="analytics_section_week">La tua settimana</string>
+    <string name="removal_request_sent_body">La richiesta è stata inviata. Invia questi valori al proprietario; l\'approvazione deve riportarli esattamente.\n\n%1$s</string>
+    <string name="removal_request_approval_hint">Incolla qui l\'approvazione</string>
+    <string name="removal_request_approval_check">Verifica</string>
+    <string name="removal_request_approved">Approvata. La protezione dalla disinstallazione è disattivata.</string>
+    <string name="removal_request_rejected">Non accettata: %1$s</string>
 </resources>

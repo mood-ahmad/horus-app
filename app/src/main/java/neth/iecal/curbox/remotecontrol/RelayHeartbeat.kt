@@ -379,31 +379,50 @@ object RelayHeartbeat {
         val reply =
             post(context, "/api/device/heartbeat", body) ?: return
 
-        val commands: JSONArray =
-            reply.optJSONArray("commands") ?: return
-
-        for (i in 0 until commands.length()) {
-            val c = commands.optJSONObject(i) ?: continue
-            val commandId = c.optString("id")
-            val type = c.optString("type")
-            if (commandId.isBlank()) {
-                continue
-            }
-            val fresh =
-                synchronized(handled) {
-                    if (handled.contains(commandId)) {
-                        false
-                    } else {
-                        handled.add(commandId)
-                        while (handled.size > MAX_HANDLED) {
-                            handled.remove(handled.first())
+        val commands: JSONArray? = reply.optJSONArray("commands")
+        if (commands != null) {
+            for (i in 0 until commands.length()) {
+                val c = commands.optJSONObject(i) ?: continue
+                val commandId = c.optString("id")
+                val type = c.optString("type")
+                if (commandId.isBlank()) {
+                    continue
+                }
+                val fresh =
+                    synchronized(handled) {
+                        if (handled.contains(commandId)) {
+                            false
+                        } else {
+                            handled.add(commandId)
+                            while (handled.size > MAX_HANDLED) {
+                                handled.remove(handled.first())
+                            }
+                            true
                         }
-                        true
+                    }
+                if (fresh) {
+                    scope.launch {
+                        runCommand(context, id, commandId, type)
                     }
                 }
-            if (fresh) {
+            }
+        }
+
+        // The owner's signed approval comes back the same way a command does: in the heartbeat reply.
+        // This used to be unread - the reply was only ever looked at for commands and the function
+        // returned before anything else - so on a build with no mail configuration an approval had no
+        // way in at all. The verifier and the apply step are the same ones the other intakes use.
+        reply.optJSONObject("approval")?.let { approval ->
+            val text = ProtectionRemoval.approvalText(
+                deviceId = approval.optString("deviceId"),
+                requestId = approval.optString("requestId"),
+                expiresAtSec = approval.optLong("expiresAt", 0L),
+                signature = approval.optString("signature")
+            )
+            if (text.isNotBlank()) {
                 scope.launch {
-                    runCommand(context, id, commandId, type)
+                    val verdict = ProtectionRemoval.consume(context, text)
+                    EventLogger.log("RELAY", "approval -> " + verdict.name)
                 }
             }
         }

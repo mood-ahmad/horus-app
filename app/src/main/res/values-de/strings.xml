@@ -2192,4 +2192,9 @@ Beachte, dass das Blockieren von Webseiten nur in unterstützten Browsern (wie C
     <string name="analytics_section_reels">Kurze Videos</string>
     <string name="analytics_section_websites">Websites</string>
     <string name="analytics_section_week">Deine Woche</string>
+    <string name="removal_request_sent_body">Die Anfrage wurde gesendet. Sende diese Werte an den Besitzer; die Freigabe muss sie genau wiedergeben.\n\n%1$s</string>
+    <string name="removal_request_approval_hint">Freigabe hier einfügen</string>
+    <string name="removal_request_approval_check">Prüfen</string>
+    <string name="removal_request_approved">Freigegeben. Der Schutz gegen Deinstallation ist aus.</string>
+    <string name="removal_request_rejected">Nicht akzeptiert: %1$s</string>
 </resources>

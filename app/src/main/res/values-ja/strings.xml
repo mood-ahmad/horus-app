@@ -1263,4 +1263,9 @@
     <string name="analytics_section_reels">ショート動画</string>
     <string name="analytics_section_websites">ウェブサイト</string>
     <string name="analytics_section_week">今週</string>
+    <string name="removal_request_sent_body">リクエストを送信しました。この値を所有者に送ってください。承認は同じ値である必要があります。\n\n%1$s</string>
+    <string name="removal_request_approval_hint">ここに承認を貼り付け</string>
+    <string name="removal_request_approval_check">確認</string>
+    <string name="removal_request_approved">承認されました。アンインストール保護はオフです。</string>
+    <string name="removal_request_rejected">受け付けられません: %1$s</string>
 </resources>

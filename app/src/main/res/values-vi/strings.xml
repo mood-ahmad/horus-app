@@ -2143,4 +2143,9 @@
     <string name="analytics_section_reels">Video ngắn</string>
     <string name="analytics_section_websites">Trang web</string>
     <string name="analytics_section_week">Tuần của bạn</string>
+    <string name="removal_request_sent_body">Yêu cầu đã được gửi. Hãy gửi các giá trị này cho chủ sở hữu; phê duyệt phải khớp chính xác.\n\n%1$s</string>
+    <string name="removal_request_approval_hint">Dán phê duyệt vào đây</string>
+    <string name="removal_request_approval_check">Kiểm tra</string>
+    <string name="removal_request_approved">Đã phê duyệt. Bảo vệ chống gỡ cài đặt đã tắt.</string>
+    <string name="removal_request_rejected">Không được chấp nhận: %1$s</string>
 </resources>

@@ -2323,4 +2323,9 @@
     <string name="analytics_section_reels">Short videos</string>
     <string name="analytics_section_websites">Websites</string>
     <string name="analytics_section_week">Your week</string>
+    <string name="removal_request_sent_body">The request was sent. Send these values to the owner; the approval must echo them exactly.\n\n%1$s</string>
+    <string name="removal_request_approval_hint">Paste the approval here</string>
+    <string name="removal_request_approval_check">Check</string>
+    <string name="removal_request_approved">Approved. Uninstall protection is off.</string>
+    <string name="removal_request_rejected">Not accepted: %1$s</string>
 </resources>
