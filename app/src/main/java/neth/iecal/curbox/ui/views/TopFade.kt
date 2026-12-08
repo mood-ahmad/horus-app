@@ -105,66 +105,81 @@ object TopFade {
         }
     }
 
-    /**
-     * Applies [inset] (status bar height) to a screen root once its layout is
-     * known. Safe to call again when the inset changes: the amount applied
-     * before is removed first.
-     */
-    /**
-     * True when the screen brings its own material app bar. A MaterialToolbar inside an
-     * AppBarLayout applies the status bar inset itself, so padding the screen root as well
-     * would push its title down twice.
-     */
-    fun hasOwnAppBar(root: View): Boolean {
-        if (root !is androidx.coordinatorlayout.widget.CoordinatorLayout) return false
-        for (i in 0 until root.childCount) {
-            if (root.getChildAt(i) is com.google.android.material.appbar.AppBarLayout) return true
+    /** The first AppBarLayout anywhere under [root], or null. */
+    fun findAppBar(root: View): View? {
+        if (root is com.google.android.material.appbar.AppBarLayout) return root
+        if (root is ViewGroup) {
+            for (i in 0 until root.childCount) {
+                findAppBar(root.getChildAt(i))?.let { return it }
+            }
         }
-        return false
+        return null
     }
 
+    /**
+     * Applies [inset] (the status bar height) to the view that owns the screen's title,
+     * once that view's layout is known. Safe to call again when the inset changes or
+     * when it is applied twice for the same view: the amount applied before is removed
+     * first, so a repeated dispatch cannot push the title down twice.
+     */
     fun applyTopInset(root: View, inset: Int) {
         if (root !is ViewGroup) return
         root.doOnLayout { applyNow(root, inset) }
     }
 
+    /**
+     * The inset goes to whichever view owns the screen's title, and only there.
+     *
+     * An AppBarLayout never insets itself in this app: no layout sets
+     * fitsSystemWindows and nothing listens on the app bar, so skipping screens that
+     * have one left the toolbar under the status bar. Padding the root instead pushed
+     * the list down while the title row, which is a sibling of the scroller, stayed
+     * where it was. So: app bar -> the app bar; title inside the scroller -> the
+     * scroller (content keeps running under the status bar, as intended); title row
+     * outside the scroller -> the root.
+     */
     private fun applyNow(root: ViewGroup, inset: Int) {
-        val density = root.resources.displayMetrics.density
-        val topScroller = findTopScroller(root, density)
-        if (topScroller != null) {
-            val applied = topScroller.getTag(appliedKey) as? Int ?: 0
-            val base = topScroller.paddingTop - applied
-            (topScroller as? ViewGroup)?.clipToPadding = false
-            topScroller.setPadding(
-                topScroller.paddingLeft,
-                base + inset,
-                topScroller.paddingRight,
-                topScroller.paddingBottom
-            )
-            topScroller.setTag(appliedKey, inset)
-            // Native fading edge: the content itself dissolves toward the top
-            // (real transparency, so no overlay and no colour band, in any
-            // theme). Length covers the status bar plus a soft run below it.
-            // No native fading edge: it fades the bottom with the same length,
-            // which darkened the content behind the nav pill. The top dissolve
-            // is the short FadeView overlay in the activity instead.
-            topScroller.isVerticalFadingEdgeEnabled = false
-            // The root itself must not add the inset again.
-            val rootApplied = root.getTag(appliedKey) as? Int ?: 0
-            if (rootApplied != 0 && root !== topScroller) {
-                root.setPadding(root.paddingLeft, root.paddingTop - rootApplied, root.paddingRight, root.paddingBottom)
-                root.setTag(appliedKey, 0)
-            }
+        if (inset <= 0) return
+        val appBar = findAppBar(root)
+        if (appBar != null) {
+            padTop(appBar, inset, clipToPadding = false)
+            clearTop(root, appBar)
             return
         }
+        val first = firstChild(root)
+        val target: View =
+            if (isScroller(root)) root
+            else if (first != null && isScroller(first)) first
+            else root
+        padTop(target, inset, clipToPadding = isScroller(target))
+        clearTop(root, target)
+    }
+
+    /** The first child that is not a decorative overlay. */
+    private fun firstChild(root: ViewGroup): View? {
+        for (i in 0 until root.childCount) {
+            val child = root.getChildAt(i)
+            if (child.visibility == View.GONE) continue
+            return child
+        }
+        return null
+    }
+
+    private fun padTop(view: View, inset: Int, clipToPadding: Boolean) {
+        val applied = view.getTag(appliedKey) as? Int ?: 0
+        val base = view.paddingTop - applied
+        if (clipToPadding) (view as? ViewGroup)?.clipToPadding = false
+        view.setPadding(view.paddingLeft, base + inset, view.paddingRight, view.paddingBottom)
+        view.setTag(appliedKey, inset)
+    }
+
+    /** Removes an inset this function applied to [root] before, when the inset now belongs elsewhere. */
+    private fun clearTop(root: View, except: View) {
+        if (root === except) return
         val applied = root.getTag(appliedKey) as? Int ?: 0
-        root.setPadding(
-            root.paddingLeft,
-            root.paddingTop - applied + inset,
-            root.paddingRight,
-            root.paddingBottom
-        )
-        root.setTag(appliedKey, inset)
+        if (applied == 0) return
+        root.setPadding(root.paddingLeft, root.paddingTop - applied, root.paddingRight, root.paddingBottom)
+        root.setTag(appliedKey, 0)
     }
 
     private fun isScroller(v: View): Boolean =
@@ -172,34 +187,6 @@ object TopFade {
             v is android.widget.ScrollView ||
             v is androidx.recyclerview.widget.RecyclerView ||
             v is android.widget.ListView
-
-    /** The outermost scroller whose top edge sits at the top of [root]. */
-    private fun findTopScroller(root: ViewGroup, density: Float): View? {
-        if (isScroller(root)) return root
-        val tolerance = (2 * density).toInt()
-        fun topOf(v: View): Int {
-            var top = 0
-            var current: View = v
-            while (current !== root) {
-                top += current.top
-                current = current.parent as? View ?: return Int.MAX_VALUE
-            }
-            return top
-        }
-        var found: View? = null
-        fun visit(v: View) {
-            if (found != null) return
-            if (isScroller(v)) {
-                if (v.height > 0 && topOf(v) - root.paddingTop <= tolerance) found = v
-                return
-            }
-            if (v is ViewGroup) {
-                for (i in 0 until v.childCount) visit(v.getChildAt(i))
-            }
-        }
-        visit(root)
-        return found
-    }
 }
 
 /**

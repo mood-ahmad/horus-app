@@ -142,12 +142,27 @@ class FragmentActivity : AppCompatActivity() {
                             WindowInsetsCompat.Type.systemBars() or
                                 WindowInsetsCompat.Type.displayCutout()
                         ).top
-                        lastSystemTop = top
-                        if (!neth.iecal.curbox.ui.views.TopFade.hasOwnAppBar(view)) {
+                        if (top > 0) {
+                            lastSystemTop = top
                             neth.iecal.curbox.ui.views.TopFade.applyTopInset(view, top)
                         }
                         insets
                     }
+                    // onCreateView is not attached to the window yet, so a dispatch requested
+                    // here is dropped. Ask again the moment it is attached, and use the inset
+                    // the activity has already seen in case no further dispatch ever comes.
+                    v.addOnAttachStateChangeListener(
+                        object : android.view.View.OnAttachStateChangeListener {
+                            override fun onViewAttachedToWindow(view: android.view.View) {
+                                ViewCompat.requestApplyInsets(view)
+                                if (lastSystemTop > 0) {
+                                    neth.iecal.curbox.ui.views.TopFade.applyTopInset(view, lastSystemTop)
+                                }
+                            }
+
+                            override fun onViewDetachedFromWindow(view: android.view.View) = Unit
+                        }
+                    )
                     ViewCompat.requestApplyInsets(v)
                 }
             },
@@ -267,9 +282,7 @@ class FragmentActivity : AppCompatActivity() {
             supportFragmentManager.fragments.forEach { f ->
                 f.view?.let {
                     applyNavClearance(it)
-                    if (!neth.iecal.curbox.ui.views.TopFade.hasOwnAppBar(it)) {
-                        neth.iecal.curbox.ui.views.TopFade.applyTopInset(it, lastSystemTop)
-                    }
+                    neth.iecal.curbox.ui.views.TopFade.applyTopInset(it, lastSystemTop)
                 }
             }
 
