@@ -458,12 +458,15 @@
                 android:paddingHorizontal="20dp"
                 android:paddingVertical="16dp">
 
-                <FrameLayout
+                <com.google.android.material.card.MaterialCardView
                     android:id="@+id/reelCounterPreview"
                     android:layout_width="match_parent"
                     android:layout_height="180dp"
                     android:layout_marginBottom="12dp"
-                    android:background="?attr/colorSurfaceVariant" />
+                    app:cardBackgroundColor="?attr/colorSurfaceVariant"
+                    app:cardCornerRadius="28dp"
+                    app:cardElevation="0dp"
+                    app:strokeWidth="0dp" />
 
                 <TextView
                     android:layout_width="wrap_content"

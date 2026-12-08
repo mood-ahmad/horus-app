@@ -5,6 +5,8 @@ fixed here, one was checked and cannot happen at head, and the third turned out 
 defect as the one that killed the app. Everything below is read from the tree at `9dd438d1`, the
 sha 1.3.11 was built and tested at.
 
+The two layout defects that also ship in 1.4.0 are in `docs/layout-1.4.0.md`.
+
 ## D1 - the Looper crash. Checked, not present at head. No change made.
 
 Reported three times, 01:03:17, 01:23:29 and 01:28:49, on the SM-A528B: `RuntimeException: Can't

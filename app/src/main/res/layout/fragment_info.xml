@@ -16,6 +16,7 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:padding="16dp"
+        android:paddingBottom="80dp"
         android:clipToPadding="false"
         android:clipChildren="false">
 
@@ -251,6 +252,7 @@
             style="?attr/materialCardViewOutlinedStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
             app:cardCornerRadius="28dp"
             app:strokeColor="?attr/colorOutlineVariant">
 
@@ -283,6 +285,7 @@
             style="?attr/materialCardViewOutlinedStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
             app:cardCornerRadius="28dp"
             app:strokeColor="?attr/colorOutlineVariant">
 
@@ -340,6 +343,7 @@
             style="?attr/materialCardViewOutlinedStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
             app:cardCornerRadius="28dp"
             app:strokeColor="?attr/colorOutlineVariant">
 
