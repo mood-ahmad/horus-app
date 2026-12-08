@@ -1,7 +1,7 @@
 # Stability pass 1.3.11
 
 A sweep of the whole project for instability, harmful behaviour and anything suspected of misbehaving,
-with the rule that a fix must not change how the app works. Three things were fixed. Everything else
+with the rule that a fix must not change how the app works. Three things in the app were fixed. Everything else
 found is listed with the reason it was left alone, and the checks that came back clean are listed with
 their evidence, so "nothing else is wrong" is a claim with something behind it.
 
@@ -31,6 +31,18 @@ their evidence, so "nothing else is wrong" is a claim with something behind it.
    `CrashLogger.logNonFatalError` appends every caught exception to a file in `filesDir` and nothing ever
    trimmed it, so the file grows for the life of the install. It is now trimmed to the newest 256 KB once
    it passes 512 KB. The newest lines, which are the ones a report reads, are kept.
+
+## Build tooling, found while building 1.3.11, not in the APK
+
+4. `scripts/version_floor.txt` held the version name where the gate reads a version code.
+   The version commit for 1.3.11 wrote `1.3.10` into `scripts/version_floor.txt`, where every earlier bump
+   had written the previous version code (`113009`, `113008`, and so on back). `scripts/gate_artifact.py`
+   line 88 reads that file as an integer, so the artifact gate raised
+   `ValueError: invalid literal for int() with base 10: '1.3.10'` after the APK had already been built,
+   signed and verified: run 47953085992 at `90bd14a4` went red with a good APK and no artifact uploaded.
+   The file holds `113010`, the previous handed-over version code, in commit `9dd438d1`. It is build
+   tooling only: nothing reads it at runtime and it is not compiled or packaged, so no app code or resource
+   differs between that red run and the green one, which is one line in one file.
 
 ## Found and not fixed, with the reason
 
@@ -79,5 +91,7 @@ their evidence, so "nothing else is wrong" is a claim with something behind it.
 
 The unit suite, the device matrix on API 26, 29, 33 and 35 and the overlay latch proof are the gates.
 The baseline on the 1.3.10 code is run 47946603528 at 389e551f: 294 unit tests in 58 suites, no failures,
-lint 0 new blocking findings, and all six jobs green. The run that builds 1.3.11 is dispatched from the
-commit below this document's last change, and its numbers are in the handover.
+lint 0 new blocking findings, and all six jobs green. The build of 1.3.11 is run 47954928174 at
+`9dd438d1`: six of six jobs green, artifact `horus-oss-release-113011` at 28,921,017 bytes, 294 unit tests
+in 58 suites, lint 0 new blocking findings. `9dd438d1` stays the built and tested sha. The only commit
+after it is this document, which is markdown and cannot change the APK.
