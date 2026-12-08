@@ -237,6 +237,29 @@ class StructuralRuleTest {
     }
 
     @Test
+    fun aReelWithItsCaptionSheetOpenStillCounts() {
+        // The caption sheet is laid over the reel, not part of its page: the comment composer sits in a
+        // sheet of its own beside the page, below the video. A reply-shaped bar there is not a direct
+        // message and not a story, so the reel must still count while he is reading the comments.
+        // Before the narrowing this shape was refused twice, once as a message and once as a story.
+        val pager = chain(
+            node("androidx.recyclerview.widget.RecyclerView", 0, 132, width, 2179),
+            node("android.view.ViewGroup", 0, 132, width, 2179),
+            node("android.view.ViewGroup", 0, 132, width, 2179),
+            node("android.widget.FrameLayout", 0, 132, width, 2179)
+        )
+        val sheet = node("android.view.ViewGroup", 0, 1014, width, 2337)
+        val composer = node(
+            "android.widget.AutoCompleteTextView", 148, 2232, 833, 2327,
+            text = "Rejoindre la conversation...", click = true
+        )
+        sheet.children.add(composer)
+        composer.parent = sheet
+        val result = run(tree(pager, sheet))
+        assertNotNull("a reel with its caption sheet open is still a reel", result)
+    }
+
+    @Test
     fun aTappableContainerHuggingThePlayerIsCountedAndThatIsTheKnownRisk() {
         // The shape another project refuses because its player sits inside a tappable row, and we
         // cannot refuse it: in our own capture the player is itself tappable and carries a full-size

@@ -342,6 +342,18 @@ class ReelAppConfig {
                 return false
             }
 
+            # True when this node lives inside that container, read from the path the runtime gives
+            # every node. A bar inside the page belongs to the reel's own screen; a bar in a container
+            # of its own below it is a sheet laid over the reel, and a sheet is not a direct message.
+            fn insidePage(node, container) {
+                if container == null { return false }
+                prefix = container.path + "/"
+                p = node.path
+                if p == null { return false }
+                if len(p) <= len(prefix) { return false }
+                return substring(p, 0, len(prefix)) == prefix
+            }
+
             # The player: a node that fills its own scrolling container, inside an intermediate
             # container that hugs it and is not itself tappable. The deepest such node wins, so a list
             # inside a pager is measured against the inner list.
@@ -372,20 +384,29 @@ class ReelAppConfig {
             }
             if player == null { return null }
 
-            # A direct message: a reply bar under the player rather than over it. A shared reel keeps
-            # its reply bar on top of the video, so it still counts.
+            # The page that holds the video. A bar inside it belongs to the reel's own screen; a bar
+            # in a container of its own below it is a sheet laid over the reel.
+            playerContainer = nearestScrolling(player)
+            if playerContainer == null { return null }
+
+            # A direct message: a reply bar inside the page that holds the video. A shared reel keeps
+            # its reply bar on top of the video, so it still counts. The caption and comment sheet is
+            # not a direct message: its composer sits in a container of its own over the reel, so the
+            # reel counts while the sheet is open.
             for node in findAll(clickable=true) {
                 if not readsLikeReply(node) { continue }
                 if node.top < player.bottom { continue }
+                if not insidePage(node, playerContainer) { continue }
                 return null
             }
 
-            # A story: a reply affordance and a progress row at the top. A shared reel has the reply
-            # bar without the progress row, so both are required.
+            # A story: a reply affordance inside the page and a progress row at the top. A shared reel
+            # has the reply bar without the progress row, so both are required.
             story = false
             for node in findAll(clickable=true) {
                 if not readsLikeReply(node) { continue }
                 if node.top < screen.height * 0.85 { continue }
+                if not insidePage(node, playerContainer) { continue }
                 story = true
             }
             if story and hasProgressRow() { return null }
