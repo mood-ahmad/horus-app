@@ -248,7 +248,7 @@ class MindfulMessagesFragment : Fragment() {
     }
 
     private fun updateAppsButtonText() {
-        binding.btnSelectApps.text = getString(R.string.select_apps_count, selectedApps.size)
+        binding.tvSelectApps.text = getString(R.string.select_apps_count, selectedApps.size)
     }
 
     private fun colorHex(color: Int): String =
