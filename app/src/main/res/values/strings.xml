@@ -341,6 +341,9 @@
     <string name="target_apps">TARGET APPS</string>
     <string name="messages_label">MESSAGES</string>
     <string name="messages_hint">Variables: {app_name}, {app_usage_today}, {app_usage_yesterday}, {app_opens_today}, {screentime_today}, {screentime_yesterday}, {mindful_apps_usage_today}, {live_session_duration}, {reel_count}. For a blocker group named Social, use {group_usage_today:Social} or {group_usage_yesterday:Social}.</string>
+    <string name="mindful_message_placeholder">Write the message you want to see</string>
+    <string name="mindful_variables_title">Variables you can use</string>
+    <string name="mindful_variables_group_note">For a block group named Social use {group_usage_today:Social} or {group_usage_yesterday:Social}.</string>
     <string name="overlay_position">OVERLAY POSITION</string>
     <string name="position_top">Top</string>
     <string name="position_center">Center</string>
