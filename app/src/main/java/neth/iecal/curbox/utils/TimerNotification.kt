@@ -63,6 +63,12 @@ class TimerNotification(
     @Volatile
     private var notificationPosted = false
 
+    /** What the posted notification currently shows, so a post that changes nothing can be skipped. */
+    private var currentTitle: CharSequence = ""
+    private var postedTitle: CharSequence? = null
+    private var postedCountdown: Boolean? = null
+    private var postedEndAt = 0L
+
     init {
         createNotificationChannel()
     }
@@ -82,9 +88,13 @@ class TimerNotification(
             return
         }
 
-        stopTimer("restart") // Cleans up any old state safely
+        // Ends the old countdown but leaves the posted notification alone: the post below replaces
+        // its content in place. Cancelling here is what put a cancel and a post of the same id a
+        // couple of milliseconds apart into the log on every count update, and the shade flickered.
+        cancelRunningTimer()
 
         currentTimerId = timerId
+        currentTitle = title
         _timerState.value = TimerState.RUNNING
 
         // Setup the cached notification UI title
@@ -117,10 +127,19 @@ class TimerNotification(
 
     /** Stops the timer. [reason] names the path in the log, so a dump shows what asked for it. */
     fun stopTimer(reason: String = "stop") {
+        cancelRunningTimer()
+        dismissNotification(reason)
+    }
+
+    /**
+     * Ends the countdown and clears its state without touching the shade. Every restart goes
+     * through here instead of [stopTimer], so one countdown replacing another is a content change
+     * on a notification that stays up, never a cancel followed by a post.
+     */
+    private fun cancelRunningTimer() {
         timerJob?.cancel()
         timerJob = null
         currentTimerId = ""
-        dismissNotification(reason)
         _timerState.value = TimerState.IDLE
         _elapsedMillis.value = 0L
     }
@@ -163,12 +182,26 @@ class TimerNotification(
     private fun showNotification(totalMillis: Long, isCountdown: Boolean) {
         runCatching {
             val now = System.currentTimeMillis()
+            val endAt = if (isCountdown) now + totalMillis else now
+
+            // The chronometer draws the seconds itself, so a post only earns its place when the
+            // shade would look different: another title, another direction, or an end time that
+            // moved by a whole second. A new timer id over the same countdown is not a change,
+            // which is why a reel counter that re-arms the same cooldown on every count no longer
+            // posts. Without this the counter posted several times a second while he scrolled.
+            if (notificationPosted &&
+                isCountdown == postedCountdown &&
+                currentTitle == postedTitle &&
+                kotlin.math.abs(endAt - postedEndAt) < 1_000L
+            ) {
+                return
+            }
 
             val notification = notificationBuilder
                 .setShowWhen(true)
                 .setUsesChronometer(true)
                 .setChronometerCountDown(isCountdown)
-                .setWhen(if (isCountdown) now + totalMillis else now)
+                .setWhen(endAt)
                 .build()
 
             neth.iecal.curbox.utils.NotifLog.post(
@@ -176,6 +209,9 @@ class TimerNotification(
                 "TimerNotification.show[$owner]"
             )
             notificationPosted = true
+            postedTitle = currentTitle
+            postedCountdown = isCountdown
+            postedEndAt = endAt
         }.onFailure { exception ->
             Log.e(TAG, "Failed to show notification: ${exception.message}", exception)
         }
@@ -185,6 +221,9 @@ class TimerNotification(
     private fun dismissNotification(reason: String) {
         if (!notificationPosted) return
         notificationPosted = false
+        postedTitle = null
+        postedCountdown = null
+        postedEndAt = 0L
         runCatching {
             neth.iecal.curbox.utils.NotifLog.cancel(
                 context, notificationManager, notificationId,
