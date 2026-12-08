@@ -40,6 +40,9 @@ class NodePickerService : Service() {
         }
     }
 
+    /** Whether this instance has already posted its notification. */
+    private var foregroundPosted = false
+
     private val stopReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             if (intent?.action == ACTION_STOP_SERVICE) stopSelf()
@@ -63,13 +66,19 @@ class NodePickerService : Service() {
     }
 
     private fun startForegroundNotification() {
+        // One post per instance, and the channel only when it is missing. Creating a channel that
+        // already exists only rewrites its metadata, and posting a second time re-adds a
+        // notification that is already there: neither is a fix, both are noise on every start.
+        if (foregroundPosted) return
         val notificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-        val channel = NotificationChannel(
-            CHANNEL_ID,
-            getString(R.string.node_picker_channel_name),
-            NotificationManager.IMPORTANCE_LOW
-        )
-        notificationManager.createNotificationChannel(channel)
+        if (notificationManager.getNotificationChannel(CHANNEL_ID) == null) {
+            val channel = NotificationChannel(
+                CHANNEL_ID,
+                getString(R.string.node_picker_channel_name),
+                NotificationManager.IMPORTANCE_LOW
+            )
+            notificationManager.createNotificationChannel(channel)
+        }
 
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         val openIntent = PendingIntent.getBroadcast(
@@ -94,6 +103,7 @@ class NodePickerService : Service() {
         } else {
             startForeground(NOTIFICATION_ID, notification)
         }
+        foregroundPosted = true
     }
 
     override fun onDestroy() {

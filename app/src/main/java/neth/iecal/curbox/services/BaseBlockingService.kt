@@ -30,6 +30,9 @@ open class BaseBlockingService : AccessibilityService() {
     private val protectionScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private var lastHeartbeatMs = 0L
 
+    /** Whether this connection has already put its notification in the foreground. */
+    private var foregroundPosted = false
+
     var lastBackPressTimeStamp: Long =
         SystemClock.uptimeMillis() // prevents repetitive global actions
 
@@ -79,37 +82,51 @@ open class BaseBlockingService : AccessibilityService() {
         }
     }
 
+    /**
+     * Puts the ongoing notification in the foreground, once per connection.
+     *
+     * Three things used to happen on every connect that are gone now. The channel was created
+     * unconditionally, which is a metadata rewrite on an id that already exists and never the cause
+     * of a missing icon; it is created only when it is absent. The notification was rebuilt and
+     * re-posted every time, so a second connect cancelled and re-added the same icon; one fixed id
+     * and one build mean a connect that finds it posted updates it in place, and this returns before
+     * touching it at all. Nothing here calls cancel() or notify().
+     *
+     * What this cannot do is keep the icon up while the system destroys this service: a foreground
+     * notification belongs to the service that posted it and goes with it. That is the reconnect
+     * itself, and the count is made to survive it on the other side (see ReelsCountTracker).
+     */
     private fun startForegroundService() {
-        val channelId = "blocking_service_channel"
-        val channelName = getString(R.string.blocking_service_channel_name)
+        if (foregroundPosted) return
 
         val notificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-
-        val channel = NotificationChannel(
-            channelId,
-            channelName,
-            NotificationManager.IMPORTANCE_LOW
-        ).apply {
-            description = getString(R.string.blocking_service_channel_description)
+        if (notificationManager.getNotificationChannel(CHANNEL_ID) == null) {
+            val channel = NotificationChannel(
+                CHANNEL_ID,
+                getString(R.string.blocking_service_channel_name),
+                NotificationManager.IMPORTANCE_LOW
+            ).apply {
+                description = getString(R.string.blocking_service_channel_description)
+            }
+            notificationManager.createNotificationChannel(channel)
         }
-        notificationManager.createNotificationChannel(channel)
 
         val className = this::class.simpleName
-        val notification = NotificationCompat.Builder(this, channelId)
+        val notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle(getString(R.string.blocking_service_notification_title, className))
             .setContentText(getString(R.string.blocking_service_notification_text))
             .setSmallIcon(R.drawable.ic_stat_horus)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setOnlyAlertOnce(true)
             .setOngoing(true)
             .build()
 
-        val notificationId = this.javaClass.simpleName.hashCode()
-
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            startForeground(notificationId, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+            startForeground(FOREGROUND_NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         } else {
-            startForeground(notificationId, notification)
+            startForeground(FOREGROUND_NOTIFICATION_ID, notification)
         }
+        foregroundPosted = true
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
@@ -142,5 +159,19 @@ open class BaseBlockingService : AccessibilityService() {
             performGlobalAction(GLOBAL_ACTION_BACK)
             lastBackPressTimeStamp = SystemClock.uptimeMillis()
 
+    }
+
+    companion object {
+        /**
+         * One channel for the blocking service. It is created when it is missing and never deleted:
+         * deleting a channel cancels every notification on it, which is an icon that vanishes.
+         */
+        const val CHANNEL_ID = "blocking_service_channel"
+
+        /**
+         * One id for every blocking service, so a reconnect updates the notification that is
+         * already there instead of posting a second one under a class-name hash.
+         */
+        const val FOREGROUND_NOTIFICATION_ID = 1101
     }
 }
