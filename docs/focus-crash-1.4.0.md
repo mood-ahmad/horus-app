@@ -1,4 +1,4 @@
-# Focus crash 1.3.12
+# Focus crash 1.4.0
 
 His crash log from the phone at 03:17 EET on 8 Dec 2026 carried three signatures. One of them is
 fixed here, one was checked and cannot happen at head, and the third turned out to be the same
@@ -99,3 +99,12 @@ phase did not advance. Both now compare through `activeFocusSession`, where the 
 - The `full`/sync flavour is not built by the release workflow. `PlaystoreSyncProvider.kt` reads the
   same field and was updated with the same accessor, so that flavour's compile is not covered by the
   gate that proves this build.
+
+## Version numbering, as he set it at 03:23 EET on 8 Dec 2026
+
+The patch number runs 0 to 9. After 1.3.9 the next version is 1.4.0, then 1.4.1 through 1.4.9, then
+1.5.0, and so on up to 1.9.9, after which the next is 2.0.0. `versionCode` keeps the encoding the
+line already uses, 100000 + major*10000 + minor*100 + patch, so 1.4.0 is 114000, which is above
+113011 and installs over 1.3.11. This build was first dispatched as 1.3.12 (113012) before the rule
+arrived; that number was never handed over and is replaced by 1.4.0, with the code unchanged. The
+1.3.10 and 1.3.11 numbers he already has came from the old counting and stay as they are.
