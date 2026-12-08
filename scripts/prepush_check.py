@@ -398,6 +398,48 @@ def check_resource_refs():
             fail("res-ref", "%s references @%s/%s, which does not exist" % (rel, kind, name))
 
 
+# ---------------------------------------------------------------- check 7
+def check_duplicate_resources():
+    """No resource may be both a values entry and a file, in the same configuration.
+
+    res/color/field_fill.xml next to <color name="field_fill"> in values/colors.xml is
+    "Duplicate resources" from the resource merger, which is a build failure, and aapt2
+    compile cannot see it: it compiles each file on its own. Same for two declarations of
+    the same name in one values folder. A values-night/ entry overriding a default one is
+    legal and is not reported.
+    """
+    file_sources = {}
+    for folder in os.listdir(RES):
+        path = os.path.join(RES, folder)
+        if not os.path.isdir(path) or folder.startswith("values"):
+            continue
+        kind = folder.split("-")[0]
+        if folder.count("-") > 0:
+            continue  # a qualified folder (drawable-v31) may override a default one
+        for entry in os.listdir(path):
+            base = entry
+            for suffix in SUFFIXES:
+                if base.endswith(suffix):
+                    base = base[: -len(suffix)]
+                    break
+            file_sources.setdefault((kind, base), set()).add(folder)
+    value_sources = {}
+    for path in walk(os.path.join(RES, "values", "*.xml")):
+        text = read(path)
+        for kind in ("color", "dimen", "string", "bool", "integer", "fraction", "array", "style", "attr"):
+            for name in declared(text, kind):
+                value_sources.setdefault((kind, name), set()).add(os.path.basename(path))
+        for name, kind in re.findall(r'<item\s+name="([^"]+)"\s+type="(\w+)"', text):
+            value_sources.setdefault((kind, name), set()).add(os.path.basename(path))
+    for key, files in sorted(file_sources.items()):
+        if key in value_sources:
+            fail("duplicate-res", "%s/%s exists as a file and is also declared in values/%s - the "
+                                  "resource merger refuses that" % (key[0], key[1], ", values/".join(sorted(value_sources[key]))))
+    for key, files in sorted(value_sources.items()):
+        if len(files) > 1:
+            fail("duplicate-res", "%s/%s is declared more than once in values/ (%s)" % (key[0], key[1], ", ".join(sorted(files))))
+
+
 def main():
     parser = argparse.ArgumentParser(description="Pre-push guard for res/ and Kotlin changes.")
     parser.add_argument("--aapt2", help="path to aapt2")
@@ -414,6 +456,7 @@ def main():
     check_orientations()
     check_alignment()
     check_resource_refs()
+    check_duplicate_resources()
     report_baseline_shifts()
 
     shifts = [n for n in notes if n.startswith("baseline may resurface:")]
@@ -432,7 +475,7 @@ def main():
             print("  " + item)
         return 1
     print("PASS: res compiles, every style, attribute and resource reference resolves, R is "
-          "imported, and every layout states its orientation and alignment")
+          "imported, no resource is declared twice, and every layout states its orientation and alignment")
     return 0
 
 

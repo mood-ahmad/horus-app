@@ -299,21 +299,21 @@
 
     <!-- Text fields on the card system: filled, no stroke, one radius. -->
     <style name="Widget.Horus.TextInputLayout.Card" parent="Widget.Material3.TextInputLayout.FilledBox">
-        <item name="boxBackgroundColor">@color/field_fill</item>
+        <item name="boxBackgroundColor">@color/field_fill_selector</item>
         <item name="boxStrokeWidth">0dp</item>
         <item name="boxStrokeWidthFocused">0dp</item>
         <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.Horus.Control</item>
     </style>
 
     <style name="Widget.Horus.TextInputLayout.Card.Dense" parent="Widget.Material3.TextInputLayout.FilledBox.Dense">
-        <item name="boxBackgroundColor">@color/field_fill</item>
+        <item name="boxBackgroundColor">@color/field_fill_selector</item>
         <item name="boxStrokeWidth">0dp</item>
         <item name="boxStrokeWidthFocused">0dp</item>
         <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.Horus.Control</item>
     </style>
 
     <style name="Widget.Horus.TextInputLayout.Card.Dropdown" parent="Widget.Material3.TextInputLayout.FilledBox.ExposedDropdownMenu">
-        <item name="boxBackgroundColor">@color/field_fill</item>
+        <item name="boxBackgroundColor">@color/field_fill_selector</item>
         <item name="boxStrokeWidth">0dp</item>
         <item name="boxStrokeWidthFocused">0dp</item>
         <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.Horus.Control</item>
