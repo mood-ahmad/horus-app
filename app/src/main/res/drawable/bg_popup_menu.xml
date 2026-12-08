@@ -4,9 +4,21 @@
     android:insetTop="4dp"
     android:insetRight="14dp"
     android:insetBottom="8dp">
-    <shape android:shape="rectangle">
-        <solid android:color="@color/glass_popup_fill" />
-        <stroke android:width="1dp" android:color="@color/glass_stroke" />
-        <corners android:radius="20dp" />
-    </shape>
+    <layer-list>
+        <item>
+            <shape android:shape="rectangle">
+                <solid android:color="@color/glass_popup_fill" />
+                <corners android:radius="20dp" />
+            </shape>
+        </item>
+        <item>
+            <shape android:shape="rectangle">
+                <gradient
+                    android:angle="270"
+                    android:startColor="@color/glass_sheen_bottom"
+                    android:endColor="@color/glass_sheen_top" />
+                <corners android:radius="20dp" />
+            </shape>
+        </item>
+    </layer-list>
 </inset>

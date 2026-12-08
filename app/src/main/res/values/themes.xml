@@ -50,6 +50,7 @@
 
         <item name="android:fontFamily">@font/inter</item>
         <item name="fontFamily">@font/inter</item>
+        <item name="android:windowBackground">@drawable/bg_app_gradient</item>
         <item name="android:windowAnimationStyle">@style/Animation.Horus.Activity</item>
         <item name="textAppearanceDisplayLarge">@style/TextAppearance.Horus.DisplayLarge</item>
         <item name="textAppearanceDisplayMedium">@style/TextAppearance.Horus.DisplayMedium</item>

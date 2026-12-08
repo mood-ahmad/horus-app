@@ -149,6 +149,9 @@
     <color name="error_color">#F44336</color>
     <color name="glass_nav_fill">#E61C1C1C</color>
     <color name="glass_card_fill">#F2151515</color>
+    <!-- The app background gradient: one soft vertical wash behind every screen. -->
+    <color name="app_gradient_top">#0B0B0B</color>
+    <color name="app_gradient_bottom">#000000</color>
     <color name="glass_stroke">#2EFFFFFF</color>
     <color name="glass_sheen_top">#24FFFFFF</color>
     <color name="glass_sheen_bottom">#00FFFFFF</color>

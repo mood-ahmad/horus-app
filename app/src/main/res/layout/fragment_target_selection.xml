@@ -70,7 +70,7 @@
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_instagram"
-                    style="@style/Widget.Material3.Chip.Filter"
+                    style="@style/Widget.Horus.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:checked="true"
@@ -78,14 +78,14 @@
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_tiktok"
-                    style="@style/Widget.Material3.Chip.Filter"
+                    style="@style/Widget.Horus.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/tiktok" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_youtube"
-                    style="@style/Widget.Material3.Chip.Filter"
+                    style="@style/Widget.Horus.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/youtube" />
@@ -93,14 +93,14 @@
                 <!-- CHANGED: Facebook chip -->
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_facebook"
-                    style="@style/Widget.Material3.Chip.Filter"
+                    style="@style/Widget.Horus.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/target_facebook" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_reddit"
-                    style="@style/Widget.Material3.Chip.Filter"
+                    style="@style/Widget.Horus.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/reddit"
@@ -108,7 +108,7 @@
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_other"
-                    style="@style/Widget.Material3.Chip.Filter"
+                    style="@style/Widget.Horus.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/other_select_later"
@@ -135,14 +135,14 @@
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_15m"
-                    style="@style/Widget.Material3.Chip.Filter"
+                    style="@style/Widget.Horus.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/limit_15_min" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_30m"
-                    style="@style/Widget.Material3.Chip.Filter"
+                    style="@style/Widget.Horus.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:checked="true"
@@ -150,14 +150,14 @@
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_1h"
-                    style="@style/Widget.Material3.Chip.Filter"
+                    style="@style/Widget.Horus.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/limit_1_hour" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/chip_2h"
-                    style="@style/Widget.Material3.Chip.Filter"
+                    style="@style/Widget.Horus.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/limit_2_hours" />

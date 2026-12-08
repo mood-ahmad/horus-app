@@ -372,9 +372,10 @@ class FocusAchievementDialog : DialogFragment() {
             setPadding(inset, inset, inset, inset)
             setImageResource(R.drawable.ic_ui_refresh)
             imageTintList = ColorStateList.valueOf(0xCCFFFFFF.toInt())
+            // A soft fill rather than a ring: the card carries no outlines any more.
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
-                setStroke((1 * density).toInt(), 0x4DFFFFFF)
+                setColor(0x26FFFFFF)
             }
             contentDescription = getString(R.string.focus_card_rotate)
             TooltipCompat.setTooltipText(this, contentDescription)
@@ -409,7 +410,7 @@ class FocusAchievementDialog : DialogFragment() {
             val selected = option == format
             pill.background = GradientDrawable().apply {
                 cornerRadius = 100 * density
-                if (selected) setColor(0xFFF5F1E8.toInt()) else setStroke((1 * density).toInt(), 0x4DFFFFFF)
+                if (selected) setColor(0xFFF5F1E8.toInt()) else setColor(0x26FFFFFF)
             }
             pill.setTextColor(if (selected) 0xFF121212.toInt() else 0xCCFFFFFF.toInt())
         }
@@ -461,10 +462,8 @@ class FocusAchievementDialog : DialogFragment() {
         for (i in 0 until binding.achievementSwatches.childCount) {
             val swatch = binding.achievementSwatches.getChildAt(i)
             val selected = i == themeIndex
-            (swatch.background as GradientDrawable).setStroke(
-                (2 * density).toInt(),
-                if (selected) Color.WHITE else 0x33FFFFFF
-            )
+            // The chosen swatch is marked by tone and scale, not by a ring around it.
+            swatch.alpha = if (selected) 1f else 0.45f
             val scale = if (selected) 1.15f else 0.9f
             if (animate) {
                 swatch.animate().scaleX(scale).scaleY(scale)

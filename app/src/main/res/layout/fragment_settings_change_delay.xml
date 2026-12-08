@@ -111,7 +111,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginStart="16dp"
-                        android:background="@drawable/bg_pill" />
+                        android:background="@drawable/bg_divider_soft" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -157,7 +157,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginStart="16dp"
-                        android:background="@drawable/bg_pill" />
+                        android:background="@drawable/bg_divider_soft" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -194,43 +194,43 @@
 
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chip_none"
-                            style="@style/Widget.Material3.Chip.Filter"
+                            style="@style/Widget.Horus.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/change_delay_none" />
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chip_10m"
-                            style="@style/Widget.Material3.Chip.Filter"
+                            style="@style/Widget.Horus.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/change_delay_10m" />
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chip_1h"
-                            style="@style/Widget.Material3.Chip.Filter"
+                            style="@style/Widget.Horus.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/change_delay_1h" />
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chip_4h"
-                            style="@style/Widget.Material3.Chip.Filter"
+                            style="@style/Widget.Horus.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/change_delay_4h" />
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chip_12h"
-                            style="@style/Widget.Material3.Chip.Filter"
+                            style="@style/Widget.Horus.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/change_delay_12h" />
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chip_1d"
-                            style="@style/Widget.Material3.Chip.Filter"
+                            style="@style/Widget.Horus.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/change_delay_1d" />
                         <com.google.android.material.chip.Chip
                             android:id="@+id/chip_2d"
-                            style="@style/Widget.Material3.Chip.Filter"
+                            style="@style/Widget.Horus.Chip.Filter"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/change_delay_2d" />

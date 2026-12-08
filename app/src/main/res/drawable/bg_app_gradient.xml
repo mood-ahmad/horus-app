@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app's own background: one soft vertical gradient, no flat plate. Every screen that
+     used to paint a solid background paints this, so a card separates from it by tone
+     rather than by an outline. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:startColor="@color/app_gradient_top"
+        android:endColor="@color/app_gradient_bottom" />
+</shape>

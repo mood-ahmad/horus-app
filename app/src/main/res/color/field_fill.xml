@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A text field shows focus as a lighter fill, not as a border. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true" android:color="?attr/colorSurfaceContainerHighest" />
+    <item android:color="?attr/colorSurfaceContainerHigh" />
+</selector>

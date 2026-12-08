@@ -222,7 +222,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginStart="66dp"
-                        android:background="@drawable/bg_pill" />
+                        android:background="@drawable/bg_divider_soft" />
 
                     <LinearLayout
                         android:id="@+id/btn_configure_usage"
@@ -275,7 +275,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="1dp"
                         android:layout_marginStart="66dp"
-                        android:background="@drawable/bg_pill" />
+                        android:background="@drawable/bg_divider_soft" />
 
                     <LinearLayout
                         android:id="@+id/btn_configure_warning_screen"

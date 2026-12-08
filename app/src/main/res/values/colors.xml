@@ -146,6 +146,9 @@
     <color name="md_theme_surfaceContainerHighest_highContrast">#303634</color>
     <color name="glass_nav_fill">#F2FFFFFF</color>
     <color name="glass_card_fill">#F7FFFFFF</color>
+    <!-- The app background gradient: one soft vertical wash behind every screen. -->
+    <color name="app_gradient_top">#F7F7F7</color>
+    <color name="app_gradient_bottom">#EDEDED</color>
     <color name="glass_stroke">#1F000000</color>
     <color name="glass_sheen_top">#66FFFFFF</color>
     <color name="glass_sheen_bottom">#00FFFFFF</color>

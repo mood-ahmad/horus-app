@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A separator that fades out at both ends instead of drawing a hard rule. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="0"
+        android:centerColor="?attr/colorOutlineVariant"
+        android:endColor="@android:color/transparent"
+        android:startColor="@android:color/transparent" />
+</shape>

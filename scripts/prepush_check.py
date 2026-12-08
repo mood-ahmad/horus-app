@@ -345,6 +345,59 @@ def report_baseline_shifts():
                 )
 
 
+# ---------------------------------------------------------------- check 6
+FILE_TYPES = ("drawable", "color", "layout", "anim", "animator", "interpolator", "font",
+              "menu", "xml", "raw", "mipmap", "navigation", "transition")
+SUFFIXES = (".9.png", ".png", ".webp", ".jpg", ".jpeg", ".xml", ".ttf", ".otf", ".ttc")
+
+
+def check_resource_refs():
+    """Every @drawable/, @layout/, @color/ and friends must name something that exists.
+
+    aapt2 compile only parses each file, so a reference to a drawable that was never
+    created passes this guard and fails the build at link time. That happened once
+    with a divider drawable; this check closes it.
+    """
+    existing = {}
+    for folder in os.listdir(RES):
+        path = os.path.join(RES, folder)
+        if not os.path.isdir(path) or folder.startswith("values"):
+            continue
+        kind = folder.split("-")[0]
+        names = existing.setdefault(kind, set())
+        for entry in os.listdir(path):
+            base = entry
+            for suffix in SUFFIXES:
+                if base.endswith(suffix):
+                    base = base[: -len(suffix)]
+                    break
+            names.add(base)
+    declared_values = {}
+    for path in walk(os.path.join(RES, "values*", "*.xml")):
+        text = read(path)
+        for name in declared(text, "color"):
+            declared_values.setdefault("color", set()).add(name)
+        for kind, name in re.findall(r'<item\s+name="([^"]+)"\s+type="(\w+)"', text):
+            declared_values.setdefault(name, set()).add(kind)
+    all_xml = list(walk(os.path.join(RES, "**", "*.xml")))
+    plus_ids = set()
+    for path in all_xml:
+        plus_ids |= set(re.findall(r'@\+id/([A-Za-z0-9_]+)', read(path)))
+    for path in all_xml:
+        rel = path.replace(REPO + "/", "")
+        text = read(path)
+        for kind, name in set(re.findall(r'"@(\w+)/([A-Za-z0-9_.]+)"', text)):
+            if kind == "android" or kind == "id":
+                if kind == "id" and name not in plus_ids:
+                    fail("res-ref", "%s references @id/%s, which no layout declares with @+id" % (rel, name))
+                continue
+            if kind not in FILE_TYPES:
+                continue
+            if name in existing.get(kind, set()) or name in declared_values.get(kind, set()):
+                continue
+            fail("res-ref", "%s references @%s/%s, which does not exist" % (rel, kind, name))
+
+
 def main():
     parser = argparse.ArgumentParser(description="Pre-push guard for res/ and Kotlin changes.")
     parser.add_argument("--aapt2", help="path to aapt2")
@@ -360,6 +413,7 @@ def main():
     check_r_imports()
     check_orientations()
     check_alignment()
+    check_resource_refs()
     report_baseline_shifts()
 
     shifts = [n for n in notes if n.startswith("baseline may resurface:")]
@@ -377,8 +431,8 @@ def main():
         for item in findings:
             print("  " + item)
         return 1
-    print("PASS: res compiles, every style and attribute resolves, R is imported, "
-          "and every layout states its orientation and alignment")
+    print("PASS: res compiles, every style, attribute and resource reference resolves, R is "
+          "imported, and every layout states its orientation and alignment")
     return 0
 
 
