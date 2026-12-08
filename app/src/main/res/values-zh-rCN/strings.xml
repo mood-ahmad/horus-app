@@ -1279,4 +1279,5 @@
     <string name="notif_log_refresh">刷新</string>
     <string name="notif_log_clear">清除</string>
     <string name="mindful_sections">分区</string>
+    <string name="allow_instagram_reels_from_dm_inbox">允许打开来自私信的 Instagram Reels</string>
 </resources>

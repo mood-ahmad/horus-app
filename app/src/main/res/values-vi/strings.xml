@@ -2157,4 +2157,5 @@
     <string name="notif_log_refresh">Làm mới</string>
     <string name="notif_log_clear">Xóa</string>
     <string name="mindful_sections">Mục</string>
+    <string name="allow_instagram_reels_from_dm_inbox">Cho phép Reels Instagram mở từ tin nhắn trực tiếp</string>
 </resources>

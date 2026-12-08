@@ -122,8 +122,10 @@
                 android:id="@+id/checkbox_allow_instagram_dm_reels"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:layout_marginBottom="8dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginBottom="16dp"
+                android:minHeight="48dp"
+                android:paddingHorizontal="4dp"
                 android:text="@string/allow_instagram_reels_from_dm_inbox" />
 
             <com.google.android.material.button.MaterialButton
