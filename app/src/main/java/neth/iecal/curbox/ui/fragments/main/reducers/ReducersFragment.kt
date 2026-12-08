@@ -213,10 +213,12 @@ class ReducersFragment : Fragment() {
         val advancedContent = view.findViewById<View>(R.id.advanced_content)
         val advancedArrow = view.findViewById<ImageView>(R.id.advanced_arrow)
         advancedHeader.setOnClickListener {
-            val isVisible = advancedContent.isVisible
-            TransitionManager.beginDelayedTransition(view.findViewById(R.id.reducers_root), AutoTransition())
-            advancedContent.isVisible = !isVisible
-            advancedArrow.animate().rotation(if (isVisible) 0f else 90f).start()
+            neth.iecal.curbox.ui.motion.MotionExpand.toggle(
+                advancedHeader,
+                advancedContent,
+                advancedArrow,
+                90f
+            )
         }
 
         neth.iecal.curbox.ui.utils.LargeHeader.install(view, getString(R.string.reducers))

@@ -164,6 +164,11 @@ class FragmentActivity : AppCompatActivity() {
                         }
                     )
                     ViewCompat.requestApplyInsets(v)
+                    // One motion system for every screen in the app: content rises in, filled
+                    // controls shrink under the finger, a selected segment pops.
+                    neth.iecal.curbox.ui.motion.MotionStagger.play(v)
+                    neth.iecal.curbox.ui.motion.MotionPress.attach(v)
+                    neth.iecal.curbox.ui.motion.MotionSelection.attach(v)
                 }
             },
             true

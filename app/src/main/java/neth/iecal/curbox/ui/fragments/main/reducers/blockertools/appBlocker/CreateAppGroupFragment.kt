@@ -114,6 +114,12 @@ class CreateAppGroupFragment : Fragment() {
         binding.btnConfigureUsage.setOnClickListener { openUsageEditor() }
         binding.configureWebsites.setOnClickListener {
             parentFragmentManager.beginTransaction()
+                .setCustomAnimations(
+                    R.anim.fade_in,
+                    R.anim.fade_out,
+                    R.anim.fade_in,
+                    R.anim.fade_out
+                )
                 .hide(this)
                 .add(R.id.fragment_holder, GroupWebsitesFragment())
                 .addToBackStack(null)
@@ -128,6 +134,12 @@ class CreateAppGroupFragment : Fragment() {
                 supportsOnEachOpen = true
             )
             parentFragmentManager.beginTransaction()
+                .setCustomAnimations(
+                    R.anim.fade_in,
+                    R.anim.fade_out,
+                    R.anim.fade_in,
+                    R.anim.fade_out
+                )
                 .hide(this)
                 .add(R.id.fragment_holder, configFragment)
                 .addToBackStack(null)

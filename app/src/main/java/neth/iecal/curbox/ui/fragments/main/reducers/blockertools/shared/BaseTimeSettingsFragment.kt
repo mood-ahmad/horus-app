@@ -66,6 +66,22 @@ abstract class BaseTimeSettingsFragment : BottomSheetDialogFragment() {
         return root
     }
 
+    override fun getTheme(): Int = R.style.ThemeOverlay_Horus_BottomSheet
+
+    override fun onCreateDialog(savedInstanceState: android.os.Bundle?): android.app.Dialog {
+        return super.onCreateDialog(savedInstanceState).also {
+            it.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // The dialog has the fragment's content by now, so the grabber can clear it.
+        (dialog as? com.google.android.material.bottomsheet.BottomSheetDialog)
+            ?.let { sheet -> neth.iecal.curbox.ui.motion.MotionSheet.decorate(sheet) }
+    }
+
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         setupRecyclerViews()

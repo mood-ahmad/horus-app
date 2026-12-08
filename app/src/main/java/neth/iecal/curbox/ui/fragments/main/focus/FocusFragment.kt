@@ -181,6 +181,12 @@ class FocusFragment : Fragment() {
     private fun setupClicks() {
         binding.btnGoToStats.setOnClickListener {
             parentFragmentManager.beginTransaction()
+                .setCustomAnimations(
+                    R.anim.screen_enter,
+                    R.anim.screen_exit,
+                    R.anim.screen_pop_enter,
+                    R.anim.screen_pop_exit
+                )
                 .replace(R.id.fragment_holder, FocusStatsFragment())
                 .addToBackStack(null)
                 .commit()

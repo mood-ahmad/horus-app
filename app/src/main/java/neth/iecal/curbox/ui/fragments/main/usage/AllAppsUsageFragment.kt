@@ -307,7 +307,12 @@ class AllAppsUsageFragment : Fragment() {
 
                         R.id.engine_diagnostics -> {
                             activity?.supportFragmentManager?.beginTransaction()
-                                ?.setCustomAnimations(R.anim.fade_in, R.anim.fade_out)
+                                ?.setCustomAnimations(
+                                    R.anim.screen_enter,
+                                    R.anim.screen_exit,
+                                    R.anim.screen_pop_enter,
+                                    R.anim.screen_pop_exit
+                                )
                                 ?.replace(
                                     R.id.fragment_holder,
                                     neth.iecal.curbox.ui.fragments.main.scrcpy.EngineDiagnosticsFragment()
@@ -656,7 +661,12 @@ class AllAppsUsageFragment : Fragment() {
                         AppUsageBreakdown(stats)
                     }
                     activity?.supportFragmentManager?.beginTransaction()
-                        ?.setCustomAnimations(R.anim.fade_in, R.anim.fade_out)
+                        ?.setCustomAnimations(
+                                    R.anim.screen_enter,
+                                    R.anim.screen_exit,
+                                    R.anim.screen_pop_enter,
+                                    R.anim.screen_pop_exit
+                                )
                         ?.replace(R.id.fragment_holder, destination)
                         ?.addToBackStack(null)
                         ?.commit()
@@ -745,7 +755,12 @@ class AllAppsUsageFragment : Fragment() {
                             setPadding(0, (6 * resources.displayMetrics.density).toInt(), 0, (12 * resources.displayMetrics.density).toInt())
                             setOnClickListener {
                                 activity?.supportFragmentManager?.beginTransaction()
-                                    ?.setCustomAnimations(R.anim.fade_in, R.anim.fade_out)
+                                    ?.setCustomAnimations(
+                                    R.anim.screen_enter,
+                                    R.anim.screen_exit,
+                                    R.anim.screen_pop_enter,
+                                    R.anim.screen_pop_exit
+                                )
                                     ?.replace(
                                         R.id.fragment_holder,
                                         WebsiteUsageFragment.newInstance(stats.packageName)

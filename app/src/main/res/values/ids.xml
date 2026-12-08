@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <item name="achievement_rotate" type="id" />
+    <!-- Tag key used by the motion helpers so a view is only wired once. -->
+    <item name="motion_wired" type="id" />
 </resources>

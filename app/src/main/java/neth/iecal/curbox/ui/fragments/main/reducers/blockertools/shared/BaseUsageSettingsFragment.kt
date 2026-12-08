@@ -47,11 +47,21 @@ abstract class BaseUsageSettingsFragment : BottomSheetDialogFragment() {
         super.onDismiss(dialog)
     }
 
+    override fun getTheme(): Int = R.style.ThemeOverlay_Horus_BottomSheet
+
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         return super.onCreateDialog(savedInstanceState).also {
             it.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         }
     }
+
+    override fun onStart() {
+        super.onStart()
+        // The dialog has the fragment's content by now, so the grabber can clear it.
+        (dialog as? com.google.android.material.bottomsheet.BottomSheetDialog)
+            ?.let { sheet -> neth.iecal.curbox.ui.motion.MotionSheet.decorate(sheet) }
+    }
+
 
     private fun setupRecyclerView() {
         dayItems.clear()

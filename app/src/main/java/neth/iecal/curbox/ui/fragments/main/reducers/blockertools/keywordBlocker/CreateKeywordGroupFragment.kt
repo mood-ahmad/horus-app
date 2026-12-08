@@ -129,6 +129,12 @@ class CreateKeywordGroupFragment : Fragment() {
                 isNew = existingGroupId == null
             )
             parentFragmentManager.beginTransaction()
+                .setCustomAnimations(
+                    R.anim.fade_in,
+                    R.anim.fade_out,
+                    R.anim.fade_in,
+                    R.anim.fade_out
+                )
                 .hide(this)
                 .add(R.id.fragment_holder, configFragment)
                 .addToBackStack(null)

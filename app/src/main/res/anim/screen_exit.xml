@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The page being covered parallaxes a third of the way out and dims, which is
+     what makes the incoming page read as sitting on top of it. -->
 <set xmlns:android="http://schemas.android.com/apk/res/android"
-    android:interpolator="@android:interpolator/decelerate_quint">
-    <translate android:duration="250" android:fromXDelta="0" android:toXDelta="-3%p" />
-    <alpha android:duration="220" android:fromAlpha="1" android:toAlpha="0.6" />
+    android:interpolator="@interpolator/horus_standard">
+    <translate
+        android:duration="340"
+        android:fromXDelta="0"
+        android:toXDelta="-30%p" />
+    <alpha
+        android:duration="340"
+        android:fromAlpha="1"
+        android:toAlpha="0.72" />
 </set>

@@ -44,6 +44,12 @@ class FocusStatsFragment : Fragment() {
         binding.toolbar.setOnMenuItemClickListener { item ->
             if (item.itemId != R.id.menu_saved_cards) return@setOnMenuItemClickListener false
             parentFragmentManager.beginTransaction()
+                .setCustomAnimations(
+                    R.anim.screen_enter,
+                    R.anim.screen_exit,
+                    R.anim.screen_pop_enter,
+                    R.anim.screen_pop_exit
+                )
                 .replace(
                     R.id.fragment_holder,
                     neth.iecal.curbox.ui.fragments.main.focus.achievement.SavedFocusCardsFragment()

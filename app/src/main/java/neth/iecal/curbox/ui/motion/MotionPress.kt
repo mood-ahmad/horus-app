@@ -1,0 +1,57 @@
+package neth.iecal.curbox.ui.motion
+
+import android.annotation.SuppressLint
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import androidx.core.view.children
+import com.google.android.material.button.MaterialButton
+import neth.iecal.curbox.R
+
+/**
+ * iOS press feel: the control shrinks a few percent under the finger and springs back on release.
+ * Applied to every filled button in a screen, which is where a ripple reads as a splash on a
+ * surface rather than as a press.
+ */
+object MotionPress {
+
+    fun attach(root: View) {
+        if (root is MaterialButton) attachTo(root)
+        if (root is ViewGroup) root.children.forEach { attach(it) }
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    private fun attachTo(button: MaterialButton) {
+        if (button.getTag(R.id.motion_wired) != null) return
+        button.setTag(R.id.motion_wired, true)
+        val context = button.context
+        button.setOnTouchListener { view, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    if (!HorusMotion.reduceMotion(context)) {
+                        view.animate().cancel()
+                        view.animate()
+                            .scaleX(HorusMotion.PRESS_SCALE)
+                            .scaleY(HorusMotion.PRESS_SCALE)
+                            .setDuration(HorusMotion.FAST)
+                            .setInterpolator(HorusMotion.standard)
+                            .start()
+                    }
+                }
+
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    if (!HorusMotion.reduceMotion(context)) {
+                        view.animate().cancel()
+                        view.animate()
+                            .scaleX(1f)
+                            .scaleY(1f)
+                            .setDuration(HorusMotion.BASE)
+                            .setInterpolator(HorusMotion.spring)
+                            .start()
+                    }
+                }
+            }
+            false
+        }
+    }
+}
