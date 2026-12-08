@@ -11,7 +11,6 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import neth.iecal.curbox.ui.activity.FragmentActivity
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -25,6 +24,11 @@ import org.junit.runner.RunWith
  * It asserts the thing that was actually wrong rather than that a padding call happened: the
  * highest text-bearing view the screen draws must start at or below the bottom of the status
  * bar. A screen that pads the wrong view, or never receives an inset dispatch, fails here.
+ *
+ * Every screen is measured before anything is asserted, and a failure carries the state that
+ * decides it - the root view, the padding it ended up with, both inset tags, and which text
+ * was highest - so one run says which screens are wrong and why, instead of stopping at the
+ * first one with a bare coordinate.
  */
 @RunWith(AndroidJUnit4::class)
 class StatusBarInsetTest {
@@ -57,37 +61,60 @@ class StatusBarInsetTest {
 
     @Test
     fun everyScreenTitleClearsTheStatusBar() {
+        val failures = mutableListOf<String>()
         for (id in screens) {
             launch(id).use { scenario ->
                 InstrumentationRegistry.getInstrumentation().waitForIdleSync()
                 scenario.onActivity { activity ->
                     val insets = ViewCompat.getRootWindowInsets(activity.window.decorView)
-                    assertNotNull("$id: the window reports no insets at all", insets)
-                    val statusTop =
-                        insets!!.getInsets(WindowInsetsCompat.Type.systemBars()).top
-                    assertTrue(
-                        "$id: this device reports a status bar of 0px, so the check would pass " +
-                            "vacuously and catch nothing",
-                        statusTop > 0
-                    )
+                    if (insets == null) {
+                        failures += "$id: the window reports no insets at all"
+                        return@onActivity
+                    }
+                    val statusTop = insets.getInsets(WindowInsetsCompat.Type.systemBars()).top
+                    if (statusTop <= 0) {
+                        failures += "$id: this device reports a status bar of 0px, so the check " +
+                            "would pass vacuously and catch nothing"
+                        return@onActivity
+                    }
 
                     val holder = activity.findViewById<ViewGroup>(R.id.fragment_holder)
-                    assertTrue("$id: no screen was attached to the holder", holder.childCount > 0)
-                    val titleTop = topmostText(holder.getChildAt(0))
-                    assertNotNull("$id: the screen drew no text at all", titleTop)
-                    assertTrue(
-                        "$id: the top title row starts at ${titleTop}px, which is above the " +
-                            "bottom of the status bar at ${statusTop}px",
-                        titleTop!! >= statusTop
-                    )
+                    val root = holder?.getChildAt(0)
+                    if (root == null) {
+                        failures += "$id: no screen was attached to the holder"
+                        return@onActivity
+                    }
+                    val topmost = topmostText(root)
+                    if (topmost == null) {
+                        failures += "$id: the screen drew no text at all"
+                        return@onActivity
+                    }
+                    if (topmost.top < statusTop) {
+                        failures += buildString {
+                            append("$id: the top title row starts at ${topmost.top}px, above the ")
+                            append("bottom of the status bar at ${statusTop}px. ")
+                            append("root=${root.javaClass.simpleName} ")
+                            append("rootPaddingTop=${root.paddingTop} ")
+                            append("insetTag=${root.getTag(R.id.fragment_holder)} ")
+                            append("navTag=${root.getTag(R.id.main)} ")
+                            append("highestText=\"${topmost.text}\" ")
+                            append("in ${topmost.where}")
+                        }
+                    }
                 }
             }
         }
+        assertTrue(
+            "screens whose title is drawn under the status bar:\n" + failures.joinToString("\n"),
+            failures.isEmpty()
+        )
     }
 
-    /** The top edge, in window coordinates, of the highest text-bearing view the screen draws. */
-    private fun topmostText(root: View): Int? {
-        var best: Int? = null
+    private class TopText(val top: Int, val text: String, val where: String)
+
+    /** The highest text-bearing view the screen draws, in window coordinates. */
+    private fun topmostText(root: View): TopText? {
+        var best: TopText? = null
         val location = IntArray(2)
 
         fun visit(view: View) {
@@ -95,7 +122,15 @@ class StatusBarInsetTest {
             if (view is TextView && !view.text.isNullOrBlank()) {
                 view.getLocationInWindow(location)
                 val top = location[1]
-                if (best == null || top < best!!) best = top
+                val current = best
+                if (current == null || top < current.top) {
+                    best = TopText(
+                        top,
+                        view.text.toString().take(24),
+                        "${view.id.let { if (it == View.NO_ID) "no-id" else resourcesName(it) }}" +
+                            " in ${view.javaClass.simpleName}"
+                    )
+                }
             }
             if (view is ViewGroup) {
                 for (i in 0 until view.childCount) visit(view.getChildAt(i))
@@ -104,5 +139,11 @@ class StatusBarInsetTest {
 
         visit(root)
         return best
+    }
+
+    private fun resourcesName(id: Int): String = try {
+        context.resources.getResourceEntryName(id)
+    } catch (_: Exception) {
+        "id/$id"
     }
 }

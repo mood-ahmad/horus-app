@@ -54,8 +54,14 @@ class OverlayLatchTest {
 
     private fun describe(error: Throwable?): String {
         if (error == null) return "no error"
-        val frames = error.stackTrace.take(5).joinToString(" <- ") { "${it.fileName}:${it.lineNumber}" }
-        return "${error.javaClass.name}: ${error.message} @ $frames"
+        // The whole chain: an InflateException carries the reason in its cause, and reporting
+        // only the outer one hid which layout attribute actually failed.
+        return generateSequence(error) { it.cause }
+            .take(6)
+            .joinToString(" <- ") { e ->
+                val frames = e.stackTrace.take(4).joinToString(" ") { "${it.fileName}:${it.lineNumber}" }
+                "${e.javaClass.name}: ${e.message} @ $frames"
+            }
     }
 
     @Test
