@@ -83,7 +83,7 @@
                         android:id="@+id/btnBalanced"
                         style="?attr/materialButtonOutlinedStyle"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="wrap_content" android:layout_marginTop="8dp"
                         android:layout_weight="1"
                         android:text="@string/nudges_intensity_balanced" />
 
@@ -91,7 +91,7 @@
                         android:id="@+id/btnStrict"
                         style="?attr/materialButtonOutlinedStyle"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="wrap_content" android:layout_marginTop="8dp"
                         android:layout_weight="1"
                         android:text="@string/nudges_intensity_strict" />
                 </com.google.android.material.button.MaterialButtonToggleGroup>

@@ -177,7 +177,7 @@
                 android:id="@+id/btn_skip"
                 style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="wrap_content" android:layout_marginTop="8dp"
                 android:layout_marginBottom="100dp"
                 android:text="@string/skip_choosing_a_target_app" />
         </LinearLayout>

@@ -76,14 +76,14 @@
             android:id="@+id/btn_restart"
             style="@style/Widget.Material3.Button.TonalButton"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="wrap_content" android:layout_marginTop="8dp"
             android:text="@string/btn_restart"
             android:layout_marginEnd="8dp"/>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_share"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="wrap_content" android:layout_marginTop="8dp"
             android:text="@string/btn_share" />
     </LinearLayout>
 </LinearLayout>

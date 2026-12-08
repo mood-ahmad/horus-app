@@ -268,7 +268,7 @@
                         android:id="@+id/btn_block_all_excpt_selected"
                         style="?attr/materialButtonOutlinedStyle"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
+                        android:layout_height="wrap_content" android:layout_marginTop="8dp"
                         android:text="@string/block_all_except_selected" />
 
                 </com.google.android.material.button.MaterialButtonToggleGroup>

@@ -64,7 +64,7 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnUrgeSurfSection"
                 android:layout_width="match_parent"
-                android:layout_height="60dp"
+                android:layout_height="60dp" android:layout_marginTop="8dp"
                 android:text="@string/urge_surf"
                 app:icon="@drawable/ic_waves"
                 app:backgroundTint="?attr/colorSurfaceContainerHigh"

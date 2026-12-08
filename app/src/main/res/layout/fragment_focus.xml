@@ -69,7 +69,7 @@
             android:id="@+id/btn_write_focus_nfc"
             style="@style/Widget.Material3.Button.IconButton"
             android:layout_width="48dp"
-            android:layout_height="48dp"
+            android:layout_height="48dp" android:layout_marginTop="8dp"
             android:contentDescription="@string/focus_nfc_write_title"
             app:icon="@drawable/baseline_nfc_24"
             app:layout_constraintEnd_toEndOf="parent"

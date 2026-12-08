@@ -332,7 +332,7 @@
             android:id="@+id/btn_verify_different_account"
             style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="wrap_content" android:layout_marginTop="8dp"
             android:text="@string/account_use_different_account" />
     </LinearLayout>
 
