@@ -63,6 +63,13 @@ class ScheduledNotificationsFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        binding.helpToggle.setOnClickListener {
+            val show = binding.helpBody.visibility != android.view.View.VISIBLE
+            binding.helpBody.visibility = if (show) android.view.View.VISIBLE else android.view.View.GONE
+            binding.helpChevron.rotation = if (show) 180f else 0f
+        }
+
         binding.toolbar.setNavigationOnClickListener { requireActivity().finish() }
 
         setupUI()
