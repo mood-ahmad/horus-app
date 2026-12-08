@@ -150,13 +150,22 @@ class AdvancedAnalyticsFragment : Fragment() {
             label = getString(R.string.analytics_total_time),
             caption = changeLine,
             figures = listOf(
-                Tile(shortDuration(report.dailyAverage), getString(R.string.analytics_daily_average)),
+                Tile(
+                    preciseDuration(report.dailyAverage),
+                    getString(R.string.analytics_daily_average),
+                    isZero = report.dailyAverage <= 0L
+                ),
                 Tile(
                     report.launches.toString(),
                     getString(R.string.analytics_app_opens),
-                    getString(R.string.analytics_per_day, opensPerDay.toString())
+                    getString(R.string.analytics_per_day, opensPerDay.toString()),
+                    isZero = report.launches == 0
                 ),
-                Tile(report.appsUsed.toString(), getString(R.string.analytics_apps_used))
+                Tile(
+                    report.appsUsed.toString(),
+                    getString(R.string.analytics_apps_used),
+                    isZero = report.appsUsed == 0
+                )
             )
         )
 
@@ -266,8 +275,16 @@ class AdvancedAnalyticsFragment : Fragment() {
             ),
             caption = null,
             figures = listOf(
-                Tile(shortDuration(report.totalTime), getString(R.string.analytics_total_time)),
-                Tile(shortDuration(report.dailyAverage), getString(R.string.analytics_daily_average))
+                Tile(
+                    preciseDuration(report.totalTime),
+                    getString(R.string.analytics_total_time),
+                    isZero = report.totalTime <= 0L
+                ),
+                Tile(
+                    preciseDuration(report.dailyAverage),
+                    getString(R.string.analytics_daily_average),
+                    isZero = report.dailyAverage <= 0L
+                )
             )
         )
         bindHours(report)
@@ -368,9 +385,17 @@ class AdvancedAnalyticsFragment : Fragment() {
                 )
             },
             figures = listOf(
-                Tile(report.appsUsed.toString(), getString(R.string.analytics_apps_used)),
-                Tile(report.categories.size.toString(), getString(R.string.analytics_section_categories)),
-                Tile(report.reelCount.toString(), getString(R.string.analytics_reels_watched))
+                Tile(report.appsUsed.toString(), getString(R.string.analytics_apps_used), isZero = report.appsUsed == 0),
+                Tile(
+                    report.categories.size.toString(),
+                    getString(R.string.analytics_section_categories),
+                    isZero = report.categories.isEmpty()
+                ),
+                Tile(
+                    report.reelCount.toString(),
+                    getString(R.string.analytics_reels_watched),
+                    isZero = report.reelCount == 0
+                )
             )
         )
         bindAppList(report)
@@ -381,40 +406,55 @@ class AdvancedAnalyticsFragment : Fragment() {
     private fun bindAppList(report: AdvancedAnalyticsReport) {
         fun populate() {
             binding.containerApps.removeAllViews()
+            binding.textAppsSelected.isVisible = false
+            binding.textAppsSelected.text = null
             val max = report.apps.firstOrNull()?.totalTime?.coerceAtLeast(1L) ?: 1L
             val visible = if (showAllApps) report.apps else report.apps.take(APPS_PREVIEW_COUNT)
             visible.forEach { app ->
                 val info = viewModel.appInfo(app.packageName)
+                val perDay = app.totalTime / report.dayCount.coerceAtLeast(1)
+                // One compact line on the row. The rest waits behind a tap, like the chart readouts.
+                val compact = joinDetails(
+                    getString(R.string.analytics_share_of_time, (app.share * 100).roundToInt()),
+                    getString(R.string.analytics_per_day, preciseDuration(perDay))
+                )
                 val trend = when {
                     app.previousTime <= 0L -> getString(R.string.analytics_trend_new)
                     app.totalTime >= app.previousTime ->
                         getString(R.string.analytics_trend_up, preciseDuration(app.totalTime - app.previousTime))
                     else -> getString(R.string.analytics_trend_down, preciseDuration(app.previousTime - app.totalTime))
                 }
-                val firstLine = joinDetails(
-                    getString(R.string.analytics_share_of_time, (app.share * 100).roundToInt()),
-                    getString(R.string.analytics_per_day, preciseDuration(app.totalTime / report.dayCount.coerceAtLeast(1))),
-                    getString(R.string.analytics_used_on_days, app.daysUsed, report.dayCount)
-                )
-                val secondLine = joinDetails(
-                    resources.getQuantityString(R.plurals.analytics_opens, app.launches, app.launches),
-                    if (app.launches > 0) getString(R.string.analytics_each_visit, preciseDuration(app.totalTime / app.launches)) else null,
-                    if (app.peakHour >= 0) getString(R.string.analytics_busiest_around, hourLabel(app.peakHour)) else null
-                )
-                val thirdLine = joinDetails(
-                    app.longestDay?.let {
-                        getString(R.string.analytics_longest_day, it.date.format(shortDayFormat), preciseDuration(it.totalTime))
-                    },
-                    trend
-                )
-                addRow(
+                val readout = listOf(
+                    joinDetails(
+                        getString(R.string.analytics_share_of_time, (app.share * 100).roundToInt()),
+                        getString(R.string.analytics_per_day, preciseDuration(perDay)),
+                        getString(R.string.analytics_used_on_days, app.daysUsed, report.dayCount)
+                    ),
+                    joinDetails(
+                        resources.getQuantityString(R.plurals.analytics_opens, app.launches, app.launches),
+                        if (app.launches > 0) getString(R.string.analytics_each_visit, preciseDuration(app.totalTime / app.launches)) else null,
+                        if (app.peakHour >= 0) getString(R.string.analytics_busiest_around, hourLabel(app.peakHour)) else null
+                    ),
+                    joinDetails(
+                        app.longestDay?.let {
+                            getString(R.string.analytics_longest_day, it.date.format(shortDayFormat), preciseDuration(it.totalTime))
+                        },
+                        trend
+                    )
+                ).joinToString("\n")
+                val rowView = addRow(
                     binding.containerApps,
                     info.label,
                     preciseDuration(app.totalTime),
                     progress = app.totalTime.toFloat() / max,
-                    detail = listOf(firstLine, secondLine, thirdLine).joinToString("\n"),
-                    icon = info.icon ?: requireContext().getDrawable(R.drawable.logo)
+                    detail = compact,
+                    icon = info.icon ?: requireContext().getDrawable(R.drawable.logo),
+                    detailSingleLine = true
                 )
+                rowView.setOnClickListener {
+                    binding.textAppsSelected.text = readout
+                    binding.textAppsSelected.isVisible = true
+                }
             }
             binding.btnShowAllApps.isVisible = report.apps.size > APPS_PREVIEW_COUNT
             binding.btnShowAllApps.setText(if (showAllApps) R.string.analytics_show_fewer_apps else R.string.analytics_show_all_apps)
@@ -483,9 +523,21 @@ class AdvancedAnalyticsFragment : Fragment() {
         addFigures(
             binding.containerFocusStats,
             listOf(
-                Tile(report.focusSessions.toString(), getString(R.string.analytics_focus_sessions)),
-                Tile(preciseDuration(report.focusTime), getString(R.string.analytics_focus_time)),
-                Tile(report.focusCompleted.toString(), getString(R.string.analytics_focus_finished))
+                Tile(
+                    report.focusSessions.toString(),
+                    getString(R.string.analytics_focus_sessions),
+                    isZero = report.focusSessions == 0
+                ),
+                Tile(
+                    preciseDuration(report.focusTime),
+                    getString(R.string.analytics_focus_time),
+                    isZero = report.focusTime <= 0L
+                ),
+                Tile(
+                    report.focusCompleted.toString(),
+                    getString(R.string.analytics_focus_finished),
+                    isZero = report.focusCompleted == 0
+                )
             )
         )
         addRow(binding.containerFocusDetails, getString(R.string.analytics_focus_ended_early), report.focusStopped.toString())
@@ -522,8 +574,8 @@ class AdvancedAnalyticsFragment : Fragment() {
         addFigures(
             binding.containerReelStats,
             listOf(
-                Tile(report.reelCount.toString(), getString(R.string.analytics_reels_watched)),
-                Tile(preciseDuration(report.reelTime), getString(R.string.analytics_reels_time)),
+                Tile(report.reelCount.toString(), getString(R.string.analytics_reels_watched), isZero = report.reelCount == 0),
+                Tile(preciseDuration(report.reelTime), getString(R.string.analytics_reels_time), isZero = report.reelTime <= 0L),
                 Tile(getString(R.string.analytics_seconds, (perVideo / 1000L).toInt()), getString(R.string.analytics_reels_average))
             )
         )
@@ -547,7 +599,13 @@ class AdvancedAnalyticsFragment : Fragment() {
 
     // ---- Building blocks --------------------------------------------------------------------
 
-    private data class Tile(val value: String, val label: String, val detail: String? = null)
+    /** A supporting figure. [isZero] figures drop out: a zero beside a number is noise. */
+    private data class Tile(
+        val value: String,
+        val label: String,
+        val detail: String? = null,
+        val isZero: Boolean = false
+    )
 
     /** One large figure, its label under it, an optional caption, and at most three beside it. */
     private fun bindHero(
@@ -559,16 +617,24 @@ class AdvancedAnalyticsFragment : Fragment() {
     ) {
         card.heroValue.text = value
         card.heroLabel.text = label
-        card.heroCaption.isVisible = !caption.isNullOrEmpty()
-        card.heroCaption.text = caption
+        val shown = figures.take(3)
+        // When every supporting figure is zero the row goes and the caption says why.
+        val captionText =
+            if (shown.all { it.isZero } && caption.isNullOrEmpty()) getString(R.string.analytics_no_activity)
+            else caption
+        card.heroCaption.isVisible = !captionText.isNullOrEmpty()
+        card.heroCaption.text = captionText
         card.heroSupport.removeAllViews()
-        addFigures(card.heroSupport, figures.take(3))
+        addFigures(card.heroSupport, shown)
     }
 
     private fun addFigures(container: LinearLayout, figures: List<Tile>, perRow: Int = 3) {
-        if (figures.isEmpty()) return
+        val shown = figures.filterNot { it.isZero }
+        container.isVisible = shown.isNotEmpty()
+        container.removeAllViews()
+        if (shown.isEmpty()) return
         val gap = (12 * resources.displayMetrics.density).toInt()
-        figures.chunked(perRow).forEachIndexed { rowIndex, rowFigures ->
+        shown.chunked(perRow).forEachIndexed { rowIndex, rowFigures ->
             val row = LinearLayout(requireContext()).apply {
                 orientation = LinearLayout.HORIZONTAL
                 isBaselineAligned = false
@@ -604,18 +670,21 @@ class AdvancedAnalyticsFragment : Fragment() {
         value: String,
         progress: Float? = null,
         detail: String? = null,
-        icon: android.graphics.drawable.Drawable? = null
-    ) {
+        icon: android.graphics.drawable.Drawable? = null,
+        detailSingleLine: Boolean = false
+    ): View {
         val row = ItemAnalyticsRowBinding.inflate(layoutInflater, container, false)
         row.rowLabel.text = label
         row.rowValue.text = value
         row.rowProgress.isVisible = progress != null
         progress?.let { row.rowProgress.setProgressCompat((it * 1000).roundToInt().coerceIn(0, 1000), true) }
         row.rowDetail.isVisible = !detail.isNullOrEmpty()
+        row.rowDetail.maxLines = if (detailSingleLine) 1 else Int.MAX_VALUE
         row.rowDetail.text = detail
         row.rowIcon.isVisible = icon != null
         row.rowIcon.setImageDrawable(icon)
         container.addView(row.root)
+        return row.root
     }
 
     private fun addMessage(container: LinearLayout, message: String) {
