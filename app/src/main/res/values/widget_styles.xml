@@ -61,7 +61,7 @@
         <item name="colorSurfaceContainerHigh">@color/glass_dialog_fill</item>
     </style>
 
-    <style name="ShapeAppearance.Horus.ExtraSmall" parent="ShapeAppearance.Material3.ExtraSmallComponent">
+    <style name="ShapeAppearance.Horus.ExtraSmall" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">16dp</item>
     </style>
@@ -77,7 +77,7 @@
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">28dp</item>
     </style>
-    <style name="ShapeAppearance.Horus.ExtraLarge" parent="ShapeAppearance.Material3.ExtraLargeComponent">
+    <style name="ShapeAppearance.Horus.ExtraLarge" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">28dp</item>
     </style>

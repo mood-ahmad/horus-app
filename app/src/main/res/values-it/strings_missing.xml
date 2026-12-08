@@ -412,8 +412,6 @@
     <string name="dialog_selected_count">Selezionati: %1$d</string>
     <string name="dialog_turn_on_dnd">Attiva Non disturbare</string>
     <string name="reel_blocker_title">Blocca i contenuti brevi</string>
-    <string name="reel_blocker_allowed_apps_zero">App consentite (0)</string>
-    <string name="reel_blocker_allowed_apps_count">App consentite (%1$d)</string>
     <string name="allow_instagram_reels_from_dm_inbox">Consenti i Reels di Instagram aperti dai messaggi diretti</string>
     <string name="label_show_more">Mostra altro</string>
     <string name="label_all_time">Sempre</string>
