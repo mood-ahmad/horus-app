@@ -17,7 +17,7 @@
     <string name="clear_all">Снять выделение</string>
     <string name="focus_ready">Готовы сфокусироваться?</string>
     <string name="focus_subtitle_minimal">Выберите длительность и начните.</string>
-    <string name="focus_start">Обуздай меня</string>
+    <string name="focus_start">Начать фокусировку</string>
     <string name="focus_create_group">Создать группу фокусировки</string>
     <string name="focus_active">Режим фокусировки активен</string>
     <string name="focus_end_session">Завершить сессию</string>

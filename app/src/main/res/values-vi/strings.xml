@@ -18,7 +18,7 @@
     <string name="clear_all">Xóa tất cả</string>
     <string name="focus_ready">Sẵn sàng để tập trung?</string>
     <string name="focus_subtitle_minimal">Chọn thời lượng, sau đó bắt đầu.</string>
-    <string name="focus_start">Kiềm chế tôi</string>
+    <string name="focus_start">Bắt đầu tập trung</string>
     <string name="focus_create_group">Tạo nhóm tập trung</string>
     <string name="focus_active">Chế độ tập trung đang hoạt động</string>
     <string name="focus_end_session">Kết thúc phiên</string>
@@ -141,7 +141,7 @@
     <string name="set_limits_for_each_day">Đặt giới hạn cho mỗi ngày</string>
     <string name="hours">Giờ</string>
     <string name="minutes_1">Phút</string>
-    <string name="its_a_temporary_block_that_appears">Đó là một khối tạm thời xuất hiện khi hết thời gian. Thay vì chỉ khóa bạn, nó cho bạn lựa chọn: đóng ứng dụng ngay lập tức hoặc &amp;quot;mượn&amp;quot; vài phút nữa trước khi lời nhắc xuất hiện trở lại.</string>
+    <string name="its_a_temporary_block_that_appears">Đó là một khối tạm thời xuất hiện khi hết thời gian. Thay vì chỉ khóa bạn, nó cho bạn lựa chọn: đóng ứng dụng ngay lập tức hoặc "mượn" vài phút nữa trước khi lời nhắc xuất hiện trở lại.</string>
     <string name="skip_this_screen_and_go_back">Bỏ qua màn hình này và quay lại ngay</string>
     <string name="let_me_decide_how_many_extra">Hãy để tôi quyết định xem tôi cần thêm bao nhiêu phút nữa</string>
     <string name="use_a_predefined_limit_like_5">Sử dụng giới hạn được xác định trước, chẳng hạn như 5 phút, mỗi lần</string>

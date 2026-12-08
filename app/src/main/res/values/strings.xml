@@ -162,7 +162,7 @@
     <string name="set_limits_for_each_day">Set limits for each day</string>
     <string name="hours">Hours</string>
     <string name="minutes_1">Minutes</string>
-    <string name="its_a_temporary_block_that_appears">It’s a temporary block that appears when your time is up. Instead of just locking you out, it gives you a choice: close the app immediately or &amp;quot;borrow&amp;quot; a few more minutes before the reminder shows up again.</string>
+    <string name="its_a_temporary_block_that_appears">It’s a temporary block that appears when your time is up. Instead of just locking you out, it gives you a choice: close the app immediately or "borrow" a few more minutes before the reminder shows up again.</string>
     <string name="skip_this_screen_and_go_back">Skip this screen and go back immediately</string>
     <string name="let_me_decide_how_many_extra">Let me decide how many extra minutes I need right then</string>
     <string name="use_a_predefined_limit_like_5">Use a pre-defined limit, like 5 minutes, every time</string>

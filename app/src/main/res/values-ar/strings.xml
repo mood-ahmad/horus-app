@@ -17,7 +17,7 @@
     <string name="clear_all">إلغاء تحديد الكل</string>
     <string name="focus_ready">هل أنت مستعد للتركيز؟</string>
     <string name="focus_subtitle_minimal">اختر المدة، ثم ابدأ.</string>
-    <string name="focus_start">قيّدني</string>
+    <string name="focus_start">ابدأ التركيز</string>
     <string name="focus_create_group">إنشاء مجموعة تركيز</string>
     <string name="focus_active">وضع التركيز مفعّل</string>
     <string name="focus_end_session">إنهاء الجلسة</string>
@@ -45,7 +45,7 @@
     <string name="label_add_plus">+</string>
     <string name="screen_time">وقت الشاشة</string>
     <string name="value_zero_time">0س 0د</string>
-    <string name="sample_usage_1h">ساعة واحدة تطبيق</string>
+    <string name="sample_usage_1h">تطبيق ساعة واحدة</string>
     <string name="reels_today">فيديوهات اليوم</string>
     <string name="sample_reels_count">1.3 ألف</string>
     <string name="sample_percentage_increase">+100%</string>

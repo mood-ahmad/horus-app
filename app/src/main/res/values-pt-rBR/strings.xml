@@ -17,7 +17,7 @@
     <string name="clear_all">Limpar seleção</string>
     <string name="focus_ready">Pronto para focar?</string>
     <string name="focus_subtitle_minimal">Escolha a duração e comece.</string>
-    <string name="focus_start">Me freie</string>
+    <string name="focus_start">Iniciar foco</string>
     <string name="focus_create_group">Criar grupo de foco</string>
     <string name="focus_active">O modo foco está ativo</string>
     <string name="focus_end_session">Encerrar sessão</string>

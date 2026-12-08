@@ -18,7 +18,7 @@
   <string name="clear_all">Tümünü temizle</string>
   <string name="focus_ready">Odaklanmaya hazır mısın?</string>
   <string name="focus_subtitle_minimal">Süreyi seç, sonra başla.</string>
-  <string name="focus_start">Beni frenle</string>
+  <string name="focus_start">Odağı başlat</string>
   <string name="focus_create_group">Odak grubu oluştur</string>
   <string name="focus_active">Odak modu etkin</string>
   <string name="focus_end_session">Oturumu bitir</string>

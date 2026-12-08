@@ -18,7 +18,7 @@
     <string name="clear_all">Alle löschen</string>
     <string name="focus_ready">Bereit, dich zu fokussieren?</string>
     <string name="focus_subtitle_minimal">Dauer wählen, dann starten.</string>
-    <string name="focus_start">Zügle mich</string>
+    <string name="focus_start">Fokus starten</string>
     <string name="focus_create_group">Fokusgruppe erstellen</string>
     <string name="focus_active">Fokusmodus ist aktiv</string>
     <string name="focus_end_session">Sitzung beenden</string>

@@ -17,7 +17,7 @@
     <string name="clear_all">Quitar selección</string>
     <string name="focus_ready">¿Listo para enfocarte?</string>
     <string name="focus_subtitle_minimal">Elige la duración y comienza.</string>
-    <string name="focus_start">Frénate</string>
+    <string name="focus_start">Empezar enfoque</string>
     <string name="focus_create_group">Crear grupo de enfoque</string>
     <string name="focus_active">El modo enfoque está activo</string>
     <string name="focus_end_session">Terminar sesión</string>
