@@ -9,7 +9,7 @@ internal val MINDFUL_MESSAGES_IT: List<String> = listOf(
     "Il tempo di schermo di oggi è {screentime_today}. Quel numero è fatto di momenti come questo.",
     "Quello che stai per vedere non è stato scelto per te. È stato scelto per tutti.",
     "Posalo e la stanza torna.",
-    "Non stai aspettando niente qui. Stai solo restando.",
+    "Non stai aspettando niente qui. Resti e basta.",
     "Dieci secondi fa hai deciso di smettere. È la stessa decisione.",
     "La tua mano si è mossa prima di te.",
     "Chiediti cosa sei venuto a cercare qui.",

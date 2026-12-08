@@ -75,7 +75,7 @@ internal val MINDFUL_MESSAGES_PT: List<String> = listOf(
     "Isso não é conexão. É só a forma dela.",
     "A tela não te ama de volta.",
     "Você está esperando o feed acabar. Ele não acaba.",
-    "Seu dia está sendo gasto em pedaços pequenos que você não vai sentir falta.",
+    "Seu dia vai embora em pedaços pequenos que você nem vai notar.",
     "Daqui a um minuto você ainda estará aqui, a menos que decida outra coisa.",
     "Você não está perdido. Sabe exatamente onde está.",
     "Pergunte o que faria se este app não existisse.",

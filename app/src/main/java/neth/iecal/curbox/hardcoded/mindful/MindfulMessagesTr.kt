@@ -48,7 +48,7 @@ internal val MINDFUL_MESSAGES_TR: List<String> = listOf(
     "Telefonu tutan sensin.",
     "Burada acil bir şey yok. Hiç olmadı.",
     "Bugünkü zamanın: sadece bu uygulamada {app_usage_today}.",
-    "Seni tanımayan bir şeyle kendine arkadaşlık ediyorsun.",
+    "Yalnızlığını seni tanımayan bir şeyle dolduruyorsun.",
     "Bir alışkanlık içeriden böyle görünür.",
     "Bu anı planlamadın. Sana oldu.",
     "Bu gecenin, bunu hiç açmadığın bir hâli var.",
