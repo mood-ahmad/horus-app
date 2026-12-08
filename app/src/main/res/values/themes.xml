@@ -108,6 +108,8 @@
         <item name="android:windowIsFloating">true</item>
         <item name="android:fontFamily">@font/inter</item>
         <item name="fontFamily">@font/inter</item>
+        <!-- A floating window scales in like a dialog rather than pushing in like a page. -->
+        <item name="android:windowAnimationStyle">@style/Animation.Horus.Dialog</item>
     </style>
 
 </resources>
