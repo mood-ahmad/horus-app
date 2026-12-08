@@ -40,7 +40,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:cardBackgroundColor="?attr/colorSurfaceContainer"
-                app:cardCornerRadius="20dp"
+                app:cardCornerRadius="28dp"
                 app:cardElevation="0dp"
                 app:strokeWidth="0dp">
 
@@ -65,7 +65,7 @@
                 android:layout_marginTop="10dp"
                 android:visibility="gone"
                 app:cardBackgroundColor="?attr/colorErrorContainer"
-                app:cardCornerRadius="20dp"
+                app:cardCornerRadius="28dp"
                 app:cardElevation="0dp"
                 app:strokeWidth="0dp">
 
@@ -73,14 +73,14 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:padding="20dp">
 
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/scheduled_notifications_access_missing"
                         android:textColor="?attr/colorOnErrorContainer"
-                        android:textSize="13sp" />
+                        android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnAllowAccess"
@@ -88,8 +88,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="44dp"
                         android:layout_marginTop="10dp"
-                        android:text="@string/scheduled_notifications_allow_access"
-                        android:textSize="13sp" />
+                        android:text="@string/scheduled_notifications_allow_access" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -102,13 +101,13 @@
                 android:paddingStart="4dp"
                 android:text="@string/scheduled_notifications_delivery_times"
                 android:textColor="?attr/colorOnSurfaceVariant"
-                android:textSize="12sp" />
+                android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:cardBackgroundColor="?attr/colorSurfaceContainer"
-                app:cardCornerRadius="20dp"
+                app:cardCornerRadius="28dp"
                 app:cardElevation="0dp"
                 app:strokeWidth="0dp">
 
@@ -133,8 +132,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="44dp"
                         android:layout_marginTop="8dp"
-                        android:text="@string/scheduled_notifications_add_time"
-                        android:textSize="13sp" />
+                        android:text="@string/scheduled_notifications_add_time" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -147,13 +145,13 @@
                 android:paddingStart="4dp"
                 android:text="@string/scheduled_notifications_allowed_apps"
                 android:textColor="?attr/colorOnSurfaceVariant"
-                android:textSize="12sp" />
+                android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:cardBackgroundColor="?attr/colorSurfaceContainer"
-                app:cardCornerRadius="20dp"
+                app:cardCornerRadius="28dp"
                 app:cardElevation="0dp"
                 app:strokeWidth="0dp">
 
@@ -170,7 +168,6 @@
                     android:text="@string/select_apps_0"
                     android:textAlignment="viewStart"
                     android:textColor="?attr/colorOnSurface"
-                    android:textSize="14sp"
                     app:backgroundTint="@android:color/transparent"
                     app:icon="@drawable/ic_ui_apps"
                     app:iconGravity="end"
@@ -180,9 +177,9 @@
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="16dp"
                 app:cardBackgroundColor="?attr/colorSurfaceContainer"
-                app:cardCornerRadius="20dp"
+                app:cardCornerRadius="28dp"
                 app:cardElevation="0dp"
                 app:strokeWidth="0dp">
 
@@ -207,7 +204,7 @@
                             android:layout_weight="1"
                             android:text="@string/how_it_works"
                             android:textColor="?attr/colorOnSurface"
-                            android:textSize="14sp" />
+                            android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
 
                         <ImageView
                             android:id="@+id/helpChevron"
@@ -234,7 +231,7 @@
                             android:lineSpacingExtra="3dp"
                             android:text="@string/scheduled_notifications_intro"
                             android:textColor="?attr/colorOnSurfaceVariant"
-                            android:textSize="13sp" />
+                            android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
 
                         <TextView
                             android:layout_width="match_parent"
@@ -243,7 +240,7 @@
                             android:lineSpacingExtra="3dp"
                             android:text="@string/scheduled_notifications_note"
                             android:textColor="?attr/colorOutline"
-                            android:textSize="12sp" />
+                            android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

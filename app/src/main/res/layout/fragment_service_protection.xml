@@ -80,8 +80,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/service_protection_master_title"
                         android:textColor="?attr/colorOnSurface"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
+                        android:textAppearance="@style/TextAppearance.Material3.TitleMedium" />
 
                     <TextView
                         android:layout_width="match_parent"
@@ -89,7 +88,7 @@
                         android:layout_marginTop="2dp"
                         android:text="@string/service_protection_master_desc"
                         android:textColor="?attr/colorOnSurfaceVariant"
-                        android:textSize="13sp" />
+                        android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
                 </LinearLayout>
 
                 <neth.iecal.curbox.ui.views.IosSwitch
@@ -130,7 +129,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
-                    android:padding="16dp">
+                    android:padding="20dp">
 
                     <ImageView
                         android:id="@+id/icon_services"
@@ -151,15 +150,14 @@
                             android:layout_height="wrap_content"
                             android:text="@string/service_protection_row_services_title"
                             android:textColor="?attr/colorOnSurface"
-                            android:textSize="15sp"
-                            android:textStyle="bold" />
+                            android:textAppearance="@style/TextAppearance.Material3.LabelLarge" />
 
                         <TextView
                             android:id="@+id/text_services_status"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:textColor="?attr/colorOnSurfaceVariant"
-                            android:textSize="13sp" />
+                            android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -178,7 +176,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
-                    android:padding="16dp">
+                    android:padding="20dp">
 
                     <ImageView
                         android:id="@+id/icon_battery"
@@ -199,15 +197,14 @@
                             android:layout_height="wrap_content"
                             android:text="@string/service_protection_row_battery_title"
                             android:textColor="?attr/colorOnSurface"
-                            android:textSize="15sp"
-                            android:textStyle="bold" />
+                            android:textAppearance="@style/TextAppearance.Material3.LabelLarge" />
 
                         <TextView
                             android:id="@+id/text_battery_status"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:textColor="?attr/colorOnSurfaceVariant"
-                            android:textSize="13sp" />
+                            android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
                     </LinearLayout>
 
                     <com.google.android.material.button.MaterialButton
@@ -236,7 +233,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
-                    android:padding="16dp">
+                    android:padding="20dp">
 
                     <ImageView
                         android:layout_width="24dp"
@@ -256,15 +253,14 @@
                             android:layout_height="wrap_content"
                             android:text="@string/service_protection_row_autostart_title"
                             android:textColor="?attr/colorOnSurface"
-                            android:textSize="15sp"
-                            android:textStyle="bold" />
+                            android:textAppearance="@style/TextAppearance.Material3.LabelLarge" />
 
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="@string/service_protection_row_autostart_desc"
                             android:textColor="?attr/colorOnSurfaceVariant"
-                            android:textSize="13sp" />
+                            android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
                     </LinearLayout>
 
                     <com.google.android.material.button.MaterialButton
@@ -291,7 +287,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
-                    android:padding="16dp">
+                    android:padding="20dp">
 
                     <ImageView
                         android:id="@+id/icon_shizuku"
@@ -312,15 +308,14 @@
                             android:layout_height="wrap_content"
                             android:text="@string/service_protection_row_shizuku_title"
                             android:textColor="?attr/colorOnSurface"
-                            android:textSize="15sp"
-                            android:textStyle="bold" />
+                            android:textAppearance="@style/TextAppearance.Material3.LabelLarge" />
 
                         <TextView
                             android:id="@+id/text_shizuku_status"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:textColor="?attr/colorOnSurfaceVariant"
-                            android:textSize="13sp" />
+                            android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
                     </LinearLayout>
 
                     <com.google.android.material.button.MaterialButton
