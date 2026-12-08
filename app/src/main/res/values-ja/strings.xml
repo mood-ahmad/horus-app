@@ -1276,4 +1276,5 @@
     <string name="notif_log_empty">まだ記録はありません。Horus が投稿・更新・取り消したすべての通知が、ID、タグ、チャネル、重要度、タイトル、本文、実行したコード、時刻とともにここに並びます。</string>
     <string name="notif_log_refresh">更新</string>
     <string name="notif_log_clear">消去</string>
+    <string name="mindful_sections">セクション</string>
 </resources>

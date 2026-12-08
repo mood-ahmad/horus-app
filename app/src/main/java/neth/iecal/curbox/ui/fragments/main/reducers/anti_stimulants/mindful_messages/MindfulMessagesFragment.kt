@@ -66,6 +66,27 @@ class MindfulMessagesFragment : Fragment() {
 
         binding.toolbar.setNavigationOnClickListener { requireActivity().finish() }
 
+        // The gentle nudges and urge surfing screens live here as sections, so the settings list
+        // keeps one row for this whole area instead of three.
+        binding.btnNudgesSection.setOnClickListener {
+            startActivity(
+                Intent(requireContext(), neth.iecal.curbox.ui.activity.FragmentActivity::class.java)
+                    .putExtra(
+                        "fragment",
+                        neth.iecal.curbox.ui.fragments.main.reducers.anti_stimulants.nudges.NudgesFragment.FRAGMENT_ID
+                    )
+            )
+        }
+        binding.btnUrgeSurfSection.setOnClickListener {
+            startActivity(
+                Intent(requireContext(), neth.iecal.curbox.ui.activity.FragmentActivity::class.java)
+                    .putExtra(
+                        "fragment",
+                        neth.iecal.curbox.ui.fragments.main.reducers.anti_stimulants.urge_surf.UrgeSurfFragment.FRAGMENT_ID
+                    )
+            )
+        }
+
         binding.toolbar.setOnMenuItemClickListener { item ->
             if (item.itemId == R.id.menu_help) {
                 val url = "https://github.com/mood-ahmad/horus-app#readme"

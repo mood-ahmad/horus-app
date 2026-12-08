@@ -1324,4 +1324,5 @@
     <string name="notif_log_empty">Пока ничего не записано. Каждое уведомление, которое Horus публикует, обновляет или отменяет, попадает сюда с id, тегом, каналом, важностью, заголовком, текстом, местом в коде и временем.</string>
     <string name="notif_log_refresh">Обновить</string>
     <string name="notif_log_clear">Очистить</string>
+    <string name="mindful_sections">Разделы</string>
 </resources>

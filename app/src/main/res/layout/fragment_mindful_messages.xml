@@ -43,6 +43,39 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:text="@string/mindful_sections"
+                android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:letterSpacing="0.1"
+                android:layout_marginBottom="12dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnNudgesSection"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
+                android:text="@string/nudge_channel_name"
+                app:icon="@drawable/ic_bell"
+                app:backgroundTint="?attr/colorSurfaceContainerHigh"
+                android:textColor="?attr/colorOnSurface"
+                app:iconTint="?attr/colorPrimary"
+                app:cornerRadius="16dp"
+                android:layout_marginBottom="12dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnUrgeSurfSection"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
+                android:text="@string/urge_surf"
+                app:icon="@drawable/ic_waves"
+                app:backgroundTint="?attr/colorSurfaceContainerHigh"
+                android:textColor="?attr/colorOnSurface"
+                app:iconTint="?attr/colorPrimary"
+                app:cornerRadius="16dp"
+                android:layout_marginBottom="24dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
                 android:text="@string/target_apps"
                 android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
                 android:textColor="?attr/colorOnSurfaceVariant"

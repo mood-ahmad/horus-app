@@ -1295,4 +1295,5 @@
     <string name="notif_log_empty">Nada registrado ainda. Toda notificação que o Horus publica, atualiza ou cancela aparece aqui com id, tag, canal, importância, título, texto, o trecho de código que a criou e o horário.</string>
     <string name="notif_log_refresh">Atualizar</string>
     <string name="notif_log_clear">Limpar</string>
+    <string name="mindful_sections">Seções</string>
 </resources>

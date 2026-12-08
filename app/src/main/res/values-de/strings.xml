@@ -2205,4 +2205,5 @@ Beachte, dass das Blockieren von Webseiten nur in unterstützten Browsern (wie C
     <string name="notif_log_empty">Noch nichts aufgezeichnet. Jede Benachrichtigung, die Horus postet, aktualisiert oder abbricht, steht hier mit ID, Tag, Kanal, Wichtigkeit, Titel, Text, der auslösenden Stelle und der Uhrzeit.</string>
     <string name="notif_log_refresh">Aktualisieren</string>
     <string name="notif_log_clear">Leeren</string>
+    <string name="mindful_sections">Bereiche</string>
 </resources>

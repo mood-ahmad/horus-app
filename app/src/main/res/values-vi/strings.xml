@@ -2156,4 +2156,5 @@
     <string name="notif_log_empty">Chưa có gì được ghi. Mọi thông báo mà Horus đăng, cập nhật hoặc hủy đều được liệt kê ở đây kèm id, thẻ, kênh, mức quan trọng, tiêu đề, nội dung, đoạn mã đã tạo ra nó và thời gian.</string>
     <string name="notif_log_refresh">Làm mới</string>
     <string name="notif_log_clear">Xóa</string>
+    <string name="mindful_sections">Mục</string>
 </resources>

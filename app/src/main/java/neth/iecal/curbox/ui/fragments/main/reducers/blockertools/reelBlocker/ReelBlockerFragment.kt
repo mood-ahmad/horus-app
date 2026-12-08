@@ -56,6 +56,18 @@ class ReelBlockerFragment : Fragment() {
     }
 
     private fun setupListeners() {
+        // The counter screen is a section of this blocker now, so it opens from here and keeps its
+        // own screen and settings untouched.
+        binding.btnReelCounter.setOnClickListener {
+            startActivity(
+                Intent(requireContext(), neth.iecal.curbox.ui.activity.FragmentActivity::class.java)
+                    .putExtra(
+                        "fragment",
+                        neth.iecal.curbox.ui.fragments.main.reducers.anti_stimulants.reel_counter.ReelCounterFragment.FRAGMENT_ID
+                    )
+            )
+        }
+
         binding.switchEnableBlocker.setOnCheckedChangeListener { _, isChecked ->
             if (!isUpdatingUi) {
                 val config = viewModel.reelBlockerConfig.value

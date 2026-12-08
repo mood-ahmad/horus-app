@@ -67,6 +67,8 @@ class ReducersFragment : Fragment() {
         }
 
         val reelCounterCard = view.findViewById<MaterialCardView>(R.id.card_reel_counter)
+        // The counter is a section inside the short-video blocker now, not a row of its own.
+        reelCounterCard.isVisible = false
         reelCounterCard.setOnClickListener {
             val intent = Intent(requireContext(), FragmentActivity::class.java).apply {
                 putExtra("fragment", neth.iecal.curbox.ui.fragments.main.reducers.anti_stimulants.reel_counter.ReelCounterFragment.FRAGMENT_ID)
@@ -99,6 +101,8 @@ class ReducersFragment : Fragment() {
         }
 
         val nudgesCard = view.findViewById<MaterialCardView>(R.id.card_nudges)
+        // Gentle nudges are a section inside Gentle Prompts now, not a row of their own.
+        nudgesCard.isVisible = false
         nudgesCard.setOnClickListener {
             val intent = Intent(requireContext(), FragmentActivity::class.java).apply {
                 putExtra("fragment", neth.iecal.curbox.ui.fragments.main.reducers.anti_stimulants.nudges.NudgesFragment.FRAGMENT_ID)
@@ -107,6 +111,8 @@ class ReducersFragment : Fragment() {
         }
 
         val urgeSurfCard = view.findViewById<MaterialCardView>(R.id.card_urge_surf)
+        // Urge surfing is a section inside Gentle Prompts now, not a row of their own.
+        urgeSurfCard.isVisible = false
         urgeSurfCard.setOnClickListener {
             val intent = Intent(requireContext(), FragmentActivity::class.java).apply {
                 putExtra("fragment", neth.iecal.curbox.ui.fragments.main.reducers.anti_stimulants.urge_surf.UrgeSurfFragment.FRAGMENT_ID)

@@ -609,4 +609,5 @@
     <string name="notif_log_empty">Non c\'è ancora niente. Ogni notifica che Horus pubblica, aggiorna o annulla è elencata qui con id, tag, canale, importanza, titolo, testo, il punto del codice che l\'ha creata e l\'ora.</string>
     <string name="notif_log_refresh">Aggiorna</string>
     <string name="notif_log_clear">Cancella</string>
+    <string name="mindful_sections">Sezioni</string>
 </resources>
