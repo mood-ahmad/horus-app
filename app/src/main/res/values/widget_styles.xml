@@ -76,27 +76,117 @@
         <item name="cornerSize">24dp</item>
     </style>
 
-    <style name="TextAppearance.Horus.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
-        <item name="android:textSize">34sp</item>
+    <!--
+        One type scale for the whole app: the sizes, weights, tracking and line spacing of an
+        iOS / One UI grouped list, not Material's defaults. It is declared with no parent so it
+        can be the base of the Material3 names below - every layout in the app references one of
+        those names, so the whole app moves together and no screen is redesigned.
+    -->
+    <style name="TextAppearance.Horus.DisplayMedium" parent="">
+        <item name="android:textSize">40sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="android:lineSpacingMultiplier">1.05</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+    <style name="TextAppearance.Horus.HeadlineLarge" parent="">
+        <item name="android:textSize">32sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:letterSpacing">-0.01</item>
+        <item name="android:lineSpacingMultiplier">1.10</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
     </style>
-    <style name="TextAppearance.Horus.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+    <style name="TextAppearance.Horus.HeadlineMedium" parent="">
         <item name="android:textSize">28sp</item>
         <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.01</item>
+        <item name="android:lineSpacingMultiplier">1.15</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
     </style>
-    <style name="TextAppearance.Horus.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+    <style name="TextAppearance.Horus.HeadlineSmall" parent="">
         <item name="android:textSize">24sp</item>
         <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:lineSpacingMultiplier">1.15</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
     </style>
-    <style name="TextAppearance.Horus.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
-        <item name="android:textSize">20sp</item>
+    <style name="TextAppearance.Horus.TitleLarge" parent="">
+        <item name="android:textSize">21sp</item>
         <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:lineSpacingMultiplier">1.15</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
     </style>
-    <style name="TextAppearance.Horus.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+    <style name="TextAppearance.Horus.TitleMedium" parent="">
         <item name="android:textSize">17sp</item>
         <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:lineSpacingMultiplier">1.20</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
     </style>
+    <style name="TextAppearance.Horus.TitleSmall" parent="">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.01</item>
+        <item name="android:lineSpacingMultiplier">1.20</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+    <style name="TextAppearance.Horus.BodyLarge" parent="">
+        <item name="android:textSize">17sp</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:letterSpacing">0.005</item>
+        <item name="android:lineSpacingMultiplier">1.25</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+    <style name="TextAppearance.Horus.BodyMedium" parent="">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:letterSpacing">0.005</item>
+        <item name="android:lineSpacingMultiplier">1.30</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+    <style name="TextAppearance.Horus.BodySmall" parent="">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">normal</item>
+        <item name="android:letterSpacing">0.01</item>
+        <item name="android:lineSpacingMultiplier">1.30</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+    <style name="TextAppearance.Horus.LabelLarge" parent="">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.01</item>
+        <item name="android:lineSpacingMultiplier">1.20</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+    <style name="TextAppearance.Horus.LabelMedium" parent="">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.02</item>
+        <item name="android:lineSpacingMultiplier">1.20</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+    <style name="TextAppearance.Horus.LabelSmall" parent="">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.03</item>
+        <item name="android:lineSpacingMultiplier">1.20</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+    <!-- The names the layouts actually use resolve to the scale above. -->
+    <style name="TextAppearance.Material3.DisplayMedium" parent="@style/TextAppearance.Horus.DisplayMedium" />
+    <style name="TextAppearance.Material3.HeadlineLarge" parent="@style/TextAppearance.Horus.HeadlineLarge" />
+    <style name="TextAppearance.Material3.HeadlineMedium" parent="@style/TextAppearance.Horus.HeadlineMedium" />
+    <style name="TextAppearance.Material3.HeadlineSmall" parent="@style/TextAppearance.Horus.HeadlineSmall" />
+    <style name="TextAppearance.Material3.TitleLarge" parent="@style/TextAppearance.Horus.TitleLarge" />
+    <style name="TextAppearance.Material3.TitleMedium" parent="@style/TextAppearance.Horus.TitleMedium" />
+    <style name="TextAppearance.Material3.TitleSmall" parent="@style/TextAppearance.Horus.TitleSmall" />
+    <style name="TextAppearance.Material3.BodyLarge" parent="@style/TextAppearance.Horus.BodyLarge" />
+    <style name="TextAppearance.Material3.BodyMedium" parent="@style/TextAppearance.Horus.BodyMedium" />
+    <style name="TextAppearance.Material3.BodySmall" parent="@style/TextAppearance.Horus.BodySmall" />
+    <style name="TextAppearance.Material3.LabelLarge" parent="@style/TextAppearance.Horus.LabelLarge" />
+    <style name="TextAppearance.Material3.LabelMedium" parent="@style/TextAppearance.Horus.LabelMedium" />
+    <style name="TextAppearance.Material3.LabelSmall" parent="@style/TextAppearance.Horus.LabelSmall" />
 
     <style name="Animation.Horus.Activity" parent="@android:style/Animation.Activity">
         <item name="android:activityOpenEnterAnimation">@anim/screen_enter</item>
