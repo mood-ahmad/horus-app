@@ -231,7 +231,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:visibility="gone"
-                        app:cardBackgroundColor="?attr/colorSurfaceContainer"
+                        app:cardBackgroundColor="@android:color/transparent"
                         app:cardCornerRadius="18dp"
                         app:cardElevation="0dp"
                         app:strokeWidth="0dp">
@@ -241,7 +241,7 @@
                             android:layout_height="wrap_content"
                             android:animateLayoutChanges="true"
                             android:orientation="vertical"
-                            android:padding="16dp">
+                            android:padding="0dp">
 
                             <TextView
                                 android:id="@+id/text_days_hint"
@@ -307,7 +307,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:visibility="gone"
-                        app:cardBackgroundColor="?attr/colorSurfaceContainer"
+                        app:cardBackgroundColor="@android:color/transparent"
                         app:cardCornerRadius="18dp"
                         app:cardElevation="0dp"
                         app:strokeWidth="0dp">
@@ -316,7 +316,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
-                            android:padding="16dp">
+                            android:padding="0dp">
 
                             <TextView
                                 android:id="@+id/text_summary"
@@ -373,7 +373,7 @@
                         android:id="@+id/card_hours"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        app:cardBackgroundColor="?attr/colorSurfaceContainer"
+                        app:cardBackgroundColor="@android:color/transparent"
                         app:cardCornerRadius="18dp"
                         app:cardElevation="0dp"
                         app:strokeWidth="0dp">
@@ -383,7 +383,7 @@
                             android:layout_height="wrap_content"
                             android:animateLayoutChanges="true"
                             android:orientation="vertical"
-                            android:padding="16dp">
+                            android:padding="0dp">
 
                             <TextView
                                 android:id="@+id/text_hours_hint"
@@ -458,7 +458,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:visibility="gone"
-                        app:cardBackgroundColor="?attr/colorSurfaceContainer"
+                        app:cardBackgroundColor="@android:color/transparent"
                         app:cardCornerRadius="18dp"
                         app:cardElevation="0dp"
                         app:strokeWidth="0dp">
@@ -468,7 +468,7 @@
                             android:layout_height="wrap_content"
                             android:animateLayoutChanges="true"
                             android:orientation="vertical"
-                            android:padding="16dp">
+                            android:padding="0dp">
 
                             <TextView
                                 android:id="@+id/text_week_hint"
@@ -557,7 +557,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
-                            app:cardBackgroundColor="?attr/colorSurfaceContainer"
+                            app:cardBackgroundColor="@android:color/transparent"
                             app:cardCornerRadius="18dp"
                             app:cardElevation="0dp"
                             app:strokeWidth="0dp">
@@ -566,7 +566,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:orientation="vertical"
-                                android:padding="16dp">
+                                android:padding="0dp">
 
                                 <LinearLayout
                                     android:id="@+id/container_intents"
@@ -622,7 +622,7 @@
                         android:id="@+id/card_apps"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        app:cardBackgroundColor="?attr/colorSurfaceContainer"
+                        app:cardBackgroundColor="@android:color/transparent"
                         app:cardCornerRadius="18dp"
                         app:cardElevation="0dp"
                         app:strokeWidth="0dp">
@@ -631,7 +631,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
-                            android:padding="16dp">
+                            android:padding="0dp">
 
                             <TextView
                                 android:id="@+id/text_apps_selected"
@@ -693,7 +693,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:visibility="gone"
-                        app:cardBackgroundColor="?attr/colorSurfaceContainer"
+                        app:cardBackgroundColor="@android:color/transparent"
                         app:cardCornerRadius="18dp"
                         app:cardElevation="0dp"
                         app:strokeWidth="0dp">
@@ -702,7 +702,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
-                            android:padding="16dp">
+                            android:padding="0dp">
 
                             <LinearLayout
                                 android:id="@+id/container_categories"
@@ -746,7 +746,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:visibility="gone"
-                        app:cardBackgroundColor="?attr/colorSurfaceContainer"
+                        app:cardBackgroundColor="@android:color/transparent"
                         app:cardCornerRadius="18dp"
                         app:cardElevation="0dp"
                         app:strokeWidth="0dp">
@@ -755,7 +755,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:orientation="vertical"
-                            android:padding="16dp">
+                            android:padding="0dp">
 
                             <LinearLayout
                                 android:id="@+id/container_websites"
@@ -812,7 +812,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
-                            app:cardBackgroundColor="?attr/colorSurfaceContainer"
+                            app:cardBackgroundColor="@android:color/transparent"
                             app:cardCornerRadius="18dp"
                             app:cardElevation="0dp"
                             app:strokeWidth="0dp">
@@ -821,7 +821,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:orientation="vertical"
-                                android:padding="16dp">
+                                android:padding="0dp">
 
                                 <LinearLayout
                                     android:id="@+id/container_reels"
