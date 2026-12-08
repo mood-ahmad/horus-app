@@ -61,6 +61,20 @@ POST /api/devices/:id/command {type:"START"|"STOP"}
 DELETE /api/devices/:id (forget device; not exposed in UI yet)
 A device is "online" if its last heartbeat was under 90 s ago.
 
+## Removal requests (session token)
+GET /api/removals -> { requests:[{ id, deviceId, deviceName, at, state, expiresAt? }] }
+Every protection-removal request the relay still remembers, newest first (capped at 200), merged with
+the console's own decision for each one. `state` is `pending`, `approved` or `declined`.
+
+POST /api/removal/approve { requestId }  -> signs the removal for the phone
+POST /api/removal/cancel  { requestId }  -> declines it for good
+
+Cancel has no counterpart in the phone's protocol, so what it does is defined here: the relay stores
+`state: "declined"` for that request, clears the stored `approval` if it was that request, and sends
+the phone nothing. No signature exists, so the phone cannot act on the request; a later approve of the
+same request is refused with 409 and nothing is signed. Approving a request that was already declined
+is refused the same way. The device keeps its protection throughout.
+
 ## Deploy (needs the owner's Cloudflare account, free plan)
 npm i -g wrangler; wrangler login (or CLOUDFLARE_API_TOKEN);
 wrangler secret put PAGE_PASSWORD; wrangler secret put DEVICE_KEY; wrangler secret put SESSION_SECRET;

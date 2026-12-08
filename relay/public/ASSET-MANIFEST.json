@@ -1,0 +1,59 @@
+{
+ "assets": {
+  "/icon-192.png": {
+   "bytes": 1569,
+   "sha256": "bbaa59db3593f9aa5b3ebbe25fda656ce5146e6cb6aaa16dcbae788e13c4d5fe"
+  },
+  "/icon-512.png": {
+   "bytes": 4919,
+   "sha256": "e2d223505bc0875004c47557e5fab59314263d25d3cea92e6075e592a1e7a1db"
+  },
+  "/icon-maskable-512.png": {
+   "bytes": 3789,
+   "sha256": "b131d385a3fcb841cfd359b76c45371bcba55b34a4a62abf8afdf308acd0b088"
+  },
+  "/index.html": {
+   "bytes": 26257,
+   "sha256": "f973e9e3b717b78bae7e804f85e3519a04035a164f337192686bb987371ba7d7"
+  },
+  "/manifest.webmanifest": {
+   "bytes": 515,
+   "sha256": "83fbfbbe5e7c0478d426162106ce0f93e1b70be8c7f6df8b4236291bf00510ab"
+  },
+  "/robots.txt": {
+   "bytes": 1248,
+   "sha256": "8fa3036c68bfcbd32365f6225d24333264093b7cd38d306e106b4dbdc934fd5b"
+  },
+  "/sw.js": {
+   "bytes": 369,
+   "sha256": "3705679b8074121869c788f77279006b008955042524cd23417f49a74dba7d3a"
+  },
+  "/vendor/images/layers.png": {
+   "bytes": 696,
+   "sha256": "1dbbe9d028e292f36fcba8f8b3a28d5e8932754fc2215b9ac69e4cdecf5107c6"
+  },
+  "/vendor/images/marker-icon-2x.png": {
+   "bytes": 2464,
+   "sha256": "00179c4c1ee830d3a108412ae0d294f55776cfeb085c60129a39aa6fc4ae2528"
+  },
+  "/vendor/images/marker-icon.png": {
+   "bytes": 1466,
+   "sha256": "574c3a5cca85f4114085b6841596d62f00d7c892c7b03f28cbfa301deb1dc437"
+  },
+  "/vendor/images/marker-shadow.png": {
+   "bytes": 618,
+   "sha256": "264f5c640339f042dd729062cfc04c17f8ea0f29882b538e3848ed8f10edb4da"
+  },
+  "/vendor/leaflet.css": {
+   "bytes": 14806,
+   "sha256": "a7837102824184820dfa198d1ebcd109ff6d0ff9a2672a074b9a1b4d147d04c6"
+  },
+  "/vendor/leaflet.js": {
+   "bytes": 147552,
+   "sha256": "db49d009c841f5ca34a888c96511ae936fd9f5533e90d8b2c4d57596f4e5641a"
+  }
+ },
+ "deployed_at": "2026-12-08T07:24:56+02:00",
+ "note": "Exactly the asset set deployed to horus-relay. wrangler deploy uploads ./public, so this tree and this list must match what the worker serves.",
+ "worker_version": "77237131-df69-4fde-8add-cbfd59f615c1"
+}
