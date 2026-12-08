@@ -31,169 +31,247 @@ button.stop{color:var(--red)}button.start{color:var(--green)}
 button:disabled{opacity:.4}
 .note{font-size:12px;color:var(--sub);margin-top:8px}
 input{width:100%;font-size:17px;padding:12px;border-radius:10px;border:1px solid var(--sep);background:var(--card);color:var(--tx);margin:10px 0}
+select{flex:1;padding:10px;border-radius:10px;font-size:16px;background:var(--card);color:var(--tx);border:1px solid var(--sep)}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;z-index:9}
 .sheet>div{background:var(--card);width:100%;max-width:560px;border-radius:16px 16px 0 0;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
 .sheet a,.sheet button{display:block;width:100%;text-align:center;text-decoration:none;margin-top:8px;padding:13px;border-radius:10px;background:var(--bg);color:var(--blue);font-weight:600}
 .hide{display:none}
-.map{margin-top:12px;border-radius:10px;overflow:hidden;background:var(--bg)}.map iframe{display:block;width:100%;height:170px;border:0}.loc{font-size:12px;color:var(--sub);margin-top:6px;display:flex;justify-content:space-between;gap:8px}.loc a{color:var(--blue);text-decoration:none}
-#mapbox{height:260px;border-radius:14px;overflow:hidden;margin:12px 0;background:var(--card)}#mapbox.hide{display:none}.pick{display:flex;gap:8px;align-items:center;margin:12px 0}.pick select{flex:1;padding:10px;border-radius:10px;font-size:16px;background:var(--card);color:var(--tx);border:1px solid var(--sep)}.maplinks{display:flex;justify-content:space-between;font-size:12px;color:var(--sub)}.maplinks a{color:var(--blue);text-decoration:none}.badge{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;margin-left:6px;background:var(--blue);color:#fff;vertical-align:middle}
+#mapbox{height:260px;border-radius:14px;overflow:hidden;margin:12px 0;background:var(--card)}#mapbox.hide{display:none}
+.pick{display:flex;gap:8px;align-items:center;margin:12px 0}
+.maplinks{display:flex;justify-content:space-between;font-size:12px;color:var(--sub)}.maplinks a{color:var(--blue);text-decoration:none}
+.badge{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;margin-left:6px;background:var(--blue);color:#fff;vertical-align:middle}
 .badge.on{background:var(--green)}.badge.off{background:var(--red)}.badge.sp{background:var(--sep);color:var(--sub)}
-.banner{border-radius:14px;margin:12px 0;padding:14px 16px;background:var(--card)}
-.banner.off{border:1px solid var(--orange)}
-.audit{margin-top:6px}.audit>div{font-size:13px;padding:7px 0;border-top:1px solid var(--sep);line-height:1.3}.audit .ev{font-weight:600}.audit .when{color:var(--sub)}
-button.live{background:var(--blue);color:#fff;margin-top:10px;width:100%}.audit a{color:var(--blue);text-decoration:none}.audit>div.blk{background:rgba(255,59,48,.10);border-left:3px solid var(--red);border-radius:8px;padding:8px 10px;margin:6px 0}.badge.blk{background:var(--red)}.audit .blkhead{font-weight:700;color:var(--red);padding:10px 0 2px}
-/* Narrow screens: the title block owns its own line and the tab row sits under it,
-   so five tabs can never overlap the heading. Desktop keeps title left, tabs right. */
-header{flex-wrap:wrap;row-gap:8px;column-gap:12px}
-header .head{min-width:0}
+.banner{border-radius:14px;margin:12px 0;padding:14px 16px;background:var(--card)}.banner.off{border:1px solid var(--orange)}
+button.live{background:var(--blue);color:#fff;margin-top:10px;width:100%}
+.audit{margin-top:6px}.audit>div{font-size:13px;padding:7px 0;border-top:1px solid var(--sep);line-height:1.3}
+.audit .ev{font-weight:600}.audit .when{color:var(--sub)}.audit a{color:var(--blue);text-decoration:none}
+.audit>div.blk{background:rgba(255,59,48,.10);border-left:3px solid var(--red);border-radius:8px;padding:8px 10px;margin:6px 0}
+.badge.blk{background:var(--red)}.audit .blkhead{font-weight:700;color:var(--red);padding:10px 0 2px}
+.audit button{display:inline-block;width:auto;flex:none;margin-top:6px;padding:5px 10px;font-size:12px;margin-right:6px}
+button.del{color:var(--red)}
+.foot{display:flex;gap:8px;align-items:center;margin-top:12px}
+.foot button{flex:none;padding:8px 12px}
+/* Tab strip: five views, one at a time. Below 600 px the title block owns its line and
+   the strip sits under it, scrolling sideways so five tabs never squeeze or overlap. */
 .tabs{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
-.tabs button{padding:7px 10px;font-size:14px;flex:none}
+.tabs a{flex:none;padding:7px 10px;font-size:14px;border-radius:10px;text-decoration:none;color:var(--blue);white-space:nowrap;font-weight:600}
+.tabs a.on{background:var(--blue);color:#fff}
+#out{flex:none;padding:7px 10px;font-size:14px}
+header{flex-wrap:wrap;row-gap:8px;column-gap:12px;position:relative}
+header .head{min-width:0}
 @media(max-width:600px){
   header{display:block;padding:12px 14px 8px}
   header .head{width:100%}
   h1{font-size:24px}
-  .tabs{margin:8px 0 0;justify-content:flex-start;gap:5px}
-  .tabs button{padding:6px 9px;font-size:13px}
+  .tabs{margin:8px 0 0;justify-content:flex-start;gap:4px;flex-wrap:wrap}
+  .tabs a{padding:6px 7px;font-size:12.5px}
+  header .head{padding-right:82px}
+  #out{position:absolute;top:10px;right:12px;padding:6px 9px;font-size:13px}
   main{padding:0 10px}
   #mapbox{height:220px}
 }
 </style></head><body>
-<header><div class="head"><h1>Devices</h1><div class="sub" id="meta"></div></div><div class="tabs"><button id="events" class="hide">Alerts</button><button id="trust" class="hide">Trusted</button><button id="audit" class="hide">Activity</button><button id="rem" class="hide">Removals</button><button id="out" class="hide">Sign out</button></div></header>
-<main>
-<div id="banner"></div>
-<div id="login" class="card hide"><div class="name">Sign in</div><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><button id="go">Sign in</button><div class="note" id="err"></div></div>
-<div id="pick" class="pick hide"><select id="sel" aria-label="Device"></select></div>
-<div id="mapbox" class="hide"></div><div id="maplinks" class="maplinks"></div>
-<div id="list"></div>
-<div id="activity" class="card hide"><div class="row"><div class="name">Activity</div><button id="auditclose" style="flex:none;padding:6px 12px">Close</button></div><div class="note">Sign-ins only, newest first. Last 2000 events.</div><div id="alist" class="audit"></div></div>
-<div id="devents" class="card hide"><div class="row"><div class="name">Alerts and events</div><button id="eventsclose" style="flex:none;padding:6px 12px">Close</button></div><div class="note">Newest first. Alerts, ready notices, links and removal requests.</div><div id="elist" class="audit"></div></div>
-<div id="rembox" class="card hide"><div class="row"><div class="name">Removal requests</div><button id="remclose" style="flex:none;padding:6px 12px">Close</button></div><div class="note">Every request the phone sent, newest first. The phone keeps one request at a time, so a newer request from the same phone replaces the older ones: those are marked SUPERSEDED and cannot be approved. Approve signs the newest request for that phone; Cancel refuses a request for good. The state here is what the relay holds, so it survives a refresh.</div><div id="rlist" class="audit"></div></div>
-<div id="trustbox" class="card hide"><div class="row"><div class="name">Trusted device</div><button id="trustclose" style="flex:none;padding:6px 12px">Close</button></div><div class="note">Only these device ids may register or send requests. Anything else is blocked and listed as pending approval.</div><div id="tlist" class="audit"></div><div class="note" id="shipstate"></div><button id="shiptog" style="margin-top:6px">Shipped key writes: on</button><input id="tid" placeholder="Device id to trust" autocapitalize="off" autocorrect="off" spellcheck="false"><button id="tadd">Add device</button><div class="note" id="terr"></div></div>
-</main>
+<header>
+  <div class="head"><h1 id="h1">Devices</h1><div class="sub" id="meta"></div></div>
+  <nav class="tabs" id="tabs">
+    <a href="#devices" data-v="devices">Devices</a>
+    <a href="#alerts" data-v="alerts">Alerts</a>
+    <a href="#trusted" data-v="trusted">Trusted</a>
+    <a href="#removals" data-v="removals">Removals</a>
+    <a href="#activity" data-v="activity">Activity</a>
+  </nav>
+  <button id="out">Sign out</button>
+</header>
+<main id="view"></main>
 <div id="sheet" class="sheet hide"><div><div class="name" id="sname"></div><div class="sub">Open control with</div><div id="slinks"></div><button id="sx">Cancel</button></div></div>
 <script src="/vendor/leaflet.js"></script>
 <script>
-const $=id=>document.getElementById(id);let devs=[],timer;
+"use strict";
+const $=id=>document.getElementById(id);
 const tok=()=>localStorage.getItem("horus_tok");
-async function api(path,opt={}){const r=await fetch(path,{...opt,headers:{...(opt.headers||{}),authorization:"Bearer "+(tok()||""),"content-type":"application/json"}});if(r.status===401){showLogin();throw 0}return r.json()}
-function showLogin(){clearInterval(timer);pubStatus();$("login").classList.remove("hide");$("list").innerHTML="";$("pick").classList.add("hide");$("mapbox").classList.add("hide");$("out").classList.add("hide");$("audit").classList.add("hide");$("activity").classList.add("hide");$("events").classList.add("hide");$("devents").classList.add("hide");$("trust").classList.add("hide");$("trustbox").classList.add("hide");$("rem").classList.add("hide");$("rembox").classList.add("hide")}
-function ago(ms){const s=Math.round((Date.now()-ms)/1000);if(s<60)return s+"s ago";if(s<3600)return Math.round(s/60)+" min ago";return Math.round(s/3600)+" h ago"}
+const TITLES={devices:"Devices",alerts:"Alerts",trusted:"Trusted",removals:"Removals",activity:"Activity"};
+const RETAIN_DAYS=14;
+let devs=[],sel=localStorage.getItem("horus_sel")||"all",timer=null,view="devices";
+let lmap=null,layer=null,lastView="",lastSig="";
+let remState={},remRows=[],trust=[],shipOn=true;
+
+async function api(path,opt={}){
+  const r=await fetch(path,{...opt,headers:{...(opt.headers||{}),authorization:"Bearer "+(tok()||""),"content-type":"application/json"}});
+  if(r.status===401){localStorage.removeItem("horus_tok");route();throw 0}
+  return r.json();
+}
 function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
-let sel=localStorage.getItem("horus_sel")||"all",lmap,layer,lastView="";
+function ago(ms){const s=Math.round((Date.now()-ms)/1000);if(s<0)return "just now";if(s<60)return s+"s ago";if(s<3600)return Math.round(s/60)+" min ago";if(s<86400)return Math.round(s/3600)+" h ago";return Math.round(s/86400)+" d ago"}
+function when(at){return esc(new Date(at||0).toLocaleString())}
+function days(n){return Math.min(Math.max(Number(n)||RETAIN_DAYS,1),365)}
+
+// ---- Devices ---------------------------------------------------------------
+function devicesHtml(){
+  return '<div id="banner"></div>'
+    +'<div id="pick" class="pick hide"><select id="sel" aria-label="Device"></select></div>'
+    +'<div id="mapbox" class="hide"></div><div id="maplinks" class="maplinks"></div>'
+    +'<div id="list"></div>';
+}
 function shown(){return sel==="all"?devs:devs.filter(d=>d.id===sel)}
 function pickRender(){
- if(sel!=="all"&&!devs.some(d=>d.id===sel))sel="all";
- const el=$("sel");el.innerHTML='<option value="all">All devices ('+devs.length+')</option>'+devs.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.name)+(d.online?"":" (offline)")+'</option>').join("");el.value=sel;
- $("pick").classList.toggle("hide",!devs.length)}
-function mapRender(){
- const withLoc=shown().filter(d=>d.loc),box=$("mapbox");
- if(!withLoc.length||typeof L==="undefined"){box.classList.add("hide");$("maplinks").innerHTML=devs.length&&shown().length?'<span>No location from '+(sel==="all"?"any device":"this device")+' yet</span>':"";return}
- box.classList.remove("hide");
- if(!lmap){L.Icon.Default.prototype.options.imagePath="/vendor/images/";lmap=L.map(box,{attributionControl:true});L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(lmap);layer=L.layerGroup().addTo(lmap)}
- layer.clearLayers();const pts=[];
- withLoc.forEach(d=>{const l=d.loc,m=L.marker([l.lat,l.lon]).addTo(layer);m.bindTooltip(d.name,{permanent:true,direction:"top",offset:[-15,-20]});if(l.acc>=0)L.circle([l.lat,l.lon],{radius:l.acc,weight:1,opacity:.4,fillOpacity:.1}).addTo(layer);pts.push([l.lat,l.lon])});
- const view=sel+"|"+withLoc.map(d=>d.id).join(",");
- if(view!==lastView){lastView=view;if(pts.length===1)lmap.setView(pts[0],16);else lmap.fitBounds(pts,{padding:[30,30],maxZoom:16})}
- setTimeout(()=>lmap.invalidateSize(),50);
- const one=withLoc.length===1?withLoc[0].loc:null;
- $("maplinks").innerHTML='<span data-loc-at="'+Math.max(...withLoc.map(d=>d.loc.at))+'">Location '+ago(Math.max(...withLoc.map(d=>d.loc.at)))+'</span>'+(one?'<a target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat='+one.lat+"&mlon="+one.lon+"#map=17/"+one.lat+"/"+one.lon+'">Open map</a>':"")}
-function tickAgo(){document.querySelectorAll("[data-seen]").forEach(e=>{e.textContent=ago(+e.dataset.seen)});document.querySelectorAll("[data-loc-at]").forEach(e=>{e.textContent="Location "+ago(+e.dataset.locAt)})}
-let lastSig="";
-function render(){
- $("list").innerHTML=shown().map(d=>{
-  const st=!d.online?"offline":d.engine;const cls=!d.online?"":(d.engine==="running"?"on":"warn");
-  const canStop=d.online&&d.engine!=="stopped"&&!d.pending, canStart=d.online&&d.engine==="stopped"&&!d.pending;
-  const hasLink=d.engine==="running"&&(d.localUrl||d.publicUrl);
-  return `<div class="card ${cls}"><div class="row"><div><div class="name"><span class="dot"></span>${esc(d.name)}<span class="badge ${d.online?"on":"off"}">${d.online?"ONLINE":"OFFLINE"}</span>${d.role==="leader"?'<span class="badge">LEADER</span>':(d.online?'<span class="badge sp">SPARE</span>':"")}${d.paused?'<span class="badge sp">STOPPED BY YOU</span>':""}</div><div class="sub">${esc(st)} · v${esc(d.version)} · seen <span data-seen="${d.lastSeen}">${ago(d.lastSeen)}</span></div></div></div>
-  <div class="btns"><button class="start" data-a="START" data-id="${esc(d.id)}" ${canStart?"":"disabled"}>Start</button><button class="stop" data-a="STOP" data-id="${esc(d.id)}" ${canStop?"":"disabled"}>Stop</button><button data-a="OPEN" data-id="${esc(d.id)}" ${hasLink?"":"disabled"}>Control</button><button data-a="MAP" data-id="${esc(d.id)}" ${d.loc?"":"disabled"}>Map</button>${d.online?"":`<button data-a="FORGET" data-id="${esc(d.id)}">Remove</button>`}</div>
-  ${d.pending?`<div class="note">${esc(d.pending)} queued, waiting for the phone (up to 30 s)</div>`:""}
-  ${d.lastResult?`<div class="note">Last: ${esc(d.lastResult.type)} ${d.lastResult.ok?"done":"failed"} ${ago(d.lastResult.at)}${d.lastResult.note?" · "+esc(d.lastResult.note):""}</div>`:""}
-  ${!d.online?`<div class="note">Offline phones cannot receive commands until they reconnect.</div>`:""}</div>`}).join("")||'<div class="card sub">No devices yet. They appear after the first heartbeat.</div>';
+  const el=$("sel");if(!el)return;
+  if(sel!=="all"&&!devs.some(d=>d.id===sel))sel="all";
+  el.innerHTML='<option value="all">All devices ('+devs.length+')</option>'+devs.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.name)+(d.online?"":" (offline)")+'</option>').join("");
+  el.value=sel;
+  $("pick").classList.toggle("hide",!devs.length);
 }
 function banner(r){
- const n=r.online;let h="";
- if(!n)h='<div class="banner off"><div class="name">Offline</div><div class="sub">No device is on right now. This page stays up. It will come alive as soon as one phone with Horus is on.</div></div>';
- else{const l=r.leader;
-  h='<div class="banner"><div class="name">'+(l?esc(l.name)+" is carrying the live server":"Choosing a leader...")+'</div><div class="sub">'+n+" device"+(n>1?"s":"")+" on"+(n>1?" · "+(n-1)+" ready to take over":" · no spare yet")+'</div>'
-  +(r.failover&&r.failover.from?'<div class="note">Last switch: '+esc(r.failover.fromName||"a device")+" → "+esc(r.failover.toName||"nobody")+" ("+esc(r.failover.reason)+"), "+ago(r.failover.at)+"</div>":"")
-  +'<button class="live" id="live">Open live</button></div>'}
- $("banner").innerHTML=h;const b=$("live");if(b)b.onclick=openLive}
-async function openLive(){const b=$("live");b.disabled=true;try{const r=await fetch("/api/live",{headers:{authorization:"Bearer "+tok()}});const j=await r.json();if(j.ok)window.open(j.url,"_blank","noopener");else alert(j.reason==="starting"?"The leader is starting. Try again in a few seconds.":"Live server is not ready yet.")}catch(e){}b.disabled=false}
-async function pubStatus(){try{const r=await (await fetch("/api/status")).json();if(!tok())banner({online:r.online,leader:null})}catch(e){}}
-async function load(){try{const r=await api("/api/devices");devs=r.devices;$("meta").textContent=r.online+" connected · "+devs.length+" device"+(devs.length===1?"":"s")+" total · refreshes every 30 s";banner(r);const sig=JSON.stringify(devs.map(d=>({...d,lastSeen:0,loc:d.loc&&{lat:d.loc.lat,lon:d.loc.lon,acc:d.loc.acc}})));if(sig!==lastSig){lastSig=sig;pickRender();mapRender();render()}else tickAgo();if(!$("devents").classList.contains("hide"))loadEvents()}catch(e){}}
-function start(){$("login").classList.add("hide");$("out").classList.remove("hide");$("audit").classList.remove("hide");$("events").classList.remove("hide");$("trust").classList.remove("hide");$("rem").classList.remove("hide");load();clearInterval(timer);timer=setInterval(()=>{load();if(!$("rembox").classList.contains("hide"))loadRemovals();},30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&tok())load()})}
-$("go").onclick=async()=>{$("err").textContent="";const r=await fetch("/api/login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({password:$("pw").value})});const j=await r.json().catch(()=>({}));if(j.token){localStorage.setItem("horus_tok",j.token);$("pw").value="";start()}else if(r.status===429){const m=Math.max(1,Math.ceil((j.retryAfterSec||60)/60));$("err").textContent="Too many attempts. Try again in "+m+" minute"+(m===1?"":"s")+"."}else $("err").textContent="Wrong password"};
+  const box=$("banner");if(!box)return;
+  const n=r.online;let h="";
+  if(!n)h='<div class="banner off"><div class="name">Offline</div><div class="sub">No device is on right now. This page stays up. It will come alive as soon as one phone with Horus is on.</div></div>';
+  else{const l=r.leader;
+    h='<div class="banner"><div class="name">'+(l?esc(l.name)+" is carrying the live server":"Choosing a leader...")+'</div><div class="sub">'+n+" device"+(n>1?"s":"")+" on"+(n>1?" · "+(n-1)+" ready to take over":" · no spare yet")+'</div>'
+    +(r.failover&&r.failover.from?'<div class="note">Last switch: '+esc(r.failover.fromName||"a device")+" → "+esc(r.failover.toName||"nobody")+" ("+esc(r.failover.reason)+"), "+ago(r.failover.at)+"</div>":"")
+    +'<button class="live" id="live">Open live</button></div>'}
+  box.innerHTML=h;const b=$("live");if(b)b.onclick=openLive;
+}
+async function openLive(){
+  const b=$("live");b.disabled=true;
+  try{const r=await fetch("/api/live",{headers:{authorization:"Bearer "+tok()}});const j=await r.json();
+    if(j.ok)window.open(j.url,"_blank","noopener");
+    else alert(j.reason==="starting"?"The leader is starting. Try again in a few seconds.":"Live server is not ready yet.");
+  }catch(e){}
+  b.disabled=false;
+}
+function mapRender(){
+  const box=$("mapbox");if(!box)return;
+  const withLoc=shown().filter(d=>d.loc);
+  if(!withLoc.length||typeof L==="undefined"){
+    box.classList.add("hide");
+    $("maplinks").innerHTML=devs.length&&shown().length?'<span>No location from '+(sel==="all"?"any device":"this device")+' yet</span>':"";
+    return;
+  }
+  box.classList.remove("hide");
+  if(!lmap){L.Icon.Default.prototype.options.imagePath="/vendor/images/";lmap=L.map(box,{attributionControl:true});L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(lmap);layer=L.layerGroup().addTo(lmap)}
+  layer.clearLayers();const pts=[];
+  withLoc.forEach(d=>{const l=d.loc,m=L.marker([l.lat,l.lon]).addTo(layer);m.bindTooltip(d.name,{permanent:true,direction:"top",offset:[-15,-20]});if(l.acc>=0)L.circle([l.lat,l.lon],{radius:l.acc,weight:1,opacity:.4,fillOpacity:.1}).addTo(layer);pts.push([l.lat,l.lon])});
+  const sig=sel+"|"+withLoc.map(d=>d.id).join(",");
+  if(sig!==lastView){lastView=sig;if(pts.length===1)lmap.setView(pts[0],16);else lmap.fitBounds(pts,{padding:[30,30],maxZoom:16})}
+  setTimeout(()=>{if(lmap)lmap.invalidateSize()},50);
+  const one=withLoc.length===1?withLoc[0].loc:null;
+  $("maplinks").innerHTML='<span data-loc-at="'+Math.max(...withLoc.map(d=>d.loc.at))+'">Location '+ago(Math.max(...withLoc.map(d=>d.loc.at)))+'</span>'
+    +(one?'<a target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat='+one.lat+"&mlon="+one.lon+"#map=17/"+one.lat+"/"+one.lon+'">Open map</a>':"");
+}
+function tickAgo(){
+  document.querySelectorAll("[data-seen]").forEach(e=>{e.textContent=ago(+e.dataset.seen)});
+  document.querySelectorAll("[data-loc-at]").forEach(e=>{e.textContent="Location "+ago(+e.dataset.locAt)});
+}
+function deviceList(){
+  const el=$("list");if(!el)return;
+  el.innerHTML=shown().map(d=>{
+    const st=!d.online?"offline":d.engine;const cls=!d.online?"":(d.engine==="running"?"on":"warn");
+    const canStop=d.online&&d.engine!=="stopped"&&!d.pending,canStart=d.online&&d.engine==="stopped"&&!d.pending;
+    const hasLink=d.engine==="running"&&(d.localUrl||d.publicUrl);
+    return `<div class="card ${cls}"><div class="row"><div><div class="name"><span class="dot"></span>${esc(d.name)}<span class="badge ${d.online?"on":"off"}">${d.online?"ONLINE":"OFFLINE"}</span>${d.role==="leader"?'<span class="badge">LEADER</span>':(d.online?'<span class="badge sp">SPARE</span>':"")}${d.paused?'<span class="badge sp">STOPPED BY YOU</span>':""}</div><div class="sub">${esc(st)} · v${esc(d.version)} · seen <span data-seen="${d.lastSeen}">${ago(d.lastSeen)}</span></div></div></div>
+    <div class="btns"><button class="start" data-a="START" data-id="${esc(d.id)}" ${canStart?"":"disabled"}>Start</button><button class="stop" data-a="STOP" data-id="${esc(d.id)}" ${canStop?"":"disabled"}>Stop</button><button data-a="OPEN" data-id="${esc(d.id)}" ${hasLink?"":"disabled"}>Control</button><button data-a="MAP" data-id="${esc(d.id)}" ${d.loc?"":"disabled"}>Map</button>${d.online?"":`<button data-a="FORGET" data-id="${esc(d.id)}">Remove</button>`}</div>
+    ${d.pending?`<div class="note">${esc(d.pending)} queued, waiting for the phone (up to 30 s)</div>`:""}
+    ${d.lastResult?`<div class="note">Last: ${esc(d.lastResult.type)} ${d.lastResult.ok?"done":"failed"} ${ago(d.lastResult.at)}${d.lastResult.note?" · "+esc(d.lastResult.note):""}</div>`:""}
+    ${!d.online?`<div class="note">Offline phones cannot receive commands until they reconnect.</div>`:""}</div>`}).join("")
+    ||'<div class="card sub">No devices yet. They appear after the first heartbeat.</div>';
+}
+async function loadDevices(){
+  try{
+    const r=await api("/api/devices");
+    devs=r.devices||[];
+    $("meta").textContent=r.online+" connected · "+devs.length+" device"+(devs.length===1?"":"s")+" · refreshes every 30 s";
+    if(view!=="devices")return;
+    banner(r);
+    const sig=JSON.stringify(devs.map(d=>({...d,lastSeen:0,loc:d.loc&&{lat:d.loc.lat,lon:d.loc.lon,acc:d.loc.acc}})));
+    if(sig!==lastSig){lastSig=sig;pickRender();mapRender();deviceList()}
+    else tickAgo();
+  }catch(e){}
+}
 
-const EV={ "login-ok":"Signed in", "login-bad":"Wrong password", "login-locked":"Locked out" };
-async function loadAudit(){try{const r=await api("/api/audit?limit=200");const rows=r.entries||[];$("alist").innerHTML=rows.length?rows.map(e=>'<div><span class="ev">'+esc(EV[e.ev]||e.ev)+'</span>'+(e.ip?' · '+esc(e.ip):'')+'<br><span class="when">'+esc(new Date(e.t).toLocaleString())+'</span></div>').join(""):'<div class="when">Nothing recorded yet.</div>'}catch(e){}}
-$("audit").onclick=async()=>{const box=$("activity");if(!box.classList.contains("hide")){box.classList.add("hide");return}box.classList.remove("hide");await loadAudit();box.scrollIntoView({block:"start"})};
-$("auditclose").onclick=()=>$("activity").classList.add("hide");
+// ---- Alerts ----------------------------------------------------------------
+function alertsHtml(){
+  return '<div class="card"><div class="row"><div class="name">Alerts and events</div></div>'
+    +'<div class="note">Newest first. Alerts, ready notices, links and removal requests. Anything older than '+RETAIN_DAYS+' days is deleted on its own.</div>'
+    +'<div id="elist" class="audit"></div>'
+    +'<div class="foot"><select id="edays" aria-label="Older than">'
+    +[7,14,30].map(d=>'<option value="'+d+'"'+(d===RETAIN_DAYS?" selected":"")+'>Older than '+d+' days</option>').join("")
+    +'</select><button id="eprune">Delete</button></div>'
+    +'<div class="note" id="estate"></div></div>';
+}
 const EK={alert:["ALERT","off"],ready:["READY","on"],links:["LINKS",""],removal:["REMOVAL","sp"],foreign:["BLOCKED","blk"],enroll:["KEY","on"]};
 const ET={alert:"Protection alert",ready:"Remote control ready",links:"Access links",removal:"Removal request",foreign:"Blocked request from another device",enroll:"Device key issued"};
-function evRow(e){
- const k=EK[e.kind]||["EVENT","sp"];
- const who=esc(e.device||e.deviceId||"unknown device");
- const when=esc(new Date(e.at||e.t).toLocaleString());
- let extra="";
- if(e.kind==="alert")extra=(e.sub?esc(e.sub):"")+(e.reason?(e.sub?" · ":"")+esc(e.reason):"");
- else if(e.kind==="ready"||e.kind==="links")extra=esc(e.networkType||"");
- else if(e.kind==="removal")extra=(e.device?esc(e.device)+" (the phone that asked)":"unknown phone")+(e.requestId?" request "+esc(e.requestId):"")+(e.requestId?remBadge(e.requestId, e.deviceId||""):"");
- else if(e.kind==="foreign")extra=esc(e.sub||"request")+(e.deviceId?" from "+esc(e.deviceId):"")+(e.requestId?" · request "+esc(e.requestId):"");
- const links=[e.localUrl?'<a href="'+esc(e.localUrl)+'" target="_blank" rel="noopener">Local link</a>':"",e.publicUrl?'<a href="'+esc(e.publicUrl)+'" target="_blank" rel="noopener">Public link</a>':""].filter(Boolean).join(" · ");
- return '<div'+(e.kind==="foreign"?' class="blk"':'')+'><span class="ev">'+esc(ET[e.kind]||e.kind)+'</span><span class="badge '+k[1]+'">'+k[0]+'</span><br><span class="when">'+who+' · '+when+(extra?' · '+extra:'')+'</span>'+(links?'<br>'+links:'')+'</div>'}
-async function loadEvents(){try{await loadRemovals(true);const r=await api("/api/events?limit=100");const rows=r.entries||[];const blk=rows.filter(e=>e.kind==="foreign");const rest=rows.filter(e=>e.kind!=="foreign");let h="";if(blk.length)h+='<div class="blkhead">Blocked, waiting for your approval ('+blk.length+')</div>'+blk.map(evRow).join("");h+=rest.length?rest.map(evRow).join(""):(blk.length?"":'<div class="when">Nothing yet. Alerts from the phone show up here.</div>');$("elist").innerHTML=h}catch(e){}}
-$("events").onclick=async()=>{const box=$("devents");if(!box.classList.contains("hide")){box.classList.add("hide");return}box.classList.remove("hide");await loadEvents();box.scrollIntoView({block:"start"})};
-$("eventsclose").onclick=()=>$("devents").classList.add("hide");
-$("out").onclick=()=>{localStorage.removeItem("horus_tok");showLogin()};
-$("sel").onchange=()=>{sel=$("sel").value;localStorage.setItem("horus_sel",sel);lastView="";mapRender();render()};
-$("sx").onclick=()=>$("sheet").classList.add("hide");
-$("list").onclick=async e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const id=b.dataset.id,a=b.dataset.a,d=devs.find(x=>x.id===id);
- if(a==="MAP"){sel=id;localStorage.setItem("horus_sel",sel);lastView="";pickRender();mapRender();render();scrollTo({top:0,behavior:"smooth"});return}
- if(a==="OPEN"){const ls=[d.publicUrl,d.localUrl].filter(Boolean);if(ls.length===1){window.open(ls[0],"_blank","noopener");return}$("sname").textContent=d.name;$("slinks").innerHTML=(d.localUrl?`<a target="_blank" rel="noopener" href="${esc(d.localUrl)}">Local network link</a>`:"")+(d.publicUrl?`<a target="_blank" rel="noopener" href="${esc(d.publicUrl)}">Any-network link</a>`:"");$("sheet").classList.remove("hide");return}
- if(a==="FORGET"){if(!confirm("Remove "+d.name+" (offline) from the list? It comes back by itself if it connects again."))return;b.disabled=true;await api("/api/devices/"+encodeURIComponent(id),{method:"DELETE"});load();return}
- if(a==="STOP"&&!confirm("Stop the engine on "+d.name+"? Its console will close."))return;
- b.disabled=true;await api("/api/devices/"+encodeURIComponent(id)+"/command",{method:"POST",body:JSON.stringify({type:a})});load()};
-let trust=[];
-function trustRender(){$("tlist").innerHTML=trust.length?trust.map((id,i)=>'<div><span class="ev">'+esc(id)+'</span> <button class="trem" data-i="'+i+'" style="padding:4px 8px;font-size:12px;flex:none">Remove</button></div>').join(""):'<div class="when">No trusted device yet, so every device is blocked.</div>'}
-let shipOn=true;
-function shipRender(){shipOn=shipOn!==false;$("shipstate").textContent=shipOn?"The key that ships inside the app can still write. Turn it off once every install has its own key.":"Only per-device keys can write. The shipped key is refused.";$("shiptog").textContent="Shipped key writes: "+(shipOn?"on":"off")}
-async function loadTrust(){try{const r=await api("/api/owner");trust=r.deviceIds||[];shipOn=r.shippedKeyWrites!==false;shipRender();trustRender()}catch(e){}}
-async function shipSave(){try{const r=await api("/api/owner",{method:"POST",body:JSON.stringify({shippedKeyWrites:shipOn})});$("terr").textContent=r&&r.ok?"Saved.":"Not saved: "+((r&&r.error)||"error")}catch(e){$("terr").textContent="Not saved."}}
-async function trustSave(){try{const r=await api("/api/owner",{method:"POST",body:JSON.stringify({deviceIds:trust})});if(r&&r.ok){trust=r.deviceIds||trust;trustRender();$("terr").textContent="Saved."}else{$("terr").textContent="Not saved: "+((r&&r.error)||"error")}}catch(e){$("terr").textContent="Not saved."}}
-$("trust").onclick=async()=>{const box=$("trustbox");if(!box.classList.contains("hide")){box.classList.add("hide");return}box.classList.remove("hide");$("terr").textContent="";await loadTrust();box.scrollIntoView({block:"start"})};
-$("trustclose").onclick=()=>$("trustbox").classList.add("hide");
-$("shiptog").onclick=()=>{if(shipOn&&!confirm("Refuse the shipped key for writes? An app build without its own key will stop working until this is turned back on."))return;shipOn=!shipOn;shipRender();shipSave()};
-$("tadd").onclick=()=>{const v=($("tid").value||"").trim();if(!v)return;if(!/^[A-Za-z0-9_-]{8,64}$/.test(v)){$("terr").textContent="That does not look like a device id.";return}if(!trust.includes(v))trust.push(v);$("tid").value="";trustSave()};
-$("tlist").onclick=e=>{const b=e.target.closest("button.trem");if(!b)return;if(!confirm("Stop trusting this device? Its requests will be blocked from now on."))return;trust.splice(Number(b.dataset.i),1);trustSave()};
-$("elist").onclick=async e=>{const b=e.target.closest("button.appr");if(!b)return;const dev=b.dataset.dev,req=b.dataset.req;if(!confirm("Lift the uninstall protection on "+dev+"? The phone removes its device-admin protection the next time it checks in, within about 30 seconds. Nothing in this page can put it back."))return;b.disabled=true;const r=await api("/api/removal/approve",{method:"POST",body:JSON.stringify({deviceId:dev,requestId:req})});if(r&&r.ok){await loadEvents();if(!$("rembox").classList.contains("hide"))await loadRemovals();}else{b.disabled=false;alert("Not approved: "+((r&&r.error)||"error"))}};
-
-// ---- Removal requests -------------------------------------------------------
-// The relay keeps the state of every request, so the tab and the Alerts rows show
-// the same thing and a refresh cannot flip a decided request back to pending.
-let remState={};
-let remRows=[];
-function remBadge(requestId, deviceId){
+function remBadge(requestId,deviceId){
   const st=(remState[requestId]||"pending");
   if(st==="approved")return ' <span class="badge on">APPROVED</span>';
   if(st==="declined")return ' <span class="badge blk">DECLINED</span>';
   if(st==="superseded")return ' <span class="badge sp">SUPERSEDED</span>';
   return ' <button class="appr" data-dev="'+esc(deviceId||"")+'" data-req="'+esc(requestId)+'">Approve removal</button>';
 }
+function evRow(e){
+  const k=EK[e.kind]||["EVENT","sp"];
+  const who=esc(e.device||e.deviceId||"unknown device");
+  let extra="";
+  if(e.kind==="alert")extra=(e.sub?esc(e.sub):"")+(e.reason?(e.sub?" · ":"")+esc(e.reason):"");
+  else if(e.kind==="ready"||e.kind==="links")extra=esc(e.networkType||"");
+  else if(e.kind==="removal")extra=(e.device?esc(e.device)+" (the phone that asked)":"unknown phone")+(e.requestId?" request "+esc(e.requestId):"")+(e.requestId?remBadge(e.requestId,e.deviceId||""):"");
+  else if(e.kind==="foreign")extra=esc(e.sub||"request")+(e.deviceId?" from "+esc(e.deviceId):"")+(e.requestId?" · request "+esc(e.requestId):"");
+  const links=[e.localUrl?'<a href="'+esc(e.localUrl)+'" target="_blank" rel="noopener">Local link</a>':"",e.publicUrl?'<a href="'+esc(e.publicUrl)+'" target="_blank" rel="noopener">Public link</a>':""].filter(Boolean).join(" · ");
+  const del=e.seq?'<button class="del" data-del-seq="'+esc(e.seq)+'">Delete</button>':"";
+  return '<div'+(e.kind==="foreign"?' class="blk"':'')+'><span class="ev">'+esc(ET[e.kind]||e.kind)+'</span><span class="badge '+k[1]+'">'+k[0]+'</span><br><span class="when">'+who+' · '+when(e.at||e.t)+(extra?' · '+extra:'')+'</span>'+(links?'<br>'+links:'')+(del?'<br>'+del:'')+'</div>';
+}
+async function loadAlerts(){
+  const el=$("elist");if(!el)return;
+  try{
+    await loadRemovals(true);
+    const r=await api("/api/events?limit=100");
+    const rows=r.entries||[];
+    const blk=rows.filter(e=>e.kind==="foreign");
+    const rest=rows.filter(e=>e.kind!=="foreign");
+    let h="";
+    if(blk.length)h+='<div class="blkhead">Blocked, waiting for your approval ('+blk.length+')</div>'+blk.map(evRow).join("");
+    h+=rest.length?rest.map(evRow).join(""):(blk.length?"":'<div class="when">Nothing yet. Alerts from the phone show up here.</div>');
+    el.innerHTML=h;
+  }catch(e){
+    el.innerHTML='<div class="when">Could not load the alerts.</div>';
+  }
+}
+async function deleteEvent(seq,btn){
+  if(!confirm("Delete this alert? It is removed from the relay, not just hidden here."))return;
+  btn.disabled=true;
+  const r=await api("/api/events/delete",{method:"POST",body:JSON.stringify({seq:Number(seq)})});
+  if(!r||!r.ok)alert("Not deleted: "+((r&&r.error)||"error"));
+  await loadAlerts();
+}
+async function pruneEvents(){
+  const d=days($("edays")&&$("edays").value);
+  if(!confirm("Delete every alert older than "+d+" days? Pending removal requests are kept."))return;
+  const r=await api("/api/events/prune",{method:"POST",body:JSON.stringify({days:d})});
+  $("estate").textContent=r&&r.ok?("Deleted "+r.deleted+" alert"+(r.deleted===1?"":"s")+" older than "+d+" days."):("Not deleted: "+((r&&r.error)||"error"));
+  await loadAlerts();
+}
+
+// ---- Removals --------------------------------------------------------------
+function removalsHtml(){
+  return '<div class="card"><div class="row"><div class="name">Removal requests</div></div>'
+    +'<div class="note">Every request the phone sent, newest first. The phone keeps one request at a time, so a newer request from the same phone replaces the older ones: those are marked SUPERSEDED and cannot be approved. Approve signs the newest request for that phone; Cancel refuses a request for good. A decided request is deleted on its own after '+RETAIN_DAYS+' days; a pending one is never deleted for you.</div>'
+    +'<div id="rlist" class="audit"></div>'
+    +'<div class="foot"><select id="rdays" aria-label="Older than">'
+    +[7,14,30].map(d=>'<option value="'+d+'"'+(d===RETAIN_DAYS?" selected":"")+'>Decided before '+d+' days</option>').join("")
+    +'</select><button id="rprune">Delete</button></div>'
+    +'<div class="note" id="rstate"></div></div>';
+}
 function remRow(e){
   const st=e.state||"pending";
   const sup=!!e.superseded;
   const dev=esc(e.device||e.deviceId||"unknown device");
-  const when=esc(new Date(e.at||0).toLocaleString());
   const rid=esc(e.requestId||"");
   const badge=st==="approved"?'<span class="badge on">APPROVED</span>':st==="declined"?'<span class="badge blk">DECLINED</span>':(sup?'<span class="badge sp">SUPERSEDED</span>':'<span class="badge sp">PENDING</span>');
-  const until=(st==="approved"&&e.expiresAt)?' \u00b7 signed until '+esc(new Date(e.expiresAt*1000).toLocaleTimeString()):"";
-  const dis=st==="pending"?"":" disabled";
-  const canApprove=(st==="pending"&&!sup);
-  const approve=canApprove?('<button class="rapp" data-dev="'+esc(e.deviceId||"")+'" data-req="'+rid+'"'+dis+'>Approve</button> '):"";
+  const until=(st==="approved"&&e.expiresAt)?' · signed until '+esc(new Date(e.expiresAt*1000).toLocaleTimeString()):"";
+  const approve=(st==="pending"&&!sup)?('<button class="rapp" data-dev="'+esc(e.deviceId||"")+'" data-req="'+rid+'">Approve</button>'):"";
+  const cancel=(st==="pending")?('<button class="rcan" data-dev="'+esc(e.deviceId||"")+'" data-req="'+rid+'">Cancel</button>'):"";
+  const del=(st!=="pending")?('<button class="del" data-req="'+rid+'">Delete</button>'):"";
   const why=sup?'<div class="when">A newer request from this phone replaced this one, so it cannot be approved. Cancel it to close it out.</div>':"";
-  return '<div><span class="ev">Removal request</span>'+badge+'<br><span class="when">'+dev+' \u00b7 '+when+' \u00b7 request '+rid+until+'</span><br>'
-    +approve
-    +'<button class="rcan" data-dev="'+esc(e.deviceId||"")+'" data-req="'+rid+'"'+dis+'>Cancel</button>'+why+'</div>';
+  return '<div><span class="ev">Removal request</span>'+badge+'<br><span class="when">'+dev+' · '+when(e.at)+' · request '+rid+until+'</span><br>'
+    +approve+cancel+del+why+'</div>';
 }
 async function loadRemovals(quiet){
   try{
@@ -202,30 +280,176 @@ async function loadRemovals(quiet){
     remState={};
     remRows.forEach(e=>{remState[e.requestId]=e.superseded?"superseded":(e.state||"pending")});
     if(quiet)return;
-    $("rlist").innerHTML=remRows.length?remRows.map(remRow).join(""):'<div class="when">No removal request yet.</div>';
+    const el=$("rlist");if(!el)return;
+    el.innerHTML=remRows.length?remRows.map(remRow).join(""):'<div class="when">No removal request yet.</div>';
   }catch(err){
-    if(!quiet)$("rlist").innerHTML='<div class="when">Could not load: '+esc(err&&err.message||err)+'</div>';
+    if(!quiet){const el=$("rlist");if(el)el.innerHTML='<div class="when">Could not load: '+esc(err&&err.message||err)+'</div>'}
   }
 }
-$("rem").onclick=async()=>{const box=$("rembox");if(!box.classList.contains("hide")){box.classList.add("hide");return}box.classList.remove("hide");await loadRemovals();box.scrollIntoView({block:"start"})};
-$("remclose").onclick=()=>$("rembox").classList.add("hide");
-$("rlist").onclick=async ev=>{
-  const b=ev.target.closest("button");if(!b||b.disabled)return;
-  const dev=b.dataset.dev,req=b.dataset.req;
-  if(b.classList.contains("rapp")){
-    if(!confirm("Lift the uninstall protection on "+dev+"? The phone removes it the next time it checks in, within about 30 seconds. Nothing on this page can put it back."))return;
-    b.disabled=true;
-    const r=await api("/api/removal/approve",{method:"POST",body:JSON.stringify({deviceId:dev,requestId:req})});
-    if(!r||!r.ok)alert("Not approved: "+((r&&r.error)||"error"));
-    await loadRemovals();return;
+async function remAct(kind,dev,req,btn){
+  const ask=kind==="approve"
+    ?"Lift the uninstall protection on "+dev+"? The phone removes it the next time it checks in, within about 30 seconds. Nothing on this page can put it back."
+    :"Cancel this request? The phone will never receive a signature for it, and it cannot be approved afterwards.";
+  if(!confirm(ask))return;
+  btn.disabled=true;
+  const r=await api("/api/removal/"+kind,{method:"POST",body:JSON.stringify({deviceId:dev,requestId:req})});
+  if(!r||!r.ok)alert("Not "+(kind==="approve"?"approved":"cancelled")+": "+((r&&r.error)||"error"));
+  await loadRemovals();
+}
+async function deleteRemoval(req,btn){
+  if(!confirm("Delete this decided request from the list? It is removed from the relay, not just hidden here."))return;
+  btn.disabled=true;
+  const r=await api("/api/removals/delete",{method:"POST",body:JSON.stringify({requestId:req})});
+  if(!r||!r.ok)alert("Not deleted: "+((r&&r.error)||"error"));
+  await loadRemovals();
+}
+async function pruneRemovals(){
+  const d=days($("rdays")&&$("rdays").value);
+  if(!confirm("Delete every decided request from before "+d+" days? Pending requests are kept."))return;
+  const r=await api("/api/removals/prune",{method:"POST",body:JSON.stringify({days:d})});
+  $("rstate").textContent=r&&r.ok?("Deleted "+r.deleted+" decided request"+(r.deleted===1?"":"s")+" from before "+d+" days."):("Not deleted: "+((r&&r.error)||"error"));
+  await loadRemovals();
+}
+
+// ---- Trusted ---------------------------------------------------------------
+function trustedHtml(){
+  return '<div class="card"><div class="row"><div class="name">Trusted devices</div></div>'
+    +'<div class="note">Only these device ids may register or send requests. Anything else is blocked and listed as pending approval.</div>'
+    +'<div id="tlist" class="audit"></div>'
+    +'<div class="note" id="shipstate"></div>'
+    +'<button id="shiptog">Shipped key writes: on</button>'
+    +'<input id="tid" placeholder="Device id to trust" autocapitalize="off" autocorrect="off" spellcheck="false">'
+    +'<button id="tadd">Add device</button><div class="note" id="terr"></div></div>';
+}
+function trustRender(){
+  const el=$("tlist");if(!el)return;
+  el.innerHTML=trust.length?trust.map((id,i)=>'<div><span class="ev">'+esc(id)+'</span> <button class="trem" data-i="'+i+'">Remove</button></div>').join("")
+    :'<div class="when">No trusted device yet, so every device is blocked.</div>';
+}
+function shipRender(){
+  if(!$("shipstate"))return;
+  shipOn=shipOn!==false;
+  $("shipstate").textContent=shipOn?"The key that ships inside the app can still write. Turn it off once every install has its own key.":"Only per-device keys can write. The shipped key is refused.";
+  $("shiptog").textContent="Shipped key writes: "+(shipOn?"on":"off");
+}
+async function loadTrust(){
+  try{const r=await api("/api/owner");trust=r.deviceIds||[];shipOn=r.shippedKeyWrites!==false;shipRender();trustRender()}catch(e){}
+}
+async function shipSave(){
+  try{const r=await api("/api/owner",{method:"POST",body:JSON.stringify({shippedKeyWrites:shipOn})});$("terr").textContent=r&&r.ok?"Saved.":"Not saved: "+((r&&r.error)||"error")}catch(e){$("terr").textContent="Not saved."}
+}
+async function trustSave(){
+  try{const r=await api("/api/owner",{method:"POST",body:JSON.stringify({deviceIds:trust})});
+    if(r&&r.ok){trust=r.deviceIds||trust;trustRender();$("terr").textContent="Saved."}
+    else{$("terr").textContent="Not saved: "+((r&&r.error)||"error")}
+  }catch(e){$("terr").textContent="Not saved."}
+}
+
+// ---- Activity --------------------------------------------------------------
+function activityHtml(){
+  return '<div class="card"><div class="row"><div class="name">Activity</div></div>'
+    +'<div class="note">Sign-ins only, newest first. Last 2000 events.</div>'
+    +'<div id="alist" class="audit"></div></div>';
+}
+const EV={"login-ok":"Signed in","login-bad":"Wrong password","login-locked":"Locked out"};
+async function loadAudit(){
+  const el=$("alist");if(!el)return;
+  try{
+    const r=await api("/api/audit?limit=200");
+    const rows=r.entries||[];
+    el.innerHTML=rows.length?rows.map(e=>'<div><span class="ev">'+esc(EV[e.ev]||e.ev)+'</span>'+(e.ip?' · '+esc(e.ip):'')+'<br><span class="when">'+when(e.t)+'</span></div>').join("")
+      :'<div class="when">Nothing recorded yet.</div>';
+  }catch(e){el.innerHTML='<div class="when">Could not load.</div>'}
+}
+
+// ---- Routing ---------------------------------------------------------------
+function viewFromHash(){const v=(location.hash||"").replace(/^#\/?/,"");return TITLES[v]?v:"devices"}
+function loginHtml(){
+  return '<div class="card"><div class="name">Sign in</div><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><button id="go">Sign in</button><div class="note" id="err"></div></div>';
+}
+async function doLogin(){
+  $("err").textContent="";
+  const r=await fetch("/api/login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({password:$("pw").value})});
+  const j=await r.json().catch(()=>({}));
+  if(j.token){localStorage.setItem("horus_tok",j.token);$("pw").value="";paint()}
+  else if(r.status===429){const m=Math.max(1,Math.ceil((j.retryAfterSec||60)/60));$("err").textContent="Too many attempts. Try again in "+m+" minute"+(m===1?"":"s")+"."}
+  else $("err").textContent="Wrong password";
+}
+function paint(){
+  const el=$("view");
+  if(!tok()){
+    $("tabs").classList.add("hide");$("h1").textContent="Devices";$("meta").textContent="";
+    el.innerHTML=loginHtml();
+    $("go").onclick=doLogin;
+    $("pw").addEventListener("keydown",e=>{if(e.key==="Enter")doLogin()});
+    return;
   }
-  if(b.classList.contains("rcan")){
-    if(!confirm("Cancel this request? The phone will never receive a signature for it, and it cannot be approved afterwards."))return;
-    b.disabled=true;
-    const r=await api("/api/removal/cancel",{method:"POST",body:JSON.stringify({deviceId:dev,requestId:req})});
-    if(!r||!r.ok)alert("Not cancelled: "+((r&&r.error)||"error"));
-    await loadRemovals();return;
+  $("tabs").classList.remove("hide");
+  document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.dataset.v===view));
+  $("h1").textContent=TITLES[view];
+  lmap=null;layer=null;lastView="";
+  if(view==="devices"){
+    el.innerHTML=devicesHtml();
+    $("sel").onchange=()=>{sel=$("sel").value;localStorage.setItem("horus_sel",sel);lastView="";mapRender();deviceList()};
+    loadDevices();
+  }else if(view==="alerts"){
+    el.innerHTML=alertsHtml();$("eprune").onclick=pruneEvents;loadAlerts();
+  }else if(view==="removals"){
+    el.innerHTML=removalsHtml();$("rprune").onclick=pruneRemovals;loadRemovals();
+  }else if(view==="trusted"){
+    el.innerHTML=trustedHtml();
+    $("shiptog").onclick=()=>{if(shipOn&&!confirm("Refuse the shipped key for writes? An app build without its own key will stop working until this is turned back on."))return;shipOn=!shipOn;shipRender();shipSave()};
+    $("tadd").onclick=()=>{const v=($("tid").value||"").trim();if(!v)return;if(!/^[A-Za-z0-9_-]{8,64}$/.test(v)){$("terr").textContent="That does not look like a device id.";return}if(!trust.includes(v))trust.push(v);$("tid").value="";trustSave()};
+    $("tlist").onclick=e=>{const b=e.target.closest("button.trem");if(!b)return;if(!confirm("Stop trusting this device? Its requests will be blocked from now on."))return;trust.splice(Number(b.dataset.i),1);trustSave()};
+    loadTrust();
+  }else{
+    el.innerHTML=activityHtml();loadAudit();
   }
-};
-tok()?start():showLogin();
+}
+function route(){view=viewFromHash();paint()}
+window.addEventListener("hashchange",route);
+$("out").onclick=()=>{localStorage.removeItem("horus_tok");route()};
+$("sx").onclick=()=>$("sheet").classList.add("hide");
+$("view").addEventListener("click",async e=>{
+  const b=e.target.closest("button");
+  if(!b||b.disabled)return;
+  if(b.classList.contains("del")){
+    if(b.dataset.delSeq)return deleteEvent(b.dataset.delSeq,b);
+    if(b.dataset.req)return deleteRemoval(b.dataset.req,b);
+    return;
+  }
+  if(b.classList.contains("appr")||b.classList.contains("rapp"))return remAct("approve",b.dataset.dev,b.dataset.req,b);
+  if(b.classList.contains("rcan"))return remAct("cancel",b.dataset.dev,b.dataset.req,b);
+  if(!b.dataset.a)return;
+  const id=b.dataset.id,a=b.dataset.a;
+  const d=devs.find(x=>x.id===id);
+  if(!d)return;
+  if(a==="MAP"){sel=id;localStorage.setItem("horus_sel",sel);lastView="";pickRender();mapRender();deviceList();scrollTo({top:0,behavior:"smooth"});return}
+  if(a==="OPEN"){
+    const ls=[d.publicUrl,d.localUrl].filter(Boolean);
+    if(ls.length===1){window.open(ls[0],"_blank","noopener");return}
+    $("sname").textContent=d.name;
+    $("slinks").innerHTML=(d.localUrl?'<a target="_blank" rel="noopener" href="'+esc(d.localUrl)+'">Local network link</a>':"")+(d.publicUrl?'<a target="_blank" rel="noopener" href="'+esc(d.publicUrl)+'">Any-network link</a>':"");
+    $("sheet").classList.remove("hide");return;
+  }
+  if(a==="FORGET"){
+    if(!confirm("Remove "+d.name+" (offline) from the list? It comes back by itself if it connects again."))return;
+    b.disabled=true;await api("/api/devices/"+encodeURIComponent(id),{method:"DELETE"});loadDevices();return;
+  }
+  if(a==="STOP"&&!confirm("Stop the engine on "+d.name+"? Its console will close."))return;
+  b.disabled=true;
+  await api("/api/devices/"+encodeURIComponent(id)+"/command",{method:"POST",body:JSON.stringify({type:a})});
+  loadDevices();
+});
+function refresh(){
+  if(!tok())return;
+  loadDevices();
+  if(view==="alerts")loadAlerts();
+  else if(view==="removals")loadRemovals();
+  else if(view==="activity")loadAudit();
+}
+clearInterval(timer);
+timer=setInterval(refresh,30000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&tok())refresh()});
+route();
 </script></body></html>

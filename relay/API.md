@@ -80,6 +80,16 @@ the phone nothing. No signature exists, so the phone cannot act on the request; 
 same request is refused with 409 and nothing is signed. Approving a request that was already declined
 is refused the same way. The device keeps its protection throughout.
 
+## Deleting and retention (session token)
+POST /api/events/delete {seq}          -> deletes one event row
+POST /api/events/prune  {days}         -> deletes events older than days (7/14/30 in the console)
+POST /api/removals/delete {requestId}  -> deletes one decided request (409 while it is pending)
+POST /api/removals/prune  {days}       -> deletes decided requests older than days
+
+Retention: the relay prunes device events and decided removal requests older than 14 days by itself, at
+most once an hour, on the heartbeat. A pending request is never pruned, and deleting a decided request
+also removes the event row that carried it so it cannot come back as a fresh pending row.
+
 ## Deploy (needs the owner's Cloudflare account, free plan)
 npm i -g wrangler; wrangler login (or CLOUDFLARE_API_TOKEN);
 wrangler secret put PAGE_PASSWORD; wrangler secret put DEVICE_KEY; wrangler secret put SESSION_SECRET;
