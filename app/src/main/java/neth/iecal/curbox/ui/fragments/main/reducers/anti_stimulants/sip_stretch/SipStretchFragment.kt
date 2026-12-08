@@ -62,6 +62,15 @@ class SipStretchFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        val helpToggle = requireView().findViewById<android.view.View>(R.id.helpToggle)
+        val helpBody = requireView().findViewById<android.view.View>(R.id.helpBody)
+        val helpChevron = requireView().findViewById<android.view.View>(R.id.helpChevron)
+        helpToggle.setOnClickListener {
+            val show = helpBody.visibility != android.view.View.VISIBLE
+            helpBody.visibility = if (show) android.view.View.VISIBLE else android.view.View.GONE
+            helpChevron.rotation = if (show) 180f else 0f
+        }
         binding.toolbar.setNavigationOnClickListener { requireActivity().finish() }
 
         setupUI()
