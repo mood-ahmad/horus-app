@@ -120,14 +120,14 @@ android {
         // increments and the patch resets: 1.3.9, then 1.4.0 ... 1.4.9, then 1.5.0 ... 1.9.9, then
         // 2.0.0.
         // versionCode is 100000 + major*10000 + minor*1000 + patch, the encoding this line uses
-        // from 1.3.1 on: 1.3.11 = 113011, 1.4.0 = 114000, 1.9.9 = 119009, 2.0.0 = 120000. It
-        // always climbs and installs over the build before it. The 1.1.x builds used minor*100
-        // instead (1.1.9 = 110109) and are left as they are.
+        // from 1.3.1 on: 1.3.11 = 113011, 1.4.0 = 114000, 1.4.1 = 114001, 1.9.9 = 119009,
+        // 2.0.0 = 120000. It always climbs and installs over the build before it. The 1.1.x
+        // builds used minor*100 instead (1.1.9 = 110109) and are left as they are.
         // 1.1.1 is the first official version. It carries the 1.2.190 tree plus the diagnostics
         // redaction and the removal of the F-Droid name.
         val horusBuild = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 0
-        versionCode = 114000
-        versionName = "1.4.0"
+        versionCode = 114001
+        versionName = "1.4.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
