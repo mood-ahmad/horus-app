@@ -366,20 +366,26 @@ class ReelAppConfig {
                 if not onScreen(node) { continue }
                 if isScrolling(node) { continue }
                 if node.h < screen.height * 0.3 { continue }
-                if fillsIntoScrolling(node) { continue }
-                container = nearestScrolling(node)
-                if container == null { continue }
-                if node.h < container.h * 0.8 { continue }
+                # Everything below that only needs the node and its own parent is asked first: one
+                # parent() call and arithmetic. The two walks at the end (nearestScrolling climbs up
+                # to 40 parents, fillsIntoScrolling steps down up to 40 levels reading every child)
+                # read the tree node by node, and on a big feed they used to run for every tall node
+                # on the screen instead of the one or two that survive the checks above. Same
+                # conditions, same verdicts, a fraction of the node reads.
                 holder = node.parent()
                 if holder == null { continue }
                 if isScrolling(holder) { continue }
+                if holder.clickable { continue }
                 if holder.top < node.top - screen.height * 0.02 { continue }
                 if holder.top > node.top + screen.height * 0.02 { continue }
                 if holder.bottom < node.bottom - screen.height * 0.02 { continue }
                 if holder.bottom > node.bottom + screen.height * 0.02 { continue }
+                container = nearestScrolling(node)
+                if container == null { continue }
+                if node.h < container.h * 0.8 { continue }
                 if holder.top < container.top - screen.height * 0.02 { continue }
                 if holder.bottom > container.bottom + screen.height * 0.02 { continue }
-                if holder.clickable { continue }
+                if fillsIntoScrolling(node) { continue }
                 player = node
             }
             if player == null { return null }

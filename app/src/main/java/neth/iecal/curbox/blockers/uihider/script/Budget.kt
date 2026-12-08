@@ -30,7 +30,12 @@ class Budget(
         if (++ops > maxOps) throw ScriptError("script exceeded operation budget ($maxOps)")
         // Checking the clock on every op is wasteful; sample it periodically.
         if (ops and 0x3FF == 0 && System.nanoTime() > deadlineNs) {
-            throw ScriptError("script exceeded time budget")
+            // The numbers ride in the message so the next log says how far the run had got: the
+            // same message with 40 ops and with 800 000 ops are two different problems.
+            throw ScriptError(
+                "script exceeded time budget (" + ops + " ops, " + nodes + " nodes, " +
+                    elapsedMs() + " ms)"
+            )
         }
     }
 

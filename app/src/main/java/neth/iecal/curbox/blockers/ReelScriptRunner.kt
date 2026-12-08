@@ -388,12 +388,22 @@ class ReelScriptRunner {
         const val TAG = "ReelScriptRunner"
 
         /**
-         * What one detection may spend. A reel screen on Facebook or Instagram is an order of
-         * magnitude bigger than YouTube's, and the old 40 ms limit was reached before the script
-         * could finish on a tree that size. Five times the time and three times the nodes is still
-         * a hard stop for a runaway script, and the event channel is the only thing that waits.
+         * What one detection may spend.
+         *
+         * The 40 ms this started at was reached before the script could finish on a Facebook or
+         * Instagram tree, so it went to 200 ms; his own log still shows runs dying on the clock at
+         * 200 ms, which means the wall time is being spent on accessibility reads, not on the
+         * interpreter's own work. Two things follow. The structural rule now asks its cheap
+         * questions before the two tree walks (see the player loop), so a run does far fewer node
+         * reads; and the clock is a backstop rather than the guard, because the guards that stop a
+         * runaway script are the operation and node caps below, which count work instead of
+         * milliseconds on whatever phone this is.
+         *
+         * Nothing waits on this except the accessibility event channel, and that channel is
+         * CONFLATED: a slow run makes the next event newer, it does not build a backlog. The cost
+         * of a run that gives up is a reel that is not counted, which is the worse failure.
          */
-        const val REEL_TIME_BUDGET_MS = 200L
+        const val REEL_TIME_BUDGET_MS = 500L
         const val REEL_MAX_OPS = 900_000
         const val REEL_MAX_NODES = 60_000
 
