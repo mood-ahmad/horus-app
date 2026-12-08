@@ -1,0 +1,79 @@
+# CLASS: REAL-THIRD-PARTY
+# Instagram Reels, real capture, structure only.
+# Source: masterFuf/taktik-bot, tests/unit/social_media/instagram/fixtures/ig447_fr_reel_open.xml,
+# commit 69b54bb0a398b88c19d504beb52918cf6437f510, GPL-3.0. Instagram 447, French UI, 1080x2400,
+# uiautomator dump with classes, resource-ids, bounds and flags intact; the source's own script
+# replaces text and content-desc, and those are dropped here as well. Derived, not copied: this is
+# our dump format, rebuilt from the same nodes, and no file of theirs is in this repository.
+# The reel viewer: the clips pager's page holds the video, nothing in the chain is clickable, and
+# the page is 0.853 of the screen.
+android.widget.FrameLayout id=- [0,0][1080,2400]
+android.widget.LinearLayout id=- [0,0][1080,2400]
+android.widget.FrameLayout id=- [0,0][1080,2400]
+android.widget.LinearLayout id=com.instagram.android:id/action_bar_root [0,0][1080,2400]
+android.widget.FrameLayout id=android:id/content [0,0][1080,2400]
+android.view.ViewGroup id=com.instagram.android:id/layout_container_parent [0,0][1080,2400]
+android.widget.FrameLayout id=com.instagram.android:id/layout_container_main [0,132][1080,2337]
+android.widget.FrameLayout id=com.instagram.android:id/root_clips_layout [0,132][1080,2337]
+android.widget.LinearLayout id=com.instagram.android:id/clips_linear_layout_container [0,132][1080,2337]
+android.widget.FrameLayout id=com.instagram.android:id/gesture_manager [0,132][1080,2179]
+android.widget.FrameLayout id=com.instagram.android:id/clips_viewer_container [0,132][1080,2179]
+android.view.ViewGroup id=com.instagram.android:id/clips_swipe_refresh_container [0,132][1080,2179]
+androidx.viewpager.widget.ViewPager id=com.instagram.android:id/clips_viewer_view_pager [0,132][1080,2179]
+androidx.recyclerview.widget.RecyclerView id=- [0,132][1080,2179]
+android.widget.FrameLayout id=- [0,132][1080,2179]
+android.view.ViewGroup id=- [0,132][1080,2179]
+android.view.ViewGroup id=com.instagram.android:id/clips_media_component [0,132][1080,2179]
+android.view.ViewGroup id=com.instagram.android:id/clips_single_media_component [0,132][1080,2179]
+android.view.ViewGroup id=- [0,132][1080,2179]
+android.widget.FrameLayout id=com.instagram.android:id/clips_viewer_video_layout [0,132][1080,2179]
+android.widget.FrameLayout id=com.instagram.android:id/clips_video_container [0,615][1080,1695]
+android.view.SurfaceView id=- [0,615][1080,1695]
+android.view.ViewGroup id=- [0,132][1080,2179]
+android.view.ViewGroup id=com.instagram.android:id/clips_item_overlay_component [0,132][1080,2179]
+android.view.ViewGroup id=- [0,132][1080,2179]
+android.view.ViewGroup id=com.instagram.android:id/clips_media_info_component [0,1815][943,2153]
+android.view.ViewGroup id=- [0,1815][943,2116]
+android.view.ViewGroup id=- [0,1815][943,2116]
+android.view.ViewGroup id=- [42,1815][943,2116]
+android.view.ViewGroup id=- [42,1815][943,1954]
+android.view.ViewGroup id=com.instagram.android:id/clips_author_info_component [42,1815][453,1954] click
+android.widget.ImageView id=com.instagram.android:id/clips_author_profile_pic [42,1850][137,1945] click
+android.view.ViewGroup id=- [137,1874][453,1922] click
+android.widget.Button id=com.instagram.android:id/clips_author_username [137,1874][453,1922] click
+android.view.ViewGroup id=- [453,1841][683,1954] click
+android.widget.TextView id=com.instagram.android:id/inline_follow_button [469,1862][646,1938] click longclick
+android.view.ViewGroup id=com.instagram.android:id/clips_caption_component [42,1954][943,2116]
+android.widget.ScrollView id=- [42,1954][943,2116]
+android.view.ViewGroup id=- [42,1965][943,2116]
+android.view.ViewGroup id=- [42,1965][943,2116] click
+android.view.ViewGroup id=com.instagram.android:id/clips_ufi_component [943,1229][1080,2153]
+android.view.ViewGroup id=- [943,1229][1059,2132]
+android.view.ViewGroup id=- [943,1229][1059,2132]
+android.widget.ImageView id=com.instagram.android:id/like_button [943,1229][1059,1345] click longclick
+android.widget.Button id=com.instagram.android:id/like_count [943,1345][1059,1407] click longclick
+android.widget.ImageView id=com.instagram.android:id/comment_button [943,1407][1059,1523] click
+android.widget.Button id=com.instagram.android:id/comment_count [943,1523][1059,1585] click
+android.widget.ImageView id=- [943,1585][1059,1701] click
+android.widget.Button id=com.instagram.android:id/repost_count [943,1701][1059,1763] click
+android.widget.ImageView id=com.instagram.android:id/direct_share_button [943,1763][1059,1879] click longclick
+android.widget.ImageView id=com.instagram.android:id/save_button [943,1900][1059,2016] click longclick
+android.widget.ImageView id=com.instagram.android:id/clips_ufi_more_button_component [943,2016][1059,2132] click
+android.view.ViewGroup id=- [0,2153][1080,2179]
+android.view.ViewGroup id=com.instagram.android:id/clips_bottom_legibility_gradient_component [0,1571][1080,2179]
+android.view.ViewGroup id=- [0,1571][1080,2179]
+android.view.ViewGroup id=- [0,1969][1080,2179]
+android.widget.FrameLayout id=- [0,2137][1080,2179]
+android.widget.SeekBar id=com.instagram.android:id/scrubber [0,2153][1080,2179]
+android.widget.RelativeLayout id=com.instagram.android:id/clips_viewer_action_bar [0,132][1080,279]
+android.widget.LinearLayout id=com.instagram.android:id/clips_action_bar_start_action_buttons [0,132][125,279]
+android.widget.ImageView id=- [0,143][125,268] click longclick
+android.widget.LinearLayout id=com.instagram.android:id/clips_viewer_action_bar_title_container [167,132][934,279]
+android.widget.Button id=com.instagram.android:id/clips_viewer_action_bar_title [167,132][934,279] click
+android.widget.LinearLayout id=com.instagram.android:id/clips_action_bar_end_action_buttons [934,132][1059,279]
+android.widget.ImageView id=- [934,143][1059,268] click longclick
+android.widget.LinearLayout id=com.instagram.android:id/clips_footer_mask_container [0,2179][1080,2337]
+android.widget.FrameLayout id=- [0,2179][1080,2337]
+android.widget.LinearLayout id=com.instagram.android:id/comment_composer_inner_layout [42,2200][1038,2326]
+android.widget.Button id=com.instagram.android:id/comment_composer_text_view [42,2200][1038,2326] click
+android.view.View id=com.instagram.android:id/clips_expanded_touch_view [0,2101][1080,2205]
