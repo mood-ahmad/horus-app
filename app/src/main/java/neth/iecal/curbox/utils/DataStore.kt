@@ -23,6 +23,7 @@ import neth.iecal.curbox.data.models.PendingSettingsChange
 import neth.iecal.curbox.data.models.PomodoroState
 import neth.iecal.curbox.data.models.mergeShortFormVideoGroup
 import neth.iecal.curbox.data.models.ScheduledNotificationsConfig
+import neth.iecal.curbox.data.models.activeFocusSession
 import neth.iecal.curbox.data.models.Settings
 import neth.iecal.curbox.data.models.SipStretchConfig
 import neth.iecal.curbox.data.models.UrgeSurfConfig
@@ -319,14 +320,15 @@ class DataStoreManager(private val context: Context) {
     suspend fun advancePomodoroState(expectedEndTimeInMillis: Long): Settings? {
         var advanced = false
         val updated = settingsDataStore.updateData { current ->
-            val groupId = current.activeManualFocusGroupId.first
+            val session = current.activeFocusSession
             val pomodoro = current.activePomodoroState
             if (!pomodoro.isActive ||
-                groupId == null ||
-                current.activeManualFocusGroupId.second != expectedEndTimeInMillis
+                session == null ||
+                session.second != expectedEndTimeInMillis
             ) {
                 return@updateData current
             }
+            val groupId = session.first
 
             advanced = true
             val next = pomodoro.nextPhase()

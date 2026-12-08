@@ -13,6 +13,7 @@ import neth.iecal.curbox.blockers.ReelBlocker
 import neth.iecal.curbox.blockers.uihider.UiHider
 import neth.iecal.curbox.data.db.AppDatabase
 import neth.iecal.curbox.data.db.FocusStatsEntity
+import neth.iecal.curbox.data.models.activeFocusSession
 import neth.iecal.curbox.hardcoded.allScripts
 import neth.iecal.curbox.trackers.ReelsCountTracker
 import neth.iecal.curbox.utils.DataStoreManager
@@ -173,10 +174,12 @@ object CurboxApiCommands {
         return when (state) {
             ApiState.FOCUS_ACTIVE -> {
                 val settings = dataStore.settings.first()
-                val (groupId, endTime) = settings.activeManualFocusGroupId
-                val active = groupId != null && endTime > System.currentTimeMillis()
-                val name = if (active) settings.manualFocusGroups.firstOrNull { it.groupId == groupId }?.groupName ?: "" else ""
-                val remainingMin = if (active) (endTime - System.currentTimeMillis()) / 60_000L else 0L
+                val session = settings.activeFocusSession?.takeIf { it.second > System.currentTimeMillis() }
+                val active = session != null
+                val name = session?.let { running ->
+                    settings.manualFocusGroups.firstOrNull { it.groupId == running.first }?.groupName
+                } ?: ""
+                val remainingMin = session?.let { (it.second - System.currentTimeMillis()) / 60_000L } ?: 0L
                 mapOf(
                     "active" to active.toString(),
                     CurboxApiContract.VAR_FOCUS_GROUP to name,
@@ -328,12 +331,12 @@ object CurboxApiCommands {
             }
 
             ApiList.STATUS -> {
-                val (groupId, endTime) = settings.activeManualFocusGroupId
-                val focusActive = groupId != null && endTime > System.currentTimeMillis()
-                val focusName = if (focusActive) {
-                    settings.manualFocusGroups.firstOrNull { it.groupId == groupId }?.groupName ?: ""
-                } else ""
-                val remaining = if (focusActive) (endTime - System.currentTimeMillis()) / 60_000L else 0L
+                val session = settings.activeFocusSession?.takeIf { it.second > System.currentTimeMillis() }
+                val focusActive = session != null
+                val focusName = session?.let { running ->
+                    settings.manualFocusGroups.firstOrNull { it.groupId == running.first }?.groupName
+                } ?: ""
+                val remaining = session?.let { (it.second - System.currentTimeMillis()) / 60_000L } ?: 0L
                 linkedMapOf(
                     "focusActive" to focusActive,
                     "focusGroup" to focusName,

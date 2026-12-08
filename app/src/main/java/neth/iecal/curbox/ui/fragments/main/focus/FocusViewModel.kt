@@ -15,6 +15,7 @@ import neth.iecal.curbox.blockers.FocusModeBlocker
 import neth.iecal.curbox.data.models.ManualFocusGroup
 import neth.iecal.curbox.data.models.PomodoroPhase
 import neth.iecal.curbox.data.models.PomodoroState
+import neth.iecal.curbox.data.models.activeFocusSession
 import neth.iecal.curbox.utils.DataStoreManager
 
 class FocusViewModel(application: Application) : AndroidViewModel(application) {
@@ -65,7 +66,7 @@ class FocusViewModel(application: Application) : AndroidViewModel(application) {
                 _groups.value = settings.manualFocusGroups
                 _autoDndGroups.value = settings.autoDndGroups
                 _currentPomodoroState.value = settings.activePomodoroState
-                _currentRunningFocus.value = settings.activeManualFocusGroupId
+                _currentRunningFocus.value = settings.activeFocusSession ?: Pair(null, 0L)
 
                 if (selectedGroup == null && settings.manualFocusGroups.isNotEmpty()) {
                     val lastGroupId = prefs.getString("lastFocusGroupId", null)
@@ -78,8 +79,9 @@ class FocusViewModel(application: Application) : AndroidViewModel(application) {
                     }
                 }
 
-                if (settings.activeManualFocusGroupId.first != null) {
-                    if (settings.activeManualFocusGroupId.second < System.currentTimeMillis()) {
+                val session = settings.activeFocusSession
+                if (session != null) {
+                    if (session.second < System.currentTimeMillis()) {
                         if (settings.activePomodoroState.isActive) {
                             requestFocusBlockerRefresh()
                         } else {

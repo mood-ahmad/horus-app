@@ -9,7 +9,7 @@ data class Settings(
      * Format Pair<GroupId?, system ms when it ends>.
      * Set group id as null when no active focus mode is running
      */
-    val activeManualFocusGroupId: Pair<String?, Long> = Pair(null, 0),
+    val activeManualFocusGroupId: Pair<String?, Long?> = Pair(null, 0L),
     val activePomodoroState: PomodoroState = PomodoroState(),
 
     val reelBlockerConfig: ReelBlocker = ReelBlocker(),
@@ -59,3 +59,20 @@ data class Settings(
     /** Friendly nudges when phone use looks like autopilot. */
     val nudgeConfig: NudgeConfig = NudgeConfig()
 )
+
+/**
+ * The running focus session as (group id, end time), or null when there is none.
+ *
+ * The pair is stored as JSON, and Gson does not enforce Kotlin's non-null types: a value whose end
+ * time was absent when it was written comes back with that component missing, so `second` can be
+ * null at runtime even though the field reads as a Long. Every reader goes through here, so a
+ * missing end time is read as "no session" instead of being unboxed into a crash.
+ */
+val Settings.activeFocusSession: Pair<String, Long>?
+    get() {
+        val groupId = activeManualFocusGroupId.first ?: return null
+        // A JSON number in that component comes back as a Double, not a Long, and a component that
+        // was absent comes back null. Read it as a real Long, or as no session at all.
+        val endTimeInMillis = (activeManualFocusGroupId.second as? Number)?.toLong() ?: return null
+        return Pair(groupId, endTimeInMillis)
+    }

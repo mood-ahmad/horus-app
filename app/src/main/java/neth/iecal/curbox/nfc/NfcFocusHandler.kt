@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.first
 import neth.iecal.curbox.blockers.FocusModeBlocker
 import neth.iecal.curbox.data.db.AppDatabase
 import neth.iecal.curbox.data.db.FocusStatsEntity
+import neth.iecal.curbox.data.models.activeFocusSession
 import neth.iecal.curbox.utils.DataStoreManager
 
 /**
@@ -112,14 +113,14 @@ object NfcFocusHandler {
     }
 
     private fun isFocusActive(settings: neth.iecal.curbox.data.models.Settings): Boolean {
-        val (id, endTime) = settings.activeManualFocusGroupId
-        return id != null && endTime > System.currentTimeMillis()
+        val session = settings.activeFocusSession ?: return false
+        return session.second > System.currentTimeMillis()
     }
 
     private fun isNonExitableActive(settings: neth.iecal.curbox.data.models.Settings): Boolean {
-        val (activeId, endTime) = settings.activeManualFocusGroupId
-        if (activeId == null || endTime <= System.currentTimeMillis()) return false
-        val activeGroup = settings.manualFocusGroups.firstOrNull { it.groupId == activeId }
+        val session = settings.activeFocusSession ?: return false
+        if (session.second <= System.currentTimeMillis()) return false
+        val activeGroup = settings.manualFocusGroups.firstOrNull { it.groupId == session.first }
         return activeGroup != null && !activeGroup.exitable
     }
 

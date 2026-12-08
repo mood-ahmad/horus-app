@@ -47,6 +47,7 @@ import neth.iecal.curbox.data.models.FocusBlockMode
 import neth.iecal.curbox.data.models.PomodoroPhase
 import neth.iecal.curbox.data.models.PomodoroState
 import neth.iecal.curbox.data.models.Settings
+import neth.iecal.curbox.data.models.activeFocusSession
 import neth.iecal.curbox.utils.DataStoreManager
 import org.json.JSONObject
 
@@ -964,20 +965,20 @@ class PlaystoreSyncProvider(private val context: Context) : SyncProvider {
         if (!entitled) return
         val s = session ?: return
         val d = dek ?: return
-        val (groupId, endsAt) = settings.activeManualFocusGroupId
+        val focusSession = settings.activeFocusSession
         val isPomodoroBreak = settings.activePomodoroState.isActive &&
             settings.activePomodoroState.phase == PomodoroPhase.BREAK
-        val active = groupId != null && endsAt > System.currentTimeMillis() && !isPomodoroBreak
-        val g = if (active) settings.manualFocusGroups.find { it.groupId == groupId } else null
+        val active = focusSession?.takeIf { it.second > System.currentTimeMillis() && !isPomodoroBreak }
+        val g = active?.let { running -> settings.manualFocusGroups.find { it.groupId == running.first } }
         val domains = g?.keywords?.toList() ?: emptyList()
         val packages = g?.packages?.toList() ?: emptyList()
         val mode = if (g?.blockMode == FocusBlockMode.BLOCK_ALL_EXCEPT_SELECTED) "all-except" else "only"
         val exitable = g?.exitable ?: true
-        val key = if (active) focusKey(true, groupId!!, endsAt, domains, packages, mode, exitable)
+        val key = if (active != null) focusKey(true, active.first, active.second, domains, packages, mode, exitable)
                   else focusKey(false, "", 0, emptyList(), emptyList(), "only", true)
         if (key == lastFocusKey) return
-        val json = if (active) {
-            buildFocusJson(true, groupId!!, g?.groupName ?: "Focus", endsAt, System.currentTimeMillis(), domains, packages, mode, exitable)
+        val json = if (active != null) {
+            buildFocusJson(true, active.first, g?.groupName ?: "Focus", active.second, System.currentTimeMillis(), domains, packages, mode, exitable)
         } else {
             buildFocusJson(false, "", "", 0, 0, emptyList(), emptyList(), "only", true)
         }

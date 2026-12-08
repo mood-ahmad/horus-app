@@ -29,6 +29,7 @@ import neth.iecal.curbox.data.models.FocusBlockMode
 import neth.iecal.curbox.data.models.ManualFocusGroup
 import neth.iecal.curbox.data.models.PomodoroPhase
 import neth.iecal.curbox.data.models.Settings
+import neth.iecal.curbox.data.models.activeFocusSession
 import neth.iecal.curbox.hardcoded.URL_BAR_ID_LIST
 import neth.iecal.curbox.services.AppBlockerService
 import neth.iecal.curbox.services.BaseBlockingService
@@ -136,7 +137,11 @@ class FocusModeBlocker : BaseBlocker() {
         focusModeData = null
         blockerScope.launchSafely {
             val settings = service.dataStoreManager.settings.first()
-            if (settings.activeManualFocusGroupId != Pair(groupId, expectedEndTimeInMillis)) {
+            val session = settings.activeFocusSession
+            if (session == null ||
+                session.first != groupId ||
+                session.second != expectedEndTimeInMillis
+            ) {
                 return@launchSafely
             }
             completeRunningSessions(groupId)
@@ -151,10 +156,11 @@ class FocusModeBlocker : BaseBlocker() {
         if (phaseTransitionJob?.isActive == true) return
         phaseTransitionJob = blockerScope.launchSafely {
             val settings = service.dataStoreManager.settings.first()
-            val (groupId, endTimeInMillis) = settings.activeManualFocusGroupId
-            if (groupId == null || endTimeInMillis != expectedEndTimeInMillis) {
+            val session = settings.activeFocusSession
+            if (session == null || session.second != expectedEndTimeInMillis) {
                 return@launchSafely
             }
+            val groupId = session.first
 
             if (settings.activePomodoroState.isActive) {
                 val finishedPhase = settings.activePomodoroState.phase
@@ -197,8 +203,9 @@ class FocusModeBlocker : BaseBlocker() {
     private suspend fun reconcilePomodoroStats(settings: Settings) = statsMutex.withLock {
         val pomodoro = settings.activePomodoroState
         if (!pomodoro.isActive) return@withLock
-        val groupId = settings.activeManualFocusGroupId.first ?: return@withLock
-        val endTimeInMillis = settings.activeManualFocusGroupId.second
+        val session = settings.activeFocusSession ?: return@withLock
+        val groupId = session.first
+        val endTimeInMillis = session.second
         val statsDao = AppDatabase.getInstance(service).focusStatsDao()
         val runningForGroup = statsDao.getRunningSessions().filter { it.groupId == groupId }
 
@@ -363,9 +370,12 @@ class FocusModeBlocker : BaseBlocker() {
      * Must be called from a coroutine context.
      */
     private suspend fun applySettings(settings: Settings) {
-        val (groupId, endTimeInMillis) = settings.activeManualFocusGroupId
-        val currentFocusingGroup = settings.manualFocusGroups.find { it.groupId == groupId }
-        if (groupId != null && currentFocusingGroup != null) {
+        val session = settings.activeFocusSession
+        val currentFocusingGroup = session?.let { active ->
+            settings.manualFocusGroups.find { it.groupId == active.first }
+        }
+        if (session != null && currentFocusingGroup != null) {
+            val endTimeInMillis = session.second
             val remainingTimeInMillis = endTimeInMillis - System.currentTimeMillis()
             if (remainingTimeInMillis > 0) {
                 val pomodoro = settings.activePomodoroState
