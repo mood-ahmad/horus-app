@@ -33,6 +33,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check the token before it is used for anything
+        env:
+          CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          ACCOUNT=10dd0e5cd33f04006bb273b9c4896d01
+          if [ -z "${CF_API_TOKEN:-}" ]; then
+            echo "::error::CLOUDFLARE_API_TOKEN is not set on this repository"
+            exit 1
+          fi
+          code=$(curl -sS -o /tmp/verify.json -w '%{http_code}' \
+            -H "Authorization: Bearer $CF_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT/tokens/verify")
+          echo "verify http $code"
+          cat /tmp/verify.json
+          if [ "$code" != "200" ] || ! jq -e '.success == true' /tmp/verify.json > /dev/null 2>&1; then
+            echo "::error::Cloudflare did not accept this token for account $ACCOUNT. The secret is wrong or the token is revoked or expired. Nothing was deployed."
+            exit 1
+          fi
+          echo "Token is active for this account. If the upload below still answers 403 code 10000, the token is valid but lacks the Workers Scripts:Edit permission."
+
       - name: Upload relay/worker.js, keeping the live assets and the existing secrets
         env:
           CF_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -61,6 +82,9 @@ jobs:
             -F "worker.js=@relay/worker.js;type=application/javascript")
           echo "upload http $code"
           cat /tmp/upload.json
+          if [ "$code" = "403" ] && jq -e '.errors[]? | select(.code == 10000)' /tmp/upload.json > /dev/null 2>&1; then
+            echo "::error::Cloudflare rejected the token on the upload with code 10000. The token verified for this account, so it is missing the Workers Scripts:Edit permission. Nothing was deployed."
+          fi
           test "$code" = "200"
           jq -e '.success == true' /tmp/upload.json > /dev/null
 
