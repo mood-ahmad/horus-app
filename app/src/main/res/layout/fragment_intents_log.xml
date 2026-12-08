@@ -35,7 +35,7 @@
                 android:padding="12dp">
 
                 <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    style="@style/Widget.Horus.TextInputLayout.Card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/hint_search_intents"
@@ -65,7 +65,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_clear_filters"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        style="@style/Widget.Horus.Button.CardAction"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content" android:layout_marginTop="8dp"
                         android:text="@string/btn_clear_filters" />

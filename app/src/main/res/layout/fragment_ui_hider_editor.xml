@@ -40,7 +40,7 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
             android:hint="@string/ui_hider_package_hint"
-            app:boxBackgroundColor="?attr/colorSurfaceContainerHigh"
+            app:boxBackgroundColor="?attr/colorSurfaceContainerHighest"
             app:boxStrokeWidth="0dp"
             app:boxStrokeWidthFocused="0dp"
             app:boxCornerRadiusTopStart="@dimen/radius_control"
@@ -62,7 +62,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="@string/ui_hider_label_hint"
-            app:boxBackgroundColor="?attr/colorSurfaceContainerHigh"
+            app:boxBackgroundColor="?attr/colorSurfaceContainerHighest"
             app:boxStrokeWidth="0dp"
             app:boxStrokeWidthFocused="0dp"
             app:boxCornerRadiusTopStart="@dimen/radius_control"
@@ -123,7 +123,7 @@
             android:layout_marginBottom="12dp"
             android:padding="12dp"
             android:visibility="gone"
-            android:background="?attr/colorErrorContainer"
+            android:background="@drawable/bg_fill_rounded_error"
             android:textColor="?attr/colorOnErrorContainer"
             android:fontFamily="monospace"
             android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
@@ -135,7 +135,7 @@
             android:layout_marginBottom="12dp"
             android:padding="12dp"
             android:visibility="gone"
-            android:background="?attr/colorSurfaceContainer"
+            android:background="@drawable/bg_fill_rounded_surface"
             android:textColor="?attr/colorOnSurfaceVariant"
             android:text="@string/ui_hider_preset_note" />
 

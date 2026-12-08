@@ -53,7 +53,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="24dp"
                 android:hint="@string/group_name"
-                app:boxBackgroundColor="?attr/colorSurfaceContainer"
+                app:boxBackgroundColor="?attr/colorSurfaceContainerHighest"
                 app:boxCornerRadiusBottomEnd="@dimen/radius_control"
                 app:boxCornerRadiusBottomStart="@dimen/radius_control"
                 app:boxCornerRadiusTopEnd="@dimen/radius_control"

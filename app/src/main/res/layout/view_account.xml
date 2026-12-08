@@ -31,7 +31,7 @@
         android:layout_marginTop="14dp"
         android:visibility="gone"
         android:padding="12dp"
-        android:background="?attr/colorSurfaceContainerHighest"
+        android:background="@drawable/bg_fill_rounded"
         android:textColor="?attr/colorOnSurface"
         android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
 
@@ -168,7 +168,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_google_auth"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                style="@style/Widget.Horus.Button.CardAction"
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:text="@string/account_continue_google"
@@ -212,7 +212,7 @@
                 android:textColor="?attr/colorOnSurfaceVariant" />
 
             <com.google.android.material.textfield.TextInputLayout
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                style="@style/Widget.Horus.TextInputLayout.Card"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/account_hint_email">
@@ -226,7 +226,7 @@
             </com.google.android.material.textfield.TextInputLayout>
 
             <com.google.android.material.textfield.TextInputLayout
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+                style="@style/Widget.Horus.TextInputLayout.Card.Dense"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
@@ -297,7 +297,7 @@
         android:layout_marginTop="22dp">
 
         <com.google.android.material.textfield.TextInputLayout
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            style="@style/Widget.Horus.TextInputLayout.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="@string/account_hint_email_code">
@@ -345,7 +345,7 @@
         android:layout_marginTop="22dp">
 
         <com.google.android.material.textfield.TextInputLayout
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            style="@style/Widget.Horus.TextInputLayout.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="@string/account_hint_email">
@@ -383,7 +383,7 @@
         android:layout_marginTop="22dp">
 
         <com.google.android.material.textfield.TextInputLayout
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            style="@style/Widget.Horus.TextInputLayout.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="@string/account_hint_email_code">
@@ -397,7 +397,7 @@
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            style="@style/Widget.Horus.TextInputLayout.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
@@ -429,7 +429,7 @@
         android:layout_marginTop="22dp">
 
         <com.google.android.material.textfield.TextInputLayout
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            style="@style/Widget.Horus.TextInputLayout.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             app:passwordToggleEnabled="true"
@@ -464,7 +464,7 @@
             android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
 
         <com.google.android.material.textfield.TextInputLayout
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.Dense"
+            style="@style/Widget.Horus.TextInputLayout.Card.Dense"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
@@ -521,7 +521,7 @@
         android:layout_marginTop="22dp">
 
         <com.google.android.material.textfield.TextInputLayout
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            style="@style/Widget.Horus.TextInputLayout.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="@string/account_device_name">

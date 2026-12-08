@@ -92,7 +92,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
                     android:hint="@string/account_pairing_code_desc"
-                    app:boxBackgroundColor="?attr/colorSurfaceContainerHigh"
+                    app:boxBackgroundColor="?attr/colorSurfaceContainerHighest"
                     app:boxCornerRadiusBottomEnd="@dimen/radius_control"
                     app:boxCornerRadiusBottomStart="@dimen/radius_control"
                     app:boxCornerRadiusTopEnd="@dimen/radius_control"

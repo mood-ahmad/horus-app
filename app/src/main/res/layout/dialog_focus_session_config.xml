@@ -30,7 +30,7 @@
                     android:textStyle="bold" />
 
                 <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                    style="@style/Widget.Horus.TextInputLayout.Card.Dropdown"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
@@ -66,7 +66,7 @@
                     android:visibility="gone">
 
                     <com.google.android.material.textfield.TextInputLayout
-                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                        style="@style/Widget.Horus.TextInputLayout.Card"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="6dp"
@@ -82,7 +82,7 @@
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.textfield.TextInputLayout
-                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                        style="@style/Widget.Horus.TextInputLayout.Card"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
@@ -250,6 +250,9 @@
 
                 <com.google.android.material.button.MaterialButtonToggleGroup
                     android:id="@+id/selectedBlockAction"
+                    android:background="@drawable/bg_segment_track"
+                    android:clipToOutline="true"
+                    android:padding="4dp"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
@@ -259,16 +262,16 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_selected"
-                        style="?attr/materialButtonOutlinedStyle"
+                        style="@style/Widget.Horus.Button.Segment"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/block_selected" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btn_block_all_excpt_selected"
-                        style="?attr/materialButtonOutlinedStyle"
+                        style="@style/Widget.Horus.Button.Segment"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                        android:layout_height="wrap_content"
                         android:text="@string/block_all_except_selected" />
 
                 </com.google.android.material.button.MaterialButtonToggleGroup>

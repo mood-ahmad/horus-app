@@ -298,4 +298,37 @@
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">@dimen/radius_control</item>
     </style>
+
+    <!-- Text fields on the card system: filled, no stroke, one radius. -->
+    <style name="Widget.Horus.TextInputLayout.Card" parent="Widget.Material3.TextInputLayout.FilledBox">
+        <item name="boxBackgroundColor">?attr/colorSurfaceContainerHighest</item>
+        <item name="boxStrokeWidth">0dp</item>
+        <item name="boxStrokeWidthFocused">0dp</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.Horus.Control</item>
+    </style>
+
+    <style name="Widget.Horus.TextInputLayout.Card.Dense" parent="Widget.Material3.TextInputLayout.FilledBox.Dense">
+        <item name="boxBackgroundColor">?attr/colorSurfaceContainerHighest</item>
+        <item name="boxStrokeWidth">0dp</item>
+        <item name="boxStrokeWidthFocused">0dp</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.Horus.Control</item>
+    </style>
+
+    <style name="Widget.Horus.TextInputLayout.Card.Dropdown" parent="Widget.Material3.TextInputLayout.FilledBox.ExposedDropdownMenu">
+        <item name="boxBackgroundColor">?attr/colorSurfaceContainerHighest</item>
+        <item name="boxStrokeWidth">0dp</item>
+        <item name="boxStrokeWidthFocused">0dp</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.Horus.Control</item>
+    </style>
+
+    <!-- A segmented control on the card system: a filled track, no stroke, and the selected
+         segment raised as a lighter fill so the selection stays visible. -->
+    <style name="Widget.Horus.Button.Segment" parent="Widget.Material3.Button.TextButton">
+        <item name="backgroundTint">@color/segment_tint</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.Horus.Control</item>
+        <item name="android:textColor">@color/segment_text</item>
+        <item name="cornerRadius">@dimen/radius_control</item>
+        <item name="strokeWidth">0dp</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
 </resources>

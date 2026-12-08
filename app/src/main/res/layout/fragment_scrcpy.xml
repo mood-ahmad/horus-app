@@ -21,7 +21,7 @@
         android:textIsSelectable="true"
         android:gravity="center"
         android:padding="8dp"
-        android:background="?attr/colorSurfaceVariant"
+        android:background="@drawable/bg_fill_rounded_variant"
         android:visibility="gone"
         android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
 

@@ -181,7 +181,7 @@
             
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_create_new_rule"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+            style="@style/Widget.Horus.Button.CardAction"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"

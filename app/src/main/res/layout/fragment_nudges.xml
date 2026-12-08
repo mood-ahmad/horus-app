@@ -65,6 +65,9 @@
 
                 <com.google.android.material.button.MaterialButtonToggleGroup
                     android:id="@+id/intensityToggle"
+                    android:background="@drawable/bg_segment_track"
+                    android:clipToOutline="true"
+                    android:padding="4dp"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="8dp"
@@ -73,7 +76,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnChill"
-                        style="?attr/materialButtonOutlinedStyle"
+                        style="@style/Widget.Horus.Button.Segment"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -81,17 +84,17 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnBalanced"
-                        style="?attr/materialButtonOutlinedStyle"
+                        style="@style/Widget.Horus.Button.Segment"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                        android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/nudges_intensity_balanced" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnStrict"
-                        style="?attr/materialButtonOutlinedStyle"
+                        style="@style/Widget.Horus.Button.Segment"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                        android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/nudges_intensity_strict" />
                 </com.google.android.material.button.MaterialButtonToggleGroup>

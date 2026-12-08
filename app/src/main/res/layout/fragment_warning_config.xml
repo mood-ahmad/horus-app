@@ -31,7 +31,7 @@
             android:text="@string/warning_config_desc" />
 
         <com.google.android.material.textfield.TextInputLayout
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+            style="@style/Widget.Horus.TextInputLayout.Card.Dropdown"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
@@ -46,7 +46,7 @@
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/secondary_behavior_layout"
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+            style="@style/Widget.Horus.TextInputLayout.Card.Dropdown"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
@@ -77,7 +77,7 @@
                 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/fixed_time_input_layout"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    style="@style/Widget.Horus.TextInputLayout.Card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/warning_fixed_unlock_duration_input"
@@ -121,7 +121,7 @@
                 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/proceed_delay_input_layout"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    style="@style/Widget.Horus.TextInputLayout.Card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:hint="@string/warning_wait_before_unlock_input"
@@ -196,7 +196,7 @@
                         android:layout_weight="1"
                         android:layout_marginStart="4dp"
                         android:layout_height="wrap_content"
-                        style="?attr/materialButtonOutlinedStyle"
+                        style="@style/Widget.Horus.Button.CardAction"
                         android:text="@string/btn_scan_existing" />
                 </LinearLayout>
 
@@ -260,7 +260,7 @@
                         android:layout_weight="1"
                         android:layout_marginStart="4dp"
                         android:layout_height="wrap_content"
-                        style="?attr/materialButtonOutlinedStyle"
+                        style="@style/Widget.Horus.Button.CardAction"
                         android:text="@string/btn_scan_existing" />
                 </LinearLayout>
 
@@ -310,7 +310,7 @@
                     style="@style/TextAppearance.Material3.BodyMedium" />
 
                 <com.google.android.material.textfield.TextInputLayout
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    style="@style/Widget.Horus.TextInputLayout.Card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
@@ -360,7 +360,7 @@
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/intent_min_length_input_layout"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    style="@style/Widget.Horus.TextInputLayout.Card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
@@ -418,7 +418,7 @@
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/math_question_count_input_layout"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    style="@style/Widget.Horus.TextInputLayout.Card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
@@ -444,7 +444,7 @@
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/math_starting_level_input_layout"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    style="@style/Widget.Horus.TextInputLayout.Card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
@@ -528,7 +528,7 @@
 
                     <com.google.android.material.textfield.TextInputLayout
                         android:id="@+id/warning_msg_layout"
-                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                        style="@style/Widget.Horus.TextInputLayout.Card"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginBottom="16dp"
@@ -573,7 +573,7 @@
 
                         <com.google.android.material.textfield.TextInputLayout
                             android:id="@+id/focus_goal_group_layout"
-                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                            style="@style/Widget.Horus.TextInputLayout.Card.Dropdown"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="12dp"
@@ -588,7 +588,7 @@
 
                         <com.google.android.material.textfield.TextInputLayout
                             android:id="@+id/focus_goal_minutes_input_layout"
-                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                            style="@style/Widget.Horus.TextInputLayout.Card"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="12dp"
@@ -631,7 +631,7 @@
 
                         <com.google.android.material.textfield.TextInputLayout
                             android:id="@+id/allowed_proceeds_input_layout"
-                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                            style="@style/Widget.Horus.TextInputLayout.Card"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:hint="@string/warning_allowed_proceeds_input">
@@ -663,7 +663,7 @@
 
                             <com.google.android.material.textfield.TextInputLayout
                                 android:id="@+id/proceed_window_input_layout"
-                                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                                style="@style/Widget.Horus.TextInputLayout.Card"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"

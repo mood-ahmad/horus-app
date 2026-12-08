@@ -21,6 +21,9 @@
 
         <com.google.android.material.button.MaterialButtonToggleGroup
             android:id="@+id/schedule_mode_toggle"
+            android:background="@drawable/bg_segment_track"
+            android:clipToOutline="true"
+            android:padding="4dp"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="8dp"
@@ -31,23 +34,23 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_schedule_all_day"
-                style="?attr/materialButtonOutlinedStyle"
+                style="@style/Widget.Horus.Button.Segment"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/schedule_mode_all_day" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_schedule_daily"
-                style="?attr/materialButtonOutlinedStyle"
+                style="@style/Widget.Horus.Button.Segment"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                android:layout_height="wrap_content"
                 android:text="@string/schedule_mode_daily" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_schedule_custom"
-                style="?attr/materialButtonOutlinedStyle"
+                style="@style/Widget.Horus.Button.Segment"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                android:layout_height="wrap_content"
                 android:text="@string/schedule_mode_custom" />
 
         </com.google.android.material.button.MaterialButtonToggleGroup>

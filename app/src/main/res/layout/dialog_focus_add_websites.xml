@@ -26,13 +26,13 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            app:boxBackgroundColor="?attr/colorSurfaceContainer"
+            app:boxBackgroundColor="?attr/colorSurfaceContainerHighest"
             app:boxCornerRadiusBottomEnd="@dimen/radius_control"
             app:boxCornerRadiusBottomStart="@dimen/radius_control"
             app:boxCornerRadiusTopEnd="@dimen/radius_control"
             app:boxCornerRadiusTopStart="@dimen/radius_control"
             app:boxStrokeWidth="0dp"
-            app:boxStrokeWidthFocused="1dp"
+            app:boxStrokeWidthFocused="0dp"
             app:hintEnabled="false">
 
             <com.google.android.material.textfield.TextInputEditText
@@ -63,7 +63,7 @@
         android:layout_width="match_parent"
         android:layout_height="300dp"
         android:layout_marginTop="20dp"
-        android:background="?attr/colorSurfaceContainerLowest"
+        android:background="@drawable/bg_fill_rounded_lowest"
         android:clipToPadding="false"
         android:padding="4dp"
         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />

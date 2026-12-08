@@ -35,7 +35,7 @@
         android:visibility="gone">
 
         <com.google.android.material.textfield.TextInputLayout
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            style="@style/Widget.Horus.TextInputLayout.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="@string/maximum_reels_allowed">
