@@ -166,7 +166,7 @@ class NodePickerOverlay(
             orientation = LinearLayout.VERTICAL
             background = GradientDrawable().apply {
                 setColor(Color.rgb(0x1C, 0x1C, 0x1E))
-                cornerRadius = dp(18).toFloat()
+                cornerRadius = dp(28).toFloat()
             }
         }
 
@@ -270,7 +270,7 @@ class NodePickerOverlay(
         setTextColor(Color.WHITE)
         background = GradientDrawable().apply {
             setColor(Color.rgb(0x3A, 0x3A, 0x3C))
-            cornerRadius = dp(10).toFloat()
+            cornerRadius = dp(28).toFloat()
         }
         minHeight = dp(40)
         setPadding(dp(2), 0, dp(2), 0)
