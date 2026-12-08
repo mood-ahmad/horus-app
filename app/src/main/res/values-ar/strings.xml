@@ -385,7 +385,7 @@
     <string name="btn_undo">تراجع</string>
     <string name="label_loading">جارٍ التحميل</string>
     <string name="warning_config_title">إعداد شاشة التنبيه</string>
-    <string name="warning_config_desc">حدّد ما يحدث إذا حاولت الوصول إلى هذا خارج جدوله.</string>
+    <string name="warning_config_desc">حدّد ما يحدث عند بلوغ الحد.</string>
     <string name="label_fixed_unlock_duration">مدة إلغاء القفل الثابتة: 5 دقائق</string>
     <string name="label_wait_before_unlocking">الانتظار قبل إلغاء القفل: 15 ثانية</string>
     <string name="label_wait_desc">يجبرك على التفكير قبل تجاوز الحجب.</string>

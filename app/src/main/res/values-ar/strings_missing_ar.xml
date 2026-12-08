@@ -78,7 +78,7 @@
     <string name="allow_instagram_reels_from_dm_inbox">السماح بريلز إنستجرام المفتوحة من الرسائل</string>
     <string name="label_nfc_auth">مصادقة NFC</string>
     <string name="label_configured_nfc">وسوم NFC المضبوطة:</string>
-    <string name="label_intent_auth">طول نص فتح القفل بالنية</string>
+    <string name="label_intent_auth">طول نص النية</string>
     <string name="label_intent_min_desc">أحدد عدد الأحرف التي يجب كتابتها قبل المتابعة.</string>
     <string name="desc_earlier_weeks">أسابيع سابقة</string>
     <string name="desc_later_weeks">أسابيع لاحقة</string>
@@ -149,7 +149,7 @@
     <string name="warning_option_qr_desc">امسح أي رمز (مثل علبة منتج) للفتح.</string>
     <string name="warning_option_typing">الفتح يتطلب كتابة جملة</string>
     <string name="warning_option_typing_desc">اكتب جملة طويلة بدقة لإثبات تركيزك.</string>
-    <string name="warning_option_intent">الفتح يتطلب ذكر نية</string>
+    <string name="warning_option_intent">الفتح يتطلب كتابة نيتك</string>
     <string name="warning_option_intent_desc">صف هدفك باختصار قبل الدخول.</string>
     <string name="warning_option_nfc">الفتح يتطلب مسح وسم NFC</string>
     <string name="warning_option_nfc_desc">المس وسم NFC فعليًا للفتح.</string>
@@ -174,7 +174,7 @@
     <string name="warning_option_fixed_time_desc">يُغلق تلقائيًا بعد مدة محددة.</string>
     <string name="warning_invalid_nfc">وسم NFC هذا غير مسجل</string>
     <string name="nfc_tap_title">المس وسم NFC</string>
-    <string name="nfc_tap_message">ضع وسم NFC على ظهر هاتفك.</string>
+    <string name="nfc_tap_message">قرّب وسم NFC من ظهر هاتفك.</string>
     <string name="nfc_unavailable">NFC متوقف أو غير متاح على هذا الجهاز</string>
     <string name="nfc_tag_saved">تم تسجيل وسم NFC</string>
     <string name="nfc_write_failed">تعذرت الكتابة على الوسم. استخدم وسم NFC قابلًا للكتابة.</string>
