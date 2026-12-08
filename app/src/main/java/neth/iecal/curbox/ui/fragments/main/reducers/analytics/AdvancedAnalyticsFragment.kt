@@ -15,7 +15,6 @@ import com.google.android.material.tabs.TabLayout
 import kotlinx.coroutines.launch
 import neth.iecal.curbox.R
 import neth.iecal.curbox.databinding.FragmentAdvancedAnalyticsBinding
-import neth.iecal.curbox.databinding.ItemAnalyticsFigureBinding
 import neth.iecal.curbox.databinding.ItemAnalyticsPartRowBinding
 import neth.iecal.curbox.databinding.ItemAnalyticsRowBinding
 import neth.iecal.curbox.databinding.ViewAnalyticsHeroBinding
@@ -633,26 +632,44 @@ class AdvancedAnalyticsFragment : Fragment() {
         container.isVisible = shown.isNotEmpty()
         container.removeAllViews()
         if (shown.isEmpty()) return
-        val gap = (12 * resources.displayMetrics.density).toInt()
-        shown.chunked(perRow).forEachIndexed { rowIndex, rowFigures ->
-            val row = LinearLayout(requireContext()).apply {
-                orientation = LinearLayout.HORIZONTAL
-                isBaselineAligned = false
+        val muted = com.google.android.material.color.MaterialColors.getColor(
+            container,
+            com.google.android.material.R.attr.colorOnSurfaceVariant
+        )
+        val strong = com.google.android.material.color.MaterialColors.getColor(
+            container,
+            com.google.android.material.R.attr.colorOnSurface
+        )
+        val gap = (6 * resources.displayMetrics.density).toInt()
+        val separator = getString(R.string.analytics_detail_separator)
+        shown.chunked(perRow).forEachIndexed { index, rowFigures ->
+            val text = android.text.SpannableStringBuilder()
+            rowFigures.forEachIndexed { i, figure ->
+                if (i > 0) text.append(separator)
+                val start = text.length
+                text.append(figure.value)
+                text.setSpan(
+                    android.text.style.StyleSpan(android.graphics.Typeface.BOLD),
+                    start, text.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+                text.setSpan(
+                    android.text.style.ForegroundColorSpan(strong),
+                    start, text.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+                text.append(' ').append(figure.label)
+                figure.detail?.let { text.append(' ').append(it) }
             }
-            container.addView(row, LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { if (rowIndex > 0) topMargin = gap })
-            rowFigures.forEachIndexed { index, figure ->
-                val item = ItemAnalyticsFigureBinding.inflate(layoutInflater, row, false)
-                item.figureValue.text = figure.value
-                item.figureLabel.text = figure.label
-                item.figureDetail.isVisible = figure.detail != null
-                item.figureDetail.text = figure.detail
-                (item.root.layoutParams as LinearLayout.LayoutParams).apply {
-                    if (index > 0) marginStart = gap
-                }
-                row.addView(item.root)
+            val line = android.widget.TextView(requireContext()).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { if (index > 0) topMargin = gap }
+                textSize = 14f
+                setLineSpacing(0f, 1.15f)
+                setTextColor(muted)
+                this.text = text
             }
+            container.addView(line)
         }
     }
 
