@@ -19,7 +19,7 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.appbar.MaterialToolbar
-import com.google.android.material.floatingactionbutton.FloatingActionButton
+import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
 import com.google.android.material.switchmaterial.SwitchMaterial
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -46,7 +46,7 @@ class AppBlockerGroupsFragment : Fragment() {
 
     private lateinit var rvGroups: RecyclerView
     private lateinit var tvEmptyState: TextView
-    private lateinit var fabAddGroup: FloatingActionButton
+    private lateinit var fabAddGroup: ExtendedFloatingActionButton
 
     private val viewModel: AppBlockerSettingViewModel by activityViewModels()
     private val adapter = AppGroupAdapter()
