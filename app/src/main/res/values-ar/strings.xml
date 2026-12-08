@@ -433,6 +433,7 @@
     <string name="desc_delete_group">حذف المجموعة</string>
     <string name="desc_refresh_stats">تحديث الإحصاءات</string>
     <string name="desc_delete">حذف</string>
+    <string name="action_add_group">إضافة مجموعة</string>
     <string name="desc_add_group">إضافة مجموعة</string>
     <string name="desc_remove">إزالة</string>
     <string name="desc_remove_interval">إزالة الفترة الزمنية</string>

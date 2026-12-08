@@ -552,6 +552,7 @@
     <string name="desc_delete_group">Delete group</string>
     <string name="desc_refresh_stats">Refresh stats</string>
     <string name="desc_delete">Delete</string>
+    <string name="action_add_group">Add group</string>
     <string name="desc_add_group">Add Group</string>
     <string name="desc_remove">Remove</string>
     <string name="desc_remove_interval">Remove interval</string>
