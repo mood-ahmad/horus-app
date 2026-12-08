@@ -968,7 +968,7 @@
     </plurals>
     <string-array name="nudge_session_gentle">
         <item>%2$d minutos no %1$s|Ainda está curtindo ou só rolando?</item>
-        <item>Checagem rápida|Você abriu o %1$s há %2$d minutos. Valeu a pena?</item>
+        <item>Uma olhada rápida|Você abriu o %1$s há %2$d minutos. Valeu a pena?</item>
         <item>%2$d minutos dentro|Para que você abriu o %1$s? Achou?</item>
         <item>Respira fundo|%2$d minutos no %1$s. Como você se sente agora?</item>
         <item>Uma perguntinha|O %1$s ainda é divertido ou só é fácil?</item>
@@ -994,7 +994,7 @@
         <item>São %2$d reels|O feed nunca acaba. Você tem que acabar.</item>
         <item>%2$d reels|Engraçado como todos se misturam, né?</item>
         <item>Você viu %2$d reels|Está se sentindo melhor do que quando começou?</item>
-        <item>%2$d reels e contando|Mais um sempre vira dez. Para nesse?</item>
+        <item>%2$d reels e contando|Mais um sempre vira dez. Vai parar nesse?</item>
     </string-array>
     <string-array name="nudge_reels_again">
         <item>%2$d reels agora|Cada um é escolhido para você continuar rolando. Você pode parar mesmo assim.</item>
@@ -1010,20 +1010,20 @@
     </string-array>
     <string-array name="nudge_pickups">
         <item>De volta?|%2$d desbloqueios nesta hora. O que você espera achar?</item>
-        <item>%2$d desbloqueios em uma hora|Não tem nada de novo aí. Talvez deixa de tela para baixo um pouco.</item>
+        <item>%2$d desbloqueios em uma hora|Não tem nada de novo aí. Que tal deixar de tela para baixo um pouco?</item>
         <item>Checagem número %2$d|Tédio ou esperando algo?</item>
         <item>%2$d desbloqueios nesta hora|Tenta deixar em outro quarto por um tempo.</item>
         <item>Ei, você|Antes de abrir qualquer coisa, do que você precisa de verdade?</item>
     </string-array>
     <string-array name="nudge_bounce">
         <item>Pulando muito|%2$d apps abertos em poucos minutos. Procurando algo?</item>
-        <item>Nada te agrada?|Você abriu %2$d apps agora. Pode ser tédio falando.</item>
+        <item>Nada te agrada?|Você abriu %2$d apps agora. Pode ser só tédio.</item>
         <item>%2$d apps em 10 minutos|Talvez o celular não seja o que você precisa agora.</item>
-        <item>Inquieto?|Às vezes a coceira é por uma pausa, não por um app novo.</item>
+        <item>Inquieto?|Às vezes a vontade é de uma pausa, não de um app novo.</item>
     </string-array>
     <string-array name="nudge_over_usual">
         <item>Um dia normal|%3$s até agora, mais ou menos o seu normal. O resto é extra.</item>
-        <item>%3$s hoje|Isso já é o seu normal. Deixa o resto leve?</item>
+        <item>%3$s hoje|Isso já é o seu normal. O resto com calma?</item>
         <item>Normal do dia cumprido|%3$s de tela. Tudo além é bônus.</item>
     </string-array>
     <string-array name="nudge_way_over_usual">
@@ -1033,7 +1033,7 @@
         <item>Dia longo no celular|Já %3$s. Amanhã pode ser mais leve.</item>
     </string-array>
     <string-array name="nudge_bedtime_soon">
-        <item>Hora de dormir em %2$d minutos|Boa hora para achar um ponto de parada.</item>
+        <item>Hora de dormir em %2$d minutos|Boa hora para achar um ponto e parar.</item>
         <item>Aviso|Faltam %2$d minutos para dormir. Termina isso e desacelera?</item>
         <item>Quase na hora de dormir|Celular no carregador em %2$d minutos. Combinado?</item>
     </string-array>
@@ -1041,7 +1041,7 @@
         <item>São %4$s|A cama está chamando. Celular no carregador?</item>
         <item>Passou da sua hora|Amanhã você vai estar cansado. Seja gentil com o você de amanhã.</item>
         <item>Hora de desacelerar|Luz apagada, celular longe. O resto pode esperar.</item>
-        <item>Ei, são %4$s|Nada aqui vale perder sono.</item>
+        <item>Ei, são %4$s|Nada aqui vale perder o sono.</item>
     </string-array>
     <string-array name="nudge_very_late_night">
         <item>São %4$s|Ainda acordado? Isso pode esperar até amanhã.</item>
@@ -1062,10 +1062,10 @@
     <string-array name="nudge_win_listened">
         <item>ISSO!|Você fechou de verdade. Estou muito orgulhoso de você agora.</item>
         <item>Ok, uau|Você ouviu. Sinceramente, não esperava.</item>
-        <item>Esse é meu humano|Vai fazer algo real. Eu fico aqui.</item>
+        <item>Assim que eu gosto|Vai fazer algo de verdade. Eu fico aqui.</item>
         <item>Olha você|Viu? O mundo continuou girando sem o feed.</item>
         <item>Liberdade!|Bebe água. Espreguiça. Olha pela janela.</item>
-        <item>Boa.|Dançando baixinho aqui de alegria.</item>
+        <item>Boa.|Comemorando baixinho aqui.</item>
         <item>Você conseguiu|Fechar é a parte difícil. Você acabou de fazer a parte difícil.</item>
     </string-array>
     <string-array name="nudge_win_progress">
@@ -1077,12 +1077,12 @@
     <string-array name="nudge_win_milestone">
         <item>%2$d boas paradas!|Está virando hábito. Muito orgulhoso de você.</item>
         <item>Marco: %2$d|%2$d vezes você fechou o app quando importava.</item>
-        <item>Uau. %2$d.|%2$d boas paradas desde que nos conhecemos. Tudo você.</item>
+        <item>Uau. %2$d.|%2$d boas paradas desde que nos conhecemos. Tudo mérito seu.</item>
     </string-array>
     <string-array name="nudge_win_kept_word">
-        <item>Homem de palavra|Você disse 5 e eram 5. Respeito.</item>
+        <item>Palavra dada, palavra cumprida|Você disse 5 e eram 5. Respeito.</item>
         <item>Na hora certa|Sinceramente? Impressionante. Quase todo mundo pede mais.</item>
-        <item>Olha quem cumpriu a promessa|Eu. Olhando para você. Com orgulho.</item>
+        <item>Olha quem cumpriu a promessa|Eu. Aqui, olhando para você com orgulho.</item>
     </string-array>
     <string-array name="nudge_win_goodnight">
         <item>Boa noite!|Agora a tela também, tá? Celular para baixo, olhos fechados.</item>
