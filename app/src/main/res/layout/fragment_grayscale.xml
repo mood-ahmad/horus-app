@@ -111,17 +111,20 @@
         android:drawableTop="@drawable/ic_ui_grayscale"
         android:drawablePadding="16dp"
         android:gravity="center"
-        android:paddingStart="24dp"
-        android:paddingEnd="24dp"
+        android:paddingStart="28dp"
+        android:paddingEnd="28dp"
         android:text="@string/no_grayscale_groups_yet_create_one"
         android:textColor="?attr/colorOnSurfaceVariant"
-        android:textSize="15sp"
+        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
         android:visibility="gone"
+        android:background="@drawable/bg_empty_state"
+        android:paddingTop="28dp"
+        android:paddingBottom="28dp"
         app:drawableTint="?attr/colorOnSurfaceVariant"
         app:layout_constraintBottom_toTopOf="@+id/fab_add_group"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/card_shizuku_warning" />
+        app:layout_constraintTop_toBottomOf="@+id/card_shizuku_warning"/>
 
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         android:id="@+id/fab_add_group"
