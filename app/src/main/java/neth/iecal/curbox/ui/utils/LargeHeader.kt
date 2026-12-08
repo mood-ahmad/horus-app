@@ -6,6 +6,7 @@ import android.widget.TextView
 import androidx.core.widget.NestedScrollView
 import com.google.android.material.R as MaterialR
 import com.google.android.material.color.MaterialColors
+import neth.iecal.curbox.R
 
 /**
  * Large bold screen title that sits at the top of a scrolling screen and

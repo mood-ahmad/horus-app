@@ -16,6 +16,7 @@ import neth.iecal.curbox.data.db.WebsiteStatsEntity
 import neth.iecal.curbox.databinding.FragmentWebsiteUsageBinding
 import neth.iecal.curbox.databinding.WebsiteUsageDomainItemBinding
 import neth.iecal.curbox.utils.TimeTools
+import neth.iecal.curbox.R
 
 class WebsiteUsageFragment : Fragment() {
 
