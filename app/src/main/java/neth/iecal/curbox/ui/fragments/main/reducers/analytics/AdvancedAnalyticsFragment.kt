@@ -899,14 +899,14 @@ class AdvancedAnalyticsFragment : Fragment() {
     }
 
     private fun setupCollapsibles() {
-        setupCollapsible(binding.headerDays, binding.chevronDays, binding.cardDays)
-        setupCollapsible(binding.headerHow, binding.chevronHow, binding.cardHow)
-        setupCollapsible(binding.headerHours, binding.chevronHours, binding.cardHours)
-        setupCollapsible(binding.headerWeek, binding.chevronWeek, binding.cardWeek)
+        setupCollapsible(binding.headerDays, binding.chevronDays, binding.bodyDays)
+        setupCollapsible(binding.headerHow, binding.chevronHow, binding.bodyHow)
+        setupCollapsible(binding.headerHours, binding.chevronHours, binding.bodyHours)
+        setupCollapsible(binding.headerWeek, binding.chevronWeek, binding.bodyWeek)
         setupCollapsible(binding.headerFocus, binding.chevronFocus, binding.focusBody)
-        setupCollapsible(binding.headerApps, binding.chevronApps, binding.cardApps)
-        setupCollapsible(binding.headerCategories, binding.chevronCategories, binding.cardCategories)
-        setupCollapsible(binding.headerWebsites, binding.chevronWebsites, binding.cardWebsites)
+        setupCollapsible(binding.headerApps, binding.chevronApps, binding.bodyApps)
+        setupCollapsible(binding.headerCategories, binding.chevronCategories, binding.bodyCategories)
+        setupCollapsible(binding.headerWebsites, binding.chevronWebsites, binding.bodyWebsites)
         setupCollapsible(binding.headerReels, binding.chevronReels, binding.reelsBody)
     }
 
