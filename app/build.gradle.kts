@@ -126,8 +126,8 @@ android {
         // 1.1.1 is the first official version. It carries the 1.2.190 tree plus the diagnostics
         // redaction and the removal of the F-Droid name.
         val horusBuild = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 0
-        versionCode = 114008
-        versionName = "1.4.8"
+        versionCode = 114011
+        versionName = "1.4.11"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
