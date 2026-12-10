@@ -46,8 +46,7 @@
             android:layout_marginBottom="20dp"
             app:cardBackgroundColor="?attr/colorSurfaceContainer"
             app:cardCornerRadius="28dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="0dp">
+            app:cardElevation="0dp">
 
             <LinearLayout android:orientation="horizontal"
                 android:layout_width="match_parent"
@@ -109,8 +108,7 @@
             android:layout_marginBottom="20dp"
             app:cardBackgroundColor="?attr/colorSurfaceContainer"
             app:cardCornerRadius="28dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="0dp">
+            app:cardElevation="0dp">
 
             <LinearLayout android:orientation="horizontal"
                 android:layout_width="match_parent"
@@ -172,8 +170,7 @@
             android:layout_marginBottom="32dp"
             app:cardBackgroundColor="?attr/colorSurfaceContainer"
             app:cardCornerRadius="28dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="0dp">
+            app:cardElevation="0dp">
 
             <LinearLayout android:orientation="horizontal"
                 android:layout_width="match_parent"
@@ -245,8 +242,7 @@
             android:layout_marginBottom="20dp"
             app:cardBackgroundColor="?attr/colorSurfaceContainer"
             app:cardCornerRadius="28dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="0dp">
+            app:cardElevation="0dp">
 
             <LinearLayout android:orientation="horizontal"
                 android:layout_width="match_parent"
@@ -301,8 +297,7 @@
             android:layout_marginBottom="20dp"
             app:cardBackgroundColor="?attr/colorSurfaceContainer"
             app:cardCornerRadius="28dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="0dp">
+            app:cardElevation="0dp">
 
             <LinearLayout android:orientation="horizontal"
                 android:layout_width="match_parent"
@@ -364,8 +359,7 @@
             android:layout_marginBottom="20dp"
             app:cardBackgroundColor="?attr/colorSurfaceContainer"
             app:cardCornerRadius="28dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="0dp">
+            app:cardElevation="0dp">
 
             <LinearLayout android:orientation="horizontal"
                 android:layout_width="match_parent"
@@ -426,8 +420,7 @@
             android:layout_marginBottom="20dp"
             app:cardBackgroundColor="?attr/colorSurfaceContainer"
             app:cardCornerRadius="28dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="0dp">
+            app:cardElevation="0dp">
 
             <LinearLayout android:orientation="horizontal"
                 android:layout_width="match_parent"
@@ -489,8 +482,7 @@
             android:layout_marginBottom="20dp"
             app:cardBackgroundColor="?attr/colorSurfaceContainer"
             app:cardCornerRadius="28dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="0dp">
+            app:cardElevation="0dp">
 
             <LinearLayout android:orientation="horizontal"
                 android:layout_width="match_parent"
@@ -562,8 +554,7 @@
             android:layout_marginBottom="20dp"
             app:cardBackgroundColor="?attr/colorSurfaceContainer"
             app:cardCornerRadius="28dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="0dp">
+            app:cardElevation="0dp">
 
             <LinearLayout android:orientation="horizontal"
                 android:layout_width="match_parent"
@@ -624,8 +615,7 @@
             android:layout_marginBottom="20dp"
             app:cardBackgroundColor="?attr/colorSurfaceContainer"
             app:cardCornerRadius="28dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="0dp">
+            app:cardElevation="0dp">
 
             <LinearLayout android:orientation="horizontal"
                 android:layout_width="match_parent"
@@ -686,8 +676,7 @@
             android:layout_marginBottom="20dp"
             app:cardBackgroundColor="?attr/colorSurfaceContainer"
             app:cardCornerRadius="28dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="0dp">
+            app:cardElevation="0dp">
 
             <LinearLayout android:orientation="horizontal"
                 android:layout_width="match_parent"
@@ -748,8 +737,7 @@
             android:layout_marginBottom="20dp"
             app:cardBackgroundColor="?attr/colorSurfaceContainer"
             app:cardCornerRadius="28dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="0dp">
+            app:cardElevation="0dp">
 
             <LinearLayout android:orientation="horizontal"
                 android:layout_width="match_parent"
@@ -810,8 +798,7 @@
             android:layout_marginBottom="20dp"
             app:cardBackgroundColor="?attr/colorSurfaceContainer"
             app:cardCornerRadius="28dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="0dp">
+            app:cardElevation="0dp">
 
             <LinearLayout android:orientation="horizontal"
                 android:layout_width="match_parent"
@@ -867,8 +854,7 @@
             android:visibility="gone"
             app:cardBackgroundColor="?attr/colorSurfaceContainer"
             app:cardCornerRadius="28dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="0dp">
+            app:cardElevation="0dp">
 
             <LinearLayout android:orientation="horizontal"
                 android:layout_width="match_parent"
@@ -965,8 +951,7 @@
             android:layout_marginBottom="20dp"
             app:cardBackgroundColor="?attr/colorSurfaceContainer"
             app:cardCornerRadius="28dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="0dp">
+            app:cardElevation="0dp">
 
             <LinearLayout android:orientation="horizontal"
                 android:layout_width="match_parent"
@@ -1027,8 +1012,7 @@
             android:layout_marginBottom="20dp"
             app:cardBackgroundColor="?attr/colorSurfaceContainer"
             app:cardCornerRadius="28dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="0dp">
+            app:cardElevation="0dp">
 
             <LinearLayout android:orientation="horizontal"
                 android:layout_width="match_parent"
@@ -1089,8 +1073,7 @@
             android:layout_marginBottom="20dp"
             app:cardBackgroundColor="?attr/colorSurfaceContainer"
             app:cardCornerRadius="28dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="0dp">
+            app:cardElevation="0dp">
 
             <LinearLayout android:orientation="horizontal"
                 android:layout_width="match_parent"
@@ -1151,8 +1134,7 @@
             android:layout_marginBottom="20dp"
             app:cardBackgroundColor="?attr/colorSurfaceContainer"
             app:cardCornerRadius="28dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="0dp">
+            app:cardElevation="0dp">
 
             <LinearLayout android:orientation="horizontal"
                 android:layout_width="match_parent"

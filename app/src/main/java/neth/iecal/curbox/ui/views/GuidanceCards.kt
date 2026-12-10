@@ -228,7 +228,8 @@ object GuidanceCards {
                 )
             )
             cardElevation = 0f
-            strokeWidth = 0
+            strokeWidth = dp(context, 1)
+            strokeColor = context.getColor(R.color.card_stroke)
         }
 
         val column = LinearLayout(context).apply {

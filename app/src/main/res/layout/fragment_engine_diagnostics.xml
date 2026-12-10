@@ -145,8 +145,7 @@
         android:layout_weight="1"
         app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
         app:cardCornerRadius="24dp"
-        app:cardElevation="0dp"
-        app:strokeWidth="0dp">
+        app:cardElevation="0dp">
 
     <ScrollView
         android:id="@+id/output_scroll"

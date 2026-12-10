@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The quiet surface an empty list sits on, so it reads as part of the page instead of text
-     floating in the middle of it. Same fill and radius as every other card. -->
+     floating in the middle of it. Same fill, radius and hairline as every other card. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <solid android:color="?attr/colorSurfaceContainer" />
+    <stroke
+        android:width="1dp"
+        android:color="@color/card_stroke" />
     <corners android:radius="28dp" />
 </shape>

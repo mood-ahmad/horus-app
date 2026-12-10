@@ -37,8 +37,7 @@
         app:cardBackgroundColor="?attr/colorPrimaryContainer"
         app:cardCornerRadius="28dp"
         app:cardElevation="0dp"
-        app:strokeWidth="0dp"
-        android:visibility="gone">
+android:visibility="gone">
 
         <TextView
             android:layout_width="wrap_content"

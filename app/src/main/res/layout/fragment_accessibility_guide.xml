@@ -30,8 +30,7 @@
                 android:layout_marginTop="24dp"
                 app:cardCornerRadius="28dp"
                 app:cardBackgroundColor="?attr/colorSurfaceContainer"
-                app:cardElevation="0dp"
-                app:strokeWidth="0dp">
+                app:cardElevation="0dp">
 
                 <ImageView
                     android:id="@+id/imageView2"
@@ -73,8 +72,7 @@
                 app:cardBackgroundColor="?attr/colorSurfaceContainer"
                 app:cardCornerRadius="28dp"
                 app:cardElevation="0dp"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="0dp">
+                app:strokeColor="@color/card_stroke">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -126,8 +124,7 @@
                 app:cardBackgroundColor="?attr/colorSurfaceContainer"
                 app:cardCornerRadius="28dp"
                 app:cardElevation="0dp"
-                app:strokeColor="?attr/colorOutlineVariant"
-                app:strokeWidth="0dp">
+                app:strokeColor="@color/card_stroke">
 
                 <LinearLayout
                     android:layout_width="match_parent"

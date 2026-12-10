@@ -25,8 +25,7 @@
                 android:layout_marginBottom="16dp"
                 app:cardCornerRadius="28dp"
                 app:cardBackgroundColor="?attr/colorSurfaceContainer"
-                app:cardElevation="0dp"
-                app:strokeWidth="0dp">
+                app:cardElevation="0dp">
 
             <LinearLayout
             android:layout_width="match_parent"
@@ -98,8 +97,7 @@
             android:layout_marginBottom="12dp"
             app:cardBackgroundColor="?attr/colorSurfaceContainer"
             app:cardCornerRadius="28dp"
-            app:cardElevation="0dp"
-            app:strokeWidth="0dp">
+            app:cardElevation="0dp">
 
             <EditText
                 android:id="@+id/edit_source"

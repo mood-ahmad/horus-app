@@ -29,8 +29,7 @@
             android:visibility="gone"
             app:cardCornerRadius="28dp"
             app:cardBackgroundColor="?attr/colorPrimaryContainer"
-            app:strokeWidth="0dp"
-            app:cardElevation="0dp">
+app:cardElevation="0dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -77,9 +76,8 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
             app:cardCornerRadius="28dp"
-            app:strokeColor="?attr/colorOutlineVariant"
-            app:strokeWidth="0dp"
-            app:cardBackgroundColor="?attr/colorSurfaceContainer"
+            app:strokeColor="@color/card_stroke"
+app:cardBackgroundColor="?attr/colorSurfaceContainer"
             app:cardElevation="0dp">
 
             <LinearLayout
@@ -145,9 +143,8 @@
             android:focusable="true"
             android:foreground="?attr/selectableItemBackground"
             app:cardCornerRadius="28dp"
-            app:strokeColor="?attr/colorOutlineVariant"
-            app:strokeWidth="0dp"
-            app:cardBackgroundColor="?attr/colorSurfaceContainer"
+            app:strokeColor="@color/card_stroke"
+app:cardBackgroundColor="?attr/colorSurfaceContainer"
             app:cardElevation="0dp">
 
             <LinearLayout
@@ -204,9 +201,8 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
             app:cardCornerRadius="28dp"
-            app:strokeColor="?attr/colorOutlineVariant"
-            app:strokeWidth="0dp"
-            app:cardBackgroundColor="?attr/colorSurfaceContainer"
+            app:strokeColor="@color/card_stroke"
+app:cardBackgroundColor="?attr/colorSurfaceContainer"
             app:cardElevation="0dp">
 
             <LinearLayout
@@ -261,9 +257,8 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
             app:cardCornerRadius="28dp"
-            app:strokeColor="?attr/colorOutlineVariant"
-            app:strokeWidth="0dp"
-            app:cardBackgroundColor="?attr/colorSurfaceContainer"
+            app:strokeColor="@color/card_stroke"
+app:cardBackgroundColor="?attr/colorSurfaceContainer"
             app:cardElevation="0dp">
 
             <LinearLayout
@@ -296,9 +291,8 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
             app:cardCornerRadius="28dp"
-            app:strokeColor="?attr/colorOutlineVariant"
-            app:strokeWidth="0dp"
-            app:cardBackgroundColor="?attr/colorSurfaceContainer"
+            app:strokeColor="@color/card_stroke"
+app:cardBackgroundColor="?attr/colorSurfaceContainer"
             app:cardElevation="0dp">
 
             <LinearLayout
@@ -356,9 +350,8 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp"
             app:cardCornerRadius="28dp"
-            app:strokeColor="?attr/colorOutlineVariant"
-            app:strokeWidth="0dp"
-            app:cardBackgroundColor="?attr/colorSurfaceContainer"
+            app:strokeColor="@color/card_stroke"
+app:cardBackgroundColor="?attr/colorSurfaceContainer"
             app:cardElevation="0dp">
 
             <LinearLayout
@@ -408,9 +401,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             app:cardCornerRadius="28dp"
-            app:strokeColor="?attr/colorOutlineVariant"
-            app:strokeWidth="0dp"
-            app:cardBackgroundColor="?attr/colorSurfaceContainer"
+            app:strokeColor="@color/card_stroke"
+app:cardBackgroundColor="?attr/colorSurfaceContainer"
             app:cardElevation="0dp">
 
             <LinearLayout
@@ -470,8 +462,7 @@
             app:cardElevation="0dp"
             app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
             app:cardCornerRadius="28dp"
-            app:strokeColor="?attr/colorOutlineVariant"
-            app:strokeWidth="0dp">
+            app:strokeColor="@color/card_stroke">
 
             <LinearLayout
                 android:layout_width="match_parent"
