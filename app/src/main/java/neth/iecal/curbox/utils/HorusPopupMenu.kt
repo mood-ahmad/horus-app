@@ -192,7 +192,7 @@ object HorusPopupMenu {
         fun detach() {
             dismissed = true
             back.isEnabled = false
-            component?.onBackPressedDispatcher?.removeCallback(back)
+            back.remove()
             (overlay.parent as? ViewGroup)?.removeView(overlay)
         }
 
@@ -200,7 +200,7 @@ object HorusPopupMenu {
             if (!dismissed) {
                 dismissed = true
                 back.isEnabled = false
-                component?.onBackPressedDispatcher?.removeCallback(back)
+                back.remove()
                 card.animate()
                     .alpha(0f)
                     .scaleX(0.96f)
@@ -248,7 +248,7 @@ object HorusPopupMenu {
             override fun onViewAttachedToWindow(view: View) = Unit
             override fun onViewDetachedFromWindow(view: View) {
                 back.isEnabled = false
-                component?.onBackPressedDispatcher?.removeCallback(back)
+                back.remove()
             }
         })
     }
