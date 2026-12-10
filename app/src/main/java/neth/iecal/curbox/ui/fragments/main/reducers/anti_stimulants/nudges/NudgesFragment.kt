@@ -27,6 +27,7 @@ import neth.iecal.curbox.R
 import neth.iecal.curbox.anti_stimulants.NudgeNotifier
 import neth.iecal.curbox.data.models.NudgeConfig
 import neth.iecal.curbox.databinding.FragmentNudgesBinding
+import com.google.android.material.tabs.TabLayout
 import neth.iecal.curbox.ui.activity.SelectAppsActivity
 import java.util.Calendar
 
@@ -84,15 +85,22 @@ class NudgesFragment : Fragment() {
             viewModel.updateIsEnabled(isChecked)
         }
 
-        binding.intensityToggle.addOnButtonCheckedListener { _, checkedId, isChecked ->
-            if (!isChecked || isUpdatingFromViewModel) return@addOnButtonCheckedListener
-            val intensity = when (checkedId) {
-                R.id.btnChill -> NudgeConfig.INTENSITY_CHILL
-                R.id.btnStrict -> NudgeConfig.INTENSITY_STRICT
-                else -> NudgeConfig.INTENSITY_BALANCED
+        binding.intensityToggle.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: TabLayout.Tab) {
+                if (isUpdatingFromViewModel) return
+                viewModel.updateIntensity(
+                    when (tab.id) {
+                        R.id.btnChill -> NudgeConfig.INTENSITY_CHILL
+                        R.id.btnStrict -> NudgeConfig.INTENSITY_STRICT
+                        else -> NudgeConfig.INTENSITY_BALANCED
+                    }
+                )
             }
-            viewModel.updateIntensity(intensity)
-        }
+
+            override fun onTabUnselected(tab: TabLayout.Tab) = Unit
+
+            override fun onTabReselected(tab: TabLayout.Tab) = Unit
+        })
 
         binding.switchLateNight.setOnCheckedChangeListener { _, isChecked ->
             if (isUpdatingFromViewModel) return@setOnCheckedChangeListener
@@ -128,6 +136,23 @@ class NudgesFragment : Fragment() {
         }
     }
 
+    /** Selects the segment for an intensity without the change being read back as a user edit. */
+    private fun selectIntensityTab(intensity: Int) {
+        val id = when (intensity) {
+            NudgeConfig.INTENSITY_CHILL -> R.id.btnChill
+            NudgeConfig.INTENSITY_STRICT -> R.id.btnStrict
+            else -> R.id.btnBalanced
+        }
+        val tabs = binding.intensityToggle
+        for (index in 0 until tabs.tabCount) {
+            val tab = tabs.getTabAt(index)
+            if (tab?.id == id) {
+                tab.select()
+                return
+            }
+        }
+    }
+
     private fun observeViewModel() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -136,13 +161,7 @@ class NudgesFragment : Fragment() {
 
                     binding.switchIsEnabled.isChecked = config.isEnabled
                     binding.settingsContainer.isVisible = config.isEnabled
-                    binding.intensityToggle.check(
-                        when (config.intensity) {
-                            NudgeConfig.INTENSITY_CHILL -> R.id.btnChill
-                            NudgeConfig.INTENSITY_STRICT -> R.id.btnStrict
-                            else -> R.id.btnBalanced
-                        }
-                    )
+                    selectIntensityTab(config.intensity)
                     binding.tvIntensityDesc.setText(
                         when (config.intensity) {
                             NudgeConfig.INTENSITY_CHILL -> R.string.nudges_intensity_chill_desc

@@ -63,41 +63,43 @@
                     android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
                     android:textColor="?attr/colorOnSurfaceVariant" />
 
-                <com.google.android.material.button.MaterialButtonToggleGroup
+                <com.google.android.material.tabs.TabLayout
                     android:id="@+id/intensityToggle"
-                    android:background="@drawable/bg_segment_track"
-                    android:clipToOutline="true"
-                    android:padding="4dp"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="46dp"
                     android:layout_marginBottom="8dp"
-                    app:selectionRequired="true"
-                    app:singleSelection="true">
+                    android:background="@drawable/bg_segment_track"
+                    android:paddingHorizontal="4dp"
+                    app:tabGravity="fill"
+                    app:tabIndicator="@drawable/bg_tab_indicator"
+                    app:tabIndicatorColor="?attr/colorPrimary"
+                    app:tabIndicatorFullWidth="true"
+                    app:tabIndicatorGravity="center"
+                    app:tabMode="fixed"
+                    app:tabPaddingEnd="0dp"
+                    app:tabPaddingStart="0dp"
+                    app:tabRippleColor="@null"
+                    app:tabSelectedTextColor="?attr/colorOnPrimary"
+                    app:tabTextColor="?attr/colorOnSurfaceVariant">
 
-                    <com.google.android.material.button.MaterialButton
+                    <com.google.android.material.tabs.TabItem
                         android:id="@+id/btnChill"
-                        style="@style/Widget.Horus.Button.Segment"
-                        android:layout_width="0dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
                         android:text="@string/nudges_intensity_chill" />
 
-                    <com.google.android.material.button.MaterialButton
+                    <com.google.android.material.tabs.TabItem
                         android:id="@+id/btnBalanced"
-                        style="@style/Widget.Horus.Button.Segment"
-                        android:layout_width="0dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
                         android:text="@string/nudges_intensity_balanced" />
 
-                    <com.google.android.material.button.MaterialButton
+                    <com.google.android.material.tabs.TabItem
                         android:id="@+id/btnStrict"
-                        style="@style/Widget.Horus.Button.Segment"
-                        android:layout_width="0dp"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1"
                         android:text="@string/nudges_intensity_strict" />
-                </com.google.android.material.button.MaterialButtonToggleGroup>
+                </com.google.android.material.tabs.TabLayout>
 
                 <TextView
                     android:id="@+id/tvIntensityDesc"
