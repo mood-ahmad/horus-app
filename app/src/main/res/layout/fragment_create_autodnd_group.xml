@@ -68,10 +68,9 @@
                 app:boxCornerRadiusBottomStart="@dimen/radius_control"
                 app:boxCornerRadiusTopEnd="@dimen/radius_control"
                 app:boxCornerRadiusTopStart="@dimen/radius_control"
-                app:boxStrokeWidth="1dp">
+                app:boxStrokeWidth="1dp"
                 app:boxStrokeWidthFocused="1dp"
-                app:boxStrokeColor="@color/card_stroke"
-
+                app:boxStrokeColor="@color/card_stroke">
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/et_group_name"
                     android:layout_width="match_parent"
