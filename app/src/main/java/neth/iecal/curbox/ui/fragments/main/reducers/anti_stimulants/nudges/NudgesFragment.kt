@@ -30,6 +30,7 @@ import neth.iecal.curbox.databinding.FragmentNudgesBinding
 import com.google.android.material.tabs.TabLayout
 import neth.iecal.curbox.ui.activity.SelectAppsActivity
 import java.util.Calendar
+import neth.iecal.curbox.ui.views.ScreenFade
 
 class NudgesFragment : Fragment() {
 
@@ -73,6 +74,7 @@ class NudgesFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        ScreenFade.top(view)
         binding.toolbar.setNavigationOnClickListener { requireActivity().finish() }
 
         setupUI()

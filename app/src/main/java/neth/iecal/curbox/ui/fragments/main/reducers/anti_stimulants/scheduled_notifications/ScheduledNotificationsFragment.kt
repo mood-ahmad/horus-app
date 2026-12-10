@@ -26,6 +26,7 @@ import neth.iecal.curbox.data.models.ScheduledNotificationsConfig
 import neth.iecal.curbox.databinding.FragmentScheduledNotificationsBinding
 import neth.iecal.curbox.ui.activity.SelectAppsActivity
 import java.util.Calendar
+import neth.iecal.curbox.ui.views.ScreenFade
 
 class ScheduledNotificationsFragment : Fragment() {
 
@@ -63,6 +64,8 @@ class ScheduledNotificationsFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        ScreenFade.top(view)
+        ScreenFade.bottom(view)
 
         binding.helpToggle.setOnClickListener {
             val show = binding.helpBody.visibility != android.view.View.VISIBLE

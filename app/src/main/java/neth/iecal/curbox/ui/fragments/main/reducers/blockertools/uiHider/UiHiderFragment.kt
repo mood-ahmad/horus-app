@@ -21,6 +21,7 @@ import neth.iecal.curbox.services.AppBlockerService
 import neth.iecal.curbox.services.NodePickerService
 import neth.iecal.curbox.ui.activity.FragmentActivity
 import neth.iecal.curbox.utils.PermissionUtils
+import neth.iecal.curbox.ui.views.ScreenFade
 
 class UiHiderFragment : Fragment() {
 
@@ -44,6 +45,7 @@ class UiHiderFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        ScreenFade.bottom(view)
 
         binding.rvScripts.layoutManager = LinearLayoutManager(requireContext())
         binding.rvScripts.adapter = adapter

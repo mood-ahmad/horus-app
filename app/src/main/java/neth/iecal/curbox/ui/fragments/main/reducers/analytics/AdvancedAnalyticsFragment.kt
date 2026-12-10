@@ -30,6 +30,7 @@ import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import neth.iecal.curbox.ui.motion.HorusMotion
+import neth.iecal.curbox.ui.views.ScreenFade
 
 /**
  * A detailed look at how time is spent: daily and hourly patterns, a weekday by hour heatmap,
@@ -73,6 +74,8 @@ class AdvancedAnalyticsFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        ScreenFade.top(view)
+        ScreenFade.bottom(view)
         binding.toolbar.setNavigationOnClickListener {
             requireActivity().onBackPressedDispatcher.onBackPressed()
         }
