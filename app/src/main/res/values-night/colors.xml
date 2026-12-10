@@ -45,7 +45,7 @@
     <color name="md_theme_surfaceBright">#2A2A2A</color>
     <color name="md_theme_surfaceContainerLowest">#000000</color>
     <color name="md_theme_surfaceContainerLow">#0C0C0C</color>
-    <color name="md_theme_surfaceContainer">#151515</color>
+    <color name="md_theme_surfaceContainer">#202020</color>
     <color name="md_theme_surfaceContainerHigh">#1C1C1C</color>
     <color name="md_theme_surfaceContainerHighest">#242424</color>
     <color name="md_theme_primary_mediumContrast">#87DAC9</color>
@@ -148,7 +148,7 @@
     <color name="text_color">#FFFFFF</color>
     <color name="error_color">#F44336</color>
     <color name="glass_nav_fill">#E61C1C1C</color>
-    <color name="glass_card_fill">#F2151515</color>
+    <color name="glass_card_fill">#F2202020</color>
     <!-- The app background gradient: one soft vertical wash behind every screen. -->
     <!-- A field gains contrast when it is focused, without a border. -->
     <color name="field_fill">#1C1C1C</color>
@@ -157,17 +157,17 @@
     <color name="app_gradient_bottom">#000000</color>
     <color name="glass_stroke">#2EFFFFFF</color>
     <!-- Hairline around every card, dialog and popup surface. -->
-    <color name="card_stroke">#2A2A2A</color>
+    <color name="card_stroke">#343434</color>
     <color name="glass_sheen_top">#24FFFFFF</color>
     <color name="glass_sheen_bottom">#00FFFFFF</color>
-    <color name="glass_popup_fill">#FF242424</color>
+    <color name="glass_popup_fill">#FF202020</color>
     <color name="nav_unselected">#B4BAC4</color>
     <color name="ios_track_on">#1673E6</color>
     <color name="ios_track_off">#38383A</color>
     <color name="ios_thumb_white">#FFFFFF</color>
     <color name="widget_glass_fill">#FF16161C</color>
     <color name="widget_stats_fill">#B8202024</color>
-    <color name="glass_dialog_fill">#F0141418</color>
+    <color name="glass_dialog_fill">#F0202020</color>
     <color name="glass_dialog_stroke">#33FFFFFF</color>
     <color name="glass_button_fill">#33FFFFFF</color>
     <color name="ascii_glow">#CCA6DFFF</color>
