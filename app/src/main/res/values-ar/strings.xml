@@ -1445,4 +1445,7 @@
         <item>150|طلعة طويلة</item>
     </string-array>
     <string name="analytics_chart_average">المتوسط</string>
+    <string name="reel_counter_panel_watch_time">النهاردة على %1$s: %2$s</string>
+    <string name="reel_counter_panel_session">الجلسة دي: %1$s</string>
+    <string name="reel_counter_panel_reel_apps">تطبيقات الفيديو</string>
 </resources>

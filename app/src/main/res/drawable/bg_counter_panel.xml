@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The expanded counter: the dark card fill and the same hairline every other surface carries.
+     This window is inflated from a context that need not carry the app theme, so the colours are
+     written out instead of resolving through ?attr. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#202020" />
+    <stroke
+        android:width="1dp"
+        android:color="#3E3E3E" />
+    <corners android:radius="24dp" />
+</shape>

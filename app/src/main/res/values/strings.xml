@@ -2362,4 +2362,7 @@
     <string name="notif_log_flicker_clean" translatable="false">Clean: nothing was cancelled and posted again within a second. A count update that only moves the countdown posts once, and the chronometer draws the rest.</string>
     <string name="notif_log_flicker_found" translatable="false">FLICKER: %1$d cancel+post pair(s) and %2$d post burst(s) of the same id within a second. Any of those is a notification taken out of the shade and put straight back.</string>
     <string name="analytics_chart_average">Avg.</string>
+    <string name="reel_counter_panel_watch_time">Time today on %1$s: %2$s</string>
+    <string name="reel_counter_panel_session">This session: %1$s</string>
+    <string name="reel_counter_panel_reel_apps">reel apps</string>
 </resources>

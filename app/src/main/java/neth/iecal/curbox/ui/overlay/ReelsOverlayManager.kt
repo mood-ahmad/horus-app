@@ -10,10 +10,23 @@ import android.view.View
 import android.view.ViewTreeObserver
 import android.view.WindowManager
 import android.view.WindowManager.LayoutParams
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import neth.iecal.curbox.R
+import neth.iecal.curbox.anti_stimulants.MindfulMessageVariableValues
+import neth.iecal.curbox.anti_stimulants.MindfulMessageVariables
 import neth.iecal.curbox.data.models.ReelCounterOverlayConfig
+import neth.iecal.curbox.hardcoded.MindfulMessageDefaults
+import neth.iecal.curbox.hardcoded.ReelAppConfig
 import neth.iecal.curbox.utils.MainThread
+import neth.iecal.curbox.utils.TimeTools
+import neth.iecal.curbox.utils.UsageStatsHelper
 import neth.iecal.curbox.databinding.OverlayUsageStatBinding
 import neth.iecal.curbox.ui.motion.HorusMotion
+import java.util.Locale
 
 class ReelsOverlayManager(
     private val context: Context,
@@ -35,6 +48,18 @@ class ReelsOverlayManager(
     private var windowManager: WindowManager? = null
 
     var reelsScrolledThisSession = 0
+
+    /** The package the counter is counting right now; the panel reads its time for the day. */
+    var watchedPackage: String? = null
+
+    /** Wall clock of the moment this counter window went up, 0 while none is up. */
+    private var sessionStartedAtMs = 0L
+
+    /** The phrase shown last, so the next open cannot repeat it. */
+    private var lastPhrase = ""
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private val usageHelper = UsageStatsHelper(context)
 
     /**
      * @param anchoredToTop puts the drawing under the status bar, centred, whatever position the
@@ -58,22 +83,155 @@ class ReelsOverlayManager(
         private set
 
     /**
-     * Grows the count on a tap and shrinks it on the next one. The same window, the same number:
-     * the expansion is a scale on the view, so nothing is re-added and the position never moves.
+     * Opens the count into the panel on a tap and closes it on the next one. The window is never
+     * re-added and its position never moves: the pill is hidden and the panel drawn in the same
+     * wrap_content window, so the app underneath keeps every touch that misses the panel.
      */
     fun toggleExpanded() {
-        isExpanded = !isExpanded
-        val view = binding?.reelCounter ?: return
-        val scale = if (isExpanded) EXPANDED_SCALE else 1f
-        view.animate().scaleX(scale).scaleY(scale)
-            .setDuration(HorusMotion.FAST)
-            .setInterpolator(HorusMotion.standard)
-            .start()
+        if (isExpanded) collapsePanel() else expandPanel()
     }
 
-    private companion object {
-        const val EXPANDED_SCALE = 1.6f
+    private fun expandPanel() {
+        val b = binding ?: return
+        isExpanded = true
+        b.reelCounter.visibility = View.GONE
+        b.timeElapsedTxt.visibility = View.GONE
+        b.counterPanel.visibility = View.VISIBLE
+        b.counterPanel.alpha = 0f
+        b.counterPanel.animate().alpha(1f).setDuration(HorusMotion.FAST).start()
+        b.panelCount.text = reelsScrolledThisSession.toString()
+        b.panelWatchTime.text = ""
+        b.panelSessionTime.visibility = View.GONE
+        b.panelPhrase.text = ""
+        loadPanelData()
     }
+
+    private fun collapsePanel() {
+        isExpanded = false
+        val b = binding ?: return
+        b.counterPanel.visibility = View.GONE
+        b.reelCounter.visibility = View.VISIBLE
+    }
+
+    private data class PanelData(
+        val appName: String,
+        val watchMs: Long,
+        val yesterdayMs: Long,
+        val opens: Int,
+        val screenTodayMs: Long,
+        val screenYesterdayMs: Long,
+        val todayByPackage: Map<String, Long>,
+        val yesterdayByPackage: Map<String, Long>
+    )
+
+    /**
+     * Fills the panel from the same source the Mindful Messages overlay uses: the per-app foreground
+     * time the tracker already records in app_usage_stats, plus the live session if one is running.
+     * Nothing here is estimated: a missing row reads as zero.
+     */
+    private fun loadPanelData() {
+        val pkg = watchedPackage
+        val sessionMs = if (sessionStartedAtMs > 0L) {
+            (System.currentTimeMillis() - sessionStartedAtMs).coerceAtLeast(0L)
+        } else {
+            0L
+        }
+        scope.launch {
+            val data = withContext(Dispatchers.IO) {
+                runCatching {
+                    val today = usageHelper.getForegroundStatsByRelativeDay(0)
+                    val yesterday = usageHelper.getForegroundStatsByRelativeDay(1)
+                    val reelKeys = ReelAppConfig.reelData.keys
+                    val watchMs = if (pkg != null) {
+                        today.firstOrNull { it.packageName == pkg }?.totalTime ?: 0L
+                    } else {
+                        today.filter { it.packageName in reelKeys }.sumOf { it.totalTime }
+                    }
+                    val yesterdayMs = if (pkg != null) {
+                        yesterday.firstOrNull { it.packageName == pkg }?.totalTime ?: 0L
+                    } else {
+                        yesterday.filter { it.packageName in reelKeys }.sumOf { it.totalTime }
+                    }
+                    val opens = if (pkg != null) {
+                        today.firstOrNull { it.packageName == pkg }?.sessions ?: 0
+                    } else {
+                        0
+                    }
+                    PanelData(
+                        appName = if (pkg != null) appLabel(pkg)
+                        else context.getString(R.string.reel_counter_panel_reel_apps),
+                        watchMs = watchMs,
+                        yesterdayMs = yesterdayMs,
+                        opens = opens,
+                        screenTodayMs = today.sumOf { it.totalTime },
+                        screenYesterdayMs = yesterday.sumOf { it.totalTime },
+                        todayByPackage = today.associate { it.packageName to it.totalTime },
+                        yesterdayByPackage = yesterday.associate { it.packageName to it.totalTime }
+                    )
+                }.getOrNull()
+            }
+            val b = binding ?: return@launch
+            if (!isExpanded) return@launch
+            val filled = data ?: PanelData(
+                appName = context.getString(R.string.reel_counter_panel_reel_apps),
+                watchMs = 0L,
+                yesterdayMs = 0L,
+                opens = 0,
+                screenTodayMs = 0L,
+                screenYesterdayMs = 0L,
+                todayByPackage = emptyMap(),
+                yesterdayByPackage = emptyMap()
+            )
+            b.panelWatchTime.text = context.getString(
+                R.string.reel_counter_panel_watch_time,
+                filled.appName,
+                TimeTools.formatTime(filled.watchMs.coerceAtLeast(0L), false)
+            )
+            if (sessionMs > 0L) {
+                b.panelSessionTime.visibility = View.VISIBLE
+                b.panelSessionTime.text = context.getString(
+                    R.string.reel_counter_panel_session,
+                    TimeTools.formatTime(sessionMs, false)
+                )
+            } else {
+                b.panelSessionTime.visibility = View.GONE
+            }
+            b.panelPhrase.text = MindfulMessageVariables.format(
+                template = nextPhraseTemplate(),
+                values = MindfulMessageVariableValues(
+                    appName = filled.appName,
+                    appUsageTodayMs = filled.watchMs,
+                    appUsageYesterdayMs = filled.yesterdayMs,
+                    appOpensToday = filled.opens,
+                    screenTimeTodayMs = filled.screenTodayMs,
+                    screenTimeYesterdayMs = filled.screenYesterdayMs,
+                    liveSessionMs = sessionMs,
+                    reelCount = reelsScrolledThisSession,
+                    todayUsageByPackage = filled.todayByPackage,
+                    yesterdayUsageByPackage = filled.yesterdayByPackage
+                ),
+                mindfulApps = emptyList(),
+                appGroups = emptyList()
+            )
+        }
+    }
+
+    /** One of the built in phrases, never the one shown last time. Tokens are resolved by the caller. */
+    private fun nextPhraseTemplate(): String {
+        val pool = MindfulMessageDefaults.messagesFor(Locale.getDefault().language)
+        if (pool.isEmpty()) return ""
+        var picked = pool.random()
+        if (pool.size > 1) {
+            while (picked == lastPhrase) picked = pool.random()
+        }
+        lastPhrase = picked
+        return picked
+    }
+
+    private fun appLabel(pkg: String): String = runCatching {
+        val info = context.packageManager.getApplicationInfo(pkg, 0)
+        context.packageManager.getApplicationLabel(info).toString()
+    }.getOrDefault(pkg)
 
     // The cutout flag below is API 28 and the app still runs on 26: inlined as a constant it is
     // harmless on the older releases, which ignore it. The suppression has to sit on the function
@@ -157,6 +315,7 @@ class ReelsOverlayManager(
         }
         isOverlayVisible = true
         isCounterShown = isVisible
+        sessionStartedAtMs = System.currentTimeMillis()
 
         overlayView?.setOnClickListener { toggleExpanded() }
 
@@ -198,6 +357,8 @@ class ReelsOverlayManager(
     }
 
     fun setCounterVisible(isVisible: Boolean) {
+        // A hidden counter cannot keep a panel open behind the app's back.
+        if (!isVisible && isExpanded) collapsePanel()
         binding?.root?.alpha = if (isVisible) 1f else 0f
         isCounterShown = isVisible
     }
@@ -224,6 +385,7 @@ class ReelsOverlayManager(
             isOverlayVisible = false
             isCounterShown = false
             isExpanded = false
+            sessionStartedAtMs = 0L
         }
     }
 }

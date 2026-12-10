@@ -656,6 +656,8 @@ class ReelsCountTracker {
      * was cancelled, so nothing here posts a notification.
      */
     private fun showCounterSurface() {
+        // The panel reads the watched app's time for the day, so the counter says which app it is.
+        overlayManager.watchedPackage = sessionPkg
         // The system's Live update is cancelled, so our own drawing is the only surface. It is
         // drawn from the accessibility service, which is the one process that can put a window over
         // another app without a permission dialog of its own.
