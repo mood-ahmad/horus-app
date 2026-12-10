@@ -13,8 +13,8 @@
     <color name="md_theme_onTertiary">#00263D</color>
     <color name="md_theme_tertiaryContainer">#1F2B3D</color>
     <color name="md_theme_onTertiaryContainer">#D4EEFF</color>
-    <color name="md_theme_error">#C62828</color>
-    <color name="md_theme_onError">#FFFFFF</color>
+    <color name="md_theme_error">#FF5B5B</color>
+    <color name="md_theme_onError">#3B0000</color>
     <color name="md_theme_errorContainer">#4B1717</color>
     <color name="md_theme_onErrorContainer">#FFDAD6</color>
     <color name="md_theme_background">#000000</color>
