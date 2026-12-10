@@ -4,20 +4,18 @@ import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.content.res.ColorStateList
-import android.graphics.Color
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.children
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
-import com.google.android.material.color.MaterialColors
 import neth.iecal.curbox.R
 
 /**
  * Segmented selection: the segment that becomes selected pops a hair, and every segment in the
- * group cross-fades its fill between the track and the raised state instead of snapping. The
- * resting colours still come from @color/segment_tint, which is restored when the fade ends.
+ * group cross-fades its fill between the track and the selected fill instead of snapping. Both
+ * colours come from @color/segment_tint, which is restored when the fade ends.
  */
 object MotionSelection {
 
@@ -38,26 +36,16 @@ object MotionSelection {
 
     private fun crossFadeFill(button: MaterialButton, checked: Boolean) {
         val context = button.context
+        val tint = AppCompatResources.getColorStateList(context, R.color.segment_tint)
         if (HorusMotion.reduceMotion(context)) {
-            button.backgroundTintList = AppCompatResources.getColorStateList(context, R.color.segment_tint)
+            button.backgroundTintList = tint
             return
         }
-        val target = if (checked) {
-            MaterialColors.getColor(
-                button,
-                com.google.android.material.R.attr.colorSurfaceContainerHighest,
-                Color.TRANSPARENT
-            )
-        } else {
-            Color.TRANSPARENT
-        }
-        val start = if (checked) Color.TRANSPARENT else {
-            MaterialColors.getColor(
-                button,
-                com.google.android.material.R.attr.colorSurfaceContainerHighest,
-                Color.TRANSPARENT
-            )
-        }
+        val checkedFill =
+            tint.getColorForState(intArrayOf(android.R.attr.state_checked), tint.defaultColor)
+        val uncheckedFill = tint.getColorForState(intArrayOf(), tint.defaultColor)
+        val start = if (checked) uncheckedFill else checkedFill
+        val target = if (checked) checkedFill else uncheckedFill
         ValueAnimator.ofArgb(start, target).apply {
             duration = HorusMotion.FAST
             interpolator = HorusMotion.standard

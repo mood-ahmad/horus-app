@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Segmented control: the selected segment is the raised fill, the rest show the track. -->
+<!-- Segmented control: the selected segment is filled with the primary colour, the rest show the
+     track. MotionSelection reads both colours from here, so the fade always matches the resting state. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_checked="true" android:color="?attr/colorSurfaceContainerHighest" />
+    <item android:state_checked="true" android:color="?attr/colorPrimary" />
     <item android:color="@android:color/transparent" />
 </selector>
