@@ -115,6 +115,8 @@
                     android:textColor="?attr/colorOnSurface"
                     app:backgroundTint="?attr/colorSurfaceContainerHigh"
                     app:cornerRadius="@dimen/radius_control"
+                    app:strokeWidth="1dp"
+                    app:strokeColor="@color/card_stroke"
                     app:icon="@drawable/ic_ui_bell"
                     app:iconTint="?attr/colorPrimary" />
 
@@ -161,8 +163,9 @@
                             android:layout_height="wrap_content"
                             android:hint="@string/nudges_reason_hint"
                             app:boxBackgroundColor="?attr/colorSurfaceContainerHighest"
-                            app:boxStrokeWidth="0dp"
-                            app:boxStrokeWidthFocused="0dp"
+                            app:boxStrokeWidth="1dp"
+                            app:boxStrokeColor="@color/card_stroke"
+                            app:boxStrokeWidthFocused="1dp"
                             app:counterEnabled="true"
                             app:counterMaxLength="80"
                             app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.Horus.Control">
@@ -224,6 +227,8 @@
                     android:textColor="?attr/colorOnSurface"
                     app:backgroundTint="?attr/colorSurfaceContainerHigh"
                     app:cornerRadius="@dimen/radius_control"
+                    app:strokeWidth="1dp"
+                    app:strokeColor="@color/card_stroke"
                     app:icon="@drawable/ic_ui_bell"
                     app:iconTint="?attr/colorPrimary" />
             </LinearLayout>

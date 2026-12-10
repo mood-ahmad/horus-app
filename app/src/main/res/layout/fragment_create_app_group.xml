@@ -58,7 +58,9 @@
                 app:boxCornerRadiusBottomStart="@dimen/radius_control"
                 app:boxCornerRadiusTopEnd="@dimen/radius_control"
                 app:boxCornerRadiusTopStart="@dimen/radius_control"
-                app:boxStrokeWidth="0dp">
+                app:boxStrokeWidth="1dp">
+                app:boxStrokeWidthFocused="1dp"
+                app:boxStrokeColor="@color/card_stroke"
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/et_group_name"
@@ -85,6 +87,8 @@
                 android:textColor="?attr/colorOnSurface"
                 app:backgroundTint="?attr/colorSurfaceContainer"
                 app:cornerRadius="@dimen/radius_control"
+                app:strokeWidth="1dp"
+                app:strokeColor="@color/card_stroke"
                 app:icon="@drawable/ic_ui_apps"
                 app:iconTint="?attr/colorPrimary" />
 
@@ -107,6 +111,8 @@
                 android:textColor="?attr/colorOnSurfaceVariant"
                 app:backgroundTint="?attr/colorSurfaceContainer"
                 app:cornerRadius="@dimen/radius_control"
+                app:strokeWidth="1dp"
+                app:strokeColor="@color/card_stroke"
                 app:icon="@drawable/ic_ui_clock"
                 app:iconTint="?attr/colorOnSurfaceVariant" />
 
@@ -119,6 +125,8 @@
                 android:textColor="?attr/colorOnSurfaceVariant"
                 app:backgroundTint="?attr/colorSurfaceContainer"
                 app:cornerRadius="@dimen/radius_control"
+                app:strokeWidth="1dp"
+                app:strokeColor="@color/card_stroke"
                 app:icon="@drawable/ic_ui_sliders"
                 app:iconTint="?attr/colorOnSurfaceVariant" />
 
@@ -141,6 +149,8 @@
                 android:textColor="?attr/colorOnSurfaceVariant"
                 app:backgroundTint="?attr/colorSurfaceContainer"
                 app:cornerRadius="@dimen/radius_control"
+                app:strokeWidth="1dp"
+                app:strokeColor="@color/card_stroke"
                 app:icon="@drawable/ic_ui_cloud"
                 app:iconTint="?attr/colorOnSurfaceVariant" />
 
@@ -153,6 +163,8 @@
                 android:textColor="?attr/colorOnSurfaceVariant"
                 app:backgroundTint="?attr/colorSurfaceContainer"
                 app:cornerRadius="@dimen/radius_control"
+                app:strokeWidth="1dp"
+                app:strokeColor="@color/card_stroke"
                 app:icon="@drawable/ic_ui_lock"
                 app:iconTint="?attr/colorOnSurfaceVariant" />
 
