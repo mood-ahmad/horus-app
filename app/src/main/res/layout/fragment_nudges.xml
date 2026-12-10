@@ -83,19 +83,16 @@
                     app:tabTextColor="?attr/colorOnSurfaceVariant">
 
                     <com.google.android.material.tabs.TabItem
-                        android:id="@+id/btnChill"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/nudges_intensity_chill" />
 
                     <com.google.android.material.tabs.TabItem
-                        android:id="@+id/btnBalanced"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/nudges_intensity_balanced" />
 
                     <com.google.android.material.tabs.TabItem
-                        android:id="@+id/btnStrict"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/nudges_intensity_strict" />

@@ -28,8 +28,12 @@ class Budget(
 
     fun tick() {
         if (++ops > maxOps) throw ScriptError("script exceeded operation budget ($maxOps)")
-        // Checking the clock on every op is wasteful; sample it periodically.
-        if (ops and 0x3FF == 0 && System.nanoTime() > deadlineNs) {
+        // Checking the clock on every op is wasteful, but sampling it too rarely is what let a run
+        // overshoot: at every 1024 ops a detection that was already over the wall budget kept going
+        // for up to another thousand ops, which on a busy app was hundreds of milliseconds. Every
+        // 128 ops costs a handful of clock reads per run and stops within a few milliseconds of the
+        // limit.
+        if (ops and 0x7F == 0 && System.nanoTime() > deadlineNs) {
             // The numbers ride in the message so the next log says how far the run had got: the
             // same message with 40 ops and with 800 000 ops are two different problems.
             throw ScriptError(

@@ -90,13 +90,7 @@ class NudgesFragment : Fragment() {
         binding.intensityToggle.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab) {
                 if (isUpdatingFromViewModel) return
-                viewModel.updateIntensity(
-                    when (tab.id) {
-                        R.id.btnChill -> NudgeConfig.INTENSITY_CHILL
-                        R.id.btnStrict -> NudgeConfig.INTENSITY_STRICT
-                        else -> NudgeConfig.INTENSITY_BALANCED
-                    }
-                )
+                viewModel.updateIntensity(intensityAt(tab.position))
             }
 
             override fun onTabUnselected(tab: TabLayout.Tab) = Unit
@@ -138,21 +132,24 @@ class NudgesFragment : Fragment() {
         }
     }
 
+    /**
+     * The intensity a tab stands for, in the order the layout declares them. The tabs carry no view
+     * ids: a TabItem is not a view, so an id on one is a view binding that can never be found.
+     */
+    private fun intensityAt(position: Int): Int = when (position) {
+        0 -> NudgeConfig.INTENSITY_CHILL
+        2 -> NudgeConfig.INTENSITY_STRICT
+        else -> NudgeConfig.INTENSITY_BALANCED
+    }
+
     /** Selects the segment for an intensity without the change being read back as a user edit. */
     private fun selectIntensityTab(intensity: Int) {
-        val id = when (intensity) {
-            NudgeConfig.INTENSITY_CHILL -> R.id.btnChill
-            NudgeConfig.INTENSITY_STRICT -> R.id.btnStrict
-            else -> R.id.btnBalanced
+        val position = when (intensity) {
+            NudgeConfig.INTENSITY_CHILL -> 0
+            NudgeConfig.INTENSITY_STRICT -> 2
+            else -> 1
         }
-        val tabs = binding.intensityToggle
-        for (index in 0 until tabs.tabCount) {
-            val tab = tabs.getTabAt(index)
-            if (tab?.id == id) {
-                tab.select()
-                return
-            }
-        }
+        binding.intensityToggle.getTabAt(position)?.select()
     }
 
     private fun observeViewModel() {

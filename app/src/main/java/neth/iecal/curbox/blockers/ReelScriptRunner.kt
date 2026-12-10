@@ -402,8 +402,19 @@ class ReelScriptRunner {
          * Nothing waits on this except the accessibility event channel, and that channel is
          * CONFLATED: a slow run makes the next event newer, it does not build a backlog. The cost
          * of a run that gives up is a reel that is not counted, which is the worse failure.
+         *
+         * The 500 ms above was still killing real detections on a real phone. His log has 11 of
+         * them between 2026-12-09 10:21 and 2026-12-10 04:27, every one on the clock and none on
+         * the work: 1024 operations out of 900,000 and 86 to 195 nodes out of 60,000, taking 533
+         * to 1449 ms. So the interpreter was not walking too much and the operation budget was not
+         * too small; the wall time is the platform's own view-id queries, each one a call into the
+         * app, about ten per Instagram detection, and they get slow while the app is decoding a
+         * reel. 2000 ms covers the worst run seen (1449 ms) with room to spare and is still a hard
+         * abort: a runaway script cannot hold the accessibility callback for more than two
+         * seconds, against a five second ANR threshold, and the operation and node caps still fire
+         * first for anything that is looping rather than waiting on the app.
          */
-        const val REEL_TIME_BUDGET_MS = 500L
+        const val REEL_TIME_BUDGET_MS = 2000L
         const val REEL_MAX_OPS = 900_000
         const val REEL_MAX_NODES = 60_000
 
