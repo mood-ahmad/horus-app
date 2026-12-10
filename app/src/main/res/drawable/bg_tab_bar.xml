@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The track a segmented tab bar sits in: one fill with the soft sheen, no outline. -->
+<!-- The track a segmented tab bar sits in: one fill with the soft sheen, no outline, at the
+     same radius as the cards so it belongs to the same family of surfaces. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
             <solid android:color="?attr/colorSurfaceContainerHighest" />
-            <corners android:radius="14dp" />
+            <corners android:radius="24dp" />
         </shape>
     </item>
     <item>
@@ -13,7 +14,7 @@
                 android:angle="270"
                 android:startColor="@color/glass_sheen_bottom"
                 android:endColor="@color/glass_sheen_top" />
-            <corners android:radius="14dp" />
+            <corners android:radius="24dp" />
         </shape>
     </item>
 </layer-list>

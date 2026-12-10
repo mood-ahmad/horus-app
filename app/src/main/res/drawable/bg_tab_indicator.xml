@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The selected pill: one step tighter than the track it sits in, so the two corners
+     nest instead of fighting. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <corners android:radius="12dp" />
+    <corners android:radius="20dp" />
     <solid android:color="?attr/colorPrimary" />
     <size android:height="36dp" />
 </shape>
