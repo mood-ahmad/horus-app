@@ -14,12 +14,15 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
 import android.os.Bundle
+import android.text.TextPaint
 import android.text.TextUtils
 import android.util.Log
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.util.TypedValue
+import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -169,6 +172,7 @@ class AllAppsUsageFragment : Fragment() {
             )
             binding.asciiArt.text = getString(asciiArts.random())
             binding.asciiArt.foreground = createAsciiFade()
+            fitAsciiArt()
 
             if (!PermissionUtils.hasAllRequiredPermissions(requireContext())) {
                 val intent = Intent(requireContext(), FragmentActivity::class.java).apply {
@@ -607,6 +611,58 @@ class AllAppsUsageFragment : Fragment() {
                 setLayerGravity(1, Gravity.BOTTOM)
                 setLayerHeight(1, fadeHeight)
             }
+        }
+
+        /**
+         * The art is drawn at a fixed 7sp. At that size the widest ones (up to 127 columns)
+         * ran off the right edge of the screen and the tallest ones (up to 59 lines) reached
+         * under the statistics card. Each art is scaled once, after layout, so the whole
+         * block sits inside the screen and above the card. Arts that already fit keep their
+         * full size, and nothing is cropped either way.
+         */
+        private fun fitAsciiArt() {
+            val art = binding.asciiArt
+            val scroller = art.parent as? HorizontalScrollView ?: return
+            val host = scroller.parent as? View ?: return
+            host.post {
+                if (!isAdded) return@post
+                val availableWidth = host.width
+                if (availableWidth <= 0) return@post
+                val gap = (8 * resources.displayMetrics.density).toInt()
+                val availableHeight = cardAncestorOf(binding.weeklyBarGraph)?.let { card ->
+                    val hostLocation = IntArray(2)
+                    host.getLocationInWindow(hostLocation)
+                    val cardLocation = IntArray(2)
+                    card.getLocationInWindow(cardLocation)
+                    cardLocation[1] - hostLocation[1] - gap
+                } ?: 0
+
+                val paint = TextPaint(art.paint)
+                val lines = art.text.split('\n')
+                val naturalWidth =
+                    lines.maxOf { paint.measureText(it.trimEnd()) }.coerceAtLeast(1f)
+                val naturalHeight =
+                    lines.size * paint.fontSpacing * art.lineSpacingMultiplier
+                if (naturalHeight <= 0f) return@post
+
+                var scale = 1f
+                scale = minOf(scale, availableWidth / naturalWidth)
+                if (availableHeight > 0) {
+                    scale = minOf(scale, availableHeight / naturalHeight)
+                }
+                if (scale < 0.999f) {
+                    art.setTextSize(TypedValue.COMPLEX_UNIT_PX, art.textSize * scale)
+                }
+            }
+        }
+
+        private fun cardAncestorOf(view: View): View? {
+            var current: android.view.ViewParent? = view.parent
+            while (current is View) {
+                if (current is com.google.android.material.card.MaterialCardView) return current
+                current = current.parent
+            }
+            return null
         }
 
         private fun resizeIcon(icon: Drawable, width: Int, height: Int): Drawable {
