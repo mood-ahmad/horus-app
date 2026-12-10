@@ -74,8 +74,9 @@ class AdvancedAnalyticsFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        // Top only. The bottom edge of this screen runs through the cards, and the fade paints the
+        // surface colour, so over a card it reads as a black band across it instead of a dissolve.
         ScreenFade.top(view)
-        ScreenFade.bottom(view)
         binding.toolbar.setNavigationOnClickListener {
             requireActivity().onBackPressedDispatcher.onBackPressed()
         }
