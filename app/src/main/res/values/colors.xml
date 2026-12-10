@@ -145,6 +145,9 @@
     <color name="md_theme_surfaceContainerHigh_highContrast">#252B2A</color>
     <color name="md_theme_surfaceContainerHighest_highContrast">#303634</color>
     <color name="glass_nav_fill">#F2FFFFFF</color>
+    <!-- Same pill, drawn over a live blur: the blur is what carries the surface, so the fill
+         is thinner than the fallback. -->
+    <color name="glass_nav_fill_blur">#B3FFFFFF</color>
     <color name="glass_card_fill">#F7FFFFFF</color>
     <!-- The app background gradient: one soft vertical wash behind every screen. -->
     <!-- A field gains contrast when it is focused, without a border. -->

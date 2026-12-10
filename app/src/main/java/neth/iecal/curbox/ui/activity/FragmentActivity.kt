@@ -41,6 +41,7 @@ import neth.iecal.curbox.ui.fragments.main.focus.achievement.FocusAchievement
 import neth.iecal.curbox.ui.fragments.main.focus.achievement.FocusAchievementDialog
 import neth.iecal.curbox.ui.fragments.main.focus.achievement.FocusTimelapse
 import neth.iecal.curbox.utils.BlurFadeAnimator
+import neth.iecal.curbox.utils.NavBlurBackdrop
 import neth.iecal.curbox.utils.DataStoreManager
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -51,6 +52,9 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.ZoneId
+
+/** Blur radius of the content recorded behind the floating nav pill, in dp. */
+private const val NAV_BLUR_RADIUS_DP = 24f
 
 class FragmentActivity : AppCompatActivity() {
 
@@ -918,8 +922,8 @@ class FragmentActivity : AppCompatActivity() {
      * more opaque there so it stays readable without blur.
      */
     private fun setupNavGlass() {
-        // Readability first: the pill is an opaque fill (no live blur layer,
-        // which painted an opaque blob over the items on some screens).
+        // The blur layer is a sibling of the pill, added below it, so the items
+        // and the pill's own fill always paint on top of the blurred content.
         //
         // Children are clipped to the pill's rounded shape. The selected tab
         // highlight has its own, smaller corner radius, so without this it
@@ -949,6 +953,39 @@ class FragmentActivity : AppCompatActivity() {
             }
 
         nav.clipToOutline = true
+
+        attachNavBlurBackdrop(nav, radius)
+    }
+
+    /**
+     * A live blur of the content behind the pill. Only on Android 12+ with cross-window
+     * blur available: the layer records the content under the pill into a RenderNode and
+     * draws it blurred and clipped to the pill's shape. Without it the pill keeps the
+     * fill it always had.
+     */
+    private fun attachNavBlurBackdrop(nav: android.view.View, radius: Float) {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S) return
+        val manager =
+            getSystemService(android.content.Context.WINDOW_SERVICE) as? android.view.WindowManager
+                ?: return
+        if (!manager.isCrossWindowBlurEnabled) return
+        val parent = nav.parent as? android.view.ViewGroup ?: return
+        val content = findViewById<android.view.View>(R.id.fragment_holder) ?: return
+        val source = nav.layoutParams
+        val params: android.view.ViewGroup.LayoutParams =
+            if (source is android.widget.RelativeLayout.LayoutParams) {
+                android.widget.RelativeLayout.LayoutParams(source)
+            } else {
+                android.view.ViewGroup.LayoutParams(source)
+            }
+        val backdrop = NavBlurBackdrop(this)
+        parent.addView(backdrop, parent.indexOfChild(nav), params)
+        backdrop.bind(
+            content,
+            radius,
+            NAV_BLUR_RADIUS_DP * resources.displayMetrics.density
+        )
+        nav.setBackgroundResource(R.drawable.bg_floating_nav_blur)
     }
 
     private val navClearancePx: Int

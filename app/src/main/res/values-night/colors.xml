@@ -148,6 +148,7 @@
     <color name="text_color">#FFFFFF</color>
     <color name="error_color">#F44336</color>
     <color name="glass_nav_fill">#E61C1C1C</color>
+    <color name="glass_nav_fill_blur">#B31C1C1C</color>
     <color name="glass_card_fill">#F2202020</color>
     <!-- The app background gradient: one soft vertical wash behind every screen. -->
     <!-- A field gains contrast when it is focused, without a border. -->
