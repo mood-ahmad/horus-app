@@ -15,7 +15,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingBottom="100dp">
+            android:paddingBottom="24dp">
 
             <TextView
                 android:id="@+id/tv_title"
@@ -108,6 +108,7 @@
                 android:id="@+id/rv_websites"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginBottom="72dp"
                 android:nestedScrollingEnabled="false"
                 android:overScrollMode="never" />
 
