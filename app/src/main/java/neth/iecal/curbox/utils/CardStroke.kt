@@ -1,6 +1,5 @@
 package neth.iecal.curbox.utils
 
-import android.app.Dialog
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.InsetDrawable
@@ -22,11 +21,9 @@ object CardStroke {
 
     private const val WIDTH_DP = 1f
 
-    /** A dialog surface: its window background, which Material wraps in an inset. */
-    fun on(dialog: Dialog?) {
-        val target = dialog ?: return
-        val window = target.window ?: return
-        stroke(target.context, window.background)
+    /** A surface the framework already painted, such as a Material dialog's background. */
+    fun on(context: Context, drawable: Drawable?) {
+        stroke(context, drawable)
     }
 
     /** A view that paints its own surface, such as the bottom sheet frame. */

@@ -20,7 +20,8 @@ class HorusAlertDialogBuilder : MaterialAlertDialogBuilder {
 
     override fun create(): AlertDialog {
         val dialog = super.create()
-        CardStroke.on(dialog)
+        // The builder holds the MaterialShapeDrawable it just put on the window.
+        CardStroke.on(dialog.context, getBackground())
         return dialog
     }
 }
