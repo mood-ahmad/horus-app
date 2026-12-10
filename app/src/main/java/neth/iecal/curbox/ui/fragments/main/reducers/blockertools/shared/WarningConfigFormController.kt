@@ -14,6 +14,7 @@ import neth.iecal.curbox.R
 import neth.iecal.curbox.data.models.AppBlockerWarningScreenConfig
 import neth.iecal.curbox.data.models.ManualFocusGroup
 import neth.iecal.curbox.databinding.FragmentWarningConfigBinding
+import neth.iecal.curbox.utils.HorusPopupMenu
 
 internal class WarningConfigFormController(
     private val fragment: Fragment,
@@ -546,19 +547,17 @@ internal class WarningConfigFormController(
 
     private fun showProceedWindowUnitMenu(anchor: View) {
         val options = unitOptions()
-        PopupMenu(fragment.requireContext(), anchor).apply {
-            options.forEachIndexed { index, option ->
-                menu.add(0, index, index, option)
-            }
-            setOnMenuItemClickListener { item ->
-                binding.proceedWindowUnitBtn.text = item.title
-                updateProceedWindowSliderBounds(item.itemId)
-                updateProceedWindowInput(
-                    binding.proceedWindowSlider.value.toLong()
-                )
-                true
-            }
-            show()
+        val popup = PopupMenu(fragment.requireContext(), anchor)
+        options.forEachIndexed { index, option ->
+            popup.menu.add(0, index, index, option)
+        }
+        HorusPopupMenu.show(anchor, popup.menu) { item ->
+            binding.proceedWindowUnitBtn.text = item.title
+            updateProceedWindowSliderBounds(item.itemId)
+            updateProceedWindowInput(
+                binding.proceedWindowSlider.value.toLong()
+            )
+            true
         }
     }
 

@@ -67,6 +67,7 @@ import java.time.ZoneId
 import java.util.Date
 import java.util.Locale
 import neth.iecal.curbox.ui.motion.HorusMotion
+import neth.iecal.curbox.utils.HorusPopupMenu
 
 class AllAppsUsageFragment : Fragment() {
 
@@ -208,7 +209,7 @@ class AllAppsUsageFragment : Fragment() {
                 val popupMenu = PopupMenu(requireContext(), binding.openMenu)
                 popupMenu.menuInflater.inflate(R.menu.usage_tracker_options, popupMenu.menu)
 
-                popupMenu.setOnMenuItemClickListener { item ->
+                HorusPopupMenu.show(binding.openMenu, popupMenu.menu) { item ->
                     when (item.itemId) {
                         R.id.select_ignored -> {
                             lifecycleScope.launch(Dispatchers.IO) {
@@ -336,7 +337,6 @@ class AllAppsUsageFragment : Fragment() {
                     }
                 }
 
-                popupMenu.show()
             }
 
             viewModel.initialize()

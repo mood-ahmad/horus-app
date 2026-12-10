@@ -31,6 +31,7 @@ import neth.iecal.curbox.R
 import neth.iecal.curbox.databinding.ActivitySelectAppsBinding
 import neth.iecal.curbox.databinding.DialogAddKeywordBinding
 import neth.iecal.curbox.utils.DataStoreManager
+import neth.iecal.curbox.utils.HorusPopupMenu
 
 class SelectAppsActivity : AppCompatActivity() {
 
@@ -157,7 +158,7 @@ class SelectAppsActivity : AppCompatActivity() {
                     }
                 }
 
-                popupMenu.setOnMenuItemClickListener { menuItem ->
+                HorusPopupMenu.show(binding.selectAppsMagic, popupMenu.menu) { menuItem ->
                     when {
                         menuItem.itemId == 1000 -> {
                             makeAddCustomPackageDialog()
@@ -187,7 +188,6 @@ class SelectAppsActivity : AppCompatActivity() {
                         }
                     }
                 }
-                popupMenu.show()
             }
         }
 

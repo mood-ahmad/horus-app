@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One row of the blurred menu. The check is set in code, on the end side, so it follows
+     the layout direction in Arabic. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/popup_menu_item_title"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:drawablePadding="12dp"
+    android:gravity="center_vertical"
+    android:minHeight="46dp"
+    android:paddingHorizontal="18dp"
+    android:paddingVertical="12dp"
+    android:textAppearance="?attr/textAppearanceBodyLarge"
+    android:textColor="?attr/colorOnSurface" />

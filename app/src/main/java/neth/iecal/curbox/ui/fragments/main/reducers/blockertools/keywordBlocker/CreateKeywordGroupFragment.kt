@@ -29,6 +29,7 @@ import java.io.BufferedWriter
 import java.io.InputStreamReader
 import java.io.OutputStreamWriter
 import java.util.*
+import neth.iecal.curbox.utils.HorusPopupMenu
 
 class CreateKeywordGroupFragment : Fragment() {
 
@@ -162,7 +163,7 @@ class CreateKeywordGroupFragment : Fragment() {
             popup.menu.findItem(R.id.action_delete)?.isVisible = false
         }
 
-        popup.setOnMenuItemClickListener { item ->
+        HorusPopupMenu.show(view, popup.menu) { item ->
             when (item.itemId) {
                 R.id.action_import -> {
                     importLauncher.launch("text/plain")
@@ -185,7 +186,6 @@ class CreateKeywordGroupFragment : Fragment() {
                 else -> false
             }
         }
-        popup.show()
     }
 
     private fun importKeywordsFromFile(uri: Uri) {

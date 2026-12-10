@@ -26,6 +26,7 @@ import neth.iecal.curbox.ui.activity.FragmentActivity
 import neth.iecal.curbox.utils.TimeTools
 import neth.iecal.curbox.utils.TemporaryDisableDialog
 import neth.iecal.curbox.utils.SettingsChangeDelayUtils
+import neth.iecal.curbox.utils.HorusPopupMenu
 
 class KeywordBlockerFragment : Fragment() {
 
@@ -72,7 +73,7 @@ class KeywordBlockerFragment : Fragment() {
         val config = viewModel.keywordBlockerConfig.value
         popup.menu.findItem(R.id.menu_block_unsupported_browsers).isChecked = config.blockAllExceptSupported
 
-        popup.setOnMenuItemClickListener { item ->
+        HorusPopupMenu.show(view, popup.menu) { item ->
             when (item.itemId) {
                 R.id.menu_block_unsupported_browsers -> {
                     val newValue = !item.isChecked
@@ -93,7 +94,6 @@ class KeywordBlockerFragment : Fragment() {
                 else -> false
             }
         }
-        popup.show()
     }
 
     private fun observeViewModel() {

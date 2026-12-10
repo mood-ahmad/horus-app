@@ -44,6 +44,24 @@
         <item name="cornerSize">50%</item>
     </style>
 
+    <!-- The menu is a Dialog window now, so it can carry Window.setBackgroundBlurRadius.
+         Width minimums are zeroed because the card sizes itself to its longest item. -->
+    <style name="Theme.Horus.PopupMenu" parent="Theme.Material3.DayNight.Dialog">
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowMinWidthMajor">0%</item>
+        <item name="android:windowMinWidthMinor">0%</item>
+        <item name="android:windowCloseOnTouchOutside">true</item>
+        <item name="android:windowAnimationStyle">@style/Animation.Horus.PopupMenu</item>
+    </style>
+
+    <style name="Animation.Horus.PopupMenu" parent="@android:style/Animation.Dialog">
+        <item name="android:windowEnterAnimation">@anim/popup_menu_enter</item>
+        <item name="android:windowExitAnimation">@anim/popup_menu_exit</item>
+    </style>
+
     <style name="Widget.Horus.PopupMenu" parent="Widget.Material3.PopupMenu">
         <item name="android:popupBackground">@drawable/bg_popup_menu</item>
         <item name="android:popupElevation">8dp</item>
