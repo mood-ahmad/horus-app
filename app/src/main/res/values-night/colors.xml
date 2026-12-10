@@ -157,7 +157,7 @@
     <color name="app_gradient_bottom">#000000</color>
     <color name="glass_stroke">#2EFFFFFF</color>
     <!-- Hairline around every card, dialog and popup surface. -->
-    <color name="card_stroke">#343434</color>
+    <color name="card_stroke">#3E3E3E</color>
     <color name="glass_sheen_top">#24FFFFFF</color>
     <color name="glass_sheen_bottom">#00FFFFFF</color>
     <color name="glass_popup_fill">#FF202020</color>
