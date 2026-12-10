@@ -2236,4 +2236,7 @@ Beachte, dass das Blockieren von Webseiten nur in unterstützten Browsern (wie C
         <item>150|eine lange Wanderung</item>
     </string-array>
     <string name="analytics_chart_average">Ø</string>
+    <string name="reel_counter_panel_watch_time">Zeit heute in %1$s: %2$s</string>
+    <string name="reel_counter_panel_session">Diese Sitzung: %1$s</string>
+    <string name="reel_counter_panel_reel_apps">Kurzvideo-Apps</string>
 </resources>

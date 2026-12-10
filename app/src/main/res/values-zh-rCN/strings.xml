@@ -1309,4 +1309,7 @@
         <item>150|一次长途徒步</item>
     </string-array>
     <string name="analytics_chart_average">平均</string>
+    <string name="reel_counter_panel_watch_time">今日 %1$s：%2$s</string>
+    <string name="reel_counter_panel_session">本次会话：%1$s</string>
+    <string name="reel_counter_panel_reel_apps">短视频应用</string>
 </resources>

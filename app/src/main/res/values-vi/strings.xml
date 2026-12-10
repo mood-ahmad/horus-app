@@ -2187,4 +2187,7 @@
         <item>150|một chuyến đi bộ dài</item>
     </string-array>
     <string name="analytics_chart_average">TB</string>
+    <string name="reel_counter_panel_watch_time">Thời gian hôm nay trên %1$s: %2$s</string>
+    <string name="reel_counter_panel_session">Phiên này: %1$s</string>
+    <string name="reel_counter_panel_reel_apps">ứng dụng video dạng ngắn</string>
 </resources>

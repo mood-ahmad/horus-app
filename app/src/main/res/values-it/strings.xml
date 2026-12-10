@@ -640,4 +640,7 @@
         <item>150|un\'escursione lunga</item>
     </string-array>
     <string name="analytics_chart_average">Media</string>
+    <string name="reel_counter_panel_watch_time">Tempo oggi su %1$s: %2$s</string>
+    <string name="reel_counter_panel_session">Questa sessione: %1$s</string>
+    <string name="reel_counter_panel_reel_apps">app di video brevi</string>
 </resources>

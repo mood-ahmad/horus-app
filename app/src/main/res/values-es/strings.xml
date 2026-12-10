@@ -1326,4 +1326,7 @@
         <item>150|una caminata larga</item>
     </string-array>
     <string name="analytics_chart_average">Media</string>
+    <string name="reel_counter_panel_watch_time">Tiempo hoy en %1$s: %2$s</string>
+    <string name="reel_counter_panel_session">Esta sesión: %1$s</string>
+    <string name="reel_counter_panel_reel_apps">apps de video corto</string>
 </resources>

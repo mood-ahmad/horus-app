@@ -1355,4 +1355,7 @@
         <item>150|долгая прогулка</item>
     </string-array>
     <string name="analytics_chart_average">Сред.</string>
+    <string name="reel_counter_panel_watch_time">Время сегодня в %1$s: %2$s</string>
+    <string name="reel_counter_panel_session">Эта сессия: %1$s</string>
+    <string name="reel_counter_panel_reel_apps">приложения с короткими видео</string>
 </resources>

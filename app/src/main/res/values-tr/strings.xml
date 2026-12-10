@@ -1471,4 +1471,7 @@
         <item>150|uzun bir yürüyüş</item>
     </string-array>
     <string name="analytics_chart_average">Ort.</string>
+    <string name="reel_counter_panel_watch_time">Bugün %1$s: %2$s</string>
+    <string name="reel_counter_panel_session">Bu oturum: %1$s</string>
+    <string name="reel_counter_panel_reel_apps">Kısa video uygulamaları</string>
 </resources>

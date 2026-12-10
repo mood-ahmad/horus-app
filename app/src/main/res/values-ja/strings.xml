@@ -1307,4 +1307,7 @@
         <item>150|長めのハイキング</item>
     </string-array>
     <string name="analytics_chart_average">平均</string>
+    <string name="reel_counter_panel_watch_time">今日の%1$s: %2$s</string>
+    <string name="reel_counter_panel_session">このセッション: %1$s</string>
+    <string name="reel_counter_panel_reel_apps">ショート動画アプリ</string>
 </resources>
