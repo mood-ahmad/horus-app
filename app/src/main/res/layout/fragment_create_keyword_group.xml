@@ -10,7 +10,7 @@
         android:clipToPadding="false"
         android:paddingBottom="88dp"
         android:scrollbars="none"
-        android:overScrollMode="never">
+        android:overScrollMode="ifContentScrolls">
 
         <LinearLayout
             android:layout_width="match_parent"
