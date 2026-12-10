@@ -26,9 +26,7 @@ object CardStroke {
     fun on(dialog: Dialog?) {
         val target = dialog ?: return
         val window = target.window ?: return
-        val context = target.context
-        if (stroke(context, window.background)) return
-        stroke(context, window.decorView.background)
+        stroke(target.context, window.background)
     }
 
     /** A view that paints its own surface, such as the bottom sheet frame. */
