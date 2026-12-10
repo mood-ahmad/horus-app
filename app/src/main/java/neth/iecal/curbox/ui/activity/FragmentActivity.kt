@@ -204,6 +204,10 @@ class FragmentActivity : AppCompatActivity() {
                 R.id.bottom_nav
             )
 
+        navView = bottomNav
+        navHost = bottomNav.parent as? android.view.ViewGroup
+        navParams = bottomNav.layoutParams
+
         setupNavGlass()
 
         // Soft fade under the status bar (content scrolls under it).
@@ -229,10 +233,8 @@ class FragmentActivity : AppCompatActivity() {
                     bottomFade.heightFor((12 * resources.displayMetrics.density).toInt())
                 ).apply { addRule(android.widget.RelativeLayout.ALIGN_PARENT_BOTTOM) }
             )
-            nav.viewTreeObserver.addOnPreDrawListener {
-                bottomFade.visibility = nav.visibility
-                true
-            }
+            navFade = bottomFade
+            syncNavFade()
         }
 
         ViewCompat.setOnApplyWindowInsetsListener(
@@ -251,8 +253,9 @@ class FragmentActivity : AppCompatActivity() {
                     WindowInsetsCompat.Type.ime()
                 )
 
+            val navPresent = bottomNav.parent != null && bottomNav.isVisible
             val bottomPadding =
-                if (bottomNav.isVisible) {
+                if (navPresent) {
                     ime.bottom
                 } else {
                     maxOf(
@@ -346,9 +349,9 @@ class FragmentActivity : AppCompatActivity() {
             neth.iecal.curbox.ui.fragments.main.reducers.analytics.AdvancedAnalyticsFragment.FRAGMENT_ID,
             CreateKeywordGroupFragment.FRAGMENT_ID -> {
 
-                // Hide bottom nav for these standalone fragments.
-                bottomNav.visibility =
-                    android.view.View.GONE
+                // These standalone screens have no bottom bar at all: it is taken out of
+                // the view tree, not just hidden.
+                detachBottomNav()
 
                 val fragment =
                     when (selectedFragment) {
@@ -447,9 +450,8 @@ class FragmentActivity : AppCompatActivity() {
             }
 
             else -> {
-                // Show bottom nav for main fragments.
-                bottomNav.visibility =
-                    android.view.View.VISIBLE
+                // The four tabs carry the bar: put it back where it was.
+                attachBottomNav()
 
                 if (
                     !neth.iecal.curbox.BuildConfig
@@ -916,6 +918,65 @@ class FragmentActivity : AppCompatActivity() {
     private var lastSystemBottom = 0
     private var lastSystemTop = 0
 
+    // The floating bar is removed from the view tree on standalone screens, not just
+    // hidden, and put back in the same place when a tab comes back. These hold what is
+    // needed to put it back exactly where it was.
+    private var navView: com.google.android.material.bottomnavigation.BottomNavigationView? = null
+    private var navHost: android.view.ViewGroup? = null
+    private var navParams: android.view.ViewGroup.LayoutParams? = null
+    private var navFade: android.view.View? = null
+    private var navBlur: android.view.View? = null
+
+    /** Keeps the fade under the pill in step with the pill, and drops it when the pill is gone. */
+    private fun syncNavFade() {
+        val fade = navFade ?: return
+        val nav = navView
+        fade.visibility =
+            if (nav != null && nav.parent != null) nav.visibility else android.view.View.GONE
+    }
+
+    /** Takes the floating bar out of the view tree: a standalone screen has no bottom bar. */
+    private fun detachBottomNav() {
+        val nav = navView ?: return
+        navParams = nav.layoutParams ?: navParams
+        nav.visibility = android.view.View.GONE
+        (nav.parent as? android.view.ViewGroup)?.removeView(nav)
+        navBlur?.let { blur ->
+            (blur.parent as? android.view.ViewGroup)?.removeView(blur)
+        }
+        syncNavFade()
+    }
+
+    /**
+     * Puts the floating bar back, directly above the fade that sits under it, with the
+     * layout params it had (the inset pass keeps its bottom margin up to date on that
+     * same object, so it comes back lifted the same way it left).
+     */
+    private fun attachBottomNav() {
+        val nav = navView ?: return
+        val host = navHost ?: return
+        nav.visibility = android.view.View.VISIBLE
+        if (nav.parent !== host) {
+            val params = navParams ?: nav.layoutParams
+            if (params != null) {
+                var index = navFade?.let { host.indexOfChild(it) }
+                    ?.takeIf { it >= 0 }
+                    ?.plus(1) ?: host.childCount
+                val blur = navBlur
+                if (blur != null && blur.parent == null) {
+                    host.addView(
+                        blur,
+                        index.coerceIn(0, host.childCount),
+                        blur.layoutParams ?: params
+                    )
+                    index = host.indexOfChild(blur) + 1
+                }
+                host.addView(nav, index.coerceIn(0, host.childCount), params)
+            }
+        }
+        syncNavFade()
+    }
+
     /**
      * Real backdrop blur behind the floating nav pill on Android 12+ (API 31).
      * Older devices, or any failure, keep the translucent glass fill, which is
@@ -980,6 +1041,7 @@ class FragmentActivity : AppCompatActivity() {
             }
         val backdrop = NavBlurBackdrop(this)
         parent.addView(backdrop, parent.indexOfChild(nav), params)
+        navBlur = backdrop
         backdrop.bind(
             content,
             radius,
@@ -990,8 +1052,10 @@ class FragmentActivity : AppCompatActivity() {
 
     private val navClearancePx: Int
         get() {
-            val nav = findViewById<android.view.View>(R.id.bottom_nav)
-            return if (nav != null && nav.visibility == android.view.View.VISIBLE) {
+            val nav = navView
+            val present = nav != null && nav.parent != null &&
+                nav.visibility == android.view.View.VISIBLE
+            return if (present) {
                 (92 * resources.displayMetrics.density).toInt() + lastSystemBottom
             } else {
                 0
