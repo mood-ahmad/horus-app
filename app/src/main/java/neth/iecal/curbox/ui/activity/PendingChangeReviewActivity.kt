@@ -8,7 +8,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import neth.iecal.curbox.utils.HorusAlertDialogBuilder
 import kotlinx.coroutines.launch
 import neth.iecal.curbox.R
 import neth.iecal.curbox.utils.DataStoreManager
@@ -90,7 +90,7 @@ class PendingChangeReviewActivity : AppCompatActivity() {
 
     private fun showDialog() {
         dialog?.dismiss()
-        dialog = MaterialAlertDialogBuilder(this)
+        dialog = HorusAlertDialogBuilder(this)
             .setTitle(R.string.change_delay_review_title)
             .setMessage(buildMessage())
             .setPositiveButton(R.string.change_delay_review_keep) { _, _ -> finish() }

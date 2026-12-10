@@ -7,6 +7,7 @@ import android.widget.FrameLayout
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.color.MaterialColors
 import neth.iecal.curbox.R
+import neth.iecal.curbox.utils.CardStroke
 
 /**
  * Sheet presentation: the grabber, and the top padding that keeps content clear of it. The slide,
@@ -24,6 +25,8 @@ object MotionSheet {
         val sheet = dialog.findViewById<FrameLayout>(
             com.google.android.material.R.id.design_bottom_sheet
         ) ?: return
+        // The sheet paints its own surface, so the card hairline goes on it directly.
+        CardStroke.on(sheet)
         if (sheet.getTag(R.id.motion_wired) != null) return
         sheet.setTag(R.id.motion_wired, true)
 

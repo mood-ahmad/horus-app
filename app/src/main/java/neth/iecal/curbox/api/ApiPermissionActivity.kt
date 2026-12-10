@@ -3,7 +3,7 @@ package neth.iecal.curbox.api
 import android.app.Activity
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import neth.iecal.curbox.utils.HorusAlertDialogBuilder
 import neth.iecal.curbox.R
 
 /**
@@ -31,7 +31,7 @@ class ApiPermissionActivity : AppCompatActivity() {
 
         val appLabel = labelFor(requester)
 
-        MaterialAlertDialogBuilder(this)
+        HorusAlertDialogBuilder(this)
             .setTitle(getString(R.string.api_permission_title))
             .setMessage(getString(R.string.api_permission_message, appLabel))
             .setCancelable(false)

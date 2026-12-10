@@ -18,7 +18,7 @@ import android.view.inputmethod.EditorInfo
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import neth.iecal.curbox.utils.HorusAlertDialogBuilder
 import com.google.gson.Gson
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
@@ -278,7 +278,7 @@ class WarningActivity : AppCompatActivity() {
                 }.start()
         }
 
-        dialog = MaterialAlertDialogBuilder(this)
+        dialog = HorusAlertDialogBuilder(this)
             .setView(binding.root)
             .setCancelable(isDialogCancelable)
             .setOnCancelListener {
@@ -676,7 +676,7 @@ class WarningActivity : AppCompatActivity() {
         }
         nfcReaderActive = true
 
-        nfcTapDialog = MaterialAlertDialogBuilder(this)
+        nfcTapDialog = HorusAlertDialogBuilder(this)
             .setTitle(R.string.nfc_tap_title)
             .setMessage(R.string.nfc_tap_message)
             .setNegativeButton(R.string.cancel) { _, _ -> stopNfcUnlockScan() }

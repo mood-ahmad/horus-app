@@ -5,7 +5,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import neth.iecal.curbox.utils.HorusAlertDialogBuilder
 import com.google.android.material.slider.Slider
 import com.google.android.material.switchmaterial.SwitchMaterial
 import neth.iecal.curbox.ui.views.IosSwitchCompat
@@ -71,7 +71,7 @@ internal class WarningUnlockTimingDialog(
         pickerContainer.addView(switchDynamic)
         pickerContainer.addView(pickerInnerContainer)
 
-        MaterialAlertDialogBuilder(context)
+        HorusAlertDialogBuilder(context)
             .setTitle(R.string.warning_qr_timing_title)
             .setMessage(R.string.warning_qr_timing_message)
             .setView(pickerContainer)

@@ -6,7 +6,7 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.view.LayoutInflater
 import com.google.android.material.card.MaterialCardView
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import neth.iecal.curbox.utils.HorusAlertDialogBuilder
 import com.google.android.material.slider.Slider
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
@@ -100,7 +100,7 @@ object ColorPickerDialog {
             }
         })
 
-        val dialog = MaterialAlertDialogBuilder(context)
+        val dialog = HorusAlertDialogBuilder(context)
             .setTitle(title)
             .setView(content)
             .setNegativeButton(android.R.string.cancel, null)

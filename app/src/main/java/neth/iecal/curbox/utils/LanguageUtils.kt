@@ -4,7 +4,6 @@ import android.view.View
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import neth.iecal.curbox.R
 import java.util.Locale
 
@@ -50,7 +49,7 @@ object LanguageUtils {
             val names = SUPPORTED_LOCALES.map { it.getDisplayName(it) }.toTypedArray()
             val checkedIndex = SUPPORTED_LOCALES.indexOf(currentLocaleEntry)
 
-            MaterialAlertDialogBuilder(context)
+            HorusAlertDialogBuilder(context)
                 .setTitle(R.string.language)
                 .setSingleChoiceItems(names, checkedIndex) { dialog, which ->
                     setAppLocale(SUPPORTED_LOCALES[which])

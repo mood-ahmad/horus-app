@@ -9,7 +9,7 @@ import android.widget.ImageView
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.fragment.app.Fragment
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import neth.iecal.curbox.utils.HorusAlertDialogBuilder
 import com.google.zxing.BarcodeFormat
 import com.journeyapps.barcodescanner.BarcodeEncoder
 import com.journeyapps.barcodescanner.ScanOptions
@@ -87,7 +87,7 @@ internal class WarningConfigQrController(
                 setImageBitmap(bitmap)
                 setPadding(32, 32, 32, 32)
             }
-            MaterialAlertDialogBuilder(fragment.requireContext())
+            HorusAlertDialogBuilder(fragment.requireContext())
                 .setTitle(R.string.warning_qr_generated_title)
                 .setMessage(R.string.warning_qr_generated_message)
                 .setView(imageView)

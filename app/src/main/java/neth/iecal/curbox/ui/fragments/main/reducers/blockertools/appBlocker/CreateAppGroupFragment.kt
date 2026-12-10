@@ -12,7 +12,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import com.google.gson.Gson
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import neth.iecal.curbox.utils.HorusAlertDialogBuilder
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.collectLatest
 import neth.iecal.curbox.R
@@ -200,7 +200,7 @@ class CreateAppGroupFragment : Fragment() {
 
         val conflicts = newGroup.scheduleConflictsWith(viewModel.groups.value)
         if (!skipConflictCheck && conflicts.isNotEmpty()) {
-            MaterialAlertDialogBuilder(requireContext())
+            HorusAlertDialogBuilder(requireContext())
                 .setTitle(R.string.schedule_conflict_title)
                 .setMessage(requireContext().appGroupConflictMessage(conflicts))
                 .setNegativeButton(R.string.schedule_conflict_edit_apps) { _, _ ->

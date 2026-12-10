@@ -9,7 +9,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import neth.iecal.curbox.utils.HorusAlertDialogBuilder
 import kotlinx.coroutines.launch
 import neth.iecal.curbox.R
 import neth.iecal.curbox.data.db.CravingSessionEntity
@@ -49,7 +49,7 @@ class UrgeSurfFragment : Fragment() {
             viewModel.updateAutoOfferEnabled(isChecked)
         }
         binding.btnClearHistory.setOnClickListener {
-            MaterialAlertDialogBuilder(requireContext())
+            HorusAlertDialogBuilder(requireContext())
                 .setMessage(R.string.urge_surf_clear_history_confirm)
                 .setPositiveButton(R.string.urge_surf_clear) { _, _ -> viewModel.clearHistory() }
                 .setNegativeButton(R.string.cancel, null)

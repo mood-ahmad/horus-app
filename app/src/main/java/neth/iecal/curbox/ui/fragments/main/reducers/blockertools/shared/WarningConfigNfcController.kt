@@ -4,7 +4,7 @@ import android.nfc.Tag
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import neth.iecal.curbox.utils.HorusAlertDialogBuilder
 import neth.iecal.curbox.R
 import neth.iecal.curbox.databinding.FragmentWarningConfigBinding
 import neth.iecal.curbox.nfc.NfcUnlockUtils
@@ -82,7 +82,7 @@ internal class WarningConfigNfcController(
             ).show()
             return
         }
-        tapDialog = MaterialAlertDialogBuilder(fragment.requireContext())
+        tapDialog = HorusAlertDialogBuilder(fragment.requireContext())
             .setTitle(R.string.nfc_tap_title)
             .setMessage(R.string.nfc_tap_message)
             .setNegativeButton(R.string.cancel) { _, _ -> stopTap() }

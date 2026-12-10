@@ -17,7 +17,7 @@ import java.util.Locale
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import android.widget.Toast
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import neth.iecal.curbox.utils.HorusAlertDialogBuilder
 import neth.iecal.curbox.nfc.NfcFocusHandler
 import neth.iecal.curbox.nfc.NfcUnlockUtils
 import neth.iecal.curbox.utils.ViewUtils
@@ -269,7 +269,7 @@ class FocusFragment : Fragment() {
             refreshDurationVisibility()
         }
 
-        val dialog = MaterialAlertDialogBuilder(ctx)
+        val dialog = HorusAlertDialogBuilder(ctx)
             .setTitle(R.string.focus_nfc_write_title)
             .setView(view)
             .setPositiveButton(R.string.focus_nfc_write_button, null)
@@ -314,7 +314,7 @@ class FocusFragment : Fragment() {
     private fun showNfcTapDialog(titleRes: Int): androidx.appcompat.app.AlertDialog {
         val view = layoutInflater.inflate(R.layout.dialog_nfc_tap, null)
         view.findViewById<android.widget.TextView>(R.id.nfc_tap_title).setText(titleRes)
-        return MaterialAlertDialogBuilder(requireContext())
+        return HorusAlertDialogBuilder(requireContext())
             .setView(view)
             .setNegativeButton(R.string.cancel, null)
             .setOnDismissListener { stopFocusNfcWrite() }

@@ -14,7 +14,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.appcompat.app.AlertDialog
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import neth.iecal.curbox.utils.HorusAlertDialogBuilder
 import java.io.InputStream
 import android.content.Context
 import android.content.DialogInterface
@@ -541,7 +541,7 @@ class FocusAchievementDialog : DialogFragment() {
         if (timelapseFrames != null) options.add(0, R.string.focus_card_photo_timelapse)
         if (forBackground && backgroundEnabled) options.add(R.string.focus_card_background_none)
         pendingBackground = forBackground
-        MaterialAlertDialogBuilder(requireContext())
+        HorusAlertDialogBuilder(requireContext())
             .setTitle(if (forBackground) R.string.focus_card_background_title else R.string.focus_card_photo_title)
             .setItems(options.map { getString(it) }.toTypedArray()) { _, which ->
                 when (options[which]) {
@@ -754,7 +754,7 @@ class FocusAchievementDialog : DialogFragment() {
         val dialogBinding = DialogMakingVideoBinding.inflate(layoutInflater)
         videoDialogBinding = dialogBinding
         dialogBinding.makingVideoPercent.text = getString(R.string.focus_card_percent, 0)
-        videoDialog = MaterialAlertDialogBuilder(requireContext())
+        videoDialog = HorusAlertDialogBuilder(requireContext())
             .setView(dialogBinding.root)
             .setCancelable(false)
             .show()
@@ -813,7 +813,7 @@ class FocusAchievementDialog : DialogFragment() {
             dismiss()
             return
         }
-        MaterialAlertDialogBuilder(requireContext())
+        HorusAlertDialogBuilder(requireContext())
             .setTitle(R.string.focus_card_leave_title)
             .setMessage(R.string.focus_card_leave_message)
             .setPositiveButton(R.string.focus_card_leave_save) { _, _ -> saveToActivity { dismiss() } }

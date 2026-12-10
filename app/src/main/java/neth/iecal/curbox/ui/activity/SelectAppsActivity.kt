@@ -22,7 +22,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import neth.iecal.curbox.utils.HorusAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -380,7 +380,7 @@ class SelectAppsActivity : AppCompatActivity() {
         val dialogBinding = DialogAddKeywordBinding.inflate(layoutInflater)
         dialogBinding.wHint.hint = getString(R.string.select_apps_custom_hint)
 
-        MaterialAlertDialogBuilder(this)
+        HorusAlertDialogBuilder(this)
             .setTitle(R.string.select_apps_add_custom_title)
             .setView(dialogBinding.root)
             .setPositiveButton(getString(R.string.add)) { dialog, _ ->

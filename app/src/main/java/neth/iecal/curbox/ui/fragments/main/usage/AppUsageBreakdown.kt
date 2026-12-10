@@ -20,7 +20,7 @@ import com.github.mikephil.charting.data.LineDataSet
 import com.github.mikephil.charting.formatter.ValueFormatter
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.switchmaterial.SwitchMaterial
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import neth.iecal.curbox.utils.HorusAlertDialogBuilder
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import neth.iecal.curbox.R
@@ -101,7 +101,7 @@ class AppUsageBreakdown(private val stat: AppUsageStat) : Fragment() {
 
         binding.btnCreateNewRule.setOnClickListener {
             val options = arrayOf(getString(R.string.rule_type_app_blocker), getString(R.string.rule_type_grayscale))
-            MaterialAlertDialogBuilder(requireContext())
+            HorusAlertDialogBuilder(requireContext())
                 .setTitle(R.string.create_new_rule_title)
                 .setItems(options) { _, which ->
                     val fragmentId = when (which) {

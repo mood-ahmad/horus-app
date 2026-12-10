@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.appcompat.app.AppCompatActivity
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import neth.iecal.curbox.R
 
 /**
@@ -79,7 +78,7 @@ object DonationPrompt {
 
         val view = activity.layoutInflater.inflate(R.layout.dialog_donation, null)
 
-        MaterialAlertDialogBuilder(activity)
+        HorusAlertDialogBuilder(activity)
             .setView(view)
             // Acting once is enough. Once the user has helped, we stop asking and they
             // can still donate any time from the Info screen.

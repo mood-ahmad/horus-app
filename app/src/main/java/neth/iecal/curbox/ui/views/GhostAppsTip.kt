@@ -2,7 +2,7 @@ package neth.iecal.curbox.ui.views
 
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import neth.iecal.curbox.utils.HorusAlertDialogBuilder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -21,7 +21,7 @@ object GhostAppsTip {
                 onDone()
                 return@launch
             }
-            MaterialAlertDialogBuilder(fragment.requireContext())
+            HorusAlertDialogBuilder(fragment.requireContext())
                 .setTitle(R.string.ghost_apps_tip_title)
                 .setMessage(R.string.ghost_apps_tip_message)
                 .setPositiveButton(R.string.okay, null)

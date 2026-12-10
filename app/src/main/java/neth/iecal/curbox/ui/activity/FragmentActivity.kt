@@ -13,7 +13,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import neth.iecal.curbox.utils.HorusAlertDialogBuilder
 import neth.iecal.curbox.R
 import neth.iecal.curbox.ui.fragments.installation.AccessibilityGuide
 import neth.iecal.curbox.ui.fragments.installation.onboarding.OnboardingFragment
@@ -608,7 +608,7 @@ class FragmentActivity : AppCompatActivity() {
             )
         }
 
-        MaterialAlertDialogBuilder(
+        HorusAlertDialogBuilder(
             this
         )
             .setView(
@@ -701,7 +701,7 @@ class FragmentActivity : AppCompatActivity() {
             return
         }
 
-        MaterialAlertDialogBuilder(
+        HorusAlertDialogBuilder(
             this
         )
             .setTitle(

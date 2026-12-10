@@ -17,7 +17,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.chip.Chip
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import neth.iecal.curbox.utils.HorusAlertDialogBuilder
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
 import kotlinx.coroutines.launch
@@ -163,7 +163,7 @@ class ScheduledNotificationsFragment : Fragment() {
             NotificationManagerCompat.getEnabledListenerPackages(requireContext())
 
     private fun askForNotificationAccess() {
-        MaterialAlertDialogBuilder(requireContext())
+        HorusAlertDialogBuilder(requireContext())
             .setTitle(R.string.scheduled_notifications_access_title)
             .setMessage(R.string.scheduled_notifications_access_message)
             .setPositiveButton(R.string.proceed) { _, _ -> openNotificationAccessSettings() }

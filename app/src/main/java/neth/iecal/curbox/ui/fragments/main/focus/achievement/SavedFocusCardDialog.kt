@@ -16,7 +16,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import neth.iecal.curbox.utils.HorusAlertDialogBuilder
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -134,7 +134,7 @@ class SavedFocusCardDialog : DialogFragment() {
     }
 
     private fun confirmDelete(saved: SavedFocusCards.SavedCard) {
-        MaterialAlertDialogBuilder(requireContext())
+        HorusAlertDialogBuilder(requireContext())
             .setTitle(R.string.focus_saved_card_delete_title)
             .setMessage(R.string.focus_saved_card_delete_message)
             .setPositiveButton(R.string.delete) { _, _ ->

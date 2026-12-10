@@ -13,7 +13,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import neth.iecal.curbox.utils.HorusAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -666,7 +666,7 @@ class InfoFragment : Fragment() {
                         }
                     )
 
-                MaterialAlertDialogBuilder(
+                HorusAlertDialogBuilder(
                     requireContext()
                 )
                     .setTitle(

@@ -17,7 +17,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import neth.iecal.curbox.utils.HorusAlertDialogBuilder
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
 import com.google.android.material.switchmaterial.SwitchMaterial
@@ -172,7 +172,7 @@ class AppBlockerGroupsFragment : Fragment() {
                         holder.switchActive.post {
                             if (pos in 0 until itemCount) notifyItemChanged(pos)
                         }
-                        MaterialAlertDialogBuilder(requireContext())
+                        HorusAlertDialogBuilder(requireContext())
                             .setTitle(R.string.schedule_conflict_title)
                             .setMessage(requireContext().appGroupConflictMessage(conflicts))
                             .setNegativeButton(R.string.schedule_conflict_cancel, null)

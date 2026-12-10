@@ -17,7 +17,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import neth.iecal.curbox.utils.HorusAlertDialogBuilder
 import kotlinx.coroutines.launch
 import neth.iecal.curbox.R
 import neth.iecal.curbox.data.models.FocusBlockMode
@@ -132,7 +132,7 @@ class FocusSetupBottomSheet : BottomSheetDialogFragment() {
 
         binding.btnDeleteGroup.setOnClickListener {
             val group = viewModel.selectedGroup ?: return@setOnClickListener
-            MaterialAlertDialogBuilder(requireContext())
+            HorusAlertDialogBuilder(requireContext())
                 .setTitle(R.string.focus_delete_group_title)
                 .setMessage(R.string.focus_delete_group_message)
                 .setPositiveButton(R.string.delete) { _, _ ->
@@ -172,7 +172,7 @@ class FocusSetupBottomSheet : BottomSheetDialogFragment() {
                 
                 if (!hasBrowserSelected) {
                     if (blockMode == FocusBlockMode.BLOCK_ALL_EXCEPT_SELECTED) {
-                        MaterialAlertDialogBuilder(requireContext())
+                        HorusAlertDialogBuilder(requireContext())
                             .setTitle(R.string.focus_no_browser_title)
                             .setMessage(R.string.focus_no_browser_allow_message)
                             .setPositiveButton(R.string.focus_add_browser) { _, _ ->
@@ -183,7 +183,7 @@ class FocusSetupBottomSheet : BottomSheetDialogFragment() {
                             }
                             .show()
                     } else {
-                        MaterialAlertDialogBuilder(requireContext())
+                        HorusAlertDialogBuilder(requireContext())
                             .setTitle(R.string.focus_block_notice_title)
                             .setMessage(R.string.focus_block_notice_message)
                             .setPositiveButton(R.string.focus_add_browser) { _, _ ->
@@ -258,7 +258,7 @@ class FocusSetupBottomSheet : BottomSheetDialogFragment() {
             true
         }
 
-        MaterialAlertDialogBuilder(requireContext())
+        HorusAlertDialogBuilder(requireContext())
             .setTitle(R.string.focus_add_websites_title)
             .setView(view)
             .setPositiveButton(R.string.save) { _, _ ->

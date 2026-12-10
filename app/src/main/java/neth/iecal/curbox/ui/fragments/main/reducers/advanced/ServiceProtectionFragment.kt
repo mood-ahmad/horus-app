@@ -15,7 +15,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import neth.iecal.curbox.utils.HorusAlertDialogBuilder
 import com.google.android.material.materialswitch.MaterialSwitch
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -253,7 +253,7 @@ class ServiceProtectionFragment : Fragment() {
     }
 
     private fun confirmDeviceOwner() {
-        MaterialAlertDialogBuilder(requireContext())
+        HorusAlertDialogBuilder(requireContext())
             .setTitle(R.string.service_protection_device_owner)
             .setMessage(R.string.service_protection_device_owner_warning)
             .setNegativeButton(R.string.service_protection_cancel, null)
@@ -266,7 +266,7 @@ class ServiceProtectionFragment : Fragment() {
 
     private fun confirmRemoveDeviceAdmin() {
         if (tamperProtectionEnabled) return
-        MaterialAlertDialogBuilder(requireContext())
+        HorusAlertDialogBuilder(requireContext())
             .setTitle(R.string.service_protection_remove_device_admin)
             .setMessage(R.string.service_protection_remove_device_admin_warning)
             .setNegativeButton(R.string.service_protection_cancel, null)

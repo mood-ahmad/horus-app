@@ -3,7 +3,6 @@ package neth.iecal.curbox.utils
 import android.view.View
 import android.widget.RadioGroup
 import androidx.fragment.app.Fragment
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import neth.iecal.curbox.R
@@ -23,7 +22,7 @@ object TemporaryDisableDialog {
             if (checkedId == R.id.duration_custom) customInput.requestFocus()
         }
 
-        val dialog = MaterialAlertDialogBuilder(fragment.requireContext())
+        val dialog = HorusAlertDialogBuilder(fragment.requireContext())
             .setTitle(title)
             .setView(content)
             .setNegativeButton(android.R.string.cancel, null)

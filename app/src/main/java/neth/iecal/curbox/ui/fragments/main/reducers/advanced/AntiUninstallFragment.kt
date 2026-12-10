@@ -19,7 +19,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import neth.iecal.curbox.utils.HorusAlertDialogBuilder
 import com.google.android.material.radiobutton.MaterialRadioButton
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
@@ -295,7 +295,7 @@ class AntiUninstallFragment : Fragment() {
                     Toast.makeText(requireContext(), R.string.anti_uninstall_wrong_password, Toast.LENGTH_SHORT).show()
                 }
             }
-            AntiUninstallMode.TIMED -> MaterialAlertDialogBuilder(requireContext())
+            AntiUninstallMode.TIMED -> HorusAlertDialogBuilder(requireContext())
                 .setTitle(R.string.anti_uninstall_turn_off)
                 .setMessage(resources.getQuantityString(
                     R.plurals.anti_uninstall_timed_confirm, latestConfig.timedUnlockDays, latestConfig.timedUnlockDays
@@ -303,7 +303,7 @@ class AntiUninstallFragment : Fragment() {
                 .setNegativeButton(R.string.anti_uninstall_cancel, null)
                 .setPositiveButton(R.string.anti_uninstall_start) { _, _ -> startUnlockRequest() }
                 .show()
-            AntiUninstallMode.COOLDOWN -> MaterialAlertDialogBuilder(requireContext())
+            AntiUninstallMode.COOLDOWN -> HorusAlertDialogBuilder(requireContext())
                 .setTitle(R.string.anti_uninstall_turn_off)
                 .setMessage(R.string.anti_uninstall_cooldown_confirm)
                 .setNegativeButton(R.string.anti_uninstall_cancel, null)
@@ -344,7 +344,7 @@ class AntiUninstallFragment : Fragment() {
         val passwordField = dialogView.findViewById<TextInputEditText>(R.id.input_password)
         val confirmField = dialogView.findViewById<TextInputEditText>(R.id.input_confirm)
 
-        MaterialAlertDialogBuilder(requireContext())
+        HorusAlertDialogBuilder(requireContext())
             .setTitle(R.string.anti_uninstall_set_password_title)
             .setView(dialogView)
             .setNegativeButton(R.string.anti_uninstall_cancel, null)
@@ -368,7 +368,7 @@ class AntiUninstallFragment : Fragment() {
         // Only a single field is needed to confirm an existing password.
         dialogView.findViewById<TextInputLayout>(R.id.input_layout_confirm).isVisible = false
 
-        MaterialAlertDialogBuilder(requireContext())
+        HorusAlertDialogBuilder(requireContext())
             .setTitle(R.string.anti_uninstall_enter_password_title)
             .setView(dialogView)
             .setNegativeButton(R.string.anti_uninstall_cancel, null)

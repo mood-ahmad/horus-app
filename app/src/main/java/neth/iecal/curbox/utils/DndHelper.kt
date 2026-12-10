@@ -4,7 +4,6 @@ import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import neth.iecal.curbox.R
 
 object DndHelper {
@@ -25,7 +24,7 @@ object DndHelper {
     fun ensureDndAccess(context: Context): Boolean {
         if (hasDndAccess(context)) return true
 
-        MaterialAlertDialogBuilder(context)
+        HorusAlertDialogBuilder(context)
             .setTitle(R.string.dnd_access_dialog_title)
             .setMessage(R.string.dnd_access_dialog_message)
             .setPositiveButton(R.string.proceed) { _, _ ->

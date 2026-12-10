@@ -37,7 +37,7 @@ import androidx.recyclerview.widget.RecyclerView
 
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.datepicker.MaterialDatePicker
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import neth.iecal.curbox.utils.HorusAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -256,7 +256,7 @@ class AllAppsUsageFragment : Fragment() {
                                         getString(R.string.usage_export_total_summary),
                                         getString(R.string.usage_export_both)
                                     )
-                                MaterialAlertDialogBuilder(requireContext())
+                                HorusAlertDialogBuilder(requireContext())
                                     .setTitle(R.string.usage_export_format_title)
                                     .setSingleChoiceItems(options, 0) { dialog, which ->
                                         generateAndExportCsv(startDateMs, endDateMs, which)
@@ -278,7 +278,7 @@ class AllAppsUsageFragment : Fragment() {
 
                             if (appWidgetManager.isRequestPinAppWidgetSupported) {
                                 val options = arrayOf(getString(R.string.usage_widget_screentime), getString(R.string.usage_widget_reels))
-                                MaterialAlertDialogBuilder(requireContext())
+                                HorusAlertDialogBuilder(requireContext())
                                     .setTitle(R.string.usage_widget_pin_title)
                                     .setItems(options) { dialog, which ->
                                         val myProvider = if (which == 0) {
@@ -674,7 +674,7 @@ class AllAppsUsageFragment : Fragment() {
                 }
                 binding.root.setOnLongClickListener {
 
-                    MaterialAlertDialogBuilder(binding.root.context)
+                    HorusAlertDialogBuilder(binding.root.context)
                         .setTitle(R.string.usage_ignore_title)
                         .setMessage(R.string.usage_ignore_message)
                         .setCancelable(true)

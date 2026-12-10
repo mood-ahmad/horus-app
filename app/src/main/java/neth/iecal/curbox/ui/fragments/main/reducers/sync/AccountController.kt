@@ -156,7 +156,7 @@ class AccountController(
             // The code contains the raw secret key, so the user confirms first and
             // the QR takes itself down instead of sitting on screen.
             val ctx = fragment.context ?: return@setOnClickListener
-            com.google.android.material.dialog.MaterialAlertDialogBuilder(ctx)
+            neth.iecal.curbox.utils.HorusAlertDialogBuilder(ctx)
                 .setTitle(R.string.pairing_code_warning_title)
                 .setMessage(R.string.pairing_code_warning_message)
                 .setNegativeButton(R.string.cancel, null)
