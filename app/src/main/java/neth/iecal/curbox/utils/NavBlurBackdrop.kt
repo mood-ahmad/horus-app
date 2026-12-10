@@ -69,6 +69,16 @@ class NavBlurBackdrop(context: Context) : View(context) {
         tree.addOnScrollChangedListener(onScroll)
     }
 
+    /** True when [ancestor] sits somewhere above [view] in the tree. */
+    private fun isAncestor(ancestor: View, view: View): Boolean {
+        var parent = view.parent
+        while (parent != null) {
+            if (parent === ancestor) return true
+            parent = parent.parent
+        }
+        return false
+    }
+
     override fun onDetachedFromWindow() {
         observedTree?.removeOnScrollChangedListener(onScroll)
         observedTree = null
@@ -87,7 +97,7 @@ class NavBlurBackdrop(context: Context) : View(context) {
         if (width <= 0 || height <= 0) return
         if (content.width <= 0 || content.height <= 0) return
         if (content === this) return
-        if (content is ViewGroup && content.isAncestorOf(this)) return
+        if (content is ViewGroup && isAncestor(content, this)) return
 
         val recording = node.beginRecording(width, height)
         recording.translate((content.left - left).toFloat(), (content.top - top).toFloat())

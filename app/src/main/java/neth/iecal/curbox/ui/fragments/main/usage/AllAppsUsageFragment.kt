@@ -657,10 +657,11 @@ class AllAppsUsageFragment : Fragment() {
         }
 
         private fun cardAncestorOf(view: View): View? {
-            var current: android.view.ViewParent? = view.parent
-            while (current is View) {
-                if (current is com.google.android.material.card.MaterialCardView) return current
-                current = current.parent
+            var current = view.parent
+            while (current != null) {
+                val parent = current as? View ?: return null
+                if (parent is com.google.android.material.card.MaterialCardView) return parent
+                current = parent.parent
             }
             return null
         }
