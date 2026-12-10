@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The menu card where there is no RenderEffect to blur what is behind it. Same card as
+     bg_popup_card, with a fill that is opaque on its own so the text behind cannot read through. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/glass_popup_fill_solid" />
+            <corners android:radius="20dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="@color/glass_sheen_bottom"
+                android:endColor="@color/glass_sheen_top" />
+            <corners android:radius="20dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <stroke
+                android:width="1dp"
+                android:color="@color/card_stroke" />
+            <corners android:radius="20dp" />
+        </shape>
+    </item>
+</layer-list>

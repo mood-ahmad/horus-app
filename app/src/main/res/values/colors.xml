@@ -160,6 +160,7 @@
     <color name="card_stroke">#E5E5E5</color>
     <color name="glass_sheen_top">#66FFFFFF</color>
     <color name="glass_sheen_bottom">#00FFFFFF</color>
+    <color name="glass_popup_fill_solid">#F2FFFFFF</color>
     <color name="glass_popup_fill">#CCFFFFFF</color>
     <color name="nav_unselected">#555B66</color>
     <color name="ios_track_on">#1673E6</color>

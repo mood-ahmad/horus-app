@@ -161,6 +161,7 @@
     <color name="card_stroke">#3E3E3E</color>
     <color name="glass_sheen_top">#24FFFFFF</color>
     <color name="glass_sheen_bottom">#00FFFFFF</color>
+    <color name="glass_popup_fill_solid">#F2202020</color>
     <color name="glass_popup_fill">#CC202020</color>
     <color name="nav_unselected">#B4BAC4</color>
     <color name="ios_track_on">#1673E6</color>
